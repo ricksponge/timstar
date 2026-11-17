@@ -1,0 +1,17 @@
+; Textes de l'ecran titre (ticket T32).
+; 18 caracteres au plus par ligne : le cadre prend les colonnes 0 et 19.
+; Les lignes sont centrees a l'ecran. tools/tests/test_titre.py verifie que la cartouche dit la meme chose.
+
+; l'invite qui clignote (rangee 8)
+invite
+Appuie sur Start
+fin
+
+; la mention de fiction (rangees 12 a 15) : le jeu est une fiction, les personnages
+; et les situations sont inventes.
+mention
+Jeu de fiction :
+personnages et
+situations sont
+inventés.
+fin

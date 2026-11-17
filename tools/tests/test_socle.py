@@ -19,7 +19,9 @@ ROUTINES_ETATS = {
     "ETAT_TITRE": "EtatTitre", "ETAT_CHOIX": "EtatChoix", "ETAT_PRENOM": "EtatPrenom", "ETAT_COFFRE": "EtatCoffre",
     "ETAT_CARTON": "EtatCarton", "ETAT_FIN_EPISODE": "EtatFinEpisode", "ETAT_MINIJEU": "EtatMiniJeu",
 }
-NOUVEAUX = ["ETAT_TITRE", "ETAT_CHOIX", "ETAT_PRENOM", "ETAT_COFFRE", "ETAT_CARTON", "ETAT_FIN_EPISODE", "ETAT_MINIJEU"]
+# Les etats encore VIDES. Un ticket qui remplit sa routine retire son etat de cette liste :
+# T32 a rempli ETAT_TITRE (l'ecran titre dessine, il ne rend plus la main sans rien faire) ; voir test_titre.py.
+NOUVEAUX = ["ETAT_CHOIX", "ETAT_PRENOM", "ETAT_COFFRE", "ETAT_CARTON", "ETAT_FIN_EPISODE", "ETAT_MINIJEU"]
 # les commandes reservees par T25 : avec un octet de parametre, ou sans
 COMMANDES_AVEC_PARAMETRE = {"SC_EPISODE": "CmdEpisode", "SC_COFFRE": "CmdCoffre", "SC_MINIJEU": "CmdMiniJeu",
                             "SC_SON": "CmdSon", "SC_MUSIQUE": "CmdMusique", "SC_MOMENT": "CmdMoment", "SC_SAISON": "CmdSaison"}

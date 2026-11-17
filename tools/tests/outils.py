@@ -45,9 +45,15 @@ def lire_constantes(chemin, motif):
 class Jeu:
     """Une cartouche lancee dans PyBoy, sans fenetre."""
 
-    def __init__(self, rom=ROM, sym=SYM, ram=None):
+    def __init__(self, rom=ROM, sym=SYM, ram=None, depart="exploration"):
         """`ram` : contenu (8192 octets) de la memoire de sauvegarde de la cartouche au demarrage (T21).
-        Par defaut elle est VIDE (que des zeros) : jamais de fichier .ram oublie a cote de la cartouche."""
+        Par defaut elle est VIDE (que des zeros) : jamais de fichier .ram oublie a cote de la cartouche.
+
+        `depart` (T32) : depuis l'ecran titre, le jeu commence par ETAT_TITRE. Les tests qui jouent
+        en exploration gardent `depart="exploration"` (valeur par defaut) : la premiere attente laisse
+        le demarrage se faire, puis pose ETAT_EXPLORATION pendant que l'ecran titre est encore dans sa
+        phase d'attente, avant tout dessin. Le jeu est alors exactement celui du jalon 1.
+        `depart="titre"` laisse l'ecran titre se derouler (tools/tests/test_titre.py)."""
         from pyboy import PyBoy
         for chemin in (rom, sym):
             assert os.path.exists(chemin), f"fichier absent : {chemin} (lancer make d'abord)"
@@ -58,6 +64,8 @@ class Jeu:
         self.arrete = False
         self.pb = PyBoy(rom, window="null", cgb=True, ram_file=io.BytesIO(bytes(ram)))
         os.makedirs(SORTIE, exist_ok=True)
+        self.depart = depart
+        self.demarre = (depart != "exploration")
 
     def adresse(self, nom):
         assert nom in self.symboles, f"symbole inconnu dans le fichier .sym : {nom}"
@@ -80,10 +88,30 @@ class Jeu:
         return self.lire("hJoueurX"), self.lire("hJoueurY")
 
     def attendre(self, images):
-        self.pb.tick(images)
+        images -= self.laisser_demarrer(images)
+        if images > 0:
+            self.pb.tick(images)
+
+    def laisser_demarrer(self, images):
+        """T32 : laisse le demarrage aller jusqu'a l'ecran titre, puis pose ETAT_EXPLORATION.
+        Au plus `images` images (le reste de l'attente se fera a l'attente suivante, comme avant T32).
+        Rend le nombre d'images consommees ; ne fait rien si `depart` n'est pas « exploration »."""
+        if self.demarre:
+            return 0
+        etats = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
+        hEtat = self.adresse("hEtat")
+        for n in range(1, images + 1):
+            self.pb.tick(1, False)      # sans dessiner l'image : le demarrage n'a rien a montrer
+            if self.pb.memory[hEtat] == etats["ETAT_TITRE"]:
+                self.pb.memory[hEtat] = etats["ETAT_EXPLORATION"]
+                self.demarre = True
+                return n
+        return images
 
     def tenir(self, touche, images):
         """Tient la touche pendant `images` images, la relache, laisse 2 images."""
+        if not self.demarre:
+            self.laisser_demarrer(240)
         self.pb.button_press(touche)
         self.pb.tick(images)
         self.pb.button_release(touche)
