@@ -6,9 +6,9 @@ Il ecrit dans le dossier de sortie :
   ecrans.inc       constantes, les ecrans (banques de ROM 6 a 8, jamais la banque 0) et la table
                    des ecrans TableEcrans (banque 0 : 3 octets par ecran, pour que le chargeur la lise
                    sans changer de banque)
-  ecran_depart.inc les tables que le demarrage utilise encore (TileMap, AttrMap, CollisionMap...),
-                   fabriquees a partir de l'ecran BOURG-01. Transitoire : T07 chargera l'ecran
-                   depuis ecrans.inc et ce fichier disparaitra.
+                   Il contient aussi, pour le chargeur d'ecran (src/ecran.asm) : TableZones (tuiles, blocs et
+                   palettes de chaque zone), TableMorceaux (les morceaux 8x8 de chaque personnage) et
+                   PalettesPersos.
 
 Format d'un fichier d'ecran (« ; » = commentaire, lignes vides ignorees) :
   ecran BOURG-01                 identifiant ; le fichier s'appelle bourg-01.txt
@@ -566,50 +566,45 @@ def asm_ecrans(ecrans, zones, persos):
     return "\n".join(o), banques
 
 
-def asm_depart(e, palettes, zones, persos):
-    """Les tables que le demarrage lit encore (TileMap, AttrMap, CollisionMap a 32 colonnes, ...)."""
-    z = zones[e.zone]
-    carte = [[b.tuile_video for b in ligne] for ligne in e.blocs]
-    attrs = [[b.palette for b in ligne] for ligne in e.blocs]
-    coll = collision(e, persos)
-    par_nom = {p.nom: p for p in persos.liste}
-    oam = []
-    for p in e.persos:
-        perso = par_nom[p["nom"]]
-        x, y = p["col"] * 8, p["ligne"] * 8
-        for (r, c) in sorted(perso.morceaux):
-            tuile, slot = persos.numeros[(perso.nom, r, c)]
-            oam.append((y + r * 8 + 16, x + c * 8 + 8, tuile, slot))
-    o = [f"; Fichier fabrique par tools/cartes.py d'apres {e.ident} - TRANSITOIRE : le ticket T07 chargera",
-         "; l'ecran depuis ecrans.inc et ce fichier disparaitra.",
-         "", 'SECTION "EcranDepart", ROM0', "",
-         "; quelle tuile dans chaque case de l'ecran (20 x 18)", "TileMap:"]
-    o += ["    db " + ",".join(f"{v:3d}" for v in l) for l in carte]
-    o += ["", "; quelle palette dans chaque case", "AttrMap:"]
-    o += ["    db " + ",".join(str(v) for v in l) for l in attrs]
+def asm_moteur(palettes, zones, persos):
+    """Les tables que le chargeur d'ecran lit : zones, palettes, morceaux des personnages (en banque 0)."""
+    o = ['SECTION "TablesMoteur", ROM0', "",
+         "; Une zone = 8 octets : adresse des tuiles, taille des tuiles (octets), adresse des blocs, adresse des palettes.",
+         "; Entree de la zone n : TableZones + 8 * n (n = ZONE_<NOM>).",
+         "EXPORT TableZones, TableMorceaux, PalettesPersos", "TableZones:"]
+    for nom in sorted(zones):
+        cap = nom.capitalize()
+        o.append(f"    dw Tuiles_{cap}, Tuiles_{cap}Fin - Tuiles_{cap}, Blocs_{cap}, Palettes_{cap}   ; zone {nom}")
+    o += ["", "; Les palettes de decor de chaque zone (8 palettes de 4 couleurs, 64 octets)"]
+    for nom in sorted(zones):
+        o += dessins.asm_palettes(f"Palettes_{nom.capitalize()}", dessins.couleurs_bg(palettes, zones[nom]), False)
+    o += ["", "; Les palettes des personnages (64 octets)"]
+    o += dessins.asm_palettes("PalettesPersos", persos.palettes, True)
+    o += ["", "; Les morceaux de chaque personnage : adresse de sa liste, dans l'ordre des numeros P_<NOM>.",
+          "; Une liste : nombre de morceaux, puis pour chacun : decalage Y (pixels), decalage X (pixels),",
+          "; numero de tuile, palette. Le decalage est un multiple de 8 : (decalage / 8) = case relative.",
+          "TableMorceaux:"]
+    for p in persos.liste:
+        o.append(f"    dw Morceaux_{p.nom.upper()}")
+    for p in persos.liste:
+        morceaux = sorted(p.morceaux)
+        o.append(f"Morceaux_{p.nom.upper()}:")
+        o.append(f"    db {len(morceaux)}")
+        for (r, c) in morceaux:
+            tuile, slot = persos.numeros[(p.nom, r, c)]
+            o.append(f"    db {r * 8}, {c * 8}, {tuile}, {slot}")
     o.append("")
-    o += dessins.asm_palettes("BGPalettes", dessins.couleurs_bg(palettes, z), False)
-    o.append("")
-    o += dessins.asm_palettes("OBJPalettes", persos.palettes, True)
-    o += ["", "; personnages immobiles : Y, X, tuile, palette", "StaticOAM:"]
-    o += [f"    db {y},{x},{t},{p}" for y, x, t, p in oam]
-    o += ["StaticOAMEnd:", "", "; 1 = infranchissable (32 cases par ligne)", "CollisionMap:"]
-    o += ["    db " + ",".join(str(v) for v in (l + [0] * 12)) for l in coll]
-    o.append("")
-    return "\n".join(o), len(oam)
+    return "\n".join(o)
 
 
 # ---------------------------------------------------------------- fabrication
 def fabriquer(donnees, sortie):
     ecrans, palettes, zones, persos = charger_ecrans(donnees)
     texte, banques = asm_ecrans(ecrans, zones, persos)
-    depart, nb_oam = asm_depart(ecrans[ECRAN_DEPART], palettes, zones, persos)
     os.makedirs(sortie, exist_ok=True)
     with open(os.path.join(sortie, "ecrans.inc"), "w") as f:
-        f.write(texte)
-    with open(os.path.join(sortie, "ecran_depart.inc"), "w") as f:
-        f.write(depart)
-    # le moteur ne lit pas encore les portes, personnages et declencheurs : les noms de scripts et de
+        f.write(texte + "\n" + asm_moteur(palettes, zones, persos))
+    # le moteur ne lit pas encore les scripts, drapeaux et declencheurs : les noms de scripts et de
     # drapeaux ecrits dans un ecran doivent exister (DEF DR_<NOM>, label Script_<Nom>) le jour ou on s'en sert
     noms = sorted({"DR_" + x.upper() for e in ecrans.values()
                    for x in [p["presence"] for p in e.persos if p["presence"] != "toujours"]
@@ -620,7 +615,7 @@ def fabriquer(donnees, sortie):
     if noms:
         print("cartes : ATTENTION, ces symboles doivent etre definis ailleurs : " + ", ".join(noms))
     ou = ", ".join(f"{i} en banque {b}" for i, b in sorted(banques.items()))
-    print(f"cartes : {len(ecrans)} écran(s) ({ou}) ; écran de départ {ECRAN_DEPART} : {nb_oam} morceaux de personnages")
+    print(f"cartes : {len(ecrans)} écran(s) ({ou}) ; écran de départ {ECRAN_DEPART}")
     return ecrans
 
 

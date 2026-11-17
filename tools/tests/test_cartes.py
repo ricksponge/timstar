@@ -114,18 +114,6 @@ def test_la_brigade_en_grille_donne_la_collision_d_avant(v):
     v.verifier("collision de l'outil = collision d'avant, case pour case", obtenu, COLLISION_D_AVANT)
 
 
-def test_la_collision_dans_la_cartouche_est_celle_d_avant(v):
-    """On relit la carte DANS le fichier gendarme.gbc (32 colonnes par ligne, banque 0)."""
-    sym = lire_symboles()
-    banque, adresse = sym["CollisionMap"]
-    v.verifier("CollisionMap est en banque 0", banque, 0)
-    with open(ROM, "rb") as f:
-        rom = f.read()
-    octets = rom[adresse:adresse + 18 * 32]
-    attendu = b"".join(bytes(int(c) for c in ligne) + bytes(12) for ligne in COLLISION_D_AVANT)
-    v.verifier("la ROM contient la carte de collision d'avant", octets, attendu)
-
-
 def test_les_ecrans_sont_dans_une_banque_de_cartes(v):
     sym = lire_symboles()
     banque, _ = sym["Ecran_BOURG_01"]

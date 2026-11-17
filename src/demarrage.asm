@@ -37,26 +37,12 @@ Demarrage:
     ldh [rNR52], a
     ldh [rVBK], a
 
-    ; les dessins des tuiles : celles de la zone (bourg), puis celles des
-    ; personnages, qui commencent a la tuile PERSOS_PREMIERE_TUILE
-    ld hl, Tuiles_Bourg
-    ld de, $8000
-    ld bc, Tuiles_BourgFin - Tuiles_Bourg
-    call Copier
+    ; les dessins des tuiles des personnages (communs a toutes les zones) : ils commencent
+    ; a la tuile PERSOS_PREMIERE_TUILE. Ceux de la zone sont charges avec l'ecran (ecran.asm).
     ld hl, Tuiles_Persos
     ld de, $8000 + 16 * PERSOS_PREMIERE_TUILE
     ld bc, Tuiles_PersosFin - Tuiles_Persos
     call Copier
-
-    ; la carte de l'ecran, puis les palettes de chaque case
-    ld hl, TileMap
-    call CopierCarte
-    ld a, 1
-    ldh [rVBK], a
-    ld hl, AttrMap
-    call CopierCarte
-    xor a
-    ldh [rVBK], a
 
     ; la file d'ecritures video est vide ; aucune demande de palettes en attente
     xor a
@@ -64,19 +50,7 @@ Demarrage:
     ldh [hFileEcr], a
     ldh [hPalettes], a
 
-    ; les couleurs : d'abord dans les copies de travail, puis envoyees par la
-    ; meme routine que celle de la fin d'image (ici l'ecran est eteint : permis)
-    ld hl, BGPalettes
-    ld de, wPalDecor
-    ld bc, 64
-    call Copier
-    ld hl, OBJPalettes
-    ld de, wPalPersos
-    ld bc, 64
-    call Copier
-    call EnvoyerPalettes
-
-    ; vider la table fantome des personnages, puis y poser l'habitant et la voiture
+    ; vider la table fantome des personnages : le gendarme et l'ecran la remplissent
     ld hl, wOAM
     ld b, OAM_TAILLE
     xor a
@@ -85,10 +59,12 @@ Demarrage:
     dec b
     jr nz, .viderOAM
 
-    ld hl, StaticOAM
-    ld de, wOAM + 4 * 4
-    ld bc, StaticOAMEnd - StaticOAM
-    call Copier
+    ; l'ecran de depart, charge depuis les donnees : grille, collisions, personnages et
+    ; palettes en memoire vive, puis dessin direct (l'ecran est eteint : c'est permis)
+    call InitEcran
+    ld a, E_BOURG_01
+    call ChargerEcran
+    call AfficherEcranEteint
 
     ; position de depart du gendarme : sur le chemin, devant la brigade
     ld a, 72

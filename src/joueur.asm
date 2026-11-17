@@ -209,26 +209,34 @@ EstLibre:
     ret
 
 ; Le pixel (D = X, E = Y) est-il dans une case infranchissable ?
+; On lit la carte de collision de l'ecran (wCollision, 20 x 18 octets : le type du bloc, avec les
+; cases des personnages et du vehicule passees a TYPE_SOLIDE). Le bit 0 du type dit « bloque » :
+; solide et eau bloquent, libre et porte non (voir ecran.asm).
 ; Resultat : NZ si oui. B et C sont conserves.
 CaseSolide:
     ld a, e
-    and $F8             ; ligne x 8
+    srl a
+    srl a
+    srl a               ; ligne (0-17)
+    ld e, a
+    add a
+    add a
+    add e               ; ligne x 5
     ld l, a
     ld h, 0
     add hl, hl
-    add hl, hl          ; ligne x 32
+    add hl, hl          ; ligne x 20
     ld a, d
     srl a
     srl a
-    srl a               ; colonne
+    srl a               ; colonne (0-19)
     add l
     ld l, a
     jr nc, .ok
     inc h
 .ok
-    ld de, CollisionMap
+    ld de, wCollision
     add hl, de
     ld a, [hl]
-    and a
+    and 1
     ret
-

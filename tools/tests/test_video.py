@@ -111,7 +111,7 @@ def test_depart_inchange(v):
     # les copies de travail contiennent bien les palettes du jeu
     with open(os.path.join(RACINE, "gendarme.gbc"), "rb") as f:
         rom = f.read()
-    for nom_rom, nom_ram in (("BGPalettes", "wPalDecor"), ("OBJPalettes", "wPalPersos")):
+    for nom_rom, nom_ram in (("Palettes_Bourg", "wPalDecor"), ("PalettesPersos", "wPalPersos")):
         a = jeu.symboles[nom_rom][1]
         attendu = list(rom[a:a + 64])
         ram = jeu.adresse(nom_ram)
