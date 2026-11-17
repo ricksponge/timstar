@@ -1,0 +1,258 @@
+; Les objets a collectionner (ticket T47). UNE LIGNE PAR OBJET. Format complet : en tete de tools/collection.py.
+;
+;   id  famille  rarete  personnage  [fixe] [dessin=nom]  :  Nom affiche  [| ligne 1 | ligne 2 | ligne 3]
+;
+;   id          lettres minuscules sans accent, chiffres, _ (devient OBJET_<ID>) ; un seul objet par id
+;   famille     badge, autocollant, badge_club, badge_sortie, metier, carte, carte_ami, accessoire, collier,
+;               foulard, trophee, photo, dessin_offert, recette, graine, os, jouet
+;   rarete      courant, rare, tresor
+;   personnage  gendarme, eleve, educatrice, rouxy, ou commun (dans la pioche des quatre)
+;   fixe        jamais tire au sort : seul un script le donne (les badges et trophees le sont toujours)
+;   dessin=nom  le dessin 16 x 16 : donnees/collection/dessins/nom.png (sans cela : pas encore dessine)
+;   Nom affiche 18 caracteres au plus ; texte facultatif : 3 lignes de 18 caracteres au plus.
+;   @missions eleve 58   (facultatif) la pioche du personnage doit compter au moins 58 objets tirables.
+;
+; REGLE : le numero d'un objet est son RANG dans ce fichier = son bit dans la sauvegarde.
+;   On AJOUTE a la FIN, on ne retire pas, on ne change pas l'ordre.
+;   Voir les numeros : python3 tools/collection.py liste donnees
+;
+; Premier lot : les listes nommees dans docs/v2/02, 20, 21, 22 et 23. Les familles os, jouet, photo, dessin_offert,
+; recette, graine et les cartes des jeunes, de l'entraineur et des adultes du college ne sont pas encore ecrites
+; (les documents ne donnent pas tous les noms). Les noms de badges sont raccourcis a 18 caracteres.
+;
+; Les directives @missions ne sont pas encore posees : avec les objets ci-dessous, les pioches sont plus petites
+; que les missions des documents 20 a 23 (voir le compte rendu de T47).
+
+; ===== Badges d'episode : un par episode, jamais au hasard (doc 02, partie 7) =====
+; eleve : 23 episodes
+el_ep01        badge        rare     eleve      : La visite
+el_ep02        badge        rare     eleve      : La veille
+el_ep03        badge        rare     eleve      : La rentrée
+el_ep04        badge        rare     eleve      : Mercredi matin
+el_ep05        badge        rare     eleve      : Jeudi
+el_ep06        badge        rare     eleve      : Vendredi
+el_ep07        badge        rare     eleve      : Un jour de monde
+el_ep08        badge        rare     eleve      : Jour d'EPS
+el_ep09        badge        rare     eleve      : Photo de classe
+el_ep10        badge        rare     eleve      : Les évaluations
+el_ep11        badge        rare     eleve      : Le premier oubli
+el_ep12        badge        rare     eleve      : Le premier retard
+el_ep13        badge        rare     eleve      : Les délégués
+el_ep14        badge        rare     eleve      : Professeur absent
+el_ep15        badge        rare     eleve      : Premier contrôle
+el_ep16        badge        rare     eleve      : L'exercice
+el_ep17        badge        rare     eleve      : Devoirs faits
+el_ep18        badge        rare     eleve      : Un mot de trop
+el_ep19        badge        rare     eleve      : Premier bulletin
+el_ep20        badge        rare     eleve      : Le CDI et le club
+el_ep21        badge        rare     eleve      : La sortie scolaire
+el_ep22        badge        rare     eleve      : Journée de travers
+el_ep23        badge        rare     eleve      : Fin d'année
+
+; gendarme : 21 episodes
+ge_ep01        badge        rare     gendarme   : Premier jour
+ge_ep02        badge        rare     gendarme   : La porte forcée
+ge_ep03        badge        rare     gendarme   : À l'accueil
+ge_ep04        badge        rare     gendarme   : Bord de route
+ge_ep05        badge        rare     gendarme   : Musique au Moulin
+ge_ep06        badge        rare     gendarme   : Outils de Mercier
+ge_ep07        badge        rare     gendarme   : Le permis piéton
+ge_ep08        badge        rare     gendarme   : Maisons du lac
+ge_ep09        badge        rare     gendarme   : Le scooter de nuit
+ge_ep10        badge        rare     gendarme   : Troisième plainte
+ge_ep11        badge        rare     gendarme   : Neige à St-Aubin
+ge_ep12        badge        rare     gendarme   : Chef de patrouille
+ge_ep13        badge        rare     gendarme   : Alarme pharmacie
+ge_ep14        badge        rare     gendarme   : Marché du samedi
+ge_ep15        badge        rare     gendarme   : Avec les jeunes
+ge_ep16        badge        rare     gendarme   : Opération vacances
+ge_ep17        badge        rare     gendarme   : La base de loisirs
+ge_ep18        badge        rare     gendarme   : Où est M. Faure ?
+ge_ep19        badge        rare     gendarme   : Le tableau
+ge_ep20        badge        rare     gendarme   : La surveillance
+ge_ep21        badge        rare     gendarme   : Un an déjà
+
+; educatrice : 18 episodes
+ed_ep01        badge        rare     educatrice : Premier matin
+ed_ep02        badge        rare     educatrice : Goûter du mercredi
+ed_ep03        badge        rare     educatrice : Idée pour la fête
+ed_ep04        badge        rare     educatrice : Jardin d'automne
+ed_ep05        badge        rare     educatrice : Le pain tout seul
+ed_ep06        badge        rare     educatrice : Le plan d'Inès
+ed_ep07        badge        rare     educatrice : L'atelier du bois
+ed_ep08        badge        rare     educatrice : Recette d'hiver
+ed_ep09        badge        rare     educatrice : Réunion à l'école
+ed_ep10        badge        rare     educatrice : Marché du samedi
+ed_ep11        badge        rare     educatrice : Le car de 9 h 12
+ed_ep12        badge        rare     educatrice : Au club
+ed_ep13        badge        rare     educatrice : Le banc du lavoir
+ed_ep14        badge        rare     educatrice : Promenade moulin
+ed_ep15        badge        rare     educatrice : Bientôt le collège
+ed_ep16        badge        rare     educatrice : Une journée au lac
+ed_ep17        badge        rare     educatrice : Tout est prêt ?
+ed_ep18        badge        rare     educatrice : La Grande Table
+
+; rouxy : 12 episodes
+ro_ep01        badge        rare     rouxy      : La truffe au vent
+ro_ep02        badge        rare     rouxy      : Gant factrice
+ro_ep03        badge        rare     rouxy      : Moustache
+ro_ep04        badge        rare     rouxy      : Jour de pluie
+ro_ep05        badge        rare     rouxy      : Tout blanc
+ro_ep06        badge        rare     rouxy      : Nuit du boulanger
+ro_ep07        badge        rare     rouxy      : Marché du samedi
+ro_ep08        badge        rare     rouxy      : Canards du lavoir
+ro_ep09        badge        rare     rouxy      : La ferme des Ormes
+ro_ep10        badge        rare     rouxy      : L'été au lac
+ro_ep11        badge        rare     rouxy      : Forêt qui sent bon
+ro_ep12        badge        rare     rouxy      : La fête du village
+
+; ===== Autocollants du college (eleve, 16) =====
+el_portail     autocollant  courant  eleve      : Le portail
+el_preau       autocollant  courant  eleve      : Le préau
+el_coin_calme  autocollant  courant  eleve      : Le coin calme
+el_hall        autocollant  courant  eleve      : Le hall
+el_plan_hall   autocollant  courant  eleve      : Le plan du hall
+el_guichet     autocollant  courant  eleve      : Le guichet
+el_escalier    autocollant  courant  eleve      : L'escalier
+el_casiers     autocollant  courant  eleve      : Les casiers
+el_fontaine    autocollant  courant  eleve      : La fontaine à eau
+el_affiche     autocollant  courant  eleve      : L'affiche couloir
+el_cdi         autocollant  courant  eleve      : Le CDI
+el_self        autocollant  courant  eleve      : Le self
+el_rampe       autocollant  courant  eleve      : La rampe
+el_gymnase     autocollant  courant  eleve      : Le gymnase
+el_abri_car    autocollant  courant  eleve      : L'abri du car
+el_cour_pleine autocollant  courant  eleve      : La cour pleine
+
+; ===== Autocollants de la commune (gendarme, 14) =====
+ge_brigade     autocollant  courant  gendarme   : La brigade | La brigade de | Saint-Aubin, avec | son drapeau.
+ge_lavoir      autocollant  courant  gendarme   : Le lavoir | Le vieux lavoir au | bord de la Vère.
+ge_place       autocollant  courant  gendarme   : La place | La place de la | Mairie, au coeur | du bourg.
+ge_lac         autocollant  courant  gendarme   : Le lac | Le lac de Vère, | en été comme | en hiver.
+ge_d12         autocollant  courant  gendarme   : La D12 | La route qui | traverse tout le | village.
+ge_moulin      autocollant  courant  gendarme   : Le moulin | Le vieux moulin | de Moulin-Neuf.
+ge_foret       autocollant  courant  gendarme   : La forêt | La forêt, ses | sentiers et sa | cabane.
+ge_tilleuls    autocollant  courant  gendarme   : École des Tilleuls | L'école du bourg.
+ge_marche      autocollant  courant  gendarme   : Le marché | Le marché du | samedi, sur la | place.
+ge_abribus     autocollant  courant  gendarme   : L'abribus | L'arrêt du car, | au bord | de la route.
+ge_lotissement autocollant  courant  gendarme   : Le lotissement | Les maisons du | lotissement.
+ge_cabane      autocollant  courant  gendarme   : La cabane | Une cabane | cachée en forêt.
+ge_tableau     autocollant  courant  gendarme   : Le tableau | Le tableau des | indices, à la | brigade.
+ge_voiture     autocollant  courant  gendarme   : La voiture | La voiture bleue | de la brigade.
+
+; ===== Badges de club (eleve, 6) et de sortie (educatrice, 6) =====
+el_club_echecs badge_club   courant  eleve      : Club d'échecs
+el_club_journal badge_club   courant  eleve      : Club journal
+el_club_jardin badge_club   courant  eleve      : Club jardin
+el_club_theatre badge_club   courant  eleve      : Club théâtre
+el_club_jeux   badge_club   courant  eleve      : Club jeux
+el_club_as     badge_club   courant  eleve      : Assoc. sportive
+ed_sortie_boulangerie badge_sortie courant  educatrice : Sortie boulangerie
+ed_sortie_marche badge_sortie courant  educatrice : Sortie au marché
+ed_sortie_car  badge_sortie courant  educatrice : Sortie en car
+ed_sortie_club badge_sortie courant  educatrice : Sortie au club
+ed_sortie_moulin badge_sortie courant  educatrice : Sortie au moulin
+ed_sortie_lac  badge_sortie courant  educatrice : Sortie au lac
+
+; ===== Objets du metier (gendarme, 14) =====
+ge_tampon      metier       courant  gendarme   : Tampon d'accueil
+ge_porte_cles  metier       courant  gendarme   : Porte-clés
+ge_carnet      metier       courant  gendarme   : Carnet neuf
+ge_repere      metier       courant  gendarme   : Repère numéroté
+ge_lampe       metier       courant  gendarme   : Lampe torche
+ge_note        metier       courant  gendarme   : Note de musique
+ge_clochette   metier       courant  gendarme   : Clochette
+ge_cle_molette metier       courant  gendarme   : Clé à molette
+ge_thermos     metier       courant  gendarme   : Thermos
+ge_sonnette    metier       courant  gendarme   : Sonnette de vélo
+ge_bouee       metier       courant  gendarme   : Bouée
+ge_cadenas     metier       courant  gendarme   : Cadenas
+ge_valise      metier       courant  gendarme   : Valise
+ge_carte_tournee metier       courant  gendarme   : Carte de tournée
+
+; ===== Cartes d'habitants =====
+; eleve : 9 camarades et 7 adultes
+el_carte_maya  carte        courant  eleve      : Maya
+el_carte_tao   carte        courant  eleve      : Tao
+el_carte_lila  carte        courant  eleve      : Lila
+el_carte_hugo  carte        courant  eleve      : Hugo
+el_carte_awa   carte        courant  eleve      : Awa
+el_carte_remi  carte        courant  eleve      : Rémi
+el_carte_kevin carte        courant  eleve      : Kévin
+el_carte_nour  carte        courant  eleve      : Nour
+el_carte_yanis carte        courant  eleve      : Yanis
+el_carte_chartier carte        courant  eleve      : Mme Chartier
+el_carte_samia carte        courant  eleve      : Samia
+el_carte_karim carte        courant  eleve      : Karim
+el_carte_vasseur carte        courant  eleve      : M. Vasseur
+el_carte_lenoir carte        courant  eleve      : M. Lenoir
+el_carte_raynal carte        courant  eleve      : Mme Raynal
+el_carte_josette carte        courant  eleve      : Josette
+; gendarme : les 12 habitants recurrents (docs/03-bible-narrative.md)
+ge_carte_lambert carte        courant  gendarme   : Monique Lambert | Maire du village. | Veut des résultats | vite.
+ge_carte_girard carte        courant  gendarme   : René Girard | Boulanger, levé à | 4 h : il voit ce | qui passe la nuit.
+ge_carte_fournier carte        courant  gendarme   : Odile Fournier | Retraitée, voisine | curieuse, première | victime et témoin.
+ge_carte_mercier carte        courant  gendarme   : Paul Mercier | Agriculteur bourru | et méfiant. On lui | vole ses outils.
+ge_carte_morel carte        courant  gendarme   : Nadia Morel | Directrice d'école | Elle organise | la prévention.
+ge_carte_dupuis carte        courant  gendarme   : Jean Dupuis | Garagiste du bourg | Aimable, il prête | une voiture.
+ge_carte_vincent carte        courant  gendarme   : Claire Vincent | Pharmacienne, | très prudente. Son | alarme sonne fort.
+ge_carte_garnier carte        courant  gendarme   : Sophie Garnier | Factrice. Elle | connaît toutes les | boîtes à lettres.
+ge_carte_blanc carte        courant  gendarme   : Marcel Blanc | Gérant de la base | du lac. Bavard, il | voit tout l'hiver.
+ge_carte_faure carte        courant  gendarme   : Henri Faure | Retraité, ancien | bûcheron. Il aime | la forêt.
+ge_carte_leroy carte        courant  gendarme   : Thomas Leroy | Lycéen de 16 ans. | Il roule à scooter | le soir.
+ge_carte_perrin carte        courant  gendarme   : Alain Perrin | Brocanteur. Il | vend au marché.
+; educatrice : les 5 collegues (l'entraineur et les adultes du college : a nommer)
+ed_carte_renaud carte        courant  educatrice : Catherine Renaud
+ed_carte_haddad carte        courant  educatrice : Mehdi Haddad
+ed_carte_lefevre carte        courant  educatrice : Isabelle Lefèvre
+ed_carte_masson carte        courant  educatrice : Julie Masson
+ed_carte_chevalier carte        courant  educatrice : Denis Chevalier
+; rouxy : les 6 amis animaux
+ro_ami_moustache carte_ami    courant  rouxy      : Moustache
+ro_ami_plume   carte_ami    courant  rouxy      : Plume
+ro_ami_cocotte carte_ami    courant  rouxy      : Cocotte
+ro_ami_biscotte carte_ami    courant  rouxy      : Biscotte
+ro_ami_noisette carte_ami    courant  rouxy      : Noisette
+ro_ami_gribouille carte_ami    courant  rouxy      : Gribouille
+
+; ===== Accessoires (32 : eleve 8, gendarme 6, educatrice 6, rouxy 12) =====
+el_acc_porte_cles accessoire   rare     eleve      : Porte-clés
+el_acc_etiquette accessoire   rare     eleve      : Étiquette prénom
+el_acc_gourde  accessoire   rare     eleve      : Gourde de couleur
+el_acc_mousqueton accessoire   rare     eleve      : Mousqueton
+el_acc_ecusson_as accessoire   rare     eleve      : Écusson de l'AS
+el_acc_pins_photo accessoire   rare     eleve      : Pin's de la photo
+el_acc_scoubidou accessoire   rare     eleve      : Scoubidou
+el_acc_badge_club accessoire   rare     eleve      : Badge club préféré
+ge_acc_gilet   accessoire   rare     gendarme   : Gilet fluo
+ge_acc_bottes  accessoire   rare     gendarme   : Bottes
+ge_acc_casquette accessoire   rare     gendarme   : Casquette
+ge_acc_echarpe accessoire   rare     gendarme   : Écharpe
+ge_acc_gants   accessoire   rare     gendarme   : Gants
+ge_acc_bonnet  accessoire   rare     gendarme   : Bonnet
+ed_acc_tablier accessoire   rare     educatrice : Tablier
+ed_acc_chapeau accessoire   rare     educatrice : Chapeau de jardin
+ed_acc_sac_dos accessoire   rare     educatrice : Sac à dos
+ed_acc_echarpe accessoire   rare     educatrice : Écharpe
+ed_acc_gilet_sortie accessoire   rare     educatrice : Gilet de sortie
+ed_acc_badge_stand accessoire   rare     educatrice : Badge du stand
+ro_collier_rouge collier      rare     rouxy      : Collier rouge
+ro_collier_bleu collier      rare     rouxy      : Collier bleu
+ro_collier_vert collier      rare     rouxy      : Collier vert
+ro_collier_pois collier      rare     rouxy      : Collier à pois
+ro_collier_medaille collier      rare     rouxy      : Collier médaille
+ro_collier_fete collier      rare     rouxy      : Collier de fête
+ro_foulard_carreaux foulard      rare     rouxy      : Foulard à carreaux
+ro_foulard_pois foulard      rare     rouxy      : Foulard à pois
+ro_foulard_rayures foulard      rare     rouxy      : Foulard rayé
+ro_foulard_neige foulard      rare     rouxy      : Foulard de neige
+ro_foulard_fete foulard      rare     rouxy      : Foulard de fête
+ro_foulard_pluie foulard      rare     rouxy      : Foulard de pluie
+
+; ===== Trophees : grands moments, donnes automatiquement =====
+el_reperes     trophee      tresor   eleve      : 30 repères allumés
+el_autocollants trophee      tresor   eleve      : 16 autocollants
+el_imprevus    trophee      tresor   eleve      : 10 imprévus joués
+el_annee       trophee      tresor   eleve      : L'année finie
+ge_indices     trophee      tresor   gendarme   : 8 indices reliés
+ge_patrouilles trophee      tresor   gendarme   : Patrouilles vues

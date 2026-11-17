@@ -47,3 +47,11 @@ $(TAMPON): tools/missions.py
 # T25 : les fichiers des sous-dossiers de src/ (les pages du carnet : src/carnet/page1.asm a page6.asm) comptent aussi
 $(ROM): $(wildcard src/*/*.asm src/*/*.inc)
 $(TAMPON): $(wildcard src/*/*.asm src/*/*.inc)
+
+# T47 : les objets a collectionner (donnees/collection/objets.txt) sont controles et transformes par tools/collection.py
+# en build/donnees/collection.inc et collection_donnees.inc, inclus par src/collection.asm
+COLLECTION_INC = build/donnees/collection.inc
+$(COLLECTION_INC): $(shell find donnees/collection -type f) tools/collection.py tools/police.py tools/dessins.py
+	mkdir -p build/donnees
+	python3 tools/collection.py donnees build/donnees
+$(ROM): $(COLLECTION_INC)

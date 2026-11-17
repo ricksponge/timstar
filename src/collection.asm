@@ -20,3 +20,10 @@ EXPORT InitCollection
 ;   Sortie : retour avec ret ; modifie tout. Met a zero les variables du chantier.
 InitCollection:
     ret
+
+; ---- T47 : les objets a collectionner (fabriques par tools/collection.py depuis donnees/collection/objets.txt) ----
+; collection.inc : les constantes seules (COLL_xxx, OBJET_xxx) ; collection_donnees.inc : TableObjets, TableFamilles,
+; TablePages, en banque BANQUE_COLLECTION (section Collection_donnees). Ces deux lignes restent a la FIN du fichier :
+; le second fichier ouvre une autre section.
+INCLUDE "collection.inc"
+INCLUDE "collection_donnees.inc"
