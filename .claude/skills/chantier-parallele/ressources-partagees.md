@@ -18,9 +18,14 @@ L'orchestrateur les réserve donc avant de lancer (SKILL.md, moment 1).
 | Banques de ROM | voir plus bas | - | `rgblink` refuse une banque qui déborde |
 | Octets de la sauvegarde `SV_` | `src/sauvegarde.asm` (format en tête de fichier) | `SAUVE_TAILLE`, `SAUVE_VERSION` | `ASSERT SV_SOMME + 2 == SAUVE_TAILLE` |
 
-Banques prises : 0 le moteur · 1 fin de mission et textes des missions · 6 à 8 les écrans (`tools/cartes.py`) ·
-9 les scripts (`BANQUE_SCRIPTS`) · 11 à 15 les textes (`tools/textes.py`) · 31 la fin de cartouche.
-Libres : 2 à 5, 10, 16 à 30.
+Banques prises : 0 le moteur · 1 fin de mission et textes des missions · 3 police et tuiles des personnages ·
+4 tuiles des zones (`tools/dessins.py` : `BANQUE_TUILES_FIXES`, `BANQUE_ZONES_PREMIERE` à `BANQUE_ZONES_DERNIERE`, 4 et 5) ·
+6 à 8 les écrans (`tools/cartes.py`) · 9 les scripts (`BANQUE_SCRIPTS`) · 11 à 15 les textes (`tools/textes.py`) ·
+31 la fin de cartouche. Libres : 2, 10, 16 à 30 (et 5 tant que la zone suivante n'y est pas).
+
+**Place en banque 0** (T23) : `tools/budget.py` la mesure dans `build/gendarme.map`, `tools/tests/test_budget.py` échoue sous
+2 048 octets libres. Le code et les données que le code relit en permanence restent en banque 0 ; un dessin qu'on copie une
+fois en mémoire vidéo va en banque 3 à 5 et se copie avec `CopierLointain` (a = banque, hl, de, bc comme `Copier`).
 
 Règle pour la sauvegarde : un champ nouveau prend une place gardée, sans changer la taille. Si la taille doit
 changer, `SAUVE_VERSION` monte, et c'est un ticket à lui seul.

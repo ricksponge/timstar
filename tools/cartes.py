@@ -721,6 +721,10 @@ def asm_moteur(palettes, zones, persos):
     for nom in sorted(zones):
         cap = nom.capitalize()
         o.append(f"    dw Tuiles_{cap}, Tuiles_{cap}Fin - Tuiles_{cap}, Blocs_{cap}, Palettes_{cap}   ; zone {nom}")
+    o += ["", "; T23 : la banque des tuiles de chaque zone (un octet par zone, meme ordre que TableZones)",
+          "EXPORT TableBanquesZones", "TableBanquesZones:"]
+    for nom in sorted(zones):
+        o.append(f"    db BANK(Tuiles_{nom.capitalize()})   ; zone {nom}")
     o += ["", "; Les palettes de decor de chaque zone (8 palettes de 4 couleurs, 64 octets)"]
     for nom in sorted(zones):
         o += dessins.asm_palettes(f"Palettes_{nom.capitalize()}", dessins.couleurs_bg(palettes, zones[nom]), False)

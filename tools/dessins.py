@@ -40,6 +40,14 @@ PAL_INTERFACE = 7            # palette de decor reservee a l'interface
 PERSOS_PREMIERE_TUILE = TUILES_MAX   # les personnages suivent les tuiles de zone
 PERSOS_TUILES_MAX = 256 - PERSOS_PREMIERE_TUILE
 
+# T23 : OU sont rangees les tuiles dans la cartouche (doc 07, section 2). La banque 0 est trop petite pour les
+# dessins : elle ne garde que ce que le code lit en permanence (les blocs, les poses, les tables).
+# Banque 3 : police et personnages (jamais changes). Banques 4 et 5 : les tuiles des zones, une zone entiere
+# dans une banque. Le moteur lit la banque de chaque zone dans TableBanquesZones (ecrans.inc).
+BANQUE_TUILES_FIXES = 3
+BANQUE_ZONES_PREMIERE, BANQUE_ZONES_DERNIERE = 4, 5
+BANQUE_TAILLE = 0x4000
+
 # type de collision d'un bloc : nom dans blocs.txt -> numero ecrit dans la table
 TYPES = {"libre": 0, "solide": 1, "porte": 2, "eau": 3}
 # types qui bloquent le gendarme dans la carte de collision
@@ -688,21 +696,44 @@ def asm_constantes():
         o.append(f"DEF TYPE_{nom.upper()} EQU {v}")
     o += ["", "; les tuiles de zone vont de 0 a 191 en memoire video ; celles des personnages suivent",
           f"DEF ZONE_TUILES_MAX EQU {TUILES_MAX}",
-          f"DEF PERSOS_PREMIERE_TUILE EQU {PERSOS_PREMIERE_TUILE}", ""]
+          f"DEF PERSOS_PREMIERE_TUILE EQU {PERSOS_PREMIERE_TUILE}", "",
+          "; T23 : les banques des tuiles (police et personnages ; premiere et derniere banque des zones)",
+          f"DEF BANQUE_TUILES_FIXES EQU {BANQUE_TUILES_FIXES}",
+          f"DEF BANQUE_ZONES_PREMIERE EQU {BANQUE_ZONES_PREMIERE}",
+          f"DEF BANQUE_ZONES_DERNIERE EQU {BANQUE_ZONES_DERNIERE}", ""]
     return "\n".join(o)
 
 
-def asm_zone(z):
+def banques_des_zones(zones):
+    """{nom de zone: banque} : les zones, dans l'ordre alphabetique (celui de TableZones), rangees l'une apres
+    l'autre dans les banques BANQUE_ZONES_PREMIERE a BANQUE_ZONES_DERNIERE. Une zone n'est jamais coupee."""
+    banque, reste, out = BANQUE_ZONES_PREMIERE, BANQUE_TAILLE, {}
+    for nom in sorted(zones):
+        taille = 16 * len(zones[nom].tuiles_video)
+        if taille > reste:
+            banque, reste = banque + 1, BANQUE_TAILLE
+        if banque > BANQUE_ZONES_DERNIERE:
+            raise ErreurDessin(f"les tuiles des zones ne tiennent pas dans les banques {BANQUE_ZONES_PREMIERE} a "
+                               f"{BANQUE_ZONES_DERNIERE} (la zone « {nom} » est la derniere qui ne rentre plus)")
+        out[nom] = banque
+        reste -= taille
+    return out
+
+
+def asm_zone(z, banque):
     nom, maj, cap = z.nom, z.nom.upper(), z.nom.capitalize()
     o = [ENTETE, f"; Zone {nom} : {len(z.tuiles_video)} tuiles, {len(z.blocs)} blocs.", "",
          f"DEF ZONE_{maj}_NB_TUILES EQU {len(z.tuiles_video)}",
          f"DEF ZONE_{maj}_NB_BLOCS EQU {len(z.blocs)}"]
     for i, b in enumerate(z.blocs):
         o.append(f"DEF BLOC_{b.nom.upper()} EQU {i}")
-    o += ["", f'SECTION "Zone{cap}", ROM0', "", f"Tuiles_{cap}:"]
+    o += ["", f"; T23 : les dessins sont en banque {banque} (copies une fois en memoire video) ;",
+          "; les blocs restent en banque 0 : le moteur les lit a chaque case.",
+          f'SECTION "Zone{cap}", ROMX, BANK[{banque}]', "", f"Tuiles_{cap}:"]
     for i, m in enumerate(z.tuiles_video):
         o += motif_asm(i, m)
     o += [f"Tuiles_{cap}Fin:", "",
+          f'SECTION "Blocs{cap}", ROM0', "",
           f"; table des blocs de la zone : numero de tuile, palette, type de collision (3 octets chacun)",
           f"Blocs_{cap}:"]
     for i, b in enumerate(z.blocs):
@@ -721,7 +752,9 @@ def asm_persos(pe):
     for p in pe.liste:
         if p.nb_images:
             o.append(f"DEF {p.code}_NB_IMAGES EQU {p.nb_images}   ; images par direction (0 = immobile)")
-    o += ["", 'SECTION "DessinsPersos", ROM0', "", "Tuiles_Persos:"]
+    o += ["", f"; T23 : les dessins sont en banque BANQUE_TUILES_FIXES (copies en memoire video, jamais lus ensuite).",
+          "; Toutes les tuiles de cette section sont dans la meme banque : BANK(Tuiles_Persos) vaut pour les jeux aussi.",
+          f'SECTION "TuilesPersos", ROMX, BANK[{BANQUE_TUILES_FIXES}]', "", "Tuiles_Persos:"]
     for i, m in enumerate(pe.tuiles):
         o += motif_asm(i, m)
     o += ["Tuiles_PersosFin:", ""]
@@ -737,7 +770,8 @@ def asm_persos(pe):
     # T22 : de quoi charger le jeu d'un ecran (src/jeux_persos.asm). Les jeux sont numerotes a partir de 1 dans
     # l'ordre ou ils sont declares ; 0 = personnage de la base (toujours en memoire video).
     numero_jeu = {nom: i + 1 for i, nom in enumerate(pe.jeux)}
-    o += ["; T22 : les jeux de personnages, pour les charger ecran par ecran. Tous commencent a la meme tuile.",
+    o += ['SECTION "DessinsPersos", ROM0', "",
+          "; T22 : les jeux de personnages, pour les charger ecran par ecran. Tous commencent a la meme tuile.",
           f"DEF JEUX_TUILE EQU {PERSOS_PREMIERE_TUILE + len(pe.tuiles)}",
           f"DEF NB_JEUX EQU {len(pe.jeux)}",
           "; TableJeux : 4 octets par jeu (jeu 1 en premier) : adresse des tuiles (dw), taille en octets (dw).",
@@ -923,8 +957,9 @@ def fabriquer(donnees, sortie):
             f.write(texte)
 
     ecrire("constantes.inc", asm_constantes())
+    banques = banques_des_zones(zones)
     for nom, z in zones.items():
-        ecrire(f"zone_{nom}.inc", asm_zone(z))
+        ecrire(f"zone_{nom}.inc", asm_zone(z, banques[nom]))
         planche_controle(z, palettes).save(os.path.join(sortie, f"planche_{nom}.png"))
     ecrire("persos.inc", asm_persos(persos))
     for p in persos.liste:

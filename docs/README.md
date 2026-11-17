@@ -13,6 +13,7 @@ Titre de travail : « Brigade ». Jeu Game Boy Color en assembleur, la vie d'un 
 | 07 | [Technique](07-technique.md) | La cartouche, le programme, les formats de données |
 | 08 | [Plan de production](08-plan-de-production.md) | Les jalons et les tickets, dans l'ordre |
 | 09 | [Plan de tests](09-plan-de-tests.md) | Comment on vérifie chaque étape |
+| 10 | [Mesures du jalon 1](10-mesures-jalon-1.md) | Ce que pèse une mission, un écran, un personnage ; la projection pour décembre |
 
 ## Décisions prises par l'auteur
 

@@ -54,7 +54,8 @@ InitDialogue:
     ld hl, Tuiles_Police
     ld de, $8000
     ld bc, Tuiles_PoliceFin - Tuiles_Police
-    call Copier
+    ld a, BANK(Tuiles_Police)   ; T23 : la police est en banque BANQUE_TUILES_FIXES
+    call CopierLointain
     xor a
     ldh [rVBK], a
     ret

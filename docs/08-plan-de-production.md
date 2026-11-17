@@ -38,6 +38,8 @@ L'effort se compte en tickets, jamais en jours.
 
 **Total estimé : environ 125 tickets** (fourchette : 110 à 150). Le chiffre sera recalé après le jalon 1 : c'est le but de la tranche verticale.
 
+**Mesure du jalon 1 (T23, 17 novembre 2026).** Le jalon 1 a coûté **24 tickets fusionnés** (22 prévus fusionnés, plus T24 et un ticket de tests) plus T23, pour 6 écrans, 10 planches de personnages et 1 mission. Une mission de plus, avec ses écrans et ses personnages déjà là, coûte 1 ticket ; un écran coûte environ 0,4 ticket (2,5 écrans par ticket) ; une planche de personnage environ 0,15 ticket (7 par ticket). Avec ces rapports, le contenu des chapitres demande **25 à 60 % de tickets de plus** que le tableau de la section 4 ne le laisse croire (calcul et réserves dans `docs/10-mesures-jalon-1.md`, section 6). Une mission pèse environ 4,6 Ko, dont 90 % de texte. Le total de 125 tickets n'est pas recalé ici : il dépend de la version 2 du jeu, qui n'est pas encore sur `main`.
+
 Écrans construits, jalon par jalon (41 extérieurs et 15 intérieurs, d'après le level design) :
 
 | Jalon | Extérieurs | Intérieurs | Cumul |

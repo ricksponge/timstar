@@ -20,8 +20,8 @@ INCLUDE "video.asm"         ; file d'ecritures video et palettes (porte d'entree
 INCLUDE "dialogue.asm"      ; boite de dialogue : police, fenetre, ligne de texte (T14)
 INCLUDE "copies.asm"         ; copies vers la memoire video
 INCLUDE "banques.asm"        ; banques de ROM (+ banque 1 de demonstration)
+INCLUDE "constantes.inc"     ; types de collision, premiere tuile des personnages, banques des tuiles (fabrique par tools/dessins.py)
 INCLUDE "police.inc"          ; tuiles de la police et du cadre (fabrique par tools/police.py)
-INCLUDE "constantes.inc"     ; types de collision, premiere tuile des personnages (fabrique par tools/dessins.py)
 INCLUDE "zone_bourg.inc"     ; tuiles et blocs de la zone bourg (fabrique par tools/dessins.py)
 INCLUDE "zone_interieur.inc" ; tuiles et blocs de la zone interieur (T10, fabrique par tools/dessins.py)
 INCLUDE "persos.inc"         ; tuiles et constantes des personnages (fabrique par tools/dessins.py)

@@ -42,7 +42,8 @@ Demarrage:
     ld hl, Tuiles_Persos
     ld de, $8000 + 16 * PERSOS_PREMIERE_TUILE
     ld bc, Tuiles_PersosFin - Tuiles_Persos
-    call Copier
+    ld a, BANK(Tuiles_Persos)   ; T23 : les dessins sont en banque BANQUE_TUILES_FIXES
+    call CopierLointain
 
     ; la police et le cadre de la boite de dialogue (banque video 1), boite fermee
     call InitDialogue

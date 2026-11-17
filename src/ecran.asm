@@ -503,6 +503,13 @@ AfficherEcranEteint:
     jr z, .tuilesDejaLa
     ld a, b
     ld [wZoneTuiles], a
+    ld hl, TableBanquesZones
+    ld e, a
+    ld d, 0
+    add hl, de
+    ld a, [hl]
+    push af                 ; T23 : la banque des tuiles de cette zone (BANQUE_ZONES_...)
+    ld a, b
     call AdresseZone
     ld a, [hli]
     ld e, a
@@ -515,7 +522,8 @@ AfficherEcranEteint:
     ld h, d
     ld l, e
     ld de, $8000
-    call Copier
+    pop af
+    call CopierLointain
 .tuilesDejaLa
     call ChargerJeuPersos   ; T22 : le jeu de tuiles des personnages de cet ecran (banque video 0)
     xor a

@@ -59,6 +59,8 @@ Règle : du code placé en banque N ne peut pas lire des données en banque M. L
 | 9 à 10 | Scripts de mission. |
 | 11 et plus | Textes, rangés par chapitre. |
 
+**État réel (T23, 17 novembre 2026).** Banque 3 : police et tuiles des personnages. Banque 4 : tuiles des zones (une zone entière par banque ; la banque 5 est prévue pour la suite). Les blocs, les poses et les palettes restent en banque 0 parce que le code les relit en permanence. Voir `docs/10-mesures-jalon-1.md`.
+
 Trois outils à écrire en banque 0 :
 - `hBanque` : un octet en mémoire rapide qui garde le numéro de la banque visible.
 - `ChangerBanque` : écrit le numéro dans `hBanque` puis en `$2000`.
@@ -357,7 +359,7 @@ PyBoy est pratique pour les tests, mais il ne reproduit pas les interdictions d'
 
 ## 7. Le budget mémoire estimé
 
-Estimations larges, à corriger après le chapitre 1.
+Estimations larges, à corriger après le chapitre 1. **Corrigées le 17 novembre 2026 (T23) : voir la fin de cette section et `docs/10-mesures-jalon-1.md`.**
 
 **ROM**
 
@@ -383,6 +385,23 @@ Copie de la table des personnages (160 o), grille des types de l'écran (360 o),
 Mémoire rapide : état, touches, banque, drapeau de fin d'image, routine de copie. Environ 40 octets sur 127.
 
 **Mémoire de sauvegarde** : 2 copies de 128 octets = 256 octets sur 8 Ko.
+
+**Mesure du jalon 1 (T23, 17 novembre 2026)** : ce que dit le fichier `.map` après le jalon 1. Détail et méthode dans `docs/10-mesures-jalon-1.md`.
+
+| Ligne | Estimé ci-dessus | Mesuré | Verdict |
+|---|---|---|---|
+| Un écran | 420 octets | 401 | juste |
+| Textes par mission | 5,2 Ko (130 Ko / 25) | 4,0 Ko (une mission : « Le doudou perdu ») | un peu large ; le texte pèse 1,3 octet par caractère, pas 1 |
+| Scripts par mission | 1,2 Ko | 0,36 Ko | 3 fois trop large |
+| Jeu de tuiles d'une zone | 4 Ko | 2,3 Ko (bourg), 1,4 Ko (intérieur) | trop large |
+| Un personnage | 533 octets | environ 170 | 3 fois trop large |
+| Code du moteur | 28 Ko | 8,1 Ko après 22 tickets, environ 400 octets par ticket | non comparable : moteur inachevé |
+| Mémoire vive (sans le son) | 1,4 Ko | 2,4 Ko | **trop bas** de 70 % |
+| Mémoire rapide | environ 40 octets | 29 | juste |
+| Sauvegarde, une copie | 128 octets | 51 | large |
+| Total ROM utilisé | environ 330 Ko pour le jeu fini | 27,5 Ko, dont la banque 0 : 9,5 Ko sur 16 Ko | |
+
+**Le vrai risque était la banque 0** : les dessins y étaient rangés, et elle est tombée à 52 octets libres. Corrigé par T23 (6 910 octets libres), avec une alarme à 2 048 octets (`tools/tests/test_budget.py`). Prochain mur : environ 12 tickets de moteur.
 
 ---
 

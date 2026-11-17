@@ -5,20 +5,40 @@ Mis à jour le 17 novembre 2026, au moment de la pause.
 ## Où on en est
 
 Jalon 1 (« tranche verticale ») : 23 tickets, T01 à T23, soit les tickets GitHub #4 à #26 (numéro GitHub = numéro T + 3).
+Le jeu est jouable de bout en bout : « Le doudou perdu ». Mesures : `docs/10-mesures-jalon-1.md`.
 
-| Ticket | GitHub | État |
-|---|---|---|
-| T01 Tests par symboles, `make test` | #4 | Fusionné |
-| T02 Cartouche MBC5, 512 Ko | #5 | Fusionné |
-| T03 Modules et boucle | #6 | Fusionné |
-| T04 File d'écritures vidéo, palettes | #7 | Fusionné |
-| T05 Outil de dessin par zone (PNG) | #8 | Fusionné |
-| T06 Cartes en grille de texte | #9 | **À refaire** (voir plus bas) |
-| T07 à T23 | #10 à #26 | À faire, dans l'ordre |
+| Ticket | GitHub | Demande de fusion | État |
+|---|---|---|---|
+| T01 Tests par symboles, `make test` | #4 | #27 | Fusionné |
+| T02 Cartouche MBC5, 512 Ko | #5 | #28 | Fusionné |
+| T03 Modules et boucle | #6 | #29 | Fusionné |
+| T04 File d'écritures vidéo, palettes | #7 | #30 | Fusionné |
+| T05 Outil de dessin par zone (PNG) | #8 | #31 | Fusionné |
+| T06 Cartes en grille de texte | #9 | #33 | Fusionné (refait en entier) |
+| T07 Charger un écran depuis les données | #10 | #35 | Fusionné |
+| T08 Dessiner B2, B4, B6 et retoucher B1 | #11 | #37 | Fusionné |
+| T09 Changer d'écran par les bords | #12 | #41 | Fusionné |
+| T10 Portes, accueil et bureau de la brigade | #13 | #47 | Fusionné |
+| T11 Animer le héros | #14 | #34 | Fusionné |
+| T12 Habitants depuis les données | #15 | #39 | Fusionné |
+| T13 Dessiner les 6 personnages et le doudou | #16 | #42 | Fusionné |
+| T14 Police et boîte de dialogue | #17 | #36 | Fusionné |
+| T15 Module textes, lettre par lettre | #18 | #40 | Fusionné |
+| T16 Interpréteur de scripts | #19 | #43 | Fusionné |
+| T17 Drapeaux et conditions | #20 | #46 | Fusionné |
+| T18 Choix de réponse et points | #21 | #45 | Fusionné |
+| T19 Gérer une mission, écran de fin | #22 | #50 | Fusionné |
+| T20 Carnet (Start), page Missions | #23 | #49 | Fusionné |
+| T21 Sauvegarder au bureau et en fin de mission | #24 | #48 | Fusionné |
+| T22 « Le doudou perdu » | #25 | #53 | Fusionné |
+| T23 Mesurer et corriger le budget | #26 | à ouvrir | **Terminé, en attente de fusion** |
+| T24 Passages du bourg élargis (ajouté) | #38 | #44 | Fusionné |
+| Tests : numéros lus à la source (ajouté) | #52 | #54 | Fusionné |
 
-Sur `main` : `make clean && make && make test` donne 26 tests, 0 échec.
+Sur `main` avant T23 : 227 tests, 0 échec. Avec T23 : 230 tests, 0 échec (`make test` : 92 secondes).
+Banque 0 : 52 octets libres avant T23, 6 910 après (les dessins sont en banques 3 et 4). Un test échoue sous 2 048 octets libres.
 
-**T06 a été interrompu.** Son travail inachevé et non testé est gardé sur la branche `ticket/T06-cartes-texte`. Le plus sûr est de repartir de `main` et de refaire T06 en entier ; la branche peut servir d'inspiration, puis être supprimée.
+Branche `ticket/T06-cartes-texte` : travail inachevé de la première tentative de T06, plus utile ; elle peut être supprimée.
 
 ## La méthode suivie
 

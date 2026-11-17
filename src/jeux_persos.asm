@@ -71,4 +71,5 @@ ChargerJeuPersos:
     ld h, d
     ld l, e
     ld de, $8000 + 16 * JEUX_TUILE
-    jp Copier
+    ld a, BANK(Tuiles_Persos)   ; T23 : tous les jeux sont dans la meme banque que la base (BANQUE_TUILES_FIXES)
+    jp CopierLointain

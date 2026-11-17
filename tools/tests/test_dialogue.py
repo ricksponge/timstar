@@ -81,11 +81,13 @@ def test_police_en_banque_video_1(v):
     """Les tuiles de la police sont dans la banque video 1, identiques a la cartouche."""
     jeu = demarrer()
     m = jeu.pb.memory
-    debut = jeu.symboles["Tuiles_Police"][1]
+    banque, debut = jeu.symboles["Tuiles_Police"]
     fin = jeu.symboles["Tuiles_PoliceFin"][1]
     with open(os.path.join(RACINE, "gendarme.gbc"), "rb") as f:
         rom = f.read()
-    attendu = list(rom[debut:fin])
+    # T23 : la police n'est plus en banque 0 : sa place dans le fichier depend de sa banque (16 Ko chacune)
+    base = banque * 0x4000 - (0x4000 if banque else 0)
+    attendu = list(rom[base + debut:base + fin])
     v.verifier("police : 160 tuiles de 16 octets", len(attendu), 160 * 16)
     v.verifier("tuiles de la police en banque 1 = cartouche", [m[1, 0x8000 + i] for i in range(len(attendu))], attendu)
     v.verifier("la banque 0 n'a pas ete touchee (tuile 0 du decor inchangee)",

@@ -180,7 +180,8 @@ def asm_police(p):
         o.append(f"DEF TUILE_{nom.upper()} EQU ${code:02X}")
     for nom, code in p.symboles.items():
         o.append(f"DEF SYMBOLE_{nom.upper()} EQU ${code:02X}")
-    o += ["", 'SECTION "DessinsPolice", ROM0', "", "Tuiles_Police:"]
+    o += ["", f"; T23 : en banque BANQUE_TUILES_FIXES (copiee une fois au demarrage, jamais relue ensuite).",
+          f'SECTION "DessinsPolice", ROMX, BANK[BANQUE_TUILES_FIXES]', "", "Tuiles_Police:"]
     for i, m in enumerate(p.tuiles):
         o += dessins.motif_asm(i, m)
     o += ["Tuiles_PoliceFin:", ""]
