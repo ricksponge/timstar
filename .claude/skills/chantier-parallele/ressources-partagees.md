@@ -20,8 +20,7 @@ L'orchestrateur les réserve donc avant de lancer (SKILL.md, moment 1).
 | Drapeaux `DR_` | `donnees/drapeaux.txt` (le rang = le numéro) ; les **plages** `PLAGE_` / `MOITIE_` dans `src/materiel.inc` | la sauvegarde range par numéro | `tools/drapeaux.py` ; on ajoute **à la fin**, on ne retire rien ; `verifier.py` contrôle les plages (T29 fera respecter les plages par l'outil) |
 | Missions `M_` (25 au plus) | `donnees/missions/` | les tables de la sauvegarde | `ASSERT` dans `src/script.inc` |
 | Banques de ROM | `BANQUE_` de `src/materiel.inc` (chantiers du jalon 2), `src/script.inc` (scripts), les outils `dessins.py`, `cartes.py`, `textes.py` (tuiles, écrans, textes) | - | `rgblink` refuse une banque qui déborde ; `verifier.py` refuse une banque prise deux fois |
-| Octets de la sauvegarde `SV_` (format actuel, version 1) | `src/sauvegarde.asm` (format en tête de fichier) | `SAUVE_TAILLE`, `SAUVE_VERSION` | `ASSERT SV_SOMME + 2 == SAUVE_TAILLE` |
-| Octets de la sauvegarde `SVC_` et `SVP_` (format du jalon 2, mis en service par T27) | `src/sauvegarde.inc` | `SVC_TAILLE` = 112, `SVP_TAILLE` = 158 | un `ASSERT` entre chaque champ et le suivant, et `== 744` pour une copie |
+| Octets de la sauvegarde `SVC_` et `SVP_` (format en service depuis T27, version 2) | `src/sauvegarde.inc` | `SVC_TAILLE` = 112, `SVP_TAILLE` = 158, `SAUVE_VERSION` = 2 | un `ASSERT` entre chaque champ et le suivant, et `== 744` pour une copie |
 
 Banques prises : 0 le moteur · 1 fin de mission et textes des missions · 3 police et tuiles des personnages ·
 4 tuiles des zones (`tools/dessins.py` : `BANQUE_TUILES_FIXES`, `BANQUE_ZONES_PREMIERE` à `BANQUE_ZONES_DERNIERE`, 4 et 5) ·
