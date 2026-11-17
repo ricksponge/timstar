@@ -1,0 +1,33 @@
+; Timothee, l'eleve de 6e : un des quatre heros jouables (T30).
+; Meme format que gendarme.txt : 16x16 (2 x 2 morceaux de 8x8) par pose, une ligne de blocs par
+; direction (face, dos, profil droit), une colonne par image (0 = immobile, 1 et 2 = marche).
+; « heros oui » : ses tuiles ne sont pas dans le jeu « base » ; elles se chargent a la tuile HEROS_TUILE
+; quand c'est lui qu'on joue (les quatre heros se recouvrent, un seul a la fois en memoire video).
+; Ce qu'on reconnait : plus petit que les adultes, cheveux noirs courts (le noir de la palette tete_brune),
+; sweat rouge, bretelles et sac a dos bruns. A ne pas confondre avec l'habitant, qui a les cheveux bruns
+; et un pantalon brun.
+perso eleve
+code ELEV
+heros oui
+planche eleve.png
+
+pose bas    0 0 0
+pose bas    1 0 2
+pose bas    2 0 4
+pose haut   0 2 0
+pose haut   1 2 2
+pose haut   2 2 4
+pose droite 0 4 0
+pose droite 1 4 2
+pose droite 2 4 4
+pose gauche 0 miroir droite 0
+pose gauche 1 miroir droite 1
+pose gauche 2 miroir droite 2
+
+grille
+tete_brune   tete_brune   tete_brune   tete_brune   tete_brune   tete_brune
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge
+tete_brune   tete_brune   tete_brune   tete_brune   tete_brune   tete_brune
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge
+tete_brune   tete_brune   tete_brune   tete_brune   tete_brune   tete_brune
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge

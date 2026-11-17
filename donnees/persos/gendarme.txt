@@ -11,6 +11,7 @@
 ; Planche : une ligne de blocs par direction (face, dos, profil droit), une colonne par image.
 perso gendarme
 code GEND
+heros oui          ; T30 : Maximilien, le heros n0 (HEROS_GENDARME). Ses tuiles se chargent a HEROS_TUILE.
 planche gendarme.png
 
 pose bas    0 0 0

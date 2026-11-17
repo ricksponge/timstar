@@ -14,7 +14,10 @@ PreparerPersonnages:
 
 EXPORT DessinerPerso, DessinerMorceaux, DessinerJoueur, DessinerPersonnagesEcran
 
-; Le gendarme : la routine commune, avec sa position, son regard et son image.
+; Le heros joue : la routine commune, avec sa position, son regard et son image.
+; T30 : ce n'est plus forcement le gendarme. HerosPerso (heros.asm) dit quel personnage dessiner
+; (P_GENDARME, P_ELEVE, P_EDUCATRICE ou P_ROUXY) ; ses poses sont dans TablePoses comme les autres,
+; et ses tuiles sont celles que ChargerTuilesHeros a copiees en memoire video.
 ; Place 0 a 3 de la table fantome. Modifie tout.
 DessinerJoueur:
     ldh a, [hJoueurY]
@@ -26,7 +29,7 @@ DessinerJoueur:
     ldh a, [hImage]
     ld e, a
     ld hl, wOAM
-    ld a, P_GENDARME
+    call HerosPerso             ; T30 : A = le personnage du heros joue (il conserve BC, DE et HL)
     ; ... et on enchaine sur DessinerPerso
 
 ; ------------------------------------------------------------

@@ -15,11 +15,23 @@ SECTION "Heros_banque0", ROM0
 EXPORT InitHeros
 EXPORT HerosTypeBloque, HerosChoisirAction, HerosAPeutParler, HerosCible, TableActionsRouxy
 EXPORT wHerosJoue, wHerosGueule, wHerosAction
+EXPORT HerosPoser, HerosPerso, ChargerTuilesHeros, TableTuilesHeros, TableHerosPerso
 
 ; ------------------------------------------------------------
 ;  T31 : la case « bas » et le bouton A de Rouxy
 ;
 ;  CONTRAT POUR T30 (le heros variable) ET LES SUIVANTS
+;  T30 A POSE LA SUITE : les quatre jeux de dessins. Ce qu'il faut savoir pour s'en servir
+;  - `HerosPoser` (A = HEROS_...) est LE seul chemin pour changer de heros : elle ecrit `wHerosJoue` ET
+;    charge les dessins du heros en memoire video. T33 (choix), T38 (changement) et la reprise de la partie
+;    (SVC_DERNIER, T27/T28) l'appellent, AVANT de charger l'ecran. Ecrire `wHerosJoue` a la main laisse les
+;    dessins de l'ancien heros a l'ecran.
+;  - Les quatre heros se RECOUVRENT en memoire video, a la tuile HEROS_TUILE (tools/dessins.py) : un seul
+;    jeu de dessins a la fois. Un heros dessine en meme temps qu'un autre (T50, les autres heros en ville)
+;    a besoin de son propre « jeu » de tuiles d'ecran : ce n'est pas ce que T30 a fait.
+;  - `HerosPerso` donne le numero de personnage (P_...) du heros joue : DessinerJoueur (perso.asm) s'en sert
+;    pour aller chercher ses poses dans TablePoses. Chaque heros a 4 directions et 3 images.
+;
 ;  - `wHerosJoue` (1 octet, WRAM) : QUI EST JOUE. Valeurs : HEROS_GENDARME 0, HEROS_ELEVE 1, HEROS_EDUCATRICE 2,
 ;    HEROS_ROUXY 3 (HEROS_NB = 4). Le moteur le LIT (collision, action de A) ; il ne l'ECRIT jamais, sauf InitHeros
 ;    (a 0 = le gendarme, comme avant). PROVISOIRE T30 : c'est T30 qui le pose, quand le joueur choisit son personnage
@@ -65,14 +77,86 @@ DEF ACTION_FLAIRER      EQU 8   ; lever la truffe vers la piste. PROVISOIRE : ti
 DEF ACTION_NB           EQU 9
 
 ; InitHeros
-;   Initialisation du heros variable. T31 y met a zero ses trois octets ; T30 y ajoutera les siens.
+;   Initialisation du heros variable.
 ;   Entree : aucune (une fois, au demarrage : ecran eteint, interruptions coupees, avant le premier ChargerEcran).
-;   Sortie : retour avec ret ; modifie tout. Met a zero les variables du chantier.
+;   Sortie : retour avec ret ; modifie tout. Met a zero les variables du chantier et charge les dessins
+;   du gendarme : c'est le heros joue tant que personne n'en a choisi un autre.
 InitHeros:
     xor a
-    ld [wHerosJoue], a          ; HEROS_GENDARME, jusqu'a ce que T30 pose le vrai personnage
     ld [wHerosGueule], a        ; gueule vide
     ld [wHerosAction], a        ; ACTION_AUCUNE
+    ld a, HEROS_GENDARME
+    ; ... et on enchaine sur HerosPoser
+
+; HerosPoser : choisir le heros joue et charger ses dessins.
+;   Entree : A = HEROS_... (un numero inconnu donne le gendarme : jamais de dessins au hasard).
+;   Sortie : retour avec ret ; modifie tout.
+;   A appeler AVANT de charger l'ecran (le heros est redessine a l'image suivante, avec ses nouvelles tuiles).
+HerosPoser:
+    cp HEROS_NB
+    jr c, .connu
+    ld a, HEROS_GENDARME
+.connu
+    ld [wHerosJoue], a
+    ; ... et on enchaine sur ChargerTuilesHeros
+
+; ChargerTuilesHeros : copie les dessins du heros joue en memoire video, a la tuile HEROS_TUILE.
+;   Entree : wHerosJoue. Sortie : retour avec ret ; modifie tout ; rend la banque de ROM visible d'avant.
+;   Les quatre heros se recouvrent : ces 16 * HEROS_NB_TUILES_MAX octets ne servent qu'a celui qu'on joue.
+;   Ecran deja eteint (demarrage, transition) : la copie est directe. Ecran allume : la routine attend la fin
+;   d'image, eteint l'ecran le temps de la copie, puis le rallume exactement comme il etait (une image perdue).
+ChargerTuilesHeros:
+    ld a, [wHerosJoue]
+    add a
+    add a                       ; 4 octets par heros dans TableTuilesHeros
+    ld e, a
+    ld d, 0
+    ld hl, TableTuilesHeros
+    add hl, de
+    ld a, [hli]
+    ld e, a
+    ld a, [hli]
+    ld d, a                     ; de = les tuiles de ce heros
+    ld a, [hli]
+    ld c, a
+    ld a, [hl]
+    ld b, a                     ; bc = leur taille en octets
+    ld h, d
+    ld l, e                     ; hl = les tuiles (source de la copie)
+    ldh a, [rLCDC]
+    bit 7, a
+    jr z, .copier               ; ecran deja eteint : ecriture directe permise
+    push af                     ; l'etat de l'ecran, a remettre tel quel
+    di
+.finDImage
+    ldh a, [rLY]
+    cp 144
+    jr c, .finDImage            ; on n'eteint l'ecran que pendant la fin d'image
+    xor a
+    ldh [rLCDC], a
+    call .copier
+    pop af
+    ldh [rLCDC], a              ; ecran rallume comme avant (fenetre comprise)
+    ei
+    ret
+.copier
+    ld de, $8000 + 16 * HEROS_TUILE
+    ld a, BANK(Tuiles_Persos)   ; les quatre heros sont dans la banque des dessins fixes
+    jp CopierLointain
+
+; HerosPerso : le numero de personnage (P_...) du heros joue, pour DessinerPerso.
+;   Sortie : A = P_... Conserve BC, DE et HL (DessinerJoueur a deja charge les siens).
+HerosPerso:
+    push hl
+    push de
+    ld a, [wHerosJoue]
+    ld l, a
+    ld h, 0
+    ld de, TableHerosPerso
+    add hl, de
+    ld a, [hl]
+    pop de
+    pop hl
     ret
 
 ; HerosTypeBloque : ce type de case bloque-t-il le heros joue ?
@@ -165,6 +249,24 @@ TableActionsRouxy:
     db ACTION_CREUSER,  ACTION_CREUSER      ; CIBLE_TERRE
     db ACTION_FLAIRER,  ACTION_POSER        ; CIBLE_RIEN
 ASSERT @ - TableActionsRouxy == CIBLE_NB * 2
+
+; Les dessins de chaque heros, dans l'ordre des HEROS_ : adresse des tuiles (dw), taille en octets (dw).
+; Les etiquettes sont fabriquees par tools/dessins.py (persos.inc), une par fichier « heros oui ».
+TableTuilesHeros:
+    dw Tuiles_Heros_gendarme,   Tuiles_Heros_gendarmeFin - Tuiles_Heros_gendarme      ; HEROS_GENDARME
+    dw Tuiles_Heros_eleve,      Tuiles_Heros_eleveFin - Tuiles_Heros_eleve            ; HEROS_ELEVE
+    dw Tuiles_Heros_educatrice, Tuiles_Heros_educatriceFin - Tuiles_Heros_educatrice  ; HEROS_EDUCATRICE
+    dw Tuiles_Heros_rouxy,      Tuiles_Heros_rouxyFin - Tuiles_Heros_rouxy            ; HEROS_ROUXY
+ASSERT @ - TableTuilesHeros == HEROS_NB * 4
+
+; Le numero de personnage de chaque heros (P_..., fabriques par tools/cartes.py dans l'ordre des fichiers
+; de donnees/persos/) : c'est par la qu'on retrouve ses poses dans TablePoses.
+TableHerosPerso:
+    db P_GENDARME       ; HEROS_GENDARME : Maximilien, en uniforme
+    db P_ELEVE          ; HEROS_ELEVE : Timothee, sac a dos
+    db P_EDUCATRICE     ; HEROS_EDUCATRICE : Emilie
+    db P_ROUXY          ; HEROS_ROUXY : le cocker, quatre pattes
+ASSERT @ - TableHerosPerso == HEROS_NB
 
 SECTION "Heros_variables", WRAM0
 wHerosJoue:     ds 1    ; HEROS_... : qui est joue (contrat en tete de section)

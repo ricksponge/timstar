@@ -64,14 +64,19 @@ def test_le_profil_gauche_est_le_miroir_du_profil_droit(v):
 
 def test_les_tuiles_sont_comptees(v):
     _, par_nom, pe = charger()
-    # le moteur charge la base, puis le jeu de l'ecran ; tout tient dans 64 tuiles
-    v.verifier("la base tient dans 64 tuiles", len(pe.tuiles) <= 64, True)
-    v.verifier("la base : gendarme (19) + habitant (4) + voiture (11) + doudou (1)", len(pe.tuiles), 35)
+    # T30 : trois etages en memoire video : la base, puis le heros joue, puis le jeu de l'ecran ; 64 tuiles en tout
+    gros_heros = max(len(m) for m in pe.heros.values())
+    v.verifier("la base : habitant (4) + voiture (11) + doudou (1)", len(pe.tuiles), 16)
+    v.verifier("les heros (T30) ne sont plus dans la base", sorted(pe.heros),
+               ["educatrice", "eleve", "gendarme", "rouxy"])
+    v.verifier("les heros commencent juste apres la base", pe.heros_tuile, 192 + len(pe.tuiles))
+    v.verifier("les jeux d'ecran commencent apres la place des heros", pe.jeux_tuile, pe.heros_tuile + gros_heros)
+    v.verifier("base + le plus gros heros tiennent dans 64 tuiles", len(pe.tuiles) + gros_heros <= 64, True)
     attendu = {"brigade": ("marchand", "collin"), "place": ("garnier", "girard", "lea"), "ecole": ("nadia",)}
     for jeu, noms in attendu.items():
         motifs = pe.jeux[jeu]
-        v.verifier(f"jeu « {jeu} » + base : {len(pe.tuiles)} + {len(motifs)} tuiles, 64 au plus",
-                   len(pe.tuiles) + len(motifs) <= 64, True)
+        v.verifier(f"jeu « {jeu} » + base + heros : {len(pe.tuiles)} + {gros_heros} + {len(motifs)} tuiles, 64 au plus",
+                   len(pe.tuiles) + gros_heros + len(motifs) <= 64, True)
         # chaque tuile du jeu sert a quelqu'un ; aucun doublon
         utilisees = {pe.numeros[(n, r, c)][0] for n in noms for (r, c) in par_nom[n].morceaux}
         v.verifier(f"jeu « {jeu} » : chaque tuile sert, sans doublon",
@@ -86,8 +91,8 @@ def test_les_tuiles_sont_comptees(v):
             n = re.search(rf"DEF JEU_{jeu.upper()}_NB EQU (\d+)", t)
             deb = re.search(rf"DEF JEU_{jeu.upper()}_TUILE EQU (\d+)", t)
             v.verifier(f"persos.inc : JEU_{jeu.upper()}_NB", n is not None and int(n.group(1)), len(pe.jeux[jeu]))
-            v.verifier(f"persos.inc : JEU_{jeu.upper()}_TUILE = juste apres la base",
-                       deb is not None and int(deb.group(1)), 192 + len(pe.tuiles))
+            v.verifier(f"persos.inc : JEU_{jeu.upper()}_TUILE = apres la base et la place des heros",
+                       deb is not None and int(deb.group(1)), pe.jeux_tuile)
             v.verifier(f"persos.inc : tuiles du jeu « {jeu} » ecrites", f"Tuiles_Jeu_{jeu}:" in t, True)
         v.verifier("persos.inc : le doudou a sa tuile et sa palette", "DEF DOUD_T00 EQU" in t and "DEF DOUD_P00 EQU 4" in t, True)
         v.verifier("la photo de groupe est fabriquee", os.path.exists(os.path.join(sortie, "photo_personnages.png")), True)

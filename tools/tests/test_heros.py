@@ -1,4 +1,14 @@
-"""T31 : la case `bas` (libre pour Rouxy seul) et le bouton A propre au chien.
+"""T30 et T31 : le heros variable (quatre jeux de dessins) ; la case `bas` et le bouton A du chien.
+
+T30, ce que le test regarde :
+  - les quatre heros (gendarme, eleve, educatrice, Rouxy) ont chacun leurs dessins, 4 directions et 3 images ;
+  - les trois etages de tuiles de personnages (base, heros, jeu de l'ecran) se suivent sans se recouvrir
+    et tiennent dans les 64 tuiles de la memoire video ;
+  - les tables de heros de la cartouche suivent les numeros HEROS_ (dessins et numero de personnage) ;
+  - HerosPoser charge en memoire video les dessins du heros demande, et eux seuls ;
+  - chaque heros marche dans les 4 directions, et les morceaux poses a l'ecran sont bien SES poses.
+
+T31, ce que le test regarde :
 
 Ce que le test regarde, dans l'emulateur avec les vraies touches :
   - sous la grille de BOURG-06 (colonne 8, ligne 13) un bloc `bas` : le gendarme, l'eleve et l'educatrice butent
@@ -10,10 +20,12 @@ Ce que le test regarde, dans l'emulateur avec les vraies touches :
 Les numeros (heros, actions, etats) sont lus a la source, jamais recopies.
 """
 import os
+import shutil
 import sys
 
 from outils import Jeu, RACINE, lire_constantes, lire_symboles
 from test_cartes import Copie, refus
+from test_dessins import Copie as CopieDessins, refus as refus_dessins
 from test_ecran import appeler, lire
 from test_transition import poser
 
@@ -23,6 +35,15 @@ import dessins  # noqa: E402
 
 _H = lire_constantes(os.path.join(RACINE, "src", "heros.asm"), r"(?:HEROS|CIBLE|ACTION)_[A-Z]+")
 _E = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
+_D = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"DIR_[A-Z]+")
+_T = lire_constantes(os.path.join(RACINE, "build", "donnees", "persos.inc"), r"HEROS_[A-Z_]+")
+_P = lire_constantes(os.path.join(RACINE, "build", "donnees", "ecrans.inc"), r"P_[A-Z]+")
+DONNEES = os.path.join(RACINE, "donnees")
+CAPTURES = os.path.join(RACINE, "docs", "captures")
+
+# le fichier de dessins de chaque heros, dans l'ordre des numeros HEROS_ (lus a la source, jamais recopies)
+DESSINS = [("HEROS_GENDARME", "gendarme"), ("HEROS_ELEVE", "eleve"),
+           ("HEROS_EDUCATRICE", "educatrice"), ("HEROS_ROUXY", "rouxy")]
 DEFAUT = dessins.TYPES
 ROUXY = _H["HEROS_ROUXY"]
 HUMAINS = [_H["HEROS_GENDARME"], _H["HEROS_ELEVE"], _H["HEROS_EDUCATRICE"]]
@@ -163,3 +184,155 @@ def test_l_outil_refuse_une_case_bas_sans_passage(v):
         t = c.lire("ecrans", "bourg-06.txt")
         c.ecrire(t.replace("\nfin\n", "\nfin\n", 1) + f"\nperso habitant {COL_BAS} {LIGNE_BAS}\n", "ecrans", "bourg-06.txt")
         refus(v, "personnage sur une case bas", c, ["bourg-06.txt", "case bas", "colonne 8, ligne 13"])
+
+
+# ============================================================
+#  T30 : les quatre jeux de dessins
+# ============================================================
+
+def octets_du_heros(pe, nom):
+    """Les octets que ChargerTuilesHeros doit mettre en memoire video : 16 par tuile, deux plans de bits."""
+    out = []
+    for motif in pe.heros[nom]:
+        for ligne in motif:
+            out += [sum(((int(c) >> 0) & 1) << (7 - i) for i, c in enumerate(ligne)),
+                    sum(((int(c) >> 1) & 1) << (7 - i) for i, c in enumerate(ligne))]
+    return out
+
+
+def lire_video(jeu, debut, n):
+    return [jeu.pb.memory[debut + k] for k in range(n)]
+
+
+def test_les_quatre_heros_ont_leur_jeu_de_dessins(v):
+    """L'outil : quatre planches de heros, 4 directions x 3 images, et trois etages de tuiles qui tiennent."""
+    _, _, pe = dessins.charger_tout(DONNEES)
+    par_nom = {p.nom: p for p in pe.liste}
+    v.verifier("quatre heros declares « heros oui »", sorted(pe.heros), sorted(n for _, n in DESSINS))
+    attendu = sorted((d, i) for d in dessins.DIRECTIONS for i in range(3))
+    for _, nom in DESSINS:
+        p = par_nom[nom]
+        v.verifier(f"{nom} : 4 directions x 3 images", sorted(p.poses), attendu)
+        v.verifier(f"{nom} : ses tuiles sont hors de la base", (p.heros, p.jeu), (True, "base"))
+        v.verifier(f"{nom} : ses poses pointent dans la plage des heros",
+                   all(pe.heros_tuile <= t < pe.jeux_tuile for pose in p.poses.values() for t, _ in pose), True)
+    gros = max(len(m) for m in pe.heros.values())
+    v.verifier("les heros commencent juste apres la base", pe.heros_tuile, 192 + len(pe.tuiles))
+    v.verifier("les jeux d'ecran commencent apres la place des heros", pe.jeux_tuile, pe.heros_tuile + gros)
+    v.verifier("les trois etages tiennent dans les 64 tuiles de personnages",
+               pe.jeux_tuile + max(len(m) for m in pe.jeux.values()) <= 256, True)
+    v.verifier("persos.inc dit la meme chose que l'outil",
+               (_T["HEROS_TUILE"], _T["HEROS_NB_TUILES_MAX"]), (pe.heros_tuile, gros))
+
+
+def test_l_outil_refuse_un_heros_mal_declare(v):
+    with CopieDessins() as c:
+        c.remplacer("\nheros oui\n", "\nheros oui\njeu place\n", "persos", "eleve.txt")
+        refus_dessins(v, "heros dans un jeu d'ecran", c, ["heros oui", "jeu place", "eleve.txt"])
+    with CopieDessins() as c:
+        c.remplacer("\nheros oui\n", "\nheros peut-etre\n", "persos", "rouxy.txt")
+        refus_dessins(v, "heros mal ecrit", c, ["heros", "oui"])
+    with CopieDessins() as c:   # un heros sans poses ne pourrait ni se tourner ni marcher
+        t = c.lire("persos", "educatrice.txt")
+        c.ecrire("\n".join(l for l in t.split("\n") if not l.startswith("pose ")), "persos", "educatrice.txt")
+        refus_dessins(v, "heros sans poses", c, ["educatrice.txt", "pose"])
+
+
+def test_les_tables_de_heros_suivent_les_numeros(v):
+    """Les deux tables de la cartouche, lues dans le fichier .gbc : dessins et numero de personnage."""
+    _, _, pe = dessins.charger_tout(DONNEES)
+    sym = lire_symboles()
+    with open(os.path.join(RACINE, "gendarme.gbc"), "rb") as f:
+        for nom_table, banque_attendue in (("TableTuilesHeros", 0), ("TableHerosPerso", 0)):
+            v.verifier(f"{nom_table} est en banque 0", sym[nom_table][0], banque_attendue)
+        f.seek(sym["TableTuilesHeros"][1])
+        tuiles = list(f.read(4 * _H["HEROS_NB"]))
+        f.seek(sym["TableHerosPerso"][1])
+        persos = list(f.read(_H["HEROS_NB"]))
+    for const, nom in DESSINS:
+        n = _H[const]
+        v.verifier(f"{const} : la table pointe sur les dessins de « {nom} »",
+                   tuiles[4 * n] | (tuiles[4 * n + 1] << 8), sym[f"Tuiles_Heros_{nom}"][1])
+        v.verifier(f"{const} : la taille = ses {len(pe.heros[nom])} tuiles",
+                   tuiles[4 * n + 2] | (tuiles[4 * n + 3] << 8), 16 * len(pe.heros[nom]))
+        v.verifier(f"{const} : le personnage dessine est « {nom} »", persos[n], _P["P_" + nom.upper()])
+
+
+def test_les_tuiles_chargees_sont_celles_du_heros_joue(v):
+    """HerosPoser met en memoire video les dessins du heros demande, et ne touche a rien d'autre."""
+    _, _, pe = dessins.charger_tout(DONNEES)
+    debut = 0x8000 + 16 * _T["HEROS_TUILE"]
+    place = 16 * _T["HEROS_NB_TUILES_MAX"]
+    jeu = Jeu()
+    jeu.attendre(180)
+    base_avant = lire_video(jeu, 0x8000 + 16 * 192, 16 * (_T["HEROS_TUILE"] - 192))
+    ecran_avant = lire_video(jeu, 0x8000, 16 * 192)
+    v.verifier("au demarrage, c'est le gendarme qui est joue", jeu.lire("wHerosJoue"), _H["HEROS_GENDARME"])
+    for const, nom in [("HEROS_GENDARME", "gendarme")] + DESSINS:
+        if const != "HEROS_GENDARME" or nom != "gendarme" or jeu.lire("wHerosJoue") != _H[const]:
+            appeler(jeu, "HerosPoser", A=_H[const])
+        attendu = octets_du_heros(pe, nom)
+        v.verifier(f"{nom} : wHerosJoue", jeu.lire("wHerosJoue"), _H[const])
+        v.verifier(f"{nom} : ses dessins sont a la tuile {_T['HEROS_TUILE']}",
+                   lire_video(jeu, debut, len(attendu)), attendu)
+        v.verifier(f"{nom} : rien n'est ecrit au-dela de ses tuiles",
+                   len(attendu) <= place, True)
+    v.verifier("les tuiles de la base n'ont pas bouge", lire_video(jeu, 0x8000 + 16 * 192, len(base_avant)), base_avant)
+    v.verifier("les tuiles de la zone n'ont pas bouge", lire_video(jeu, 0x8000, len(ecran_avant)), ecran_avant)
+    appeler(jeu, "HerosPoser", A=_H["HEROS_NB"] + 7)
+    v.verifier("un numero inconnu rend le gendarme (jamais de dessins au hasard)",
+               jeu.lire("wHerosJoue"), _H["HEROS_GENDARME"])
+    v.verifier("le jeu tourne encore apres les changements", jeu.lire("hEtat"), _E["ETAT_EXPLORATION"])
+    jeu.attendre(10)
+    v.verifier("l'ecran est rallume comme avant", jeu.pb.memory[0xFF40] & 0x80, 0x80)
+    jeu.fin()
+
+
+def test_chaque_heros_marche_dans_les_quatre_directions(v):
+    """Les 4 directions pour les 4 heros : le regard suit la croix, le heros avance, et les morceaux
+    poses dans la table fantome sont ceux de SA pose (lus dans l'outil, jamais recopies)."""
+    _, _, pe = dessins.charger_tout(DONNEES)
+    par_nom = {p.nom: p for p in pe.liste}
+    touches = [("down", "DIR_BAS"), ("up", "DIR_HAUT"), ("left", "DIR_GAUCHE"), ("right", "DIR_DROITE")]
+    for const, nom in DESSINS:
+        jeu = Jeu()
+        jeu.attendre(180)
+        jeu.fermer_les_portes()
+        appeler(jeu, "HerosPoser", A=_H[const])
+        for touche, dir_nom in touches:
+            poser(jeu, 72, 96)                    # la route devant la brigade : de la place dans les 4 sens
+            jeu.attendre(2)
+            depart = jeu.position()
+            # on regarde PENDANT que la touche est tenue : des qu'on la lache, le heros reprend sa pose immobile
+            jeu.pb.button_press(touche)
+            jeu.attendre(16)
+            arrivee, direction, image = jeu.position(), jeu.lire("hDirection"), jeu.lire("hImage")
+            morceaux = [(jeu.pb.memory[jeu.adresse("wOAM") + 4 * k + 2],
+                         jeu.pb.memory[jeu.adresse("wOAM") + 4 * k + 3]) for k in range(4)]
+            jeu.pb.button_release(touche)
+            jeu.attendre(2)
+            v.verifier(f"{nom} : {touche} : il regarde {dir_nom[4:].lower()}", direction, _D[dir_nom])
+            v.verifier(f"{nom} : {touche} : il a avance", arrivee != depart, True)
+            v.verifier(f"{nom} : {touche} : il est en train de marcher (image 1 ou 2)", image in (1, 2), True)
+            pose = par_nom[nom].poses[(dessins.DIRECTIONS[_D[dir_nom]], image)]
+            v.verifier(f"{nom} : {touche} : les 4 morceaux poses sont ceux de sa pose", morceaux, pose)
+            v.verifier(f"{nom} : {touche} : ses tuiles sont celles du heros joue",
+                       all(pe.heros_tuile <= tuile < pe.jeux_tuile for tuile, _ in morceaux), True)
+        jeu.fin()
+
+
+def test_capture_des_quatre_heros(v):
+    """Une capture de chaque heros, debout devant la brigade, pour les regarder (ticket T30)."""
+    os.makedirs(CAPTURES, exist_ok=True)
+    for const, nom in DESSINS:
+        jeu = Jeu()
+        jeu.attendre(180)
+        jeu.fermer_les_portes()
+        appeler(jeu, "HerosPoser", A=_H[const])
+        poser(jeu, 72, 96)
+        jeu.tenir("down", 4)
+        jeu.attendre(4)
+        chemin = jeu.photo(f"T30-{nom}")
+        shutil.copy(chemin, os.path.join(CAPTURES, f"T30-{nom}.png"))
+        v.verifier(f"capture de {nom}", os.path.exists(os.path.join(CAPTURES, f"T30-{nom}.png")), True)
+        jeu.fin()

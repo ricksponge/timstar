@@ -414,6 +414,7 @@ class Perso:
         self.planche = None
         self.remplace = {}       # emplacement de palette -> nom de palette de rechange
         self.jeu = "base"        # T13 : « jeu » de tuiles charge ensemble ; « base » = toujours en memoire
+        self.heros = False       # T30 : un des heros jouables ; ses tuiles se chargent a HEROS_TUILE
         self.symetrie = False    # T13 : un morceau retourne d'un autre est range une seule fois (poses seulement)
         self.grille = []         # lignes de noms de palettes ('-' = pas de morceau)
         self.cols = self.lignes = 0
@@ -497,10 +498,14 @@ def charger_perso(chemin_txt, palettes, racine=None):
         mot = mots[0]
         if mot == "grille":
             dans_grille = True
-        elif mot in ("perso", "code", "planche", "jeu", "symetrie"):
+        elif mot in ("perso", "code", "planche", "jeu", "symetrie", "heros"):
             if len(mots) != 2:
                 raise src.erreur(n, f"« {mot} » attend un seul mot")
-            if mot == "jeu":
+            if mot == "heros":
+                if mots[1] not in ("oui", "non"):
+                    raise src.erreur(n, "« heros » s'écrit : heros oui  (ou non)")
+                p.heros = mots[1] == "oui"
+            elif mot == "jeu":
                 p.jeu = lire_nom(mots[1], src, n, "nom de jeu de tuiles")
             elif mot == "symetrie":
                 if mots[1] not in ("oui", "non"):
@@ -527,7 +532,8 @@ def charger_perso(chemin_txt, palettes, racine=None):
                 raise src.erreur(n, f"l'emplacement {slot} est déjà remplacé")
             p.remplace[slot] = mots[2]
         else:
-            raise src.erreur(n, f"« {mot} » inconnu avant la ligne « grille » (perso, code, planche, jeu, symetrie, remplace, pose, grille)")
+            raise src.erreur(n, f"« {mot} » inconnu avant la ligne « grille » (perso, code, planche, jeu, heros, "
+                                "symetrie, remplace, pose, grille)")
     for quoi, v in (("perso <nom>", p.nom), ("code <MAJUSCULES>", p.code), ("planche <fichier.png>", p.planche)):
         if v is None:
             raise ErreurDessin(f"{src.court} : il manque la ligne « {quoi} »")
@@ -574,6 +580,13 @@ def charger_perso(chemin_txt, palettes, racine=None):
                                    f"« {nom_pal} » ({explique_couleurs(pal)})")
             p.morceaux[(r, c)] = (motif_indices(t, pal, True), slot)
     verifier_poses(p, src)
+    if p.heros:
+        if p.jeu != "base":
+            raise ErreurDessin(f"{src.court} : « heros oui » et « jeu {p.jeu} » ne vont pas ensemble : les tuiles "
+                               "d'un héros se chargent avec le héros, pas avec l'écran")
+        if not p.nb_images or p.implicite:
+            raise ErreurDessin(f"{src.court} : un héros se tourne et marche : il lui faut ses lignes « pose » "
+                               f"(une par direction {', '.join(DIRECTIONS)} et par image)")
     return p
 
 
@@ -584,11 +597,18 @@ class Persos:
     sont toujours en memoire video, a partir de PERSOS_PREMIERE_TUILE. Celles d'un autre jeu
     sont numerotees a la suite de la base et se CHARGENT PAR ECRAN : deux jeux differents se
     recouvrent et ne doivent pas etre charges ensemble. Chaque jeu, avec la base, tient dans
-    PERSOS_TUILES_MAX tuiles."""
+    PERSOS_TUILES_MAX tuiles.
+
+    T30 : un personnage peut declarer « heros oui ». Les quatre heros jouables se RECOUVRENT tous a
+    HEROS_TUILE (juste apres la base) : on ne charge que celui qu'on joue (src/heros.asm). Les jeux
+    d'ecran viennent apres eux, a JEUX_TUILE. Les trois etages ensemble tiennent dans PERSOS_TUILES_MAX."""
 
     def __init__(self, liste, palettes):
         self.liste = liste
         self.tuiles = []                     # motifs uniques du jeu « base »
+        self.heros = {}                      # T30 : nom de heros -> motifs uniques (tous a HEROS_TUILE)
+        self.heros_tuile = PERSOS_PREMIERE_TUILE   # fixe quand la base est finie
+        self.jeux_tuile = PERSOS_PREMIERE_TUILE    # fixe quand les heros sont finis
         self.jeux = {}                       # nom de jeu -> motifs uniques (hors base)
         self.numeros = {}                    # (perso, ligne, colonne) -> (numero de tuile video, attribut)
         self.palettes = [list(palettes.persos[i][1]) for i in range(NB_PALETTES)]
@@ -602,30 +622,45 @@ class Persos:
                                        f"({pris[slot][1]}) et « {nom} » ({p.nom}) se le disputent")
                 pris[slot] = (nom, p.nom)
                 self.palettes[slot] = list(palettes.rechange[nom])
-        base = [p for p in liste if p.jeu == "base"]
-        for p in base:
-            self.placer(p)
-        for p in base:
-            self.construire_poses(p)
-        autres = [p for p in liste if p.jeu != "base"]
-        for p in autres:
-            self.placer(p)
-        for p in autres:
-            self.construire_poses(p)
-        if len(self.tuiles) > PERSOS_TUILES_MAX:
-            raise ErreurDessin(f"personnages : {len(self.tuiles)} tuiles dans le jeu « base » ; il n'y a de la place "
-                               f"que pour {PERSOS_TUILES_MAX} (numéros {PERSOS_PREMIERE_TUILE} à 255)")
-        for nom, motifs in self.jeux.items():
-            if len(self.tuiles) + len(motifs) > PERSOS_TUILES_MAX:
-                raise ErreurDessin(f"jeu de personnages « {nom} » : {len(motifs)} tuiles, plus {len(self.tuiles)} de la base = "
-                                   f"{len(self.tuiles) + len(motifs)} ; il n'y a de la place que pour {PERSOS_TUILES_MAX} "
+        # trois etages, dans l'ordre : la base, puis les heros (ils se recouvrent), puis les jeux d'ecran
+        etages = ([p for p in liste if p.jeu == "base" and not p.heros],
+                  [p for p in liste if p.heros],
+                  [p for p in liste if p.jeu != "base"])
+        for i, etage in enumerate(etages):
+            if i == 1:
+                self.heros_tuile = PERSOS_PREMIERE_TUILE + len(self.tuiles)
+            if i == 2:
+                self.jeux_tuile = self.heros_tuile + max([len(m) for m in self.heros.values()] or [0])
+            for p in etage:
+                self.placer(p)
+            for p in etage:
+                self.construire_poses(p)
+        assert self.heros_tuile == PERSOS_PREMIERE_TUILE + len(self.tuiles), "la base a grandi apres les héros"
+        # les trois etages ensemble (base + le plus gros heros + le plus gros jeu d'ecran) tiennent dans 64 tuiles
+        gros_heros = max(self.heros, key=lambda n: len(self.heros[n]), default=None)
+        place_heros = len(self.heros[gros_heros]) if gros_heros else 0
+        if len(self.tuiles) + place_heros > PERSOS_TUILES_MAX:
+            if len(self.tuiles) >= place_heros:
+                raise ErreurDessin(f"personnages : {len(self.tuiles)} tuiles dans le jeu « base », plus {place_heros} "
+                                   f"pour le héros le plus gros ; il n'y a de la place que pour {PERSOS_TUILES_MAX} "
                                    f"(numéros {PERSOS_PREMIERE_TUILE} à 255)")
+            raise ErreurDessin(f"héros « {gros_heros} » : {place_heros} tuiles, plus {len(self.tuiles)} du jeu "
+                               f"« base » ; il n'y a de la place que pour {PERSOS_TUILES_MAX} "
+                               f"(numéros {PERSOS_PREMIERE_TUILE} à 255)")
+        for nom, motifs in self.jeux.items():
+            total = len(self.tuiles) + place_heros + len(motifs)
+            if total > PERSOS_TUILES_MAX:
+                raise ErreurDessin(f"jeu de personnages « {nom} » : {len(motifs)} tuiles, plus {len(self.tuiles)} de la "
+                                   f"base et {place_heros} de héros = {total} ; il n'y a de la place que pour "
+                                   f"{PERSOS_TUILES_MAX} (numéros {PERSOS_PREMIERE_TUILE} à 255)")
 
     def pool(self, p):
-        """(liste de motifs, numero de la premiere tuile) du jeu de p."""
+        """(liste de motifs, numero de la premiere tuile) de l'etage de p : base, heros ou jeu d'ecran."""
+        if p.heros:
+            return self.heros.setdefault(p.nom, []), self.heros_tuile
         if p.jeu == "base":
             return self.tuiles, PERSOS_PREMIERE_TUILE
-        return self.jeux.setdefault(p.jeu, []), PERSOS_PREMIERE_TUILE + len(self.tuiles)
+        return self.jeux.setdefault(p.jeu, []), self.jeux_tuile
 
     def placer(self, p):
         motifs, debut = self.pool(p)
@@ -763,7 +798,8 @@ def asm_zone(z, banque):
 
 
 def asm_persos(pe):
-    o = [ENTETE, f"; Personnages : {len(pe.tuiles)} tuiles (a partir de la tuile {PERSOS_PREMIERE_TUILE}).", ""]
+    o = [ENTETE, f"; Personnages : {len(pe.tuiles)} tuiles de base (a partir de la tuile {PERSOS_PREMIERE_TUILE}), "
+         f"les heros a partir de {pe.heros_tuile}, les jeux d'ecran a partir de {pe.jeux_tuile}.", ""]
     for p in pe.liste:
         for (r, c) in sorted(p.morceaux):
             n, slot = pe.numeros[(p.nom, r, c)]
@@ -778,11 +814,29 @@ def asm_persos(pe):
     for i, m in enumerate(pe.tuiles):
         o += motif_asm(i, m)
     o += ["Tuiles_PersosFin:", ""]
+    # T30 : les heros jouables. Tous commencent a la MEME tuile : on ne charge que celui qu'on joue
+    # (src/heros.asm, TableTuilesHeros, qui les range dans l'ordre des constantes HEROS_...).
+    o += [f"; Heros jouables : chacun a charger a la tuile {pe.heros_tuile} (ils se recouvrent).",
+          f"DEF HEROS_TUILE EQU {pe.heros_tuile}",
+          f"DEF HEROS_NB_TUILES_MAX EQU {max([len(m) for m in pe.heros.values()] or [0])}"]
+    for p in pe.liste:
+        if p.heros:
+            o.append(f"DEF {p.code}_NB_TUILES EQU {len(pe.heros[p.nom])}")
+    o.append("")
+    for p in pe.liste:
+        if not p.heros:
+            continue
+        motifs = pe.heros[p.nom]
+        o += [f"; Heros « {p.nom} » : {len(motifs)} tuiles.", f"EXPORT Tuiles_Heros_{p.nom}, Tuiles_Heros_{p.nom}Fin",
+              f"Tuiles_Heros_{p.nom}:"]
+        for i, m in enumerate(motifs):
+            o += motif_asm(i, m)
+        o += [f"Tuiles_Heros_{p.nom}Fin:", ""]
     for nom, motifs in pe.jeux.items():
         n = nom.upper()
-        o += [f"; Jeu de personnages « {nom} » : {len(motifs)} tuiles, a charger a la tuile {PERSOS_PREMIERE_TUILE + len(pe.tuiles)}",
-              "; (juste apres celles de la base) quand l'ecran en a besoin. Deux jeux se recouvrent.",
-              f"DEF JEU_{n}_TUILE EQU {PERSOS_PREMIERE_TUILE + len(pe.tuiles)}",
+        o += [f"; Jeu de personnages « {nom} » : {len(motifs)} tuiles, a charger a la tuile {pe.jeux_tuile}",
+              "; (apres celles de la base et la place des heros) quand l'ecran en a besoin. Deux jeux se recouvrent.",
+              f"DEF JEU_{n}_TUILE EQU {pe.jeux_tuile}",
               f"DEF JEU_{n}_NB EQU {len(motifs)}", f"Tuiles_Jeu_{nom}:"]
         for i, m in enumerate(motifs):
             o += motif_asm(i, m)
@@ -792,7 +846,7 @@ def asm_persos(pe):
     numero_jeu = {nom: i + 1 for i, nom in enumerate(pe.jeux)}
     o += ['SECTION "DessinsPersos", ROM0', "",
           "; T22 : les jeux de personnages, pour les charger ecran par ecran. Tous commencent a la meme tuile.",
-          f"DEF JEUX_TUILE EQU {PERSOS_PREMIERE_TUILE + len(pe.tuiles)}",
+          f"DEF JEUX_TUILE EQU {pe.jeux_tuile}",
           f"DEF NB_JEUX EQU {len(pe.jeux)}",
           "; TableJeux : 4 octets par jeu (jeu 1 en premier) : adresse des tuiles (dw), taille en octets (dw).",
           "EXPORT TableJeux, TablePersoJeu", "TableJeux:"]
@@ -801,7 +855,8 @@ def asm_persos(pe):
     o += ["", "; TablePersoJeu : un octet par personnage (ordre des numeros P_<NOM>) : son jeu (1, 2...) ou 0 = la base.",
           "TablePersoJeu:"]
     for p in pe.liste:
-        o.append(f"    db {0 if p.jeu == 'base' else numero_jeu[p.jeu]}   ; {p.nom}")
+        quoi = " (heros : ses tuiles se chargent avec le heros)" if p.heros else ""
+        o.append(f"    db {0 if p.jeu == 'base' else numero_jeu[p.jeu]}   ; {p.nom}{quoi}")
     o.append("")
     for p in pe.liste:
         if not p.nb_images:
@@ -989,8 +1044,11 @@ def fabriquer(donnees, sortie):
     for nom, z in zones.items():
         print(f"zone {nom} : {len(z.tuiles_video)} tuiles sur {TUILES_MAX}, {len(z.blocs)} blocs")
     print(f"personnages : {len(persos.liste)} planches, {len(persos.tuiles)} tuiles de base sur {PERSOS_TUILES_MAX}")
+    for nom, motifs in persos.heros.items():
+        print(f"  heros « {nom} » : {len(motifs)} tuiles, a la tuile {persos.heros_tuile}")
     for nom, motifs in persos.jeux.items():
-        print(f"  jeu « {nom} » : {len(motifs)} tuiles, {len(persos.tuiles) + len(motifs)} avec la base sur {PERSOS_TUILES_MAX}")
+        print(f"  jeu « {nom} » : {len(motifs)} tuiles, a la tuile {persos.jeux_tuile}, "
+              f"derniere tuile {persos.jeux_tuile + len(motifs) - 1} sur 255")
     import police                      # T14 : police et cadre de la boite de dialogue
     police.fabriquer(donnees, sortie)
     return palettes, zones, persos

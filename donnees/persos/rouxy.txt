@@ -1,0 +1,32 @@
+; Rouxy, le cocker : un des quatre heros jouables (T30). Il marche a quatre pattes et il est plus
+; petit que les humains : son dessin ne remplit que le bas des 16x16 (les 3 premieres lignes de
+; pixels sont vides), ce qui le fait paraitre a hauteur de chien.
+; Meme format que gendarme.txt : une ligne de blocs par direction (face, dos, profil droit), une
+; colonne par image (0 = immobile, 1 et 2 = marche : les pattes se levent deux par deux).
+; « heros oui » : ses tuiles se chargent a la tuile HEROS_TUILE quand c'est lui qu'on joue.
+; Ce qu'on reconnait : pelage roux, longues oreilles tombantes brunes, quatre pattes, museau noir.
+perso rouxy
+code ROUX
+heros oui
+planche rouxy.png
+
+pose bas    0 0 0
+pose bas    1 0 2
+pose bas    2 0 4
+pose haut   0 2 0
+pose haut   1 2 2
+pose haut   2 2 4
+pose droite 0 4 0
+pose droite 1 4 2
+pose droite 2 4 4
+pose gauche 0 miroir droite 0
+pose gauche 1 miroir droite 1
+pose gauche 2 miroir droite 2
+
+grille
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge
+habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge  habit_rouge

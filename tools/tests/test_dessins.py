@@ -85,9 +85,10 @@ def test_les_vraies_donnees_passent(v):
                     "mat", "drapeau", "arbre", "buisson")), True)
     v.verifier("8 palettes de décor et 8 de personnages", (len(palettes.decor), len(palettes.persos)), (8, 8))
     v.verifier("la palette 7 est l'interface", palettes.decor[7][0], "interface")
-    v.verifier("les planches de personnages (T13 : les 6 de la mission et le doudou s'ajoutent)",
+    v.verifier("les planches de personnages (T13 : les 6 de la mission et le doudou ; T30 : les 3 autres heros)",
                sorted(p.nom for p in persos.liste),
-               ["collin", "doudou", "garnier", "gendarme", "girard", "habitant", "lea", "marchand", "nadia", "voiture"])
+               ["collin", "doudou", "educatrice", "eleve", "garnier", "gendarme", "girard", "habitant", "lea",
+                "marchand", "nadia", "rouxy", "voiture"])
     with Copie() as c:
         sortie = os.path.join(c.tmp, "sortie")
         dessins.fabriquer(c.donnees, sortie)
@@ -96,7 +97,8 @@ def test_les_vraies_donnees_passent(v):
         attendus = ["charmap.inc", "constantes.inc", "persos.inc", "planche_bourg.png", "planche_police.png",
                     "police.inc", "zone_bourg.inc", "photo_personnages.png",
                     "planche_interieur.png", "zone_interieur.inc"] + \
-                   [f"poses_{n}.png" for n in ("collin", "garnier", "gendarme", "girard", "lea", "marchand", "nadia")]
+                   [f"poses_{n}.png" for n in ("collin", "educatrice", "eleve", "garnier", "gendarme", "girard",
+                                               "lea", "marchand", "nadia", "rouxy")]
         v.verifier("fichiers écrits", ecrits, sorted(attendus))
 
 
