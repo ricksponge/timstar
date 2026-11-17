@@ -2,6 +2,8 @@
 
 Version 2, jeu à quatre personnages. Ce document adapte l'histoire de la version 1 (`docs/03-bible-narrative.md`) au nouveau format. Il ne la réécrit pas. Le cadre `00-cadre.md` fait foi.
 **Mis à jour le 17 novembre 2026.** Le jeu se passe au Plessis-Robinson, une vraie ville. Cette ville est en zone de police nationale : **l'aventure du gendarme reste au village**, Saint-Aubin-sur-Vère, qui est inventé et qui garde la carte de la version 1. Le gendarme **habite la ville** et rentre chez lui le soir. Il n'y est jamais en service. Partie 4 bis : ce que cela oblige à revoir.
+**Troisième mise à jour du 17 novembre 2026, le soir.** Léa l'appelle **« tonton »** ; un gendarme peut servir dans la commune où vit son frère (aucune réserve) ; dans les boîtes, ses proches disent « papa » (Timothée) et le prénom entre adultes. Voir `00-cadre.md`, « Les six décisions du soir ».
+
 **Seconde mise à jour du 17 novembre 2026.** Le gendarme s'appelle **Maximilien**. Il habite avec **Émilie** (l'éducatrice), **Timothée** (l'élève de 6e) et **Rouxy** (le cocker) : les quatre héros sont une famille (`00-cadre.md`). Il n'habite plus seul dans un appartement : il rentre dans **la maison de la famille** (INT-24, impasse du Verger). Son frère **tonton Mathieu** et sa nièce **Léa** vivent au village. Rien de son enquête ni de ses missions ne change.
 
 Tout est fictif, sauf le nom de la ville. Aucun insigne officiel. « (à vérifier) » signale un point sur la gendarmerie réelle dont nous ne sommes pas sûrs. Aucune recherche en ligne n'a été faite pour ce document : il n'y a donc pas de liste de sources.
@@ -386,8 +388,8 @@ Liste des points à reprendre, sans réécriture. `05`, `06`, `07` et `09` n'ont
 
 12 bis. **Le trajet et le logement.** *Réglée.* Il rentre dans la maison de la famille (INT-24, impasse du Verger), qui est déjà demandée par Rouxy : la scène du soir ne coûte donc aucun écran, et l'appartement INT-29 n'est plus le sien.
 13 bis. **Ses collègues.** Habitent-ils la ville comme lui, ou le village ? Rien n'est écrit, et rien ne doit l'être tant que l'auteur n'a pas choisi. Le croisement du marché n'a plus besoin de Petit : Maximilien y est avec sa famille.
-14 bis. **Nouveau : Léa l'appelle-t-elle « tonton » ?** Les textes de la mission « Le doudou perdu » sont **déjà codés** et ne disent rien de la famille : ils marchent tels quels. Si l'auteur veut que Léa dise « tonton », il faut retoucher `donnees/textes/doudou.txt` — un petit ticket de contenu, à faire avant le lot 1 ou jamais. Et faut-il que la mission reste la même ? Ce document propose : **oui, rigoureusement la même**. C'est plus juste, et c'est plus drôle.
-15 bis. **Nouveau : son frère au village.** Tonton Mathieu travaille à la base de loisirs du lac (épisode 17). Est-ce bien, ou vaut-il mieux qu'aucun membre de sa famille ne travaille dans sa zone de compétence (à vérifier : un gendarme peut-il servir là où vit son frère) ?
+14 bis. **Léa l'appelle « tonton ».** *Réglée par l'auteur (17 novembre, soir).* La mission « Le doudou perdu » reste **rigoureusement la même** : même histoire, mêmes témoins, mêmes étapes. Seules changent les répliques de Léa dans `donnees/textes/doudou.txt` (par exemple, elle n'a plus besoin de demander « Tu es de la brigade ? » : elle reconnaît son oncle). C'est un petit ticket de contenu, ouvert à part ; ce document ne touche pas au texte déjà codé.
+15 bis. **Son frère au village.** *Réglée par l'auteur (17 novembre, soir) : oui.* Un gendarme peut servir dans la commune où vit son frère. Tonton Mathieu travaille à la base de loisirs du lac (épisode 17), sans aucune réserve.
 
 ### Réalisme à faire confirmer
 
@@ -401,5 +403,5 @@ Liste des points à reprendre, sans réécriture. `05`, `06`, `07` et `09` n'ont
 19. **Vide-grenier** (L5) : que contrôle vraiment un gendarme sur une vente d'occasion ?
 20. **Accueil** (L3) : la procuration de vote se fait-elle en brigade ?
 21. Les points 1 à 15 de la section 7 de la bible narrative restent ouverts.
-22. **Zone de compétence** : une commune des Hauts-de-Seine est bien en zone de police nationale, et un gendarme qui y habite n'y a aucune mission (à vérifier : c'est la décision de l'auteur, elle n'a pas été confirmée par une source). **Et un gendarme peut-il être affecté dans la commune où vit son frère** (à vérifier) ?
+22. **Zone de compétence** : une commune des Hauts-de-Seine est bien en zone de police nationale, et un gendarme qui y habite n'y a aucune mission (à vérifier : c'est la décision de l'auteur, elle n'a pas été confirmée par une source). Sur le frère : *réglé*, un gendarme peut servir dans la commune où vit son frère (décision de l'auteur).
 23. **Habiter loin de sa brigade** : un gendarme en première affectation est-il logé en caserne, ou peut-il habiter à vingt minutes de là (à vérifier) ? Le jeu ne montre aucune caserne, aucun logement de fonction.

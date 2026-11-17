@@ -4,6 +4,8 @@ Version 2, jeu à quatre personnages. Document de pré-production.
 `00-cadre.md` fait foi. Les lieux et les habitants viennent de `03-bible-narrative.md` et de `04-level-design.md`.
 « (proposition) » : choix de ce document, à valider. « (à caler) » : dépend d'un autre document de `docs/v2/` écrit en parallèle (systèmes communs, monde commun, autres aventures).
 **Mis à jour le 17 novembre 2026 :** Rouxy vit au **Plessis-Robinson**, une vraie ville de banlieue, et non plus dans un village de campagne. Ses lieux et ses amis animaux changent de décor ; ses mécaniques, ses mini-jeux et son fil rouge ne changent pas. La partie 11 dit ce que le changement a coûté.
+**Troisième mise à jour du 17 novembre 2026, le soir :** la factrice s'appelle **Josiane** (le dernier rôle sans nom de l'aventure) ; les grands-parents ont maintenant un intérieur qu'on peut visiter (`04`, partie 2.4). Voir `00-cadre.md`, « Les six décisions du soir ».
+
 **Seconde mise à jour du 17 novembre 2026 :** on sait maintenant à qui est le chien. **Rouxy est le chien de la famille** : **Maximilien** (le gendarme), **Émilie** (l'éducatrice) et **Timothée** (l'élève de 6e). Ses « humains » ne sont plus deux dessins neutres : ce sont les trois autres héros, déjà dessinés (**2 dessins en moins**). Et la dizaine d'habitants de la ville qui restaient à écrire (question 13) sont maintenant la famille : grands-parents, oncle, tante, cousins. Ses mécaniques ne changent pas d'une ligne.
 
 Tout est fictif, sauf le nom de la ville. Aucune recherche en ligne n'a servi à ce document : pas de liste de sources.
@@ -182,10 +184,10 @@ Règle de ton : **aucun des trois ne gronde**. Au pire, un doigt levé et le pai
 | **tonton Jean-Claude** | La station du tramway (CEN-03) | Un bruit énorme et une main par la fenêtre. Rouxy ne monte pas : panneau « chien barré ». | « ! » puis cœur |
 | **Maria** et **Lola**, 9 et 6 ans | L'aire de jeux du parc (PRC-02), la rue de l'École | La balle, la carotte du bonhomme de neige. Toujours partantes. | Balle |
 | **Giovanni**, 16 ans | La Grande Rue, devant la boulangerie | Des cagettes à porter, et un morceau qui tombe « par hasard ». | Pain |
-| La factrice | Toute la ville (sa tournée) | La sacoche aux biscuits. Il l'adore. | Lettre, cœur |
+| **Josiane**, la factrice | Toute la ville (sa tournée) | La sacoche aux biscuits. Il l'adore. | Lettre, cœur |
 | Le brocanteur | Le stand du marché (CEN-02) | Mille vieilles odeurs. Il échange des trésors. | Os |
 
-- **Les cousins du collège** (Enzo, Agathe, Louane) se croisent au coin de la rue, à l'heure de la sortie, avec Timothée.
+- **Les cousins du collège** (Enzo, Agathe, Louane) se croisent au coin de la rue, à l'heure de la sortie, avec Timothée. Enzo y attend Timothée pour rentrer avec lui ; **Malo**, le grand élève du collège, n'est pas de la famille et ne croise pas Rouxy.
 - **Léa** est la cousine du village : Rouxy ne la rencontre jamais, parce qu'il ne va jamais au village. Il la rencontre une fois par an, à la **fête de la ville** (épisode 12), quand la famille du village monte en ville.
 - Rouxy croise aussi les trois autres héros, qui sont ses humains (section 5). Il ne croise pas le livreur : l'enquête reste dans l'aventure du gendarme.
 
@@ -206,12 +208,12 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 
 **Fin.** Caresse de Timothée, panier, « zzz ». La page Odeurs s'ouvre avec deux dessins.
 
-### Épisode 2 - « Le gant de la factrice » (tour du centre et du quartier, septembre)
+### Épisode 2 - « Le gant de Josiane » (tour du centre et du quartier, septembre)
 
 | Mission | Le joueur fait | Mécanique |
 |---|---|---|
 | Le gant tombé | Voit le gant tomber sur la place du Marché, le prend, le renifle | Prendre, renifler |
-| La tournée | Suit la factrice : CEN-02, CEN-03, QUA-03, QUA-01, CEN-01 | Piste bleue |
+| La tournée | Suit Josiane, la factrice : CEN-02, CEN-03, QUA-03, QUA-01, CEN-01 | Piste bleue |
 | Le biscuit | Lui rend le gant devant la boulangerie | Donner |
 
 **Fin.** Elle le caresse. Première carte d'ami. On a fait le tour du quartier sans s'en rendre compte.
@@ -471,7 +473,7 @@ L'aventure de Timothée passe en premier dans la fabrication (cadre). L'auteur a
 
 | Ce qui change | Combien |
 |---|---|
-| ~~Une dizaine d'habitants de la ville à nommer et à écrire~~ : **réglé par la famille**. Il ne reste que deux rôles sans nom (la factrice, le brocanteur) | plus rien à inventer |
+| ~~Une dizaine d'habitants de la ville à nommer et à écrire~~ : **réglé par la famille**, et la factrice s'appelle **Josiane**. Le brocanteur est **Alain**, déjà nommé dans la bible de la version 1 (`docs/03`) | plus rien à inventer |
 | Trois croisements avec le gendarme supprimés : le doudou, le carnet, la casquette | 3 scènes à remplacer, dont 2 le sont ci-dessus |
 | Les amis animaux changent de lieu : la cane sur l'étang, la poule et la vieille chienne aux jardins partagés, l'écureuil au bois | aucun dessin de plus |
 | La loutre devient peu vraisemblable | question 3, au choix de l'auteur |
@@ -501,5 +503,5 @@ L'aventure de Timothée passe en premier dans la fabrication (cadre). L'auteur a
 10. **L'eau.** Rouxy ne nage pas dans ce document (plus simple). Un cocker qui ne va pas à l'eau, est-ce acceptable ?
 11. **La collection.** 44 objets, tous obtenables. Assez, trop ?
 12. **Le passage de la berge** (épisode 12) : *réglée.* C'est l'écran BRG-01 de `04` (hors grille, passage bas), qui longe l'étang jusqu'à une vieille écluse. Il est construit à la mise à jour 3, pas avant.
-13. **Les habitants de la ville.** *Réglée.* Ce sont les grands-parents, la tante, l'oncle et les petits cousins (partie 3). Deux rôles restent sans nom, et n'en ont pas besoin : la factrice et le brocanteur. Reste une petite question : **faut-il un nom pour la factrice**, que Rouxy adore et qui a sa carte d'ami dans la version précédente ?
+13. **Les habitants de la ville.** *Réglée.* Ce sont les grands-parents, la tante, l'oncle et les petits cousins (partie 3). *Réglée aussi pour la factrice :* elle s'appelle **Josiane** (décision de l'auteur, 17 novembre au soir). Plus aucun rôle de l'aventure n'est anonyme : le brocanteur est Alain, de la bible de la version 1 (à confirmer avec l'auteur, qui a seulement parlé de la factrice).
 14. **Nouveau : un chien en ville.** Il traverse des rues, il croise des voitures à l'arrêt, des poussettes, des livreurs. La règle « aucune voiture ne roule près de lui » tient-elle en ville, ou faut-il la rendre visible (passages piétons, laisse tenue par personne, grilles) ?

@@ -3,7 +3,8 @@
 Ce document fixe ce qui est commun à tous les documents du dossier `docs/v2/`. En cas de contradiction, il fait foi sur les documents de `docs/` (version 1, un seul jeu de gendarme), qui restent utiles comme base.
 
 **Mis à jour le 17 novembre 2026** : titre, lieu et héros sont décidés (parties « Décisions de l'auteur » et « Le lieu »).
-**Mis à jour une seconde fois le 17 novembre 2026** : l'auteur a donné les **prénoms** de ses personnages. Les quatre héros sont **Maximilien** (le gendarme), **Émilie** (l'éducatrice), **Timothée** (l'élève) et **Rouxy** (le cocker), et ils forment **une famille**. Autour d'eux : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines, deux copains de 6e. Voir « Qui est qui » plus bas : ce tableau fait foi sur les prénoms.
+**Mis à jour une seconde fois le 17 novembre 2026** : l'auteur a donné les **prénoms** de ses personnages. Les quatre héros sont **Maximilien** (le gendarme), **Émilie** (l'éducatrice), **Timothée** (l'élève) et **Rouxy** (le cocker), et ils forment **une famille**. Autour d'eux : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines, deux copains de 6e (et, hors famille, un grand élève, Malo, et la factrice, Josiane). Voir « Qui est qui » plus bas : ce tableau fait foi sur les prénoms.
+**Mis à jour une troisième fois le 17 novembre 2026, le soir** : l'auteur a tranché six questions (partie « Les six décisions du soir »). Léa dit « tonton » ; dans les bulles on dit « maman » et « papa » ; un grand élève du collège n'est pas de la famille (**Malo**) ; un gendarme peut servir dans la commune de son frère ; la factrice s'appelle **Josiane** ; on entre chez les grands-parents.
 
 ## Ce qui change
 
@@ -25,6 +26,13 @@ Les quatre sont **une famille** : Maximilien et Émilie sont les parents de Timo
 - **Les quatre héros ont un prénom fixe : Timothée, Émilie, Maximilien, Rouxy.** Aucun prénom n'est au choix du joueur, et il n'y a qu'un seul dessin par personnage : pas de choix garçon ou fille. Le gendarme est un homme, l'éducatrice est une femme : **une apparence fixe chacun, aucun prénom à saisir**.
 - **Les quatre héros sont une famille.** Maximilien et Émilie sont les parents de Timothée ; Rouxy est leur chien. Une seule maison pour les quatre. C'est tout ce que les documents disent du lien : pas d'histoire de famille, pas de passé, pas de difficulté.
 - **La famille autour d'eux est écrite** : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines (partie « Qui est qui »). Ils donnent des lieux, des petites missions et des scènes du quotidien, et ils remplacent des personnages anonymes des documents (la voisine du premier, le gardien des jardins, la petite fille du parc, le promeneur de l'étang, la boulangère de la ville).
+- **Les six décisions du soir (17 novembre 2026).** Elles font foi sur tout ce qui précède.
+  1. **Léa appelle le gendarme « tonton »** : c'est son oncle. La mission « Le doudou perdu » reste la même ; seule la ligne de `donnees/textes/doudou.txt` change (ticket de contenu à part).
+  2. **Dans les bulles : « maman » et « papa »**, pas les prénoms. Les prénoms restent pour les autres personnages (qu'on nomme par leur prénom) et pour les écrans (choix du héros, carnet, cartes de collection).
+  3. **Trois cousins au collège, c'est bon, mais le grand élève qui guide n'est pas de la famille** : c'est **Malo**, de la 4e. Il fait visiter à l'épisode 1 et il montre la patère au vestiaire. **Enzo garde un autre rôle** : il attend Timothée à la sortie et rentre avec lui jusqu'à la boulangerie.
+  4. **Un gendarme peut servir dans la commune où vit son frère** : oui. Aucune réserve, aucun « à vérifier » sur ce point.
+  5. **La factrice s'appelle Josiane.** C'était le dernier rôle sans nom de l'aventure de Rouxy.
+  6. **On entre chez les grands-parents** : on voit l'intérieur de leurs deux logements (INT-20 et INT-29). Coût : voir `04`, partie 2.4 et 3.3, et `01`, partie 1.
 - Un vrai jeu complet, très fourni, avec une longue durée de vie et beaucoup d'aventures. On ne voit pas petit.
 - On choisit son personnage au début, et on peut en changer en cours de jeu.
 - À chaque mission réussie, un coffre surprise s'ouvre.
@@ -37,7 +45,7 @@ Les quatre sont **une famille** : Maximilien et Émilie sont les parents de Timo
 
 **La ville : Le Plessis-Robinson.** C'est une vraie ville des Hauts-de-Seine, en Île-de-France, au sud de Paris, d'environ 30 000 habitants (à vérifier). Ce n'est plus un village de campagne : c'est une ville de banlieue, avec des quartiers de maisons et d'immeubles, un centre commerçant, des parcs et un étang, un tramway et des bus. **La famille y habite** : Timothée, Émilie, Rouxy, et Maximilien qui y rentre chaque soir. Les grands-parents, deux des oncles et tantes et six des sept cousins y vivent aussi. C'est le lieu principal du jeu.
 
-**Le village : Saint-Aubin-sur-Vère**, commune rurale **inventée**. Le Plessis-Robinson est en zone de police nationale, pas de gendarmerie : l'aventure du gendarme se passe donc dans la commune rurale où il est affecté. Il y travaille, et il **rentre chez lui le soir**, au Plessis-Robinson. C'est aussi le village de **tonton Mathieu** et de sa fille **Léa** : une raison de plus pour que Maximilien connaisse les chemins. Le village garde la carte de la version 1 : les quatre écrans du bourg et les deux intérieurs de la brigade déjà codés sont les siens, et ne changent pas.
+**Le village : Saint-Aubin-sur-Vère**, commune rurale **inventée**. Le Plessis-Robinson est en zone de police nationale, pas de gendarmerie : l'aventure du gendarme se passe donc dans la commune rurale où il est affecté. Il y travaille, et il **rentre chez lui le soir**, au Plessis-Robinson. C'est aussi le village de **tonton Mathieu** et de sa fille **Léa** : une raison de plus pour que Maximilien connaisse les chemins. **Décision de l'auteur : un gendarme peut très bien servir dans la commune où vit son frère** ; le jeu ne pose aucune réserve là-dessus. Le village garde la carte de la version 1 : les quatre écrans du bourg et les deux intérieurs de la brigade déjà codés sont les siens, et ne changent pas.
 
 **Le trajet** relie les deux : une transition jouée toute seule, en voiture, comme le voyage rapide de la version 1. Aucun écran de route à dessiner.
 
@@ -85,11 +93,11 @@ Ils habitent tous les quatre la **maison C**, impasse du Verger (QUA-02) : pièc
 | Prénom | Âge | Où on le croise | En un mot | Enfant de |
 |---|---|---|---|---|
 | **Giovanni** | 16 ans | Grande Rue, devant la boulangerie ; la fête | Grand, taquin, toujours en train de manger | tonton Jean-Claude |
-| **Enzo** | 14 ans | Au collège, en 3e : cour, préau, vestiaires | Tranquille. C'est lui qui explique les couloirs | tata Virginie |
+| **Enzo** | 14 ans | Au collège, en 3e : cour, préau ; à la sortie, au coin de la rue | Tranquille. Il attend Timothée à la sortie et rentre avec lui jusqu'à la boulangerie. **Il ne fait pas visiter** : c'est le rôle de Malo | tata Virginie |
 | **Agathe** | 12 ans | Au collège, en 5e : cour, CDI, médiathèque | Vive, bavarde, connaît déjà tout le monde | tata Virginie |
 | **Louane** | 11 ans | Au collège, dans une autre classe de 6e : parvis, self, bus | Timide. Elle apprend le collège en même temps que Timothée | tata Virginie |
 | **Maria** | 9 ans | École élémentaire (QUA-03), le parc, la place | Rigolote, raconte tout deux fois | tonton Jean-Claude |
-| **Léa** | 8 ans | **Au village** : place de la Mairie (BOURG-04), école des Tilleuls | Elle perd son doudou. Déjà écrite et déjà codée (mission « Le doudou perdu », `21`) | tonton Mathieu |
+| **Léa** | 8 ans | **Au village** : place de la Mairie (BOURG-04), école des Tilleuls | Elle perd son doudou (mission « Le doudou perdu », `21`, déjà codée). **Elle appelle le gendarme « tonton »** | tonton Mathieu |
 | **Lola** | 6 ans | École élémentaire, l'aire de jeux du parc | La plus petite, colle aux grands | tonton Jean-Claude |
 
 **Léa** est la cousine du village : c'est aussi la petite-fille d'Odile Fournier, habitante du village (version 1, inchangé). Les cousins du village ne viennent en ville que pour une fête de famille ou la fête de la ville : **Timothée ne va au village qu'avec sa classe** (`04`, partie 4.2, raison 9).
@@ -103,7 +111,20 @@ Ils habitent tous les quatre la **maison C**, impasse du Verger (QUA-02) : pièc
 
 Les six autres camarades récurrents de la 6e 2 (Lila, Hugo, Awa, Kévin, Nour, et Yanis accompagné par une AESH) sont inventés et restent inchangés (`20`, partie 2).
 
+### Comment on s'appelle dans les bulles
+
+- **Timothée dit « maman » et « papa »** à Émilie et à Maximilien, et les autres personnages disent « ta maman », « ton papa » quand ils parlent de ses parents. Les deux mots sont plus courts que les prénoms : ils tiennent mieux dans les 18 caractères d'une ligne.
+- **Les prénoms servent hors des bulles** : écran de choix du héros, carnet, cartes de collection, documents.
+- **Léa dit « tonton »** au gendarme. Les autres cousins ne parlent pas de lui dans le jeu.
+- Entre eux, Maximilien et Émilie s'appellent par leur prénom.
+- Les grands-parents restent « papi Jacques », « mamie Myriam », « papy Pierre », « mamie Claudine » : c'est déjà ainsi qu'on les appelle.
+
 ### Qui n'est pas de la famille
+
+**Malo**, le grand élève du collège. Il est en 4e, il est ambassadeur de la vie scolaire (le collège choisit un élève plus grand pour accueillir les nouveaux : à vérifier). Calme, sûr de lui, il a fait sa 6e dans ce collège. Il apporte à Timothée **un repère à sa hauteur** : il montre les couloirs, dit « c'est normal » quand on se perd, et sait où poser son sac de sport. Il ne remplace jamais un adulte repère.
+
+**Josiane**, la factrice de la ville. Elle fait sa tournée dans toute la ville (centre, quartier, immeubles) et porte une sacoche à biscuits que Rouxy adore. Chaleureuse, un peu pressée, salue tout le monde. Elle n'est pas de la famille. (La factrice du village, dans l'aventure du gendarme, reste une autre personne : Sophie Garnier, version 1, inchangée.)
+
 
 **L'équipe de la brigade** (Collin, Marchand, Benali, Lacroix, Petit), **les adultes du collège** (Mme Chartier, Samia, M. Vasseur, les professeurs...), **l'équipe du Service** (Catherine, Mehdi, Isabelle, Julie, Denis), **les huit jeunes accompagnés** et **les habitants du village** (René Girard, Sophie Garnier, Odile Fournier, Paul Mercier...) sont des collègues, des camarades et des gens du quartier. Ils ne changent pas, et aucun lien de famille ne leur est ajouté.
 

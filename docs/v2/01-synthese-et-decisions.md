@@ -32,6 +32,14 @@ On joue **quatre personnages**, chacun avec sa propre aventure. On choisit au d�
 5. **Une seule sauvegarde**, avec un bloc commun et un bloc par personnage.
 6. **La fête de la ville**, à la fin, où les quatre sont sur la place du Marché en même temps. Le gendarme garde sa propre fête du village, en service, un autre week-end.
 
+**Mise à jour du 17 novembre 2026, tard le soir : six décisions de l'auteur.** Détail dans `00-cadre.md`, « Les six décisions du soir ».
+1. Léa appelle le gendarme **« tonton »** (ticket de contenu à part pour `donnees/textes/doudou.txt`).
+2. Dans les bulles : **« maman » et « papa »**. Les prénoms restent pour les écrans.
+3. Trois cousins au collège, d'accord ; le grand élève qui guide est **Malo** (4e), **pas de la famille**. Enzo garde un autre rôle (il attend Timothée à la sortie).
+4. Un gendarme peut servir dans la commune où vit son frère : **oui**, plus de réserve.
+5. La factrice s'appelle **Josiane**.
+6. **On entre chez les grands-parents** : 2 écrans d'intérieur, INT-20 et INT-29. **Coût : 0 écran de plus pour le jeu complet** (ils sont déjà dans les 127). **Pour le 15 décembre : 0 obligatoire** (aucun épisode n'y entre) ; +1 (INT-20) tient dans la marge de la cible de 41 ; +2 donne 42. On recommande de n'en faire aucun avant le 15 décembre : le compte de tuiles n'a jamais été mesuré. Le plancher (34) ne change pas. Voir `04`, parties 2.4 et 3.3.
+
 **Mise à jour du 17 novembre 2026, le soir : les quatre héros sont une famille.** L'auteur a donné les prénoms de ses personnages, et le lien est maintenant fixé (`00-cadre.md`, partie « Qui est qui ») : **Maximilien** et **Émilie** sont les parents de **Timothée**, et **Rouxy** est leur chien. Ils habitent la maison C, impasse du Verger. Autour d'eux : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines, et deux copains de 6e. Le métier reste séparé de la famille : Émilie n'accompagne pas son fils, Maximilien n'est jamais en service en ville, et personne ne parle de son travail à la maison. **Ce sont des personnages de jeu** : aucun document ne dit qu'une personne réelle porte l'un de ces prénoms.
 
 Console : Game Boy Color, assembleur, vue de dessus, écrans fixes, dialogues de 3 lignes de 18 caractères. Aucune violence, tout public.
@@ -141,7 +149,7 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 | 3.8 Lieu du jeu | RÉGLÉ | Le Plessis-Robinson (réel) pour trois personnages ; le village inventé pour le gendarme |
 | 3.9 Héros fixes | RÉGLÉ | Timothée, l'éducatrice, le gendarme : un nom, un dessin, aucune saisie |
 | 3.10 Croisements avec le gendarme | RÉGLÉ, à valider | Six croisements tombent ou changent : il n'est pas en service en ville (`21`, partie 4 bis) |
-| 3.11 Habitants de Rouxy | RÉGLÉ | Ce sont les grands-parents, l'oncle, la tante et les petits cousins (`23`, partie 3). Deux rôles restent sans nom : la factrice, le brocanteur |
+| 3.11 Habitants de Rouxy | RÉGLÉ | Ce sont les grands-parents, l'oncle, la tante et les petits cousins (`23`, partie 3). Plus aucun rôle sans nom : la factrice s'appelle Josiane (décision du 17 novembre au soir), le brocanteur est Alain (bible de la version 1) |
 | 3.12 Noms de lieux dans une vraie ville | OUVERT, à vérifier | Les noms inventés du jeu ne doivent désigner aucun lieu réel du Plessis-Robinson |
 
 **26 réglés, 5 ouverts.** Les détails sont donnés sous chaque écart. Les cinq décisions de l'auteur du 17 novembre en ont réglé quatre (titre, lot du gendarme, cible d'écrans, apparences) et en ont ouvert trois nouveaux (habitants de Rouxy, croisements à valider, homonymie des noms de lieux). **Les prénoms de la famille, donnés le même jour, en ont réglé deux de plus** : les maisons de départ (3.7 n° 20) et les habitants de la ville de Rouxy (3.11).
