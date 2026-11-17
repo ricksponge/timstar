@@ -1,0 +1,19 @@
+; nadia : une pose par direction (16x16 = 2 x 2 morceaux). Dessine en T13.
+; Tete : palette « tete_brune », habit : palette « habit_vert_jaune ». Planche : face, dos, profil droit.
+; Le profil gauche est le miroir du profil droit ; avec « symetrie oui », un morceau qui est le
+; retourne d'un autre est range une seule fois (la console le retourne : bit 5 de l'attribut).
+; « jeu » : les personnages d'un meme jeu sont charges ensemble par l'ecran ; deux jeux differents
+; se recouvrent en memoire video (voir DEF JEU_<NOM>_TUILE / _NB dans persos.inc).
+perso nadia
+code NADI
+planche nadia.png
+jeu ecole
+symetrie oui
+pose bas    0 0 0
+pose haut   0 0 2
+pose droite 0 0 4
+pose gauche 0 miroir droite 0
+
+grille
+tete_brune tete_brune tete_brune tete_brune tete_brune tete_brune
+habit_vert_jaune habit_vert_jaune habit_vert_jaune habit_vert_jaune habit_vert_jaune habit_vert_jaune

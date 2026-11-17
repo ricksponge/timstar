@@ -85,14 +85,18 @@ def test_les_vraies_donnees_passent(v):
                     "mat", "drapeau", "arbre", "buisson")), True)
     v.verifier("8 palettes de décor et 8 de personnages", (len(palettes.decor), len(palettes.persos)), (8, 8))
     v.verifier("la palette 7 est l'interface", palettes.decor[7][0], "interface")
-    v.verifier("trois planches de personnages", sorted(p.nom for p in persos.liste),
-               ["gendarme", "habitant", "voiture"])
+    v.verifier("les planches de personnages (T13 : les 6 de la mission et le doudou s'ajoutent)",
+               sorted(p.nom for p in persos.liste),
+               ["collin", "doudou", "garnier", "gendarme", "girard", "habitant", "lea", "marchand", "nadia", "voiture"])
     with Copie() as c:
         sortie = os.path.join(c.tmp, "sortie")
         dessins.fabriquer(c.donnees, sortie)
-        v.verifier("fichiers écrits", sorted(os.listdir(sortie)),
-                   ["charmap.inc", "constantes.inc", "persos.inc", "planche_bourg.png",
-                    "planche_police.png", "police.inc", "poses_gendarme.png", "zone_bourg.inc"])
+        ecrits = sorted(os.listdir(sortie))
+        # T13 : une image de poses par personnage a poses, et la photo de groupe
+        attendus = ["charmap.inc", "constantes.inc", "persos.inc", "planche_bourg.png", "planche_police.png",
+                    "police.inc", "zone_bourg.inc", "photo_personnages.png"] + \
+                   [f"poses_{n}.png" for n in ("collin", "garnier", "gendarme", "girard", "lea", "marchand", "nadia")]
+        v.verifier("fichiers écrits", ecrits, sorted(attendus))
 
 
 # ---------- les refus de tuiles et de couleurs ----------

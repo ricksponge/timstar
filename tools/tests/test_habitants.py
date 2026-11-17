@@ -19,7 +19,22 @@ import dessins  # noqa: E402
 
 DONNEES = os.path.join(RACINE, "donnees")
 L, H = 20, 18
-P_GENDARME, P_HABITANT, P_VOITURE = 0, 1, 2
+
+
+def _numero_perso(nom):
+    """Le numero d'un personnage est son rang dans donnees/persos : il bouge des qu'on
+    ajoute un personnage (T13 en a ajoute six). On le lit donc dans les donnees."""
+    chemin = os.path.join(RACINE, "build", "donnees", "ecrans.inc")
+    with open(chemin) as f:
+        for ligne in f:
+            if ligne.startswith("DEF P_%s " % nom.upper()):
+                return int(ligne.split()[-1])
+    raise AssertionError("P_%s introuvable" % nom.upper())
+
+
+P_GENDARME = _numero_perso("gendarme")
+P_HABITANT = _numero_perso("habitant")
+P_VOITURE = _numero_perso("voiture")
 HAUT, BAS, GAUCHE, DROITE = 0, 1, 2, 3          # REGARD_... des fichiers d'ecran
 DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE = 0, 1, 2, 3
 TOUJOURS = 0xFF
@@ -245,10 +260,12 @@ def test_les_quatre_regards_donnent_la_bonne_pose(v):
     e = Essai([entree(P_GENDARME, 2, 5, HAUT), entree(P_GENDARME, 6, 5, BAS),
                entree(P_GENDARME, 10, 5, GAUCHE), entree(P_GENDARME, 14, 5, DROITE)])
     jeu = e.jeu
-    table = lire_rom(jeu, "TablePoses", 3 * 4)       # 4 octets par personnage : adresse, nombre d'images, reserve
-    nb_images = table[2]
+    # 4 octets par personnage : adresse, nombre d'images, reserve. Les numeros suivent l'ordre
+    # alphabetique des fichiers de donnees/persos : on les lit au lieu de les ecrire en dur.
+    table = lire_rom(jeu, "TablePoses", 4 * (max(P_GENDARME, P_HABITANT, P_VOITURE) + 1))
+    nb_images = table[4 * P_GENDARME + 2]
     v.verifier("TablePoses : le gendarme a 3 images par direction, l'habitant 1, la voiture 0 (sans poses)",
-               (table[2], table[6], table[10]), (3, 1, 0))
+               (table[4 * P_GENDARME + 2], table[4 * P_HABITANT + 2], table[4 * P_VOITURE + 2]), (3, 1, 0))
     attendu = []
     for col, d in [(2, DIR_HAUT), (6, DIR_BAS), (10, DIR_GAUCHE), (14, DIR_DROITE)]:
         attendu += oam_pose(pose_rom(jeu, "GEND_POSES", d, 0, nb_images), col, 5)

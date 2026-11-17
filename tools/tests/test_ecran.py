@@ -235,9 +235,11 @@ def fabriquer_rom_d_essai(dossier):
     grille = [(i * 7 + i // L) % 59 for i in range(L * H)]    # un damier de tous les blocs, y compris solides
     voisins = [17, 33, 0xFF, 5]
     persos_adr = adr + 12 + L * H
-    # personnages : l'habitant (1) en colonne 10, ligne 2, present ; un autre, absent (drapeau 5)
-    hab = [1, 10, 2, 1, 0, 0xFF, 0, 0]
-    absent = [1, 3, 14, 1, 0, 5, 0, 0]
+    # personnages : l'habitant en colonne 10, ligne 2, present ; un autre, absent (drapeau 5)
+    # (le numero de l'habitant est celui de son rang dans donnees/persos : il bouge quand on ajoute des personnages)
+    num = [p.nom for p in cartes.charger_ecrans(DONNEES)[3].liste].index("habitant")
+    hab = [num, 10, 2, 1, 0, 0xFF, 0, 0]
+    absent = [num, 3, 14, 1, 0, 5, 0, 0]
     ecran = bytearray([0, 3] + voisins + [0] * 6) + bytes(grille) + bytes(hab + absent + [0xFF])
     portes_adr = adr + len(ecran)                  # deux listes vides : un seul FIN chacune
     ecran += bytes([0xFF])

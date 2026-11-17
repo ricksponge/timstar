@@ -385,6 +385,8 @@ class Perso:
         self.code = None
         self.planche = None
         self.remplace = {}       # emplacement de palette -> nom de palette de rechange
+        self.jeu = "base"        # T13 : « jeu » de tuiles charge ensemble ; « base » = toujours en memoire
+        self.symetrie = False    # T13 : un morceau retourne d'un autre est range une seule fois (poses seulement)
         self.grille = []         # lignes de noms de palettes ('-' = pas de morceau)
         self.cols = self.lignes = 0
         self.morceaux = {}       # (ligne, colonne) -> (numero de tuile, emplacement de palette)
@@ -467,10 +469,16 @@ def charger_perso(chemin_txt, palettes, racine=None):
         mot = mots[0]
         if mot == "grille":
             dans_grille = True
-        elif mot in ("perso", "code", "planche"):
+        elif mot in ("perso", "code", "planche", "jeu", "symetrie"):
             if len(mots) != 2:
                 raise src.erreur(n, f"« {mot} » attend un seul mot")
-            if mot == "perso":
+            if mot == "jeu":
+                p.jeu = lire_nom(mots[1], src, n, "nom de jeu de tuiles")
+            elif mot == "symetrie":
+                if mots[1] not in ("oui", "non"):
+                    raise src.erreur(n, "« symetrie » s'écrit : symetrie oui  (ou non)")
+                p.symetrie = mots[1] == "oui"
+            elif mot == "perso":
                 p.nom = lire_nom(mots[1], src, n, "nom de personnage")
             elif mot == "code":
                 if not re.fullmatch(r"[A-Z][A-Z0-9]*", mots[1]):
@@ -491,7 +499,7 @@ def charger_perso(chemin_txt, palettes, racine=None):
                 raise src.erreur(n, f"l'emplacement {slot} est déjà remplacé")
             p.remplace[slot] = mots[2]
         else:
-            raise src.erreur(n, f"« {mot} » inconnu avant la ligne « grille » (perso, code, planche, remplace, pose, grille)")
+            raise src.erreur(n, f"« {mot} » inconnu avant la ligne « grille » (perso, code, planche, jeu, symetrie, remplace, pose, grille)")
     for quoi, v in (("perso <nom>", p.nom), ("code <MAJUSCULES>", p.code), ("planche <fichier.png>", p.planche)):
         if v is None:
             raise ErreurDessin(f"{src.court} : il manque la ligne « {quoi} »")
@@ -542,13 +550,22 @@ def charger_perso(chemin_txt, palettes, racine=None):
 
 
 class Persos:
-    """Tous les personnages ensemble : tuiles uniques et palettes d'objets."""
+    """Tous les personnages ensemble : tuiles uniques et palettes d'objets.
+
+    T13 : un personnage peut declarer « jeu <nom> ». Les tuiles du jeu « base » (celui par defaut)
+    sont toujours en memoire video, a partir de PERSOS_PREMIERE_TUILE. Celles d'un autre jeu
+    sont numerotees a la suite de la base et se CHARGENT PAR ECRAN : deux jeux differents se
+    recouvrent et ne doivent pas etre charges ensemble. Chaque jeu, avec la base, tient dans
+    PERSOS_TUILES_MAX tuiles."""
 
     def __init__(self, liste, palettes):
         self.liste = liste
-        self.tuiles = []                     # motifs uniques
-        self.numeros = {}                    # (perso, ligne, colonne) -> (numero de tuile video, palette)
+        self.tuiles = []                     # motifs uniques du jeu « base »
+        self.jeux = {}                       # nom de jeu -> motifs uniques (hors base)
+        self.numeros = {}                    # (perso, ligne, colonne) -> (numero de tuile video, attribut)
         self.palettes = [list(palettes.persos[i][1]) for i in range(NB_PALETTES)]
+        self.roles = [list(palettes.persos[i][1]) for i in range(NB_PALETTES)]   # sans les palettes de rechange
+        self.rechange = palettes.rechange
         pris = {}                            # emplacement -> (nom de la palette, perso)
         for p in liste:
             for slot, nom in p.remplace.items():
@@ -557,31 +574,67 @@ class Persos:
                                        f"({pris[slot][1]}) et « {nom} » ({p.nom}) se le disputent")
                 pris[slot] = (nom, p.nom)
                 self.palettes[slot] = list(palettes.rechange[nom])
-        for p in liste:
-            for (r, c), (motif, slot) in sorted(p.morceaux.items()):
-                if motif not in self.tuiles:
-                    self.tuiles.append(motif)
-                self.numeros[(p.nom, r, c)] = (PERSOS_PREMIERE_TUILE + self.tuiles.index(motif), slot)
-        for p in liste:
+        base = [p for p in liste if p.jeu == "base"]
+        for p in base:
+            self.placer(p)
+        for p in base:
+            self.construire_poses(p)
+        autres = [p for p in liste if p.jeu != "base"]
+        for p in autres:
+            self.placer(p)
+        for p in autres:
             self.construire_poses(p)
         if len(self.tuiles) > PERSOS_TUILES_MAX:
-            raise ErreurDessin(f"personnages : {len(self.tuiles)} tuiles ; il n'y a de la place que pour "
-                               f"{PERSOS_TUILES_MAX} (numéros {PERSOS_PREMIERE_TUILE} à 255)")
+            raise ErreurDessin(f"personnages : {len(self.tuiles)} tuiles dans le jeu « base » ; il n'y a de la place "
+                               f"que pour {PERSOS_TUILES_MAX} (numéros {PERSOS_PREMIERE_TUILE} à 255)")
+        for nom, motifs in self.jeux.items():
+            if len(self.tuiles) + len(motifs) > PERSOS_TUILES_MAX:
+                raise ErreurDessin(f"jeu de personnages « {nom} » : {len(motifs)} tuiles, plus {len(self.tuiles)} de la base = "
+                                   f"{len(self.tuiles) + len(motifs)} ; il n'y a de la place que pour {PERSOS_TUILES_MAX} "
+                                   f"(numéros {PERSOS_PREMIERE_TUILE} à 255)")
+
+    def pool(self, p):
+        """(liste de motifs, numero de la premiere tuile) du jeu de p."""
+        if p.jeu == "base":
+            return self.tuiles, PERSOS_PREMIERE_TUILE
+        return self.jeux.setdefault(p.jeu, []), PERSOS_PREMIERE_TUILE + len(self.tuiles)
+
+    def placer(self, p):
+        motifs, debut = self.pool(p)
+        for (r, c), (motif, slot) in sorted(p.morceaux.items()):
+            attr = slot
+            if motif not in motifs:
+                miroir = tuple(ligne[::-1] for ligne in motif)
+                if p.symetrie and miroir in motifs:      # le morceau est le retourne d'un autre
+                    motif, attr = miroir, slot | ATTR_MIROIR
+                else:
+                    motifs.append(motif)
+            self.numeros[(p.nom, r, c)] = (debut + motifs.index(motif), attr)
+
+    def palette_de(self, p, slot):
+        """Les 3 couleurs que prend l'emplacement de palette « slot » pour le personnage p
+        (la palette de son role, ou celle de rechange qu'il declare par « remplace »)."""
+        return self.rechange[p.remplace[slot]] if slot in p.remplace else self.roles[slot]
+
+    def motif(self, p, tuile):
+        motifs, debut = self.pool(p)
+        return motifs[tuile - debut]
 
     def morceau(self, p, r, c):
-        """(numero de tuile video, emplacement de palette) d'un morceau ; un morceau vide
-        devient une tuile transparente (ajoutee une fois pour tous)."""
+        """(numero de tuile video, attribut) d'un morceau ; un morceau vide
+        devient une tuile transparente (ajoutee une fois pour tout le jeu)."""
         if (p.nom, r, c) in self.numeros:
             return self.numeros[(p.nom, r, c)]
+        motifs, debut = self.pool(p)
         vide = tuple("0" * 8 for _ in range(8))
-        if vide not in self.tuiles:
-            self.tuiles.append(vide)
-        return PERSOS_PREMIERE_TUILE + self.tuiles.index(vide), 0
+        if vide not in motifs:
+            motifs.append(vide)
+        return debut + motifs.index(vide), 0
 
     def construire_poses(self, p):
         """p.poses[(direction, image)] = 4 x (tuile, attribut), dans l'ordre haut-gauche,
         haut-droite, bas-gauche, bas-droite. Un miroir echange gauche et droite
-        et ajoute le bit de retournement."""
+        et inverse le bit de retournement."""
         for (d, i), (_, desc) in p.poses_decl.items():
             if desc[0] == "bloc":
                 _, l, c = desc
@@ -589,8 +642,8 @@ class Persos:
         for (d, i), (_, desc) in p.poses_decl.items():
             if desc[0] == "miroir":
                 m = p.poses[(desc[1], desc[2])]
-                p.poses[(d, i)] = [(m[1][0], m[1][1] | ATTR_MIROIR), (m[0][0], m[0][1] | ATTR_MIROIR),
-                                   (m[3][0], m[3][1] | ATTR_MIROIR), (m[2][0], m[2][1] | ATTR_MIROIR)]
+                p.poses[(d, i)] = [(m[1][0], m[1][1] ^ ATTR_MIROIR), (m[0][0], m[0][1] ^ ATTR_MIROIR),
+                                   (m[3][0], m[3][1] ^ ATTR_MIROIR), (m[2][0], m[2][1] ^ ATTR_MIROIR)]
 
 
 # ---------------------------------------------------------------- chargement
@@ -672,6 +725,15 @@ def asm_persos(pe):
     for i, m in enumerate(pe.tuiles):
         o += motif_asm(i, m)
     o += ["Tuiles_PersosFin:", ""]
+    for nom, motifs in pe.jeux.items():
+        n = nom.upper()
+        o += [f"; Jeu de personnages « {nom} » : {len(motifs)} tuiles, a charger a la tuile {PERSOS_PREMIERE_TUILE + len(pe.tuiles)}",
+              "; (juste apres celles de la base) quand l'ecran en a besoin. Deux jeux se recouvrent.",
+              f"DEF JEU_{n}_TUILE EQU {PERSOS_PREMIERE_TUILE + len(pe.tuiles)}",
+              f"DEF JEU_{n}_NB EQU {len(motifs)}", f"Tuiles_Jeu_{nom}:"]
+        for i, m in enumerate(motifs):
+            o += motif_asm(i, m)
+        o += [f"Tuiles_Jeu_{nom}Fin:", ""]
     for p in pe.liste:
         if not p.nb_images:
             continue
@@ -784,8 +846,8 @@ def poses_controle(p, pe, echelle=8):
         for i in range(p.nb_images):
             x0 = bande + marge + i * (cote + marge)
             for k, (tuile, attr) in enumerate(p.poses[(direction, i)]):
-                motif = pe.tuiles[tuile - PERSOS_PREMIERE_TUILE]
-                pal = pe.palettes[attr & 7]
+                motif = pe.motif(p, tuile)
+                pal = pe.palette_de(p, attr & 7)
                 for y in range(8):
                     for x in range(8):
                         v = int(motif[y][x])
@@ -797,6 +859,41 @@ def poses_controle(p, pe, echelle=8):
             miroir = p.poses_decl[(direction, i)][1][0] == "miroir"
             d.text((x0, y0 + cote + 1), f"{direction} {i}" + (" (miroir)" if miroir else ""),
                    fill=(0x11, 0x11, 0x11), font=police)
+    return img
+
+
+def photo_groupe(pe, echelle=6):
+    """T13 : la « photo de groupe » : tous les personnages a poses (et les objets d'un seul morceau)
+    cote a cote, de face puis de dos et de profil, sur l'herbe et sur la pierre, comme la console
+    les montre. Sert a verifier d'un coup d'oeil qu'on les reconnait et qu'on les distingue."""
+    police = ImageFont.load_default(size=12)
+    fonds = {"herbe": (0x7C, 0xC6, 0x6F), "pierre": (0xD9, 0xC9, 0xA3)}
+    elements = [p for p in pe.liste if p.nb_images or len(p.morceaux) == 1]
+    cote, marge = 16 * echelle, 12
+    lignes = [("bas", "herbe"), ("bas", "pierre"), ("droite", "herbe"), ("haut", "pierre")]
+    img = Image.new("RGB", (marge + len(elements) * (cote + marge), 20 + len(lignes) * (cote + marge)), (0xFF, 0xFF, 0xFF))
+    d = ImageDraw.Draw(img)
+    for k, (direction, fond) in enumerate(lignes):
+        y0 = 20 + k * (cote + marge)
+        d.rectangle([0, y0 - marge // 2, img.width, y0 + cote + marge // 2 - 1], fill=fonds[fond])
+        for j, p in enumerate(elements):
+            x0 = marge + j * (cote + marge)
+            if k == 0:
+                d.text((x0, 3), p.nom, fill=(0x11, 0x11, 0x11), font=police)
+            if p.nb_images:
+                morceaux = [(t, a, i % 2, i // 2) for i, (t, a) in enumerate(p.poses[(direction, 0)])]
+            else:                                   # un objet : un seul morceau, pose au sol (bas du carre)
+                (t, a), = [pe.numeros[(p.nom, 0, 0)]]
+                morceaux = [(t, a, 0, 1)] if direction == "bas" else []
+            for tuile, attr, cx, cy in morceaux:
+                motif, pal = pe.motif(p, tuile), pe.palette_de(p, attr & 7)
+                for y in range(8):
+                    for x in range(8):
+                        v = int(motif[y][x])
+                        if v:
+                            xx = 7 - x if attr & ATTR_MIROIR else x
+                            px, py = x0 + (cx * 8 + xx) * echelle, y0 + (cy * 8 + y) * echelle
+                            d.rectangle([px, py, px + echelle - 1, py + echelle - 1], fill=rgb_console(pal[v - 1]))
     return img
 
 
@@ -818,9 +915,12 @@ def fabriquer(donnees, sortie):
     for p in persos.liste:
         if p.nb_images and not p.implicite:
             poses_controle(p, persos).save(os.path.join(sortie, f"poses_{p.nom}.png"))
+    photo_groupe(persos).save(os.path.join(sortie, "photo_personnages.png"))
     for nom, z in zones.items():
         print(f"zone {nom} : {len(z.tuiles_video)} tuiles sur {TUILES_MAX}, {len(z.blocs)} blocs")
-    print(f"personnages : {len(persos.liste)} planches, {len(persos.tuiles)} tuiles")
+    print(f"personnages : {len(persos.liste)} planches, {len(persos.tuiles)} tuiles de base sur {PERSOS_TUILES_MAX}")
+    for nom, motifs in persos.jeux.items():
+        print(f"  jeu « {nom} » : {len(motifs)} tuiles, {len(persos.tuiles) + len(motifs)} avec la base sur {PERSOS_TUILES_MAX}")
     import police                      # T14 : police et cadre de la boite de dialogue
     police.fabriquer(donnees, sortie)
     return palettes, zones, persos

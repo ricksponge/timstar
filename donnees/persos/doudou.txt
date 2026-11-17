@@ -1,0 +1,12 @@
+; Le doudou de Lea : un petit ours en peluche rouge, pose au sol (8x8 = 1 morceau).
+; Palette « habit_rouge » (noir, rouge, brun) : le contour noir et le corps rouge se detachent
+; de l'herbe comme de la pierre. L'emplacement 4 n'est pas pris par la voiture (elle prend 5 et 6),
+; le doudou peut donc etre pose sur un ecran avec la voiture.
+; Un seul morceau, pas de poses : constantes DOUD_T00 (tuile) et DOUD_P00 (attribut) dans persos.inc.
+perso doudou
+code DOUD
+planche doudou.png
+jeu base
+
+grille
+habit_rouge
