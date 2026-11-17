@@ -44,6 +44,16 @@ class Jeu:
     def lire(self, nom):
         return self.pb.memory[self.adresse(nom)]
 
+    def fermer_les_portes(self):
+        """T10 : l'ecran courant n'a plus aucune porte (en memoire seulement). Les tests de marche s'appuient sur
+        la porte de la brigade comme sur un mur : sans cela, la croix poussee contre elle ouvrirait l'accueil.
+        La liste des portes finit par un octet FIN juste avant celle des personnages : on la fait pointer dessus."""
+        m = self.pb.memory
+        pers = self.adresse("wEcranPersos")
+        fin = (m[pers] | (m[pers + 1] << 8)) - 1
+        portes = self.adresse("wEcranPortes")
+        m[portes], m[portes + 1] = fin & 255, fin >> 8
+
     def position(self):
         return self.lire("hJoueurX"), self.lire("hJoueurY")
 

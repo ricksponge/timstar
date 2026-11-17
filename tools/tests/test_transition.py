@@ -372,7 +372,7 @@ def test_ecran_absent_et_boite_ouverte_bloquent(v):
     jeu = Jeu()
     jeu.attendre(180)
     for numero, existe in [(0, True), (1, True), (3, True), (5, True), (2, False), (4, False), (6, False),
-                           (112, False), (0xFF, False)]:
+                           (112, True), (113, True), (114, False), (115, False), (0xFF, False)]:   # T10 : INT-01 et INT-02 existent
         res = appeler(jeu, "EcranExiste", A=numero)
         v.verifier(f"EcranExiste({numero})", res["carry"], existe)
     # boite de dialogue ouverte : on ne change pas d'ecran, meme au bord
@@ -404,9 +404,15 @@ def test_la_touche_tenue_continue_le_mouvement(v):
             break
     jeu.attendre(10)
     x, y = jeu.position()
+    jeu.attendre(10)
+    x2, y2 = jeu.position()
     jeu.pb.button_release("right")
     v.verifier("on est dans B2", numero_ecran(jeu), monde.ecrans["BOURG-02"].numero)
-    v.verifier("il a marche vers la droite depuis le bord gauche (10 pixels en 10 images)", (x, y), (10, 112))
+    # (T10 : la phase entre les images du test et celles de la console depend de la duree du chargement ;
+    # on compte donc le chemin parcouru entre deux mesures, pas la position absolue.)
+    v.verifier("il est reparti du bord gauche, sur la meme ligne", (0 < x <= 12, y), (True, 112))
+    v.verifier("il a marche vers la droite d'un pixel par image (10 pixels en 10 images, sans a-coup)",
+               (x2 - x, y2), (10, 112))
     jeu.fin()
 
 

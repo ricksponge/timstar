@@ -19,8 +19,14 @@
 ;  La file d'ecritures video n'est pas utilisee pendant le chargement (ecran eteint : ecritures
 ;  directes) ; on la vide avant d'eteindre.
 ;
-;  T10 (portes, interieurs) reprend ce mecanisme : il lui suffit de remplir wTrDest (numero d'ecran
-;  d'arrivee), puis d'appeler LancerTransition (ou de regler le mode de placement, voir PlacerHeros).
+;  T10 (portes) reprend ce mecanisme. Une porte est une ligne « porte » du fichier d'ecran (case de la porte,
+;  ecran d'arrivee, case d'arrivee) et un bloc SOLIDE : le heros y ENTRE EN POUSSANT LA CROIX contre elle (DetecterPorte,
+;  appelee juste avant le deplacement). Choix : on bute dessus, on ne marche pas dessus. Ainsi la porte reste un mur
+;  pour la collision, une porte vers un interieur pas encore dessine n'est qu'un mur (EcranExiste dit non), et en
+;  ressortant le heros arrive sur la case libre DEVANT la porte : il ne peut pas repartir de lui-meme.
+;  Le mode de placement « par une porte » : LancerTransition avec c = COTE_PORTE ; wTrDest = ecran d'arrivee,
+;  wTrArrCol / wTrArrLigne = case d'arrivee ; PlacerHeros pose alors les pieds du heros exactement sur cette case,
+;  tourne vers le bas.
 ; ============================================================
 
 DEF PH_SORTIE   EQU 0
@@ -30,6 +36,7 @@ DEF TR_NIVEAUX  EQU 4       ; nombre de pas d'un fondu (niveau 0 = couleurs vrai
 DEF TR_PAUSE    EQU 1       ; images d'attente entre deux pas (un pas dure donc 2 images)
 DEF TR_PROFONDEUR EQU 8     ; recherche de place : nombre de pas vers l'interieur de l'ecran
 DEF TR_PAS_PROF   EQU 4     ; ... de 4 pixels chacun
+DEF COTE_PORTE    EQU 4     ; T10 : « cote » de sortie special = on est passe par une porte (les DIR_ vont de 0 a 3)
 
 SECTION "VariablesTransition", WRAM0
 wTrPhase:    ds 1   ; PH_SORTIE, PH_CHARGER ou PH_ENTREE
@@ -51,12 +58,16 @@ wTrMax:      ds 1   ; ... maximum de la coordonnee qui varie
 wTrV0:       ds 1   ; ... sa valeur d'origine (la meme position le long du bord)
 wTrD:        ds 1   ; ... ecart essaye
 wTrProf:     ds 1   ; ... pas vers l'interieur restants
+wTrArrCol:   ds 1   ; T10 : porte : colonne de la case d'arrivee dans l'ecran d'arrivee (wTrDest)
+wTrArrLigne: ds 1   ; ... et sa ligne
+wTrTouches:  ds 1   ; T10 : travail de DetecterPorte : les touches de la croix tenues
 wPalSauve:   ds 128 ; palettes d'origine de l'ecran (decor puis personnages) pendant un fondu
 ASSERT wPalPersos == wPalDecor + 64    ; les deux copies de travail se suivent : 128 octets d'un tenant
-EXPORT wTrPhase, wTrNiveau, wTrDest, wTrCote, wPalSauve
+EXPORT wTrPhase, wTrNiveau, wTrDest, wTrCote, wPalSauve, wTrArrCol, wTrArrLigne
 
 SECTION "Transition", ROM0
 EXPORT DetecterBord, EtatTransition, LancerTransition, PlacerHeros, FondrePalettes, EcranExiste
+EXPORT DetecterPorte, ChercherPorte
 
 ; ------------------------------------------------------------
 ; DetecterBord : appelee a chaque image par l'etat EXPLORATION.
@@ -264,6 +275,8 @@ ChargerNouvelEcran:
 ; ------------------------------------------------------------
 PlacerHeros:
     ld a, [wTrCote]
+    cp COTE_PORTE
+    jr z, .parPorte
     cp DIR_DROITE
     jr z, .sortiEst
     cp DIR_GAUCHE
@@ -313,6 +326,43 @@ PlacerHeros:
     ld a, -TR_PAS_PROF
     ld [wTrSens], a
     ld a, Y_MAX
+    jr .regle
+; T10 : arrivee par une porte. Les pieds du heros (le carre de 8x8 en bas du dessin : x + 4, y + 8) se posent
+; exactement sur la case d'arrivee : x = 8 x colonne - 4, y = 8 x ligne - 8 (bornes a 0 et au maximum de l'ecran).
+; Il regarde vers le bas, immobile. La case d'arrivee est libre (controle de tools/cartes.py), et jamais une porte.
+.parPorte
+    ld a, [wTrArrCol]
+    add a
+    add a
+    add a                   ; 8 x colonne
+    sub 4
+    jr nc, .xPositif
+    xor a
+.xPositif
+    cp X_MAX + 1
+    jr c, .xBorne
+    ld a, X_MAX
+.xBorne
+    ldh [hJoueurX], a
+    ld a, [wTrArrLigne]
+    add a
+    add a
+    add a                   ; 8 x ligne
+    sub 8
+    jr nc, .yPositif
+    xor a
+.yPositif
+    cp Y_MAX + 1
+    jr c, .yBorne
+    ld a, Y_MAX
+.yBorne
+    ldh [hJoueurY], a
+    ld a, DIR_BAS
+    ldh [hDirection], a
+    xor a
+    ldh [hImage], a         ; pose immobile
+    ldh [hAnim], a
+    ret
 .regle
     ld [wTrMax], a
     ld a, [wTrVarie]
@@ -492,4 +542,145 @@ FondreCanal:
     srl a                   ; / 4
     cpl
     and %00011111           ; 31 - le resultat
+    ret
+
+; ------------------------------------------------------------
+; DetecterPorte (T10) : appelee a chaque image par l'etat EXPLORATION, avant le deplacement.
+; Pour chaque direction de la croix tenue, regarde les deux pixels juste devant les pieds du heros (ceux
+; que EstLibre testerait au prochain pas). Si l'un tombe dans une case de porte de l'ecran (liste
+; wEcranPortes) dont l'ecran d'arrivee existe, lance la transition (mode COTE_PORTE).
+; Pas de porte tant que la boite de dialogue est ouverte.
+;   Sortie : retenue a 1 = transition lancee (le heros ne doit pas avancer cette image).
+; ------------------------------------------------------------
+DetecterPorte:
+    ldh a, [hBoite]
+    and a
+    jr nz, .non
+    ldh a, [hTouches]
+    ld [wTrTouches], a
+    ld hl, .sondes
+.direction
+    ld a, [hl]              ; masque de la touche ; 0 = fin de la table
+    and a
+    jr z, .non
+    ld b, a
+    ld a, [wTrTouches]
+    and b
+    jr nz, .tenue
+    ld de, 5
+    add hl, de
+    jr .direction
+.tenue
+    push hl                 ; debut de l'entree
+    inc hl
+    ld a, [hli]             ; premier pixel devant les pieds : decalage en X, puis en Y
+    ld b, a
+    ld a, [hli]
+    ld c, a
+    push hl
+    call .sonder
+    pop hl
+    jr c, .lance
+    ld a, [hli]             ; second pixel
+    ld b, a
+    ld a, [hl]
+    ld c, a
+    call .sonder
+    jr c, .lance
+    pop hl
+    ld de, 5
+    add hl, de
+    jr .direction
+.lance
+    pop hl                  ; (la pile : l'entree de la table, qu'on n'utilise plus)
+    scf
+    ret
+.non
+    and a                   ; retenue a 0
+    ret
+
+; Entre : b, c = decalage (en pixels) a ajouter a la position du heros. Retenue a 1 = porte trouvee, transition lancee.
+.sonder
+    ldh a, [hJoueurX]
+    add b
+    srl a
+    srl a
+    srl a                   ; colonne
+    cp ECRAN_LARGEUR
+    jr nc, .rien
+    ld b, a
+    ldh a, [hJoueurY]
+    add c
+    srl a
+    srl a
+    srl a                   ; ligne
+    cp ECRAN_HAUTEUR
+    jr nc, .rien            ; sous le bas de l'ecran : pas de porte
+    ld c, a
+    call ChercherPorte      ; b = colonne, c = ligne
+    jr nc, .rien
+    ld a, [wTrDest]
+    call EcranExiste        ; une porte vers un ecran pas encore dessine reste un simple mur
+    jr nc, .rien
+    ld a, [wTrDest]
+    ld c, COTE_PORTE
+    jp LancerTransition     ; retenue a 1
+.rien
+    and a
+    ret
+
+; Pour chaque direction : masque de la touche, puis les deux pixels a sonder (decalages X, Y par rapport a la
+; position du heros). Ce sont ceux que EstLibre teste au pas suivant : pieds en (x+4..x+11, y+8..y+15).
+.sondes
+    db 1 << TOUCHE_DROITE, 12, 8, 12, 15
+    db 1 << TOUCHE_GAUCHE, 3, 8, 3, 15
+    db 1 << TOUCHE_HAUT, 4, 7, 11, 7
+    db 1 << TOUCHE_BAS, 4, 16, 11, 16
+    db 0
+
+; ------------------------------------------------------------
+; ChercherPorte (T10) : b = colonne, c = ligne -> retenue a 1 si l'ecran courant a une porte sur cette case.
+; Alors wTrDest, wTrArrCol et wTrArrLigne recoivent son ecran et sa case d'arrivee (la liste est dans la
+; banque de l'ecran : on la rend visible le temps de la lire). Modifie AF, DE, HL ; garde B et C.
+; ------------------------------------------------------------
+ChercherPorte:
+    ldh a, [hBanque]
+    push af
+    ld a, [wEcranBanque]
+    call ChangerBanque
+    ld a, [wEcranPortes]
+    ld l, a
+    ld a, [wEcranPortes + 1]
+    ld h, a
+.porte
+    ld a, [hl]              ; colonne de la porte, ou FIN
+    cp FIN
+    jr z, .aucune
+    cp b
+    jr nz, .suivante
+    inc hl
+    ld a, [hl]              ; ligne
+    dec hl
+    cp c
+    jr nz, .suivante
+    inc hl
+    inc hl                  ; ecran d'arrivee, colonne et ligne d'arrivee
+    ld a, [hli]
+    ld [wTrDest], a
+    ld a, [hli]
+    ld [wTrArrCol], a
+    ld a, [hl]
+    ld [wTrArrLigne], a
+    pop af
+    call ChangerBanque
+    scf
+    ret
+.suivante
+    ld de, PORTE_TAILLE
+    add hl, de
+    jr .porte
+.aucune
+    pop af
+    call ChangerBanque
+    and a
     ret

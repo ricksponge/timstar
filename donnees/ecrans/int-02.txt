@@ -1,0 +1,36 @@
+; INT-02 : le bureau de la brigade (ticket T10)
+; On y arrive depuis l'accueil (INT-01) par la porte du fond. Tableau d'enquete au mur, deux bureaux avec leurs
+; fauteuils, une armoire et une etagere. La sauvegarde (T21) et l'adjudant-chef Collin viendront plus tard.
+; Les deux paillassons du bas ramenent dans l'accueil, devant la porte du fond (ligne 4).
+
+ecran INT-02
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhh089hhhhwWhd_
+_lmxXmkm765mAamxXmr_
+_LppppppppppppppppR_
+_[NNooooooooooooZZ]_
+_[nn,,,,,,,,,,:,zz]_
+_[......:.........]_
+_[:,,,,,,s,,,s,,,,]_
+_[.....:BJ...BJ...]_
+_[,,,,,,KM,,:KM,,,]_
+_[....:.S.....S..:]_
+_[,,,,,,,,,:,,,,,,]_
+_[P..:..uUUv....:P]_
+_[V,,,,,tTTe,,,,,V]_
+_[..:...fiij...:..]_
+_[,,,,,,,:,,,,,,,,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers INT-01 14 4
+porte 10 16 vers INT-01 15 4

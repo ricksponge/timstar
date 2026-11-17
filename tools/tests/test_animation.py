@@ -72,6 +72,7 @@ class Banc:
     def __init__(self):
         self.jeu = Jeu()
         self.jeu.attendre(180)
+        self.jeu.fermer_les_portes()    # T10 : ces tests se servent de la porte de la brigade comme d'un mur
         self.num = numeros_de_direction()
 
     def regard(self):

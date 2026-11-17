@@ -45,4 +45,6 @@ EtatExploration:
     ret c                   ; (le gendarme ne bouge pas cette image)
     call DetecterBord       ; T09 : un bord franchi lance la transition (retenue a 1)
     ret c
+    call DetecterPorte      ; T10 : la croix poussee contre une porte lance la transition (retenue a 1)
+    ret c
     jp DeplacerJoueur

@@ -22,7 +22,7 @@ Format d'un fichier d'ecran (« ; » = commentaire, lignes vides ignorees) :
   ....................
   fin
   perso habitant 3 10 regard=bas attitude=immobile presence=toujours script=Nom
-  porte 9 8 vers INT-01 10 16    case de la porte, ecran d'arrivee, case d'arrivee
+  porte 9 8 vers INT-01 10 16    case de la porte, ecran d'arrivee, case d'arrivee (T10 : voir valider_portes)
   declencheur 4 10 2 1 mode=marche drapeau=nom script=Nom
 """
 import os
@@ -434,6 +434,47 @@ def valider_ensemble(ecrans):
     return pb
 
 
+def valider_portes(ecrans, persos):
+    """T10 : controles des portes (le heros entre en POUSSANT la croix contre la case de la porte, qui doit donc
+    etre un bloc solide ; il arrive sur la case LIBRE devant la porte de l'autre ecran, tourne vers le bas).
+    Rend la liste des problemes (vide si tout va bien).
+      - la case de la porte est un bloc solide (sinon le heros marcherait dessus sans rien declencher) ;
+        c'est aussi ce qui rend « inactive » une porte vers un interieur pas encore dessine ;
+      - si l'ecran d'arrivee existe : sa case d'arrivee (deja controlee libre, donc jamais une porte) n'est pas
+        occupee par un personnage, et il a une porte de retour vers l'ecran de depart dont la case d'arrivee est a
+        2 cases au plus de la porte d'ou l'on vient (en ressortant, le heros se retrouve DEVANT la porte, jamais
+        dedans : sinon il repartirait aussitot)."""
+    pb = []
+    coll = {i: collision(e, persos) for i, e in ecrans.items()}
+    for e in ecrans.values():
+        for q in e.portes:
+            b = e.blocs[q["ligne"]][q["col"]]
+            if libre(b):
+                pb.append(str(e.src.erreur(q["n"], f"porte (colonne {q['col']}, ligne {q['ligne']}) : la case est le bloc "
+                                                   f"« {b.nom} », de type {b.collision} ; une porte est un bloc SOLIDE "
+                                                   "(le héros entre en poussant la croix contre elle)")))
+            v = q["vers"]
+            if v not in ecrans:
+                continue
+            f = ecrans[v]
+            if coll[v][q["vligne"]][q["vcol"]]:
+                bf = f.blocs[q["vligne"]][q["vcol"]]
+                if libre(bf):
+                    pb.append(str(e.src.erreur(q["n"], f"porte vers {v} : un personnage occupe la case d'arrivée "
+                                                       f"(colonne {q['vcol']}, ligne {q['vligne']})")))
+            retours = [r for r in f.portes if r["vers"] == e.ident]
+            if not retours:
+                pb.append(str(e.src.erreur(q["n"], f"porte vers {v} : {v} n'a aucune porte de retour vers {e.ident} "
+                                                   "(il faut une ligne « porte ... vers " + e.ident + " ... » dans "
+                                                   f"{f.src.court})")))
+            elif not any(max(abs(r["vcol"] - q["col"]), abs(r["vligne"] - q["ligne"])) <= 2 for r in retours):
+                arr = ", ".join(f"(colonne {r['vcol']}, ligne {r['vligne']})" for r in retours)
+                pb.append(str(e.src.erreur(q["n"], f"porte vers {v} : en ressortant, le héros arrive en {arr}, loin de la "
+                                                   f"porte (colonne {q['col']}, ligne {q['ligne']}) : il doit se retrouver "
+                                                   "devant elle (2 cases au plus)")))
+    return pb
+
+
 def collision(e, persos):
     """Carte de collision d'un ecran : 18 lignes de 20 valeurs, 1 = infranchissable.
     Un bloc solide ou d'eau bloque ; un personnage ou un vehicule pose bloque toutes ses cases."""
@@ -529,6 +570,9 @@ def charger_ecrans(donnees):
     pb = valider_ensemble(ecrans)
     if pb:
         raise ErreurDessin("écrans qui ne vont pas ensemble :\n  - " + "\n  - ".join(pb))
+    pb = valider_portes(ecrans, persos)
+    if pb:
+        raise ErreurDessin("portes qui ne vont pas :\n  - " + "\n  - ".join(pb))
     pb = passages_etroits(ecrans, persos) if CONTROLER_PASSAGES else []
     if pb:
         raise ErreurDessin("passages trop étroits :\n  - " + "\n  - ".join(pb))

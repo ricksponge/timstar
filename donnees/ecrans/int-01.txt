@@ -1,0 +1,42 @@
+; INT-01 : l'accueil de la brigade (ticket T10)
+; On y entre par la porte de la brigade (BOURG-01, colonnes 9-10, ligne 8) : le heros arrive devant le paillasson, en bas.
+; Le comptoir d'accueil est au milieu, deux bancs et un tapis devant, les classeurs au fond a droite.
+; La porte du fond (colonnes 14-15) mene au bureau (INT-02). Le garage (INT-03) viendra plus tard.
+; Les portes sont des blocs solides : on entre en poussant la croix contre elles. La case d'arrivee est toujours la
+; case LIBRE juste devant la porte de l'autre ecran (jamais la porte elle-meme).
+
+ecran INT-01
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhwWhhhhhhd_
+_lmxXmamkmxXAm12cmr_
+_Lpppppppppppp34ppR_
+_[ZZooooooooooooQQ]_
+_[zz,,,,,,,,,,:,qq]_
+_[.....s:.........]_
+_[:,,CDDIDDDE:,,,,]_
+_[...FGGGGGGH.....]_
+_[,,,,,,,,,,:,,,,,]_
+_[....:..........:]_
+_[,,,yY,,,,:,yY,,,]_
+_[P..:..uUUv....:P]_
+_[V,,,,,tTTe,,,,,V]_
+_[..:...fiij...:..]_
+_[,,,,,,,:,,,,,,,,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+; La sortie : les deux paillassons du bas ramenent devant la porte de la brigade (BOURG-01, ligne 9).
+porte 9 16 vers BOURG-01 9 9
+porte 10 16 vers BOURG-01 10 9
+; La porte du fond mene au bureau, ou l'on arrive en bas, devant le paillasson.
+porte 14 3 vers INT-02 9 15
+porte 15 3 vers INT-02 10 15

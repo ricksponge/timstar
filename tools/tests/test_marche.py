@@ -10,6 +10,9 @@ def test_marche(v):
     # l'écran. Les changements d'écran ont leur propre test (test_transition.py).
     jeu.pb.memory[jeu.adresse("wVoisinNord")] = 0xFF
     jeu.pb.memory[jeu.adresse("wVoisinEst")] = 0xFF
+    # T10 : la porte de la brigade s'ouvre maintenant sur l'accueil ; ici on s'en sert comme d'un mur
+    # (l'entree dans la brigade a son propre test : test_portes.py)
+    jeu.fermer_les_portes()
     jeu.photo("marche_1_depart")
     v.verifier("position de depart", jeu.position(), (72, 78))
 

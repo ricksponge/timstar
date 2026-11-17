@@ -94,7 +94,8 @@ def test_les_vraies_donnees_passent(v):
         ecrits = sorted(os.listdir(sortie))
         # T13 : une image de poses par personnage a poses, et la photo de groupe
         attendus = ["charmap.inc", "constantes.inc", "persos.inc", "planche_bourg.png", "planche_police.png",
-                    "police.inc", "zone_bourg.inc", "photo_personnages.png"] + \
+                    "police.inc", "zone_bourg.inc", "photo_personnages.png",
+                    "planche_interieur.png", "zone_interieur.inc"] + \
                    [f"poses_{n}.png" for n in ("collin", "garnier", "gendarme", "girard", "lea", "marchand", "nadia")]
         v.verifier("fichiers écrits", ecrits, sorted(attendus))
 

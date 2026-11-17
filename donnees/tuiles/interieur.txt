@@ -1,0 +1,85 @@
+; Zone interieur : les blocs des interieurs (brigade pour l'instant : accueil et bureau). Une ligne = un bloc.
+;   lettre  nom  tuile  palette  collision
+; Meme format que donnees/tuiles/bourg.txt. « tuile » = numero dans la planche interieur.png (de gauche a droite,
+; de haut en bas, depuis 0). Palette 6 = l'accent « plancher » (sols, bois, mobilier) ; les autres palettes sont
+; celles du bourg (murs 3, portes 4, vegetation 0, route 1 pour le metal gris, toit 5 pour le tapis et le tableau).
+; Collision : libre, solide, porte, eau. Les portes sont des blocs SOLIDES : on entre en poussant la croix
+; contre elles (la ligne « porte » du fichier d'ecran dit ou elles menent). Le tapis est libre.
+; Lettres : voir les noms. Les chiffres 1 a 4 sont la porte du fond (2x2), 5 a 9 et 0 le tableau d'enquete (3x2).
+
+zone interieur
+planche interieur.png
+accent plancher
+
+blocs
+.  plancher       0   6  libre
+,  plancher_1     1   6  libre
+:  plancher_2     2   6  libre
+o  plancher_ombre 3   6  libre
+_  vide           4   3  solide
+h  mur_haut       5   3  solide
+m  mur_clair         6   3  solide
+p  plinthe        7   3  solide
+g  coin_hg        8   3  solide
+d  coin_hd        9   3  solide
+l  mur_gh         10  3  solide
+r  mur_dh         11  3  solide
+L  plinthe_g      12  3  solide
+R  plinthe_d      13  3  solide
+[  mur_g          14  3  solide
+]  mur_d          15  3  solide
+b  mur_b          16  3  solide
+(  mur_bg         17  3  solide
+)  mur_bd         18  3  solide
+w  fenetre_hg     19  3  solide
+W  fenetre_hd     20  3  solide
+x  fenetre_bg     21  3  solide
+X  fenetre_bd     22  3  solide
+a  affiche_bleue  23  3  solide
+A  affiche_papier 24  3  solide
+c  affiche_carte  25  3  solide
+k  horloge        26  3  solide
+1  porte_int_hg   27  4  solide
+2  porte_int_hd   28  4  solide
+3  porte_int_bg   29  4  solide
+4  porte_int_bd   30  4  solide
+=  paillasson_g   31  5  solide
++  paillasson_d   32  5  solide
+C  comptoir_hg    33  6  solide
+D  comptoir_h     34  6  solide
+E  comptoir_hd    35  6  solide
+F  comptoir_fg    36  6  solide
+G  comptoir_f     37  6  solide
+H  comptoir_fd    38  6  solide
+I  comptoir_ordi  39  6  solide
+B  bureau_hg      40  6  solide
+J  bureau_hd      41  6  solide
+K  bureau_bg      42  6  solide
+M  bureau_bd      43  6  solide
+s  chaise_face    44  6  solide
+S  chaise_dos     45  6  solide
+y  banc_bois_g         46  6  solide
+Y  banc_bois_d         47  6  solide
+N  armoire_h      48  6  solide
+n  armoire_b      49  6  solide
+Z  etagere_h      50  6  solide
+z  etagere_b      51  6  solide
+Q  classeur_h     52  1  solide
+q  classeur_b     53  1  solide
+P  plante_h       54  0  solide
+V  plante_b       55  0  solide
+0  tableau_hg     56  5  solide
+8  tableau_h      57  5  solide
+9  tableau_hd     58  5  solide
+7  tableau_bg     59  5  solide
+6  tableau_b      60  5  solide
+5  tableau_bd     61  5  solide
+u  tapis_hg       62  5  libre
+U  tapis_h        63  5  libre
+v  tapis_hd       64  5  libre
+t  tapis_g        65  5  libre
+T  tapis          66  5  libre
+e  tapis_d        67  5  libre
+f  tapis_bg       68  5  libre
+i  tapis_b        69  5  libre
+j  tapis_bd       70  5  libre
