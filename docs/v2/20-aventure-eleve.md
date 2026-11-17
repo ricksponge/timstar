@@ -674,7 +674,7 @@ Un coffre par mission (règle commune). Pour l'élève, **tous les coffres sont 
 | **Total** | **73** | | |
 
 - Les accessoires de sac se voient par un **changement de palette du sac** (solution « couleurs » du document 02) : aucun dessin en plus pour commencer. Un seul porté à la fois.
-- 58 missions pour 73 objets : la pioche n'est jamais vide, même en rejouant.
+- 58 missions : les 23 badges et les 4 trophées ne se tirent jamais, la pioche se compose des autres objets du héros et des objets communs (voir T60), pour qu'elle ne soit jamais vide, même en rejouant.
 - **Cinq coffres dorés en plus**, un par page de 6 repères complétée, qui donnent les cinq premiers accessoires de sac.
 
 ---

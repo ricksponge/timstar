@@ -52,3 +52,12 @@ coll_collier_rouxy        Rouxy a tous ses colliers.
 coll_foulard_rouxy        Rouxy a tous ses foulards.
 coll_trophee_gendarme     Le gendarme a tous ses trophees.
 coll_trophee_eleve        L'eleve a tous ses trophees.
+
+; Page Collection (T48), apres les objets communs (#108) : une famille qui n'a QUE des objets communs pour un heros est la
+; meme pour tous les heros qui la voient : un seul drapeau, partage.
+coll_autocollant_commun   Tous les autocollants communs (heros sans autocollants a lui : l'educatrice et Rouxy).
+coll_carte_commun         Toutes les cartes d'habitants communes (Rouxy, qui n'en a pas a lui).
+coll_photo_commun         Toutes les photos (communes aux quatre).
+coll_recette_commun       Toutes les recettes (communes aux quatre).
+coll_graine_commun        Toutes les graines (communes aux quatre).
+coll_jouet_commun         Tous les jouets (communs aux quatre).

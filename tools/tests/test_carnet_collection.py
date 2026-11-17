@@ -6,6 +6,7 @@ A, B, haut et bas ; le detail ; une famille complete leve son drapeau UNE seule 
 pas aux touches de la page. Les numeros viennent des sources (collection.inc, page4_tuiles.inc, drapeaux.inc), jamais d'ici.
 """
 import os
+import re
 import sys
 
 from outils import RACINE, lire_constantes
@@ -66,6 +67,14 @@ def tuiles_image(nom):
     return [base, base + 1, base + 2, base + 3]
 
 
+def icones_par_famille():
+    """Le nom de l'image de chaque famille, lu dans la table C4TabImage de page4.asm (une ligne db CC_IMG_xxx par numero)."""
+    with open(os.path.join(RACINE, "src", "carnet", "page4.asm"), encoding="utf-8") as f:
+        texte = f.read()
+    bloc = texte[texte.index("C4TabImage:"):texte.index("ASSERT @ - C4TabImage == COLL_FAM_NB")]
+    return [m.lower() for m in re.findall(r"CC_IMG_([A-Z_]+)", bloc)]
+
+
 def famille_numero(nom):
     return [f[0] for f in collection.FAMILLES].index(nom)
 
@@ -74,8 +83,12 @@ def test_les_dessins_sont_a_jour_et_en_memoire_video(v):
     v.verifier("page4_tuiles.inc suit tuiles.txt (sinon : python3 tools/carnet_tuiles.py)", carnet_tuiles.generer(carnet_tuiles.lire()) ==
                open(os.path.join(RACINE, "src", "carnet", "page4_tuiles.inc"), encoding="utf-8").read(), True)
     images = carnet_tuiles.lire()
-    v.verifier("il y a la silhouette et une icone par famille ecrite", {n for n, _ in images} >=
-               {"silhouette"} | {collection.FAMILLES[o.famille][0] for o in RES.objets}, True)
+    noms = [n for n, _ in images]
+    table = icones_par_famille()
+    v.verifier("la table des icones a une ligne par famille", len(table), NB_FAMILLES)
+    v.verifier("la silhouette existe", "silhouette" in noms, True)
+    v.verifier("chaque famille qui a des objets a une vraie icone (pas la silhouette)",
+               all(table[o.famille] in noms and table[o.famille] != "silhouette" for o in RES.objets), True)
     jeu = tc.demarrer()
     attendu = carnet_tuiles.octets_de(images)
     debut = 0x8000 + 16 * TUILE0
@@ -185,19 +198,46 @@ def test_une_famille_complete_donne_sa_recompense_une_seule_fois(v):
 
 
 def test_une_liste_vide_et_les_captures(v):
-    jeu = jeu_collection("rouxy")
-    for _ in range(len(PAGES) - 1):
-        touche(jeu, "up")
-    v.verifier("Rouxy n'a aucun trophee ecrit : liste vide", jeu.lire("wC4N"), len(objets_visibles("rouxy", "trophees")))
-    if jeu.lire("wC4N") == 0:
+    # une liste vide, cherchee dans les donnees : un heros et une liste ou il n'a (et n'a jamais de commun) aucun objet
+    vides = [(h, p) for h in HEROS for p in PAGES if not objets_visibles(h, p)]
+    if not vides:
+        print("      (aucune liste vide dans les donnees : le cas vide n'est pas essaye)")
+    else:
+        heros, page = vides[0]
+        jeu = jeu_collection(heros)
+        for _ in range(PAGES.index(page)):
+            touche(jeu, "down")
+        v.verifier("on est bien sur la liste %s" % page, jeu.lire("wC4Sous"), PAGES.index(page))
+        v.verifier("%s / %s : la liste est vide" % (heros, page), jeu.lire("wC4N"), 0)
         v.verifier("la liste vide le dit", tc.rangee(jeu, 5)[3:16].strip(), "Rien ici pour")
+        v.verifier("le compteur dit 0/0", tc.rangee(jeu, 1)[1:19].strip().endswith("0/0"), True)
         touche(jeu, "a")
         v.verifier("A sur une liste vide n'ouvre rien", jeu.lire("wC4Detail"), 0)
-    tc.copier_capture(jeu, "T48-collection-vide")
-    jeu.fin()
+        touche(jeu, "select")
+        v.verifier("Select sur une liste vide : le curseur reste a 0", jeu.lire("wC4Curseur"), 0)
+        tc.copier_capture(jeu, "T48-collection-vide")
+        jeu.fin()
     gen = objets_visibles("gendarme", "autocollants")
     jeu = jeu_collection("gendarme", obtenus=gen[::2])
     touche(jeu, "down")
     v.verifier("autre heros, autre liste : le compteur suit", jeu.lire("wC4N"), len(gen))
     tc.copier_capture(jeu, "T48-collection-autocollants")
     jeu.fin()
+
+
+def test_les_familles_complete_ont_un_drapeau_pour_chaque_heros_qui_les_voit(v):
+    """Si un objet (commun ou non) arrive dans une famille, chaque heros qui la voit doit avoir un drapeau : sinon sa
+    recompense ne se donnerait jamais. Lit C4TabDrap dans page4.asm (4 entrees par famille), les noms dans drapeaux.inc."""
+    with open(os.path.join(RACINE, "src", "carnet", "page4.asm"), encoding="utf-8") as f:
+        texte = f.read()
+    bloc = texte[texte.index("C4TabDrap:"):texte.index("ASSERT @ - C4TabDrap == COLL_FAM_NB * 4")]
+    entrees = re.findall(r"FAMDR ([^;\n]+)", bloc)
+    v.verifier("une ligne FAMDR par famille", len(entrees), NB_FAMILLES)
+    manque = []
+    for h in HEROS:
+        for f in range(NB_FAMILLES):
+            if any(o.famille == f and collection.PERSONNAGES[o.perso] in (h, "commun") for o in RES.objets):
+                nom = [x.strip() for x in entrees[f].split(",")][HEROS[h]]
+                if nom == "AUCUN_DR" or nom not in DR:
+                    manque.append((h, collection.FAMILLES[f][0]))
+    v.verifier("aucun couple (heros, famille) avec des objets n'est sans drapeau : %s" % manque, manque, [])

@@ -20,8 +20,8 @@
 ; recette, graine et les cartes des jeunes, de l'entraineur et des adultes du college ne sont pas encore ecrites
 ; (les documents ne donnent pas tous les noms). Les noms de badges sont raccourcis a 18 caracteres.
 ;
-; Les directives @missions ne sont pas encore posees : avec les objets ci-dessous, les pioches sont plus petites
-; que les missions des documents 20 a 23 (voir le compte rendu de T47).
+; Les directives @missions sont posees (T60) : l'outil refuse une pioche plus petite que les missions du heros.
+; Les objets communs (fin du fichier) remplissent les quatre pioches a la fois, pour ne pas depasser 256 objets.
 
 ; ===== Badges d'episode : un par episode, jamais au hasard (doc 02, partie 7) =====
 ; eleve : 23 episodes
@@ -256,3 +256,50 @@ el_imprevus    trophee      tresor   eleve      : 10 imprévus joués
 el_annee       trophee      tresor   eleve      : L'année finie
 ge_indices     trophee      tresor   gendarme   : 8 indices reliés
 ge_patrouilles trophee      tresor   gendarme   : Patrouilles vues
+
+; ===== Objets communs (T60) : dans la pioche des quatre heros, ramasses en ville et au village =====
+; Autocollants des lieux : 8
+co_parc         autocollant  courant  commun     : Le parc
+co_marche       autocollant  courant  commun     : Le marché
+co_fontaine     autocollant  courant  commun     : La fontaine
+co_banc         autocollant  courant  commun     : Le banc
+co_boulangerie  autocollant  courant  commun     : La boulangerie
+co_arret_bus    autocollant  courant  commun     : L'arrêt de bus
+co_clocher      autocollant  courant  commun     : Le clocher
+co_pont         autocollant  courant  commun     : Le petit pont
+; Cartes a collectionner : 6
+co_carte_facteur carte       courant  commun     : La factrice | Josiane passe | chaque matin.
+co_carte_pigeon carte        courant  commun     : Le pigeon
+co_carte_chat   carte        courant  commun     : Le chat du coin
+co_carte_canard carte        courant  commun     : Le canard
+co_carte_herisson carte      courant  commun     : Le hérisson
+co_carte_renard carte        rare     commun     : Le renard
+; Photos : 5
+co_photo_ciel   photo        courant  commun     : Un beau ciel
+co_photo_pluie  photo        courant  commun     : Jour de pluie
+co_photo_neige  photo        courant  commun     : Un matin de neige
+co_photo_fete   photo        courant  commun     : La fête
+co_photo_arc    photo        rare      commun     : L'arc-en-ciel
+; Recettes : 4
+co_rec_crepes   recette      courant  commun     : Les crêpes
+co_rec_soupe    recette      courant  commun     : La soupe
+co_rec_gateau   recette      courant  commun     : Le gâteau
+co_rec_tarte    recette      rare     commun     : La tarte maison
+; Graines : 5
+co_gr_tournesol graine       courant  commun     : Tournesol
+co_gr_capucine  graine       courant  commun     : Capucine
+co_gr_basilic   graine       courant  commun     : Basilic
+co_gr_coquelicot graine      courant  commun     : Coquelicot
+co_gr_citrouille graine      rare     commun     : Citrouille
+; Jouets : 5
+co_toupie       jouet        courant  commun     : La toupie
+co_bille        jouet        courant  commun     : La grosse bille
+co_cerf_volant  jouet        courant  commun     : Le cerf-volant
+co_ballon       jouet        courant  commun     : Le ballon
+co_yoyo         jouet        rare      commun     : Le yoyo doré
+
+; ===== Garde-fou : pioche minimale par heros (nombre de missions des documents 20 a 23) =====
+@missions gendarme 47
+@missions eleve 58
+@missions educatrice 48
+@missions rouxy 39

@@ -36,7 +36,7 @@
 INCLUDE "collection.inc"
 INCLUDE "carnet/page4_tuiles.inc"       ; CC_IMG_xxx, CC_NB_IMAGES et les octets des tuiles (section propre)
 
-DEF CC_TUILE0       EQU 200             ; premiere tuile du carnet en banque video 1 (apres la police 0-159 et le titre 160-195)
+DEF CC_TUILE0       EQU 196             ; premiere tuile du carnet en banque video 1 (apres la police 0-159 et le titre 160-195)
 DEF C4_MAX          EQU 128             ; objets au plus dans une liste (la page la plus pleine, avant filtre)
 DEF C4_LIGNE        EQU 18              ; caracteres d'une ligne du detail
 ASSERT CC_TUILE0 >= TI_TUILE0 + TI_NB_TUILES, "les tuiles du carnet chevauchent celles du titre"
@@ -381,7 +381,7 @@ C4TabDrap:
     ASSERT @ - C4TabDrap == COLL_FAM_BADGE * 4
     FAMDR DR_COLL_BADGE_GENDARME, DR_COLL_BADGE_ELEVE, DR_COLL_BADGE_EDUCATRICE, DR_COLL_BADGE_ROUXY
     ASSERT @ - C4TabDrap == COLL_FAM_AUTOCOLLANT * 4
-    FAMDR DR_COLL_AUTOCOLLANT_GENDARME, DR_COLL_AUTOCOLLANT_ELEVE, AUCUN_DR, AUCUN_DR
+    FAMDR DR_COLL_AUTOCOLLANT_GENDARME, DR_COLL_AUTOCOLLANT_ELEVE, DR_COLL_AUTOCOLLANT_COMMUN, DR_COLL_AUTOCOLLANT_COMMUN
     ASSERT @ - C4TabDrap == COLL_FAM_BADGE_CLUB * 4
     FAMDR AUCUN_DR, DR_COLL_BADGE_CLUB_ELEVE, AUCUN_DR, AUCUN_DR
     ASSERT @ - C4TabDrap == COLL_FAM_BADGE_SORTIE * 4
@@ -389,7 +389,7 @@ C4TabDrap:
     ASSERT @ - C4TabDrap == COLL_FAM_METIER * 4
     FAMDR DR_COLL_METIER_GENDARME, AUCUN_DR, AUCUN_DR, AUCUN_DR
     ASSERT @ - C4TabDrap == COLL_FAM_CARTE * 4
-    FAMDR DR_COLL_CARTE_GENDARME, DR_COLL_CARTE_ELEVE, DR_COLL_CARTE_EDUCATRICE, AUCUN_DR
+    FAMDR DR_COLL_CARTE_GENDARME, DR_COLL_CARTE_ELEVE, DR_COLL_CARTE_EDUCATRICE, DR_COLL_CARTE_COMMUN
     ASSERT @ - C4TabDrap == COLL_FAM_CARTE_AMI * 4
     FAMDR AUCUN_DR, AUCUN_DR, AUCUN_DR, DR_COLL_CARTE_AMI_ROUXY
     ASSERT @ - C4TabDrap == COLL_FAM_ACCESSOIRE * 4
@@ -400,10 +400,19 @@ C4TabDrap:
     FAMDR AUCUN_DR, AUCUN_DR, AUCUN_DR, DR_COLL_FOULARD_ROUXY
     ASSERT @ - C4TabDrap == COLL_FAM_TROPHEE * 4
     FAMDR DR_COLL_TROPHEE_GENDARME, DR_COLL_TROPHEE_ELEVE, AUCUN_DR, AUCUN_DR
-    ; familles que personne n'a encore (photo, dessin offert, recette, graine, os, jouet) : pas de drapeau
-    REPT COLL_FAM_NB - COLL_FAM_TROPHEE - 1
-        FAMDR AUCUN_DR, AUCUN_DR, AUCUN_DR, AUCUN_DR
-    ENDR
+    ; familles qui n'ont que des objets communs : le meme drapeau pour les quatre heros
+    ASSERT @ - C4TabDrap == COLL_FAM_PHOTO * 4
+    FAMDR DR_COLL_PHOTO_COMMUN, DR_COLL_PHOTO_COMMUN, DR_COLL_PHOTO_COMMUN, DR_COLL_PHOTO_COMMUN
+    ASSERT @ - C4TabDrap == COLL_FAM_DESSIN_OFFERT * 4
+    FAMDR AUCUN_DR, AUCUN_DR, AUCUN_DR, AUCUN_DR        ; personne n'en a encore
+    ASSERT @ - C4TabDrap == COLL_FAM_RECETTE * 4
+    FAMDR DR_COLL_RECETTE_COMMUN, DR_COLL_RECETTE_COMMUN, DR_COLL_RECETTE_COMMUN, DR_COLL_RECETTE_COMMUN
+    ASSERT @ - C4TabDrap == COLL_FAM_GRAINE * 4
+    FAMDR DR_COLL_GRAINE_COMMUN, DR_COLL_GRAINE_COMMUN, DR_COLL_GRAINE_COMMUN, DR_COLL_GRAINE_COMMUN
+    ASSERT @ - C4TabDrap == COLL_FAM_OS * 4
+    FAMDR AUCUN_DR, AUCUN_DR, AUCUN_DR, AUCUN_DR        ; personne n'en a encore
+    ASSERT @ - C4TabDrap == COLL_FAM_JOUET * 4
+    FAMDR DR_COLL_JOUET_COMMUN, DR_COLL_JOUET_COMMUN, DR_COLL_JOUET_COMMUN, DR_COLL_JOUET_COMMUN
     ASSERT @ - C4TabDrap == COLL_FAM_NB * 4
 
 ; L'icone de chaque famille (le numero d'image de tuiles.txt). Les familles pas encore dessinees prennent une icone neutre.
@@ -415,12 +424,12 @@ C4TabImage:
     db CC_IMG_BADGE_SORTIE
     db CC_IMG_METIER
     db CC_IMG_CARTE
-    db CC_IMG_CARTE_AMI
+    db CC_IMG_CARTE                    ; carte_ami : la meme icone que la carte (plus de place en tuiles)
     db CC_IMG_ACCESSOIRE
     db CC_IMG_COLLIER
     db CC_IMG_FOULARD
     db CC_IMG_TROPHEE
-    db CC_IMG_CARTE, CC_IMG_AUTOCOLLANT, CC_IMG_CARTE, CC_IMG_AUTOCOLLANT, CC_IMG_COLLIER, CC_IMG_COLLIER
+    db CC_IMG_PHOTO, CC_IMG_AUTOCOLLANT, CC_IMG_RECETTE, CC_IMG_GRAINE, CC_IMG_COLLIER, CC_IMG_JOUET
     ASSERT @ - C4TabImage == COLL_FAM_NB
     ASSERT COLL_FAM_TROPHEE == 10 && COLL_FAM_JOUET == 16
 
@@ -753,7 +762,7 @@ C4Entete:
     ld c, 1
     call CarnetTexte
     call C4Obtenus
-    ld b, 13
+    ld b, 14                    ; colonne 14 : « 55/55 » tient (une liste de 100 objets ou plus ne tiendrait plus)
     ld c, 1
     call C4Nombre
     ld hl, TxtBarre
