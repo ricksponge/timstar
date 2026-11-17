@@ -1,0 +1,85 @@
+; Zone bourg : les blocs. Une ligne = un bloc.
+;   lettre  nom  tuile  palette  collision
+; « tuile » = numero dans la planche bourg.png (de gauche a droite, de haut en bas, depuis 0).
+; Ligne « accent » : palette de decor 6 de la zone (un nom de [accents] de palettes.txt).
+; Palette 7 interdite (interface). Collision : libre, solide, porte, eau.
+; Les lettres servent a ecrire les ecrans en grille (une lettre = un bloc). Commentaires : « ; ».
+
+zone bourg
+planche bourg.png
+accent drapeau
+
+blocs
+; --- herbe ---
+.  herbe        0   0  libre
+a  herbe_1      1   0  libre
+b  herbe_2      2   0  libre
+c  herbe_3      3   0  libre
+d  herbe_4      4   0  libre
+N  herbe_5      45  0  libre
+O  herbe_6      46  0  libre
+1  herbe_7      56  0  libre
+; --- route ---
+=  route        50  1  libre
+Q  route_1      47  1  libre
+S  route_2      48  1  libre
+V  route_3      49  1  libre
+X  route_4      51  1  libre
+Y  route_5      52  1  libre
+Z  route_6      53  1  libre
+; --- chemin ---
+:  chemin       44  2  libre
+; --- arbre ---
+A  arbre        7   0  solide
+g  arbre_1      12  0  solide
+h  arbre_2      13  0  solide
+p  arbre_3      23  0  solide
+q  arbre_4      24  0  solide
+r  arbre_5      25  0  solide
+e  arbre_6      6   0  solide
+f  arbre_7      8   0  solide
+; --- tronc ---
+R  tronc        32  0  solide
+; --- buisson ---
+B  buisson      55  0  solide
+2  buisson_1    57  0  solide
+0  buisson_2    54  0  solide
+3  buisson_3    58  0  solide
+; --- mat ---
+I  mat          10  2  solide
+; --- drapeau ---
+F  drapeau      11  6  solide
+; --- toit ---
+T  toit         5   5  solide
+; --- toit_bord ---
+U  toit_bord    9   5  solide
+; --- mur ---
+M  mur          15  3  solide
+i  mur_1        14  3  solide
+o  mur_2        22  3  solide
+; --- enseigne ---
+E  enseigne     16  5  solide
+j  enseigne_1   17  5  solide
+k  enseigne_2   18  5  solide
+l  enseigne_3   19  5  solide
+m  enseigne_4   20  5  solide
+n  enseigne_5   21  5  solide
+s  enseigne_6   26  5  solide
+t  enseigne_7   27  5  solide
+u  enseigne_8   28  5  solide
+v  enseigne_9   29  5  solide
+w  enseigne_10  30  5  solide
+x  enseigne_11  31  5  solide
+; --- fenetre ---
+W  fenetre      34  3  solide
+C  fenetre_1    36  3  solide
+H  fenetre_2    39  3  solide
+K  fenetre_3    42  3  solide
+y  fenetre_4    33  3  solide
+D  fenetre_5    37  3  solide
+G  fenetre_6    38  3  solide
+L  fenetre_7    43  3  solide
+; --- porte ---
+P  porte        40  0  solide
+z  porte_1      35  4  solide
+J  porte_2      41  4  solide

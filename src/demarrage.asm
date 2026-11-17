@@ -37,10 +37,15 @@ Demarrage:
     ldh [rNR52], a
     ldh [rVBK], a
 
-    ; les dessins des tuiles
-    ld hl, TileData
+    ; les dessins des tuiles : celles de la zone (bourg), puis celles des
+    ; personnages, qui commencent a la tuile PERSOS_PREMIERE_TUILE
+    ld hl, Tuiles_Bourg
     ld de, $8000
-    ld bc, TileDataEnd - TileData
+    ld bc, Tuiles_BourgFin - Tuiles_Bourg
+    call Copier
+    ld hl, Tuiles_Persos
+    ld de, $8000 + 16 * PERSOS_PREMIERE_TUILE
+    ld bc, Tuiles_PersosFin - Tuiles_Persos
     call Copier
 
     ; la carte de l'ecran, puis les palettes de chaque case

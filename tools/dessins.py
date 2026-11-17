@@ -1,211 +1,57 @@
 #!/usr/bin/env python3
-"""Transforme les dessins du jeu en donnees assembleur (src/gfx.inc).
+"""Module « dessins » : les images PNG de donnees/ deviennent des donnees assembleur.
 
-Chaque dessin est decoupe en tuiles de 8x8 pixels. Chaque tuile recoit une
-palette de 4 couleurs au plus (3 pour les personnages), comme sur une vraie
-Game Boy Color. Le resultat est du texte assembleur : aucun fichier image
-n'entre dans la cartouche.
+Ce que l'outil lit (les formats sont decrits dans l'en-tete de chaque fichier) :
+  donnees/palettes.txt          palettes a role fixe (decor et personnages)
+  donnees/tuiles/<zone>.png     planche de tuiles de la zone (grille de 8x8)
+  donnees/tuiles/<zone>.txt     blocs de la zone : lettre, nom, tuile, palette, collision
+  donnees/persos/<perso>.png    planche de morceaux 8x8 d'un personnage ou vehicule
+  donnees/persos/<perso>.txt    palette de chaque morceau
+
+Ce qu'il ecrit dans le dossier de sortie (jamais suivi par git) :
+  constantes.inc    constantes communes (types de collision, premiere tuile des personnages)
+  zone_<zone>.inc   les tuiles de la zone et sa table de blocs
+  persos.inc        les tuiles des personnages et les constantes GEND_T00, GEND_P00...
+  planche_<zone>.png   image de controle de la planche, palettes appliquees
+
+Il REFUSE (message clair, code de sortie 1) : une tuile a plus de 4 couleurs
+(3 + transparent pour un personnage), une couleur absente de sa palette, une
+zone de plus de 192 tuiles, plus de 8 palettes, un bloc qui cite une tuile
+qui n'existe pas, et quelques erreurs d'ecriture des fichiers texte.
+
+Couleur transparente (personnages) et case vide (planche de zone) : #FF00FF.
+Les fichiers texte se commentent avec « ; ».
 """
+import os
+import re
 import sys
 
-W, H = 160, 144
+from PIL import Image, ImageDraw, ImageFont
 
-G1 = (0x7C, 0xC6, 0x6F)
-G2 = (0x5F, 0xAE, 0x55)
-ROAD = (0x8D, 0x8D, 0x8D)
-EDGE = (0xC9, 0xC9, 0xC9)
-WHITE = (0xFF, 0xFF, 0xFF)
-SAND = (0xD9, 0xC9, 0xA3)
-ROOF = (0x3A, 0x4F, 0x9A)
-NAVY = (0x26, 0x35, 0x6E)
-CREAM = (0xF1, 0xE6, 0xC8)
-SHADE = (0xCD, 0xBF, 0x9A)
-GLASS = (0x8F, 0xC7, 0xEE)
-BROWN = (0x7A, 0x4A, 0x22)
-YEL = (0xF2, 0xD2, 0x4B)
-POLE = (0x5F, 0x5E, 0x5A)
-FB = (0x2A, 0x48, 0xC8)
-FR = (0xD6, 0x3A, 0x3A)
-TREE = (0x2F, 0x8A, 0x3A)
-BLACK = (0x11, 0x11, 0x11)
-KEPI = (0x1A, 0x2A, 0x6C)
-SKIN = (0xF2, 0xC9, 0xA0)
-LBLUE = (0x6F, 0xB3, 0xE8)
-HAIR = (0x6B, 0x3F, 0x1D)
-RED = (0xD6, 0x58, 0x3A)
-TROU = (0x5A, 0x4A, 0x3A)
-SIREN = (0x4A, 0xA3, 0xFF)
+TRANSPARENT = (0xFF, 0x00, 0xFF)
+TUILES_MAX = 192             # tuiles d'une zone en memoire video
+BLOCS_MAX = 256              # blocs d'une zone
+NB_PALETTES = 8              # palettes de decor, et palettes de personnages
+PAL_ACCENT = 6               # palette de decor choisie par la zone
+PAL_INTERFACE = 7            # palette de decor reservee a l'interface
+PERSOS_PREMIERE_TUILE = TUILES_MAX   # les personnages suivent les tuiles de zone
+PERSOS_TUILES_MAX = 256 - PERSOS_PREMIERE_TUILE
+
+# type de collision d'un bloc : nom dans blocs.txt -> numero ecrit dans la table
+TYPES = {"libre": 0, "solide": 1, "porte": 2, "eau": 3}
+# types qui bloquent le gendarme dans la carte de collision
+TYPES_BLOQUANTS = ("solide", "eau")
+
+NOM_VALIDE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
-def canvas(w, h, fill):
-    return [[fill] * w for _ in range(h)]
+class ErreurDessin(Exception):
+    """Une donnee est fausse : le message dit laquelle, en francais."""
 
 
-def rect(c, x, y, w, h, col):
-    for yy in range(y, y + h):
-        for xx in range(x, x + w):
-            c[yy][xx] = col
-
-
-# ---------------------------------------------------------------- decor
-FONT = {
-    "G": ["111", "100", "101", "101", "111"],
-    "E": ["111", "100", "110", "100", "111"],
-    "N": ["1001", "1101", "1011", "1001", "1001"],
-    "D": ["110", "101", "101", "101", "110"],
-    "A": ["010", "101", "111", "101", "101"],
-    "R": ["110", "101", "110", "101", "101"],
-    "M": ["10001", "11011", "10101", "10001", "10001"],
-    "I": ["1", "1", "1", "1", "1"],
-}
-
-
-def decor():
-    c = canvas(W, H, G1)
-    for x, y in [(8, 80), (28, 68), (136, 84), (20, 134), (100, 136),
-                 (148, 60), (60, 6), (100, 4), (150, 10), (12, 10),
-                 (52, 84), (108, 82)]:
-        rect(c, x, y, 2, 2, G2)
-    # route
-    rect(c, 0, 96, 160, 32, ROAD)
-    rect(c, 0, 96, 160, 2, EDGE)
-    rect(c, 0, 126, 160, 2, EDGE)
-    for x in range(4, 160, 24):
-        rect(c, x, 111, 12, 2, WHITE)
-    # chemin
-    rect(c, 72, 72, 16, 24, SAND)
-    # brigade
-    rect(c, 40, 16, 80, 14, ROOF)
-    rect(c, 40, 30, 80, 2, NAVY)
-    rect(c, 40, 32, 80, 40, CREAM)
-    rect(c, 40, 32, 2, 40, SHADE)
-    rect(c, 118, 32, 2, 40, SHADE)
-    rect(c, 56, 34, 48, 9, NAVY)
-    x = 58
-    for ch in "GENDARMERIE":
-        g = FONT[ch]
-        for r, row in enumerate(g):
-            for i, bit in enumerate(row):
-                if bit == "1":
-                    c[36 + r][x + i] = WHITE
-        x += len(g[0]) + 1
-    for wx in (48, 100):
-        rect(c, wx, 50, 12, 12, GLASS)
-        rect(c, wx + 5, 50, 2, 12, NAVY)
-    rect(c, 72, 52, 16, 20, BROWN)
-    rect(c, 84, 62, 2, 2, YEL)
-    # mat et drapeau
-    rect(c, 126, 24, 2, 48, POLE)
-    rect(c, 128, 24, 3, 8, FB)
-    rect(c, 131, 24, 2, 8, WHITE)
-    rect(c, 133, 24, 3, 8, FR)
-    # arbre
-    rect(c, 8, 24, 24, 24, TREE)
-    for cx, cy in [(8, 24), (30, 24), (8, 46), (30, 46)]:
-        rect(c, cx, cy, 2, 2, G1)
-    for x, y in [(14, 30), (24, 34), (18, 40), (12, 38), (26, 28)]:
-        rect(c, x, y, 2, 2, G2)
-    rect(c, 18, 48, 4, 8, BROWN)
-    # buisson
-    rect(c, 136, 130, 16, 12, TREE)
-    for cx, cy in [(136, 130), (150, 130), (136, 140), (150, 140)]:
-        rect(c, cx, cy, 2, 2, G1)
-    for x, y in [(140, 134), (146, 137)]:
-        rect(c, x, y, 2, 2, G2)
-    return c
-
-
-# cases infranchissables : (colonne, ligne, largeur, hauteur) en tuiles
-SOLIDES = [
-    (5, 2, 10, 7),    # brigade
-    (1, 3, 3, 3),     # arbre
-    (2, 6, 1, 1),     # tronc
-    (15, 3, 1, 6),    # mat
-    (16, 3, 1, 1),    # drapeau
-    (17, 16, 2, 2),   # buisson
-    (3, 10, 2, 2),    # habitant
-    (13, 13, 4, 3),   # voiture
-]
-
-
-# ---------------------------------------------------------- personnages
-def gendarme():
-    c = canvas(16, 16, None)
-    rect(c, 4, 0, 8, 3, KEPI)
-    rect(c, 3, 3, 10, 1, BLACK)
-    rect(c, 4, 4, 8, 4, SKIN)
-    c[5][6] = BLACK
-    c[5][9] = BLACK
-    rect(c, 3, 8, 10, 4, LBLUE)
-    rect(c, 2, 8, 1, 3, LBLUE)
-    rect(c, 13, 8, 1, 3, LBLUE)
-    rect(c, 4, 12, 8, 3, KEPI)
-    rect(c, 4, 15, 3, 1, BLACK)
-    rect(c, 9, 15, 3, 1, BLACK)
-    return c
-
-
-def habitant():
-    c = canvas(16, 16, None)
-    rect(c, 4, 0, 8, 4, HAIR)
-    rect(c, 4, 4, 8, 4, SKIN)
-    c[5][6] = BLACK
-    c[5][9] = BLACK
-    rect(c, 3, 8, 10, 4, RED)
-    rect(c, 4, 12, 8, 3, TROU)
-    rect(c, 4, 15, 3, 1, BLACK)
-    rect(c, 9, 15, 3, 1, BLACK)
-    return c
-
-
-def voiture():
-    c = canvas(32, 24, None)
-    rect(c, 14, 2, 4, 3, SIREN)
-    rect(c, 7, 5, 18, 6, FB)
-    rect(c, 9, 6, 6, 4, GLASS)
-    rect(c, 17, 6, 6, 4, GLASS)
-    rect(c, 1, 10, 30, 10, FB)
-    rect(c, 1, 14, 30, 2, WHITE)
-    rect(c, 5, 20, 6, 3, BLACK)
-    rect(c, 21, 20, 6, 3, BLACK)
-    return c
-
-
-# ------------------------------------------------------------ decoupage
-def tuiles(c):
-    h, w = len(c), len(c[0])
-    out = []
-    for ty in range(0, h, 8):
-        ligne = []
-        for tx in range(0, w, 8):
-            ligne.append([c[ty + y][tx:tx + 8] for y in range(8)])
-        out.append(ligne)
-    return out
-
-
-def couleurs(t):
-    return frozenset(p for row in t for p in row if p is not None)
-
-
-def ranger(ensembles, maxi, limite, quoi):
-    """Regroupe les jeux de couleurs dans le moins de palettes possible."""
-    pals = []
-    for s in sorted(set(ensembles), key=lambda s: (-len(s), sorted(s))):
-        if len(s) > maxi:
-            sys.exit(f"{quoi} : une tuile utilise {len(s)} couleurs (max {maxi})")
-        for p in pals:
-            if s <= p:
-                break
-        else:
-            for i, p in enumerate(pals):
-                if len(p | s) <= maxi:
-                    pals[i] = p | s
-                    break
-            else:
-                pals.append(set(s))
-    if len(pals) > limite:
-        sys.exit(f"{quoi} : {len(pals)} palettes (max {limite})")
-    return [sorted(p) for p in pals]
+# ------------------------------------------------------------ petits outils
+def hexa(couleur):
+    return "#%02X%02X%02X" % couleur
 
 
 def rgb555(c):
@@ -213,98 +59,618 @@ def rgb555(c):
     return (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10)
 
 
-def main(sortie):
-    banque = []        # motifs de tuiles uniques
+def lignes_utiles(chemin):
+    """(numero, texte) des lignes qui ne sont ni vides ni des commentaires (« ; »)."""
+    with open(chemin, encoding="utf-8") as f:
+        for n, ligne in enumerate(f, 1):
+            ligne = ligne.split(";")[0].strip()
+            if ligne:
+                yield n, ligne
 
-    def numero(motif):
-        if motif not in banque:
-            banque.append(motif)
-        return banque.index(motif)
 
-    # --- personnages (OBJ) : couleur 0 = transparent
-    objets = [("GEND", gendarme(), None), ("HAB", habitant(), (24, 80)),
-              ("VOIT", voiture(), (104, 104))]
-    obj_t = [(nom, tuiles(c), pos) for nom, c, pos in objets]
-    opals = ranger([couleurs(t) for _, tl, _ in obj_t for l in tl for t in l
-                    if couleurs(t)], 3, 8, "personnages")
+class Source:
+    """Un fichier de donnees : sert a ecrire « fichier ligne N : ... » dans les erreurs."""
 
-    def obj_tuile(t):
-        s = couleurs(t)
-        pi = next(i for i, p in enumerate(opals) if s <= set(p))
-        motif = tuple("".join("0" if px is None else str(opals[pi].index(px) + 1)
-                              for px in row) for row in t)
-        return numero(motif), pi
+    def __init__(self, chemin, racine):
+        self.chemin = chemin
+        self.court = os.path.relpath(chemin, racine) if racine else chemin
 
-    consts, oam_fixe = [], []
-    for nom, tl, pos in obj_t:
-        for r, ligne in enumerate(tl):
-            for k, t in enumerate(ligne):
-                if not couleurs(t):
-                    continue
-                n, pi = obj_tuile(t)
-                if pos is None:
-                    consts.append((f"{nom}_T{r}{k}", n))
-                    consts.append((f"{nom}_P{r}{k}", pi))
+    def erreur(self, n, message):
+        endroit = f"{self.court} ligne {n}" if n else self.court
+        return ErreurDessin(f"{endroit} : {message}")
+
+
+def lire_couleur(texte, src, n):
+    t = texte.lstrip("#")
+    if not re.fullmatch(r"[0-9A-Fa-f]{6}", t):
+        raise src.erreur(n, f"« {texte} » n'est pas une couleur (6 chiffres hexadécimaux, par exemple 7CC66F)")
+    return (int(t[0:2], 16), int(t[2:4], 16), int(t[4:6], 16))
+
+
+def lire_nom(texte, src, n, quoi):
+    if not NOM_VALIDE.match(texte):
+        raise src.erreur(n, f"{quoi} « {texte} » : lettres minuscules sans accent, chiffres et _ seulement, "
+                            "en commençant par une lettre")
+    return texte
+
+
+def lire_entier(texte, src, n, quoi, mini=0, maxi=None):
+    if not re.fullmatch(r"\d+", texte):
+        raise src.erreur(n, f"{quoi} : « {texte} » n'est pas un nombre")
+    v = int(texte)
+    if v < mini or (maxi is not None and v > maxi):
+        raise src.erreur(n, f"{quoi} : {v} hors limites ({mini} à {maxi})")
+    return v
+
+
+# ----------------------------------------------------------------- palettes
+class Palettes:
+    def __init__(self):
+        self.decor = [None] * NB_PALETTES     # (nom, [couleurs]) ; None pour l'accent
+        self.accents = {}                     # nom -> [4 couleurs]
+        self.persos = [None] * NB_PALETTES    # (nom, [3 couleurs])
+        self.rechange = {}                    # nom -> [3 couleurs]
+
+    def role_perso(self, nom):
+        for i, p in enumerate(self.persos):
+            if p[0] == nom:
+                return i
+        return None
+
+
+def charger_palettes(chemin, racine=None):
+    src = Source(chemin, racine)
+    pal = Palettes()
+    section = None
+    for n, ligne in lignes_utiles(chemin):
+        m = re.fullmatch(r"\[(\w+)\]", ligne)
+        if m:
+            section = m.group(1)
+            if section not in ("decor", "accents", "persos", "rechange"):
+                raise src.erreur(n, f"section [{section}] inconnue (decor, accents, persos, rechange)")
+            continue
+        if section is None:
+            raise src.erreur(n, "ligne avant la première section ([decor], [accents], [persos] ou [rechange])")
+        mots = ligne.split()
+        if section in ("decor", "persos"):
+            quoi = "palette de décor" if section == "decor" else "palette de personnage"
+            numero = lire_entier(mots[0], src, n, f"numéro de {quoi}")
+            if numero >= NB_PALETTES:
+                raise src.erreur(n, f"{quoi} n°{numero} : la console n'a que {NB_PALETTES} palettes "
+                                    f"de ce genre (numéros 0 à {NB_PALETTES - 1})")
+            table = pal.decor if section == "decor" else pal.persos
+            if table[numero] is not None:
+                raise src.erreur(n, f"{quoi} n°{numero} définie deux fois")
+            if len(mots) < 2:
+                raise src.erreur(n, f"{quoi} n°{numero} : il manque le nom")
+            nom = lire_nom(mots[1], src, n, "nom de palette")
+            couleurs = [lire_couleur(c, src, n) for c in mots[2:]]
+            if section == "decor" and numero == PAL_ACCENT:
+                if couleurs:
+                    raise src.erreur(n, f"la palette de décor {PAL_ACCENT} est choisie par la zone "
+                                        "(ligne « accent » du fichier de la zone) : pas de couleurs ici")
+                table[numero] = (nom, None)
+                continue
+            attendu = 4 if section == "decor" else 3
+            if len(couleurs) != attendu:
+                raise src.erreur(n, f"{quoi} n°{numero} « {nom} » : {len(couleurs)} couleurs, il en faut {attendu}")
+            if len(set(couleurs)) != len(couleurs):
+                raise src.erreur(n, f"{quoi} n°{numero} « {nom} » : deux couleurs identiques")
+            table[numero] = (nom, couleurs)
+        else:
+            nom = lire_nom(mots[0], src, n, "nom de palette")
+            couleurs = [lire_couleur(c, src, n) for c in mots[1:]]
+            attendu = 4 if section == "accents" else 3
+            if len(couleurs) != attendu:
+                raise src.erreur(n, f"palette « {nom} » : {len(couleurs)} couleurs, il en faut {attendu}")
+            if len(set(couleurs)) != len(couleurs):
+                raise src.erreur(n, f"palette « {nom} » : deux couleurs identiques")
+            cible = pal.accents if section == "accents" else pal.rechange
+            if nom in cible:
+                raise src.erreur(n, f"palette « {nom} » définie deux fois")
+            cible[nom] = couleurs
+    for table, quoi in ((pal.decor, "de décor"), (pal.persos, "de personnages")):
+        manque = [i for i, p in enumerate(table) if p is None]
+        if manque:
+            raise ErreurDessin(f"{src.court} : palette(s) {quoi} {manque} absente(s) : il en faut {NB_PALETTES} "
+                               f"(numéros 0 à {NB_PALETTES - 1})")
+    noms = [p[0] for p in pal.persos]
+    if len(set(noms)) != len(noms):
+        raise ErreurDessin(f"{src.court} : deux palettes de personnages portent le même nom")
+    return pal
+
+
+# ------------------------------------------------------------- les planches
+def charger_planche(chemin, racine=None):
+    """Rend (colonnes, lignes, [tuiles]) ; une tuile = 8 lignes de 8 pixels (r, g, b).
+    Les pixels transparents (alpha < 255) deviennent TRANSPARENT."""
+    src = Source(chemin, racine)
+    if not os.path.exists(chemin):
+        raise ErreurDessin(f"{src.court} : image absente")
+    try:
+        img = Image.open(chemin).convert("RGBA")
+    except Exception as e:                       # image illisible
+        raise ErreurDessin(f"{src.court} : image illisible ({e})")
+    w, h = img.size
+    if w % 8 or h % 8 or w == 0 or h == 0:
+        raise ErreurDessin(f"{src.court} : l'image fait {w}×{h} pixels ; "
+                           "la largeur et la hauteur doivent être des multiples de 8")
+    px = img.load()
+    cols, lignes = w // 8, h // 8
+    tuiles = []
+    for ty in range(lignes):
+        for tx in range(cols):
+            t = []
+            for y in range(8):
+                row = []
+                for x in range(8):
+                    r, g, b, a = px[tx * 8 + x, ty * 8 + y]
+                    row.append((r, g, b) if a == 255 else TRANSPARENT)
+                t.append(tuple(row))
+            tuiles.append(tuple(t))
+    return cols, lignes, tuiles
+
+
+def couleurs_tuile(t):
+    """Couleurs opaques de la tuile, dans l'ordre de lecture."""
+    vues = []
+    for row in t:
+        for p in row:
+            if p != TRANSPARENT and p not in vues:
+                vues.append(p)
+    return vues
+
+
+def tuile_vide(t):
+    return all(p == TRANSPARENT for row in t for p in row)
+
+
+def explique_couleurs(couleurs):
+    return ", ".join(hexa(c) for c in couleurs)
+
+
+# -------------------------------------------------------------------- zones
+class Bloc:
+    def __init__(self, lettre, nom, tuile, palette, collision, ligne):
+        self.lettre, self.nom = lettre, nom
+        self.tuile, self.palette, self.collision = tuile, palette, collision
+        self.ligne = ligne
+        self.tuile_video = None      # numero de la tuile en memoire video (rempli plus tard)
+
+
+class Zone:
+    def __init__(self):
+        self.nom = None
+        self.planche = None          # chemin de l'image
+        self.accent = None           # nom de l'accent (palette 6)
+        self.blocs = []
+        self.cols = self.lignes = 0
+        self.tuiles_planche = []     # toutes les tuiles de la planche (lecture ligne par ligne)
+        self.tuiles_video = []       # motifs uniques (8 chaines de 8 chiffres), numeros = positions
+
+
+def motif_indices(t, palette, transparent_possible):
+    """Les 8 lignes de la tuile, un chiffre par pixel : numero dans la palette.
+    Decor : 0 a 3. Personnage : 0 = transparent, 1 a 3 = couleurs de la palette."""
+    if transparent_possible:
+        return tuple("".join("0" if p == TRANSPARENT else str(palette.index(p) + 1) for p in row) for row in t)
+    return tuple("".join(str(palette.index(p)) for p in row) for row in t)
+
+
+def charger_zone(chemin_txt, palettes, racine=None):
+    src = Source(chemin_txt, racine)
+    z = Zone()
+    dans_blocs = False
+    for n, ligne in lignes_utiles(chemin_txt):
+        if not dans_blocs:
+            mots = ligne.split()
+            mot = mots[0]
+            if mot == "blocs":
+                dans_blocs = True
+            elif mot in ("zone", "planche", "accent"):
+                if len(mots) != 2:
+                    raise src.erreur(n, f"« {mot} » attend un seul mot")
+                if mot == "zone":
+                    z.nom = lire_nom(mots[1], src, n, "nom de zone")
+                elif mot == "planche":
+                    z.planche = os.path.join(os.path.dirname(chemin_txt), mots[1])
                 else:
-                    oam_fixe.append((pos[1] + r * 8 + 16, pos[0] + k * 8 + 8, n, pi))
+                    if mots[1] not in palettes.accents:
+                        raise src.erreur(n, f"accent « {mots[1]} » inconnu dans palettes.txt "
+                                            f"(connus : {', '.join(sorted(palettes.accents))})")
+                    z.accent = mots[1]
+            else:
+                raise src.erreur(n, f"« {mot} » inconnu avant la ligne « blocs » "
+                                    "(zone, planche, accent, blocs)")
+            continue
+        mots = ligne.split()
+        if len(mots) != 5:
+            raise src.erreur(n, "un bloc s'écrit : lettre nom tuile palette collision "
+                                f"(5 mots, il y en a {len(mots)})")
+        lettre, nom, tuile, pal, coll = mots
+        if len(lettre) != 1:
+            raise src.erreur(n, f"la lettre du bloc doit tenir en un seul caractère (« {lettre} »)")
+        lire_nom(nom, src, n, "nom de bloc")
+        tuile = lire_entier(tuile, src, n, "numéro de tuile")
+        pal = lire_entier(pal, src, n, "numéro de palette", 0, NB_PALETTES - 1)
+        if coll not in TYPES:
+            raise src.erreur(n, f"type de collision « {coll} » inconnu ({', '.join(TYPES)})")
+        for b in z.blocs:
+            if b.lettre == lettre:
+                raise src.erreur(n, f"la lettre « {lettre} » est déjà celle du bloc « {b.nom} » (ligne {b.ligne})")
+            if b.nom == nom:
+                raise src.erreur(n, f"le nom « {nom} » est déjà celui du bloc de la ligne {b.ligne}")
+        z.blocs.append(Bloc(lettre, nom, tuile, pal, coll, n))
+    if z.nom is None:
+        raise ErreurDessin(f"{src.court} : il manque la ligne « zone <nom> »")
+    if z.planche is None:
+        raise ErreurDessin(f"{src.court} : il manque la ligne « planche <fichier.png> »")
+    if z.accent is None:
+        raise ErreurDessin(f"{src.court} : il manque la ligne « accent <nom> » (palette de décor {PAL_ACCENT})")
+    if not dans_blocs or not z.blocs:
+        raise ErreurDessin(f"{src.court} : la zone n'a aucun bloc (ligne « blocs » puis un bloc par ligne)")
+    if len(z.blocs) > BLOCS_MAX:
+        raise ErreurDessin(f"{src.court} : zone « {z.nom} » : {len(z.blocs)} blocs ({BLOCS_MAX} au plus)")
 
-    # --- decor (BG)
-    bg = tuiles(decor())
-    bpals = ranger([couleurs(t) for l in bg for t in l], 4, 8, "decor")
-    carte, attrs = [], []
-    for ligne in bg:
-        lc, la = [], []
-        for t in ligne:
-            s = couleurs(t)
-            pi = next(i for i, p in enumerate(bpals) if s <= set(p))
-            motif = tuple("".join(str(bpals[pi].index(px)) for px in row) for row in t)
-            lc.append(numero(motif))
-            la.append(pi)
-        carte.append(lc)
-        attrs.append(la)
-    if len(banque) > 256:
-        sys.exit(f"trop de tuiles : {len(banque)}")
+    # la planche : couleurs de chaque tuile, nombre de tuiles
+    planche = Source(z.planche, racine)
+    z.cols, z.lignes, z.tuiles_planche = charger_planche(z.planche, racine)
+    nb = 0
+    for i, t in enumerate(z.tuiles_planche):
+        if tuile_vide(t):
+            continue
+        nb += 1
+        if any(p == TRANSPARENT for row in t for p in row):
+            raise ErreurDessin(f"{planche.court} : tuile n°{i} : elle contient du transparent ({hexa(TRANSPARENT)}) ; "
+                               "le décor est toujours plein (le transparent sert aux cases vides et aux personnages)")
+        cs = couleurs_tuile(t)
+        if len(cs) > 4:
+            raise ErreurDessin(f"{planche.court} : tuile n°{i} (colonne {i % z.cols}, ligne {i // z.cols}) : "
+                               f"{len(cs)} couleurs ({explique_couleurs(cs)}) ; une tuile de décor en a 4 au plus")
+    if nb > TUILES_MAX:
+        raise ErreurDessin(f"{planche.court} : zone « {z.nom} » : {nb} tuiles dessinées ; "
+                           f"une zone en a {TUILES_MAX} au plus (mémoire vidéo)")
 
-    coll = [[0] * 32 for _ in range(18)]
-    for cx, cy, cw, ch in SOLIDES:
-        for y in range(cy, cy + ch):
-            for x in range(cx, cx + cw):
-                coll[y][x] = 1
+    # les blocs : tuile qui existe, palette permise, couleurs dans la palette
+    couleurs_palette = {}
+    for p in range(NB_PALETTES):
+        if p == PAL_ACCENT:
+            couleurs_palette[p] = palettes.accents[z.accent]
+        else:
+            couleurs_palette[p] = palettes.decor[p][1]
+    for b in z.blocs:
+        if b.tuile >= len(z.tuiles_planche):
+            raise src.erreur(b.ligne, f"le bloc « {b.nom} » cite la tuile n°{b.tuile}, qui n'existe pas "
+                                      f"(la planche en a {len(z.tuiles_planche)}, numérotées de 0 à "
+                                      f"{len(z.tuiles_planche) - 1})")
+        t = z.tuiles_planche[b.tuile]
+        if tuile_vide(t):
+            raise src.erreur(b.ligne, f"le bloc « {b.nom} » cite la tuile n°{b.tuile}, qui est une case vide "
+                                      "de la planche")
+        if b.palette == PAL_INTERFACE:
+            raise src.erreur(b.ligne, f"le bloc « {b.nom} » utilise la palette {PAL_INTERFACE}, "
+                                      "réservée à l'interface (boîte de dialogue, menus)")
+        pal = couleurs_palette[b.palette]
+        nom_pal = palettes.decor[b.palette][0] if b.palette != PAL_ACCENT else f"accent {z.accent}"
+        absentes = [c for c in couleurs_tuile(t) if c not in pal]
+        if absentes:
+            raise src.erreur(b.ligne, f"le bloc « {b.nom} » (tuile n°{b.tuile}) utilise {explique_couleurs(absentes)}, "
+                                      f"couleur absente de la palette {b.palette} « {nom_pal} » "
+                                      f"({explique_couleurs(pal)})")
+    # les motifs reellement envoyes a la console (palette appliquee)
+    for b in z.blocs:
+        m = motif_indices(z.tuiles_planche[b.tuile], couleurs_palette[b.palette], False)
+        if m not in z.tuiles_video:
+            z.tuiles_video.append(m)
+        b.tuile_video = z.tuiles_video.index(m)
+    if len(z.tuiles_video) > TUILES_MAX:
+        raise ErreurDessin(f"{src.court} : zone « {z.nom} » : {len(z.tuiles_video)} tuiles en mémoire vidéo une fois "
+                           f"les palettes appliquées ; une zone en a {TUILES_MAX} au plus")
+    return z
 
-    o = ["; Fichier fabrique par tools/dessins.py - ne pas modifier a la main.",
-         "; Chaque chiffre est un pixel : 0 a 3 = numero de couleur dans la palette.",
-         ""]
-    for nom, v in consts:
-        o.append(f"DEF {nom} EQU {v}")
-    o += ["", 'SECTION "Dessins", ROM0', "", "TileData:"]
-    for i, motif in enumerate(banque):
-        o.append(f"; tuile {i}")
-        o += [f"    dw `{row}" for row in motif]
-    o += ["TileDataEnd:", "", "; quelle tuile dans chaque case de l'ecran (20 x 18)", "TileMap:"]
-    o += ["    db " + ",".join(f"{v:3d}" for v in l) for l in carte]
-    o += ["", "; quelle palette dans chaque case", "AttrMap:"]
-    o += ["    db " + ",".join(str(v) for v in l) for l in attrs]
 
-    def palettes(nom, pals, decal):
-        o.extend(["", f"{nom}:"])
-        for p in range(8):
-            cols = list(pals[p]) if p < len(pals) else []
-            cols = ([cols[0]] if decal and cols else []) + cols
-            cols = [rgb555(c) for c in cols] + [0] * (4 - len(cols))
-            o.append("    dw " + ",".join(f"${v:04X}" for v in cols[:4]))
+# ------------------------------------------------------------ personnages
+class Perso:
+    def __init__(self):
+        self.nom = None
+        self.code = None
+        self.planche = None
+        self.remplace = {}       # emplacement de palette -> nom de palette de rechange
+        self.grille = []         # lignes de noms de palettes ('-' = pas de morceau)
+        self.cols = self.lignes = 0
+        self.morceaux = {}       # (ligne, colonne) -> (numero de tuile, emplacement de palette)
 
-    palettes("BGPalettes", bpals, False)
-    palettes("OBJPalettes", opals, True)
-    o += ["", "; personnages immobiles : Y, X, tuile, palette", "StaticOAM:"]
-    o += [f"    db {y},{x},{n},{p}" for y, x, n, p in oam_fixe]
-    o += ["StaticOAMEnd:", "", "; 1 = infranchissable (32 cases par ligne)", "CollisionMap:"]
-    o += ["    db " + ",".join(str(v) for v in l) for l in coll]
-    o.append("")
-    with open(sortie, "w") as f:
-        f.write("\n".join(o))
-    print(f"{len(banque)} tuiles, {len(bpals)} palettes decor, "
-          f"{len(opals)} palettes personnages, {len(oam_fixe)} sprites fixes")
+
+def charger_perso(chemin_txt, palettes, racine=None):
+    src = Source(chemin_txt, racine)
+    p = Perso()
+    dans_grille = False
+    for n, ligne in lignes_utiles(chemin_txt):
+        mots = ligne.split()
+        if dans_grille:
+            p.grille.append((n, mots))
+            continue
+        mot = mots[0]
+        if mot == "grille":
+            dans_grille = True
+        elif mot in ("perso", "code", "planche"):
+            if len(mots) != 2:
+                raise src.erreur(n, f"« {mot} » attend un seul mot")
+            if mot == "perso":
+                p.nom = lire_nom(mots[1], src, n, "nom de personnage")
+            elif mot == "code":
+                if not re.fullmatch(r"[A-Z][A-Z0-9]*", mots[1]):
+                    raise src.erreur(n, f"code « {mots[1]} » : majuscules et chiffres seulement (GEND, HAB...)")
+                p.code = mots[1]
+            else:
+                p.planche = os.path.join(os.path.dirname(chemin_txt), mots[1])
+        elif mot == "remplace":
+            if len(mots) != 3:
+                raise src.erreur(n, "« remplace » s'écrit : remplace <emplacement 0 à 7> <palette de rechange>")
+            slot = lire_entier(mots[1], src, n, "emplacement de palette de personnage", 0, NB_PALETTES - 1)
+            if mots[2] not in palettes.rechange:
+                raise src.erreur(n, f"palette de rechange « {mots[2]} » inconnue dans palettes.txt "
+                                    f"(connues : {', '.join(sorted(palettes.rechange))})")
+            if slot in p.remplace:
+                raise src.erreur(n, f"l'emplacement {slot} est déjà remplacé")
+            p.remplace[slot] = mots[2]
+        else:
+            raise src.erreur(n, f"« {mot} » inconnu avant la ligne « grille » (perso, code, planche, remplace, grille)")
+    for quoi, v in (("perso <nom>", p.nom), ("code <MAJUSCULES>", p.code), ("planche <fichier.png>", p.planche)):
+        if v is None:
+            raise ErreurDessin(f"{src.court} : il manque la ligne « {quoi} »")
+    if not p.grille:
+        raise ErreurDessin(f"{src.court} : il manque la ligne « grille » puis une ligne de palettes par ligne de morceaux")
+
+    planche = Source(p.planche, racine)
+    p.cols, p.lignes, tuiles = charger_planche(p.planche, racine)
+    if len(p.grille) != p.lignes or any(len(mots) != p.cols for _, mots in p.grille):
+        raise ErreurDessin(f"{src.court} : la grille de palettes ne correspond pas à l'image {planche.court} "
+                           f"({p.cols} colonnes × {p.lignes} lignes de morceaux de 8×8)")
+    # emplacement de chaque nom de palette
+    emplacement = {}
+    for i, (nom, _) in enumerate(palettes.persos):
+        emplacement[nom] = i
+    couleurs_slot = {i: palettes.persos[i][1] for i in range(NB_PALETTES)}
+    for slot, nom in p.remplace.items():
+        emplacement[nom] = slot
+        couleurs_slot[slot] = palettes.rechange[nom]
+    for r in range(p.lignes):
+        n, mots = p.grille[r]
+        for c in range(p.cols):
+            t = tuiles[r * p.cols + c]
+            nom_pal = mots[c]
+            lieu = f"morceau ligne {r}, colonne {c} de {planche.court}"
+            if tuile_vide(t):
+                if nom_pal != "-":
+                    raise src.erreur(n, f"{lieu} est vide : écrire « - » à sa place dans la grille")
+                continue
+            cs = couleurs_tuile(t)
+            if len(cs) > 3:
+                raise ErreurDessin(f"{planche.court} : {lieu} : {len(cs)} couleurs ({explique_couleurs(cs)}) ; "
+                                   "un personnage en a 3 au plus, plus le transparent")
+            if nom_pal == "-":
+                raise src.erreur(n, f"{lieu} n'est pas vide : il faut le nom de sa palette")
+            if nom_pal not in emplacement:
+                raise src.erreur(n, f"palette « {nom_pal} » inconnue (rôles de palettes.txt ou palette de "
+                                    "rechange déclarée par « remplace »)")
+            slot = emplacement[nom_pal]
+            pal = couleurs_slot[slot]
+            absentes = [x for x in cs if x not in pal]
+            if absentes:
+                raise ErreurDessin(f"{planche.court} : {lieu} : {explique_couleurs(absentes)} est absente de la palette "
+                                   f"« {nom_pal} » ({explique_couleurs(pal)})")
+            p.morceaux[(r, c)] = (motif_indices(t, pal, True), slot)
+    return p
+
+
+class Persos:
+    """Tous les personnages ensemble : tuiles uniques et palettes d'objets."""
+
+    def __init__(self, liste, palettes):
+        self.liste = liste
+        self.tuiles = []                     # motifs uniques
+        self.numeros = {}                    # (perso, ligne, colonne) -> (numero de tuile video, palette)
+        self.palettes = [list(palettes.persos[i][1]) for i in range(NB_PALETTES)]
+        pris = {}                            # emplacement -> (nom de la palette, perso)
+        for p in liste:
+            for slot, nom in p.remplace.items():
+                if slot in pris and pris[slot][0] != nom:
+                    raise ErreurDessin(f"emplacement de palette de personnage n°{slot} : « {pris[slot][0]} » "
+                                       f"({pris[slot][1]}) et « {nom} » ({p.nom}) se le disputent")
+                pris[slot] = (nom, p.nom)
+                self.palettes[slot] = list(palettes.rechange[nom])
+        for p in liste:
+            for (r, c), (motif, slot) in sorted(p.morceaux.items()):
+                if motif not in self.tuiles:
+                    self.tuiles.append(motif)
+                self.numeros[(p.nom, r, c)] = (PERSOS_PREMIERE_TUILE + self.tuiles.index(motif), slot)
+        if len(self.tuiles) > PERSOS_TUILES_MAX:
+            raise ErreurDessin(f"personnages : {len(self.tuiles)} tuiles ; il n'y a de la place que pour "
+                               f"{PERSOS_TUILES_MAX} (numéros {PERSOS_PREMIERE_TUILE} à 255)")
+
+
+# ---------------------------------------------------------------- chargement
+def charger_tout(donnees):
+    """Lit tout donnees/ et rend (palettes, {nom de zone: Zone}, Persos)."""
+    racine = os.path.dirname(os.path.abspath(donnees))
+    chemin_pal = os.path.join(donnees, "palettes.txt")
+    if not os.path.exists(chemin_pal):
+        raise ErreurDessin(f"{os.path.relpath(chemin_pal, racine)} : fichier absent")
+    palettes = charger_palettes(chemin_pal, racine)
+    zones = {}
+    dossier = os.path.join(donnees, "tuiles")
+    for f in sorted(os.listdir(dossier)) if os.path.isdir(dossier) else []:
+        if f.endswith(".txt"):
+            z = charger_zone(os.path.join(dossier, f), palettes, racine)
+            if z.nom in zones:
+                raise ErreurDessin(f"la zone « {z.nom} » est décrite deux fois")
+            zones[z.nom] = z
+    liste = []
+    dossier = os.path.join(donnees, "persos")
+    for f in sorted(os.listdir(dossier)) if os.path.isdir(dossier) else []:
+        if f.endswith(".txt"):
+            liste.append(charger_perso(os.path.join(dossier, f), palettes, racine))
+    codes = [p.code for p in liste]
+    if len(set(codes)) != len(codes):
+        raise ErreurDessin("deux personnages ont le même code")
+    return palettes, zones, Persos(liste, palettes)
+
+
+# --------------------------------------------------------------- assembleur
+ENTETE = ("; Fichier fabrique par tools/dessins.py - ne pas modifier a la main.\n"
+          "; Chaque chiffre est un pixel : numero de couleur dans la palette.\n")
+
+
+def motif_asm(i, motif):
+    return [f"; tuile {i}"] + [f"    dw `{row}" for row in motif]
+
+
+def asm_constantes():
+    o = [ENTETE, "; types de collision d'un bloc"]
+    for nom, v in TYPES.items():
+        o.append(f"DEF TYPE_{nom.upper()} EQU {v}")
+    o += ["", "; les tuiles de zone vont de 0 a 191 en memoire video ; celles des personnages suivent",
+          f"DEF ZONE_TUILES_MAX EQU {TUILES_MAX}",
+          f"DEF PERSOS_PREMIERE_TUILE EQU {PERSOS_PREMIERE_TUILE}", ""]
+    return "\n".join(o)
+
+
+def asm_zone(z):
+    nom, maj, cap = z.nom, z.nom.upper(), z.nom.capitalize()
+    o = [ENTETE, f"; Zone {nom} : {len(z.tuiles_video)} tuiles, {len(z.blocs)} blocs.", "",
+         f"DEF ZONE_{maj}_NB_TUILES EQU {len(z.tuiles_video)}",
+         f"DEF ZONE_{maj}_NB_BLOCS EQU {len(z.blocs)}"]
+    for i, b in enumerate(z.blocs):
+        o.append(f"DEF BLOC_{b.nom.upper()} EQU {i}")
+    o += ["", f'SECTION "Zone{cap}", ROM0', "", f"Tuiles_{cap}:"]
+    for i, m in enumerate(z.tuiles_video):
+        o += motif_asm(i, m)
+    o += [f"Tuiles_{cap}Fin:", "",
+          f"; table des blocs de la zone : numero de tuile, palette, type de collision (3 octets chacun)",
+          f"Blocs_{cap}:"]
+    for i, b in enumerate(z.blocs):
+        o.append(f"    db {b.tuile_video}, {b.palette}, TYPE_{b.collision.upper()}   ; {i} '{b.lettre}' {b.nom}")
+    o += [f"Blocs_{cap}Fin:", ""]
+    return "\n".join(o)
+
+
+def asm_persos(pe):
+    o = [ENTETE, f"; Personnages : {len(pe.tuiles)} tuiles (a partir de la tuile {PERSOS_PREMIERE_TUILE}).", ""]
+    for p in pe.liste:
+        for (r, c) in sorted(p.morceaux):
+            n, slot = pe.numeros[(p.nom, r, c)]
+            o.append(f"DEF {p.code}_T{r}{c} EQU {n}")
+            o.append(f"DEF {p.code}_P{r}{c} EQU {slot}")
+    o += ["", 'SECTION "DessinsPersos", ROM0', "", "Tuiles_Persos:"]
+    for i, m in enumerate(pe.tuiles):
+        o += motif_asm(i, m)
+    o += ["Tuiles_PersosFin:", ""]
+    return "\n".join(o)
+
+
+def couleurs_bg(palettes, zone):
+    """Les 8 palettes de decor d'une zone : 6 = accent de la zone."""
+    out = []
+    for i in range(NB_PALETTES):
+        out.append(palettes.accents[zone.accent] if i == PAL_ACCENT else palettes.decor[i][1])
+    return out
+
+
+def asm_palettes(nom, pals, transparent):
+    """8 lignes de 4 couleurs 15 bits. Personnages : la couleur 0 (transparente) vaut $0000."""
+    o = [f"{nom}:"]
+    for p in pals:
+        cols = ([None] if transparent else []) + list(p)
+        vals = [0 if c is None else rgb555(c) for c in cols]
+        o.append("    dw " + ",".join(f"${v:04X}" for v in vals))
+    return o
+
+
+# ---------------------------------------------------------- image de controle
+def rgb_console(c):
+    """La couleur telle que la console la montre (5 bits par composante)."""
+    return tuple(((v >> 3) << 3) | (v >> 5) for v in c)
+
+
+def planche_controle(zone, palettes, echelle=5):
+    """Image de la planche de la zone, palettes appliquees, agrandie.
+    Sous chaque tuile : son numero, la palette et la lettre du premier bloc qui
+    l'utilise. Une tuile qu'aucun bloc n'utilise est barree de rouge.
+    En bas : les 8 palettes de decor de la zone."""
+    police = ImageFont.load_default(size=11)
+    pals = couleurs_bg(palettes, zone)
+    premier = {}
+    for b in zone.blocs:
+        premier.setdefault(b.tuile, b)
+    cote, bande, marge = 8 * echelle, 16, 6
+    cell_w, cell_h = max(cote, 62) + marge, cote + bande + marge
+    haut_pal = 2 * 38 + 8
+    largeur = max(zone.cols * cell_w, 4 * 150) + marge
+    img = Image.new("RGB", (largeur, zone.lignes * cell_h + haut_pal + marge), (0x20, 0x20, 0x28))
+    d = ImageDraw.Draw(img)
+    for i, t in enumerate(zone.tuiles_planche):
+        x0, y0 = marge + (i % zone.cols) * cell_w, marge + (i // zone.cols) * cell_h
+        if tuile_vide(t):
+            d.rectangle([x0, y0, x0 + cote - 1, y0 + cote - 1], outline=(0x50, 0x50, 0x60))
+            continue
+        b = premier.get(i)
+        for y in range(8):
+            for x in range(8):
+                c = t[y][x]
+                if b is not None:
+                    pal = pals[b.palette]
+                    c = pal[pal.index(c)]      # numero dans la palette, puis couleur de la console
+                d.rectangle([x0 + x * echelle, y0 + y * echelle,
+                             x0 + x * echelle + echelle - 1, y0 + y * echelle + echelle - 1], fill=rgb_console(c))
+        if b is None:
+            d.line([x0, y0, x0 + cote - 1, y0 + cote - 1], fill=(255, 0, 0), width=2)
+            d.line([x0, y0 + cote - 1, x0 + cote - 1, y0], fill=(255, 0, 0), width=2)
+            d.text((x0, y0 + cote + 2), f"{i} sans bloc", fill=(0xFF, 0x90, 0x90), font=police)
+        else:
+            d.text((x0, y0 + cote + 2), f"{i} p{b.palette} {b.lettre}", fill=(0xE0, 0xE0, 0xE0), font=police)
+    base = marge + zone.lignes * cell_h + 6
+    for p in range(NB_PALETTES):
+        x0, y0 = marge + (p % 4) * 150, base + (p // 4) * 38
+        nom = f"accent {zone.accent}" if p == PAL_ACCENT else palettes.decor[p][0]
+        d.text((x0, y0), f"palette {p} : {nom}", fill=(0xE0, 0xE0, 0xE0), font=police)
+        for k, c in enumerate(pals[p]):
+            d.rectangle([x0 + k * 22, y0 + 15, x0 + k * 22 + 19, y0 + 29], fill=rgb_console(c))
+    return img
+
+
+# ---------------------------------------------------------------- fabrication
+def fabriquer(donnees, sortie):
+    """Lit donnees/ et ecrit les .inc et les images de controle dans sortie/."""
+    palettes, zones, persos = charger_tout(donnees)
+    os.makedirs(sortie, exist_ok=True)
+
+    def ecrire(nom, texte):
+        with open(os.path.join(sortie, nom), "w") as f:
+            f.write(texte)
+
+    ecrire("constantes.inc", asm_constantes())
+    for nom, z in zones.items():
+        ecrire(f"zone_{nom}.inc", asm_zone(z))
+        planche_controle(z, palettes).save(os.path.join(sortie, f"planche_{nom}.png"))
+    ecrire("persos.inc", asm_persos(persos))
+    for nom, z in zones.items():
+        print(f"zone {nom} : {len(z.tuiles_video)} tuiles sur {TUILES_MAX}, {len(z.blocs)} blocs")
+    print(f"personnages : {len(persos.liste)} planches, {len(persos.tuiles)} tuiles")
+    return palettes, zones, persos
+
+
+def main(argv):
+    if len(argv) != 3:
+        print("usage : dessins.py <dossier donnees> <dossier de sortie>", file=sys.stderr)
+        return 2
+    try:
+        fabriquer(argv[1], argv[2])
+    except ErreurDessin as e:
+        print(f"ERREUR (dessins) : {e}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    sys.exit(main(sys.argv))

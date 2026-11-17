@@ -1,0 +1,8 @@
+; Un habitant (celui de l'ecran de la brigade) : 2 x 2 morceaux.
+perso habitant
+code HAB
+planche habitant.png
+
+grille
+tete_brune  tete_brune
+habit_rouge habit_rouge

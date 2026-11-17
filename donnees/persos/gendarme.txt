@@ -1,0 +1,10 @@
+; Le gendarme : 2 x 2 morceaux de 8x8.
+; « grille » : une ligne par ligne de morceaux, le nom de la palette de chaque morceau
+; (« - » pour un morceau vide). Les noms sont ceux de palettes.txt, [persos].
+perso gendarme
+code GEND
+planche gendarme.png
+
+grille
+tete_kepi  tete_kepi
+uniforme   uniforme

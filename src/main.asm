@@ -16,4 +16,7 @@ INCLUDE "perso.asm"          ; table des personnages
 INCLUDE "video.asm"         ; file d'ecritures video et palettes (porte d'entree de l'ecran)
 INCLUDE "copies.asm"         ; copies vers la memoire video
 INCLUDE "banques.asm"        ; banques de ROM (+ banque 1 de demonstration)
-INCLUDE "gfx.inc"            ; dessins, cartes, palettes (fabrique par tools/dessins.py)
+INCLUDE "constantes.inc"     ; types de collision, premiere tuile des personnages (fabrique par tools/dessins.py)
+INCLUDE "zone_bourg.inc"     ; tuiles et blocs de la zone bourg (fabrique par tools/dessins.py)
+INCLUDE "persos.inc"         ; tuiles et constantes des personnages (fabrique par tools/dessins.py)
+INCLUDE "ecran_provisoire.inc" ; ecran de la brigade, palettes (PROVISOIRE : tools/ecran_provisoire.py, remplace par T06)

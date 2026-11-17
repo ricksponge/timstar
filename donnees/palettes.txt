@@ -1,0 +1,43 @@
+; Palettes a role fixe (doc 05, section 3). Couleurs en hexadecimal RRGGBB.
+; Un role ne change pas : seules les COULEURS changent (saisons, nuit).
+; La console a 5 bits par couleur : les valeurs sont arrondies au multiple de 8.
+
+; --- decor : 8 palettes de 4 couleurs ---------------------------------
+; numero  nom  couleur0 couleur1 couleur2 couleur3
+; La palette 6 est l'accent : la zone choisit lequel (ligne « accent » de son fichier).
+; La palette 7 est reservee a l'interface (boite de dialogue, menus).
+[decor]
+0 vegetation   7CC66F 5FAE55 2F8A3A 7A4A22   ; herbe, touffe, feuillage, tronc
+1 route        8D8D8D C9C9C9 FFFFFF 5F5E5A   ; bitume, bord, ligne, gris fonce
+2 terre        7CC66F D9C9A3 7A4A22 5F5E5A   ; herbe, chemin, bois, metal
+3 murs         F1E6C8 CDBF9A 8FC7EE 26356E   ; creme, creme ombre, vitre, marine
+4 portes       F1E6C8 CDBF9A 7A4A22 F2D24B   ; creme, creme ombre, bois, poignee
+5 toit         3A4F9A 26356E FFFFFF F1E6C8   ; ardoise, marine, blanc, creme
+6 accent
+7 interface    FFFFFF 6FB3E8 26356E 111111   ; blanc, bleu clair, marine, noir
+
+; --- accents possibles pour la palette 6 du decor ---------------------
+[accents]
+drapeau    2A48C8 FFFFFF D63A3A 5F5E5A   ; bleu, blanc, rouge, metal (brigade)
+tuiles     C86038 984028 F1E6C8 CDBF9A   ; toit de tuiles (bourg, lotissement)
+eau        4898E0 70B8F0 2870B8 D9C9A3   ; eau, reflet, eau profonde, sable
+sous_bois  587840 2F8A3A 185830 7A4A22   ; sol, feuillage, sapin, tronc
+plancher   D8A868 A87840 7A4A22 F1E6C8   ; interieurs
+
+; --- personnages : 8 palettes de 3 couleurs (la couleur 0 est transparente) ---
+[persos]
+0 tete_kepi        111111 F2C9A0 1A2A6C   ; noir, peau, bleu kepi
+1 uniforme         111111 6FB3E8 1A2A6C   ; noir, bleu clair, bleu kepi
+2 tete_brune       111111 F2C9A0 6B3F1D   ; noir, peau, cheveux
+3 tete_claire      111111 F2C9A0 C9C9C9   ; noir, peau, gris clair
+4 habit_rouge      111111 D6583A 5A4A3A   ; noir, rouge, pantalon
+5 habit_vert_jaune 111111 2F8A3A F2D24B   ; noir, vert, jaune
+6 habit_blanc_gris 111111 FFFFFF 8D8D8D   ; noir, blanc, gris
+7 vehicule         2A48C8 FFFFFF 111111   ; bleu, blanc, noir (caisse et roues d'une voiture)
+
+; --- palettes de rechange pour les vehicules --------------------------
+; Un vehicule les prend a la place de certains roles (ligne « remplace » de son fichier).
+[rechange]
+voiture_haut    2A48C8 8FC7EE 4AA3FF   ; bleu, vitre, gyrophare
+voiture_milieu  2A48C8 8FC7EE FFFFFF   ; bleu, vitre, bande blanche (ajoutee en T05)
+fourgonnette    F1E6C8 111111 D63A3A   ; creme, noir, rouge

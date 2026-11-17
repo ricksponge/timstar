@@ -1,0 +1,13 @@
+; La voiture de patrouille : 4 x 3 morceaux.
+; Elle a besoin de 3 palettes : « vehicule » (role 7) et deux palettes de rechange
+; qu'elle charge a la place des roles 5 et 6 (inutiles sur un ecran avec cette voiture).
+perso voiture
+code VOIT
+planche voiture.png
+remplace 5 voiture_haut
+remplace 6 voiture_milieu
+
+grille
+voiture_haut   voiture_haut   voiture_haut   voiture_haut
+voiture_milieu voiture_milieu voiture_milieu voiture_milieu
+vehicule       vehicule       vehicule       vehicule
