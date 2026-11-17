@@ -22,7 +22,7 @@ ROUTINES_ETATS = {
 # Les etats reserves par T25 dont la routine est ENCORE VIDE. Un ticket qui ecrit la sienne retire son etat
 # de cette liste et met son propre test a la place (T32 : ETAT_TITRE, voir test_titre.py ;
 # T45 : ETAT_COFFRE, voir test_coffre.py).
-NOUVEAUX = ["ETAT_CHOIX", "ETAT_PRENOM", "ETAT_CARTON", "ETAT_FIN_EPISODE", "ETAT_MINIJEU"]
+NOUVEAUX = ["ETAT_CHOIX", "ETAT_PRENOM", "ETAT_MINIJEU"]   # T36 : ETAT_CARTON et ETAT_FIN_EPISODE ont leur test (test_episode_ecrans.py)
 # les commandes reservees par T25 : avec un octet de parametre, ou sans
 COMMANDES_AVEC_PARAMETRE = {"SC_EPISODE": "CmdEpisode", "SC_COFFRE": "CmdCoffre", "SC_MINIJEU": "CmdMiniJeu",
                             "SC_SON": "CmdSon", "SC_MUSIQUE": "CmdMusique", "SC_MOMENT": "CmdMoment", "SC_SAISON": "CmdSaison"}
@@ -100,7 +100,8 @@ def test_les_commandes_reservees_lisent_leur_parametre_et_passent_a_la_suite(v):
     script = []
     for nom in COMMANDES_AVEC_PARAMETRE:
         script += [SC[nom], ts.SC_FIN]
-    script += [SC[nom] for nom in COMMANDES_SANS_PARAMETRE]
+    # T36 : `carton` et `fin_episode` ne sont plus vides (apres `episode 0`, `carton` montre un ecran) : leurs tests sont
+    # dans test_episode_ecrans.py. Ils restent dans COMMANDES_SANS_PARAMETRE pour la verification de la table.
     script += ts.dire("essai_court") + [ts.SC_FIN]
     e = ts.Essai([ts.th.entree(ts.th.P_HABITANT, 9, 12, script=ts.ADR_ESSAI)], {ts.ADR_ESSAI: script})
     ts.appuyer_a(e.jeu)

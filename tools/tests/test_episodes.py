@@ -239,6 +239,19 @@ def test_fin_episode_hors_episode_ne_fait_rien(v):
     e.fin()
 
 
+def fermer_la_fin_d_episode(jeu):
+    """T36 : attend l'ecran de fin d'episode a l'attente de A (etat et phase lus dans le jeu), puis tape A."""
+    ece = lire_constantes(os.path.join(SRC, "episode.asm"), r"ECE_ATTENTE|ECE_GARDE")
+    for _ in range(900):
+        if jeu.lire("hEtat") == _ETATS["ETAT_FIN_EPISODE"] and jeu.lire("wEcPhase") == ece["ECE_ATTENTE"]:
+            break
+        jeu.pb.tick(1)
+    else:
+        raise AssertionError("l'ecran de fin d'episode n'est pas arrive a l'attente de A")
+    jeu.attendre(ece["ECE_GARDE"] + 4)
+    jeu.tenir("a", 3)
+
+
 def test_l_episode_d_essai_se_deroule_en_entier(v):
     """Les deux missions dans l'ordre de la table, puis `fin_episode` : l'episode est marque termine.
     `episode N` est rejoue entre les missions : la commande reprend l'episode et recalcule ou l'on en est."""
@@ -255,6 +268,7 @@ def test_l_episode_d_essai_se_deroule_en_entier(v):
                etat_episode(jeu), {"en_cours": EP_ESSAI, "etape": 1, "attendue": M2})
     v.verifier("toujours rien de termine", termines(jeu), [0] * EPISODES_OCTETS)
     tm.fermer_l_ecran(jeu)
+    fermer_la_fin_d_episode(jeu)                    # T36 : `fin_episode` montre maintenant son ecran
     assert tm.attendre_exploration(jeu), "le script n'est pas revenu a l'exploration"
     v.verifier("les deux missions sont finies",
                [tm.lire_tab(jeu, "wMissionEtapes", M1), tm.lire_tab(jeu, "wMissionEtapes", M2)],
