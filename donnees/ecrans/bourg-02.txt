@@ -12,16 +12,16 @@ ouest BOURG-01
 
 grille
 666666666::666666666
-4......N.::......1.4
+45454545.::454545454
 5TTTT/TT.::TT/TTTTT5
 4UUUUUUU.::UUUUUUUU4
 5iMMMMMo.::iùêôäïüo5
 4i}|M}|o.::iâîûëöÀo4
 5i\~M\~o.::i<<<<<<o5
 4iMMMMMo.::i>@?Mzzo4
-5...1.d.a::i^^^MPJo5
-4ef.().1.::iMMMMPPo4
-5pr....B.::#88888985
+5ef.1.d.a::i^^^MPJo5
+4pr....1.::iMMMMPPo4
+5..()..B.::#88888985
 4..N.b...::8#8888894
 QQQQQQQQQQQQQQQQQQQQ
 =SV=SV=SV=SV=SV=SV=S

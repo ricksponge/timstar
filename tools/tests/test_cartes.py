@@ -48,21 +48,24 @@ COLLISION_D_AVANT = [
 ]
 
 
-# La carte de collision de la brigade RETOUCHEE (T08), 1 = infranchissable. Chaque ligne a ete relue sur le
-# plan de BOURG-01 : haie sur les bords (colonnes 0 et 19, lignes 0 et 17) sauf la route (lignes 12 a 15, a
-# l'ouest et a l'est) et le sentier du nord (colonnes 17-18) ; arbre colonnes 1-3 (feuillage lignes 3 a 5,
-# tronc colonne 2 ligne 6) ; brigade colonnes 5-14 (toit ligne 2, murs lignes 3 a 8) ; mat colonne 15 (lignes 3 a 8)
+# La carte de collision de la brigade RETOUCHEE (T08, puis T24), 1 = infranchissable. Chaque ligne a ete relue sur
+# le plan de BOURG-01 : haie sur les bords (colonnes 0 et 19, lignes 0 et 17) sauf la route (lignes 12 a 15, a
+# l'ouest et a l'est) et le sentier du nord (colonnes 17-18) ; arbre colonnes 0-2 (feuillage lignes 3 a 5,
+# tronc colonne 1 ligne 6) ; brigade colonnes 5-14 (toit ligne 2, murs lignes 3 a 8) ; mat colonne 15 (lignes 3 a 8)
 # et drapeau colonne 16 (ligne 3) ; habitant colonnes 3-4, lignes 10-11 ; voiture colonnes 12-15, lignes 9-11 (sur
 # son emplacement dalle, au-dessus de la ligne 13 pour ne pas passer sous la boite de dialogue) ; banc colonnes
 # 5-6, ligne 16 ; buissons colonnes 12-13 et 17-18, ligne 16.
+# T24 : la haie passe aussi ligne 1, colonnes 5 a 14 (au-dessus du toit : la bande d'une case est fermee) et
+# l'arbre a recule d'une colonne vers la gauche (colonnes 0-2 au lieu de 1-3, tronc colonne 1 au lieu de 2) :
+# le passage a gauche de la brigade fait 2 cases (colonnes 3 et 4, lignes 3 a 5) au lieu d'une.
 NOUVELLE_COLLISION = [
     "11111111111111111001",
-    "10000000000000000001",
     "10000111111111100001",
-    "11110111111111111001",
-    "11110111111111110001",
-    "11110111111111110001",
-    "10100111111111110001",
+    "10000111111111100001",
+    "11100111111111111001",
+    "11100111111111110001",
+    "11100111111111110001",
+    "11000111111111110001",
     "10000111111111110001",
     "10000111111111110001",
     "10000000000011110001",
@@ -139,6 +142,9 @@ class Copie:
         self.vraies = vraies
 
     def __enter__(self):
+        # l'ancienne brigade a des passages d'une seule case (T24 les refuse dans les vraies donnees) :
+        # les tests des autres controles coupent ce controle-la ; un test dedie le remet (voir ci-dessous)
+        cartes.CONTROLER_PASSAGES = self.vraies
         self.tmp = tempfile.mkdtemp(prefix="t06-")
         self.donnees = os.path.join(self.tmp, "donnees")
         shutil.copytree(DONNEES, self.donnees)
@@ -151,6 +157,7 @@ class Copie:
         return self
 
     def __exit__(self, *_):
+        cartes.CONTROLER_PASSAGES = True
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def chemin(self, *p):
@@ -417,3 +424,31 @@ def test_la_ligne_de_commande_rend_un_code_d_erreur(v):
         v.verifier("bonnes données : code 0", cartes.main(["cartes.py", c.donnees, sortie]), 0)
         c.remplacer("est aucun", "est BOURG-05", "ecrans", "bourg-01.txt")
         v.verifier("mauvaises données : code 1 (make s'arrête)", cartes.main(["cartes.py", c.donnees, sortie]), 1)
+
+
+def test_refuse_un_passage_d_une_seule_case(v):
+    """T24 : un passage d'une seule case (les pieds du heros font une case de large) est refuse, avec l'ecran
+    et les cases en cause. La regle est ecrite dans cartes.passages_etroits."""
+    # 1. l'ancienne brigade (T06) : la colonne 4 (lignes 3 a 5) est coincee entre l'arbre (colonne 3) et le mur
+    #    de la brigade (colonne 5)
+    with Copie() as c:
+        cartes.CONTROLER_PASSAGES = True
+        msg = refus(v, "ancienne brigade", c, ["BOURG-01", "passage d'une seule case", "colonne 4, ligne 3",
+                                               "colonne 4, ligne 5"])
+        v.verifier("le message cite le fichier", "bourg-01.txt" in (msg or ""), True)
+    # 2. les vrais ecrans passent ; on remet l'ancienne bande d'une case au-dessus du toit (ligne 1) : refuse
+    with Copie(vraies=True) as c:
+        c.charger()
+        v.verifier("les vrais ecrans du bourg passent", True, True)
+        c.remplacer("4....5454545454..::4", "4" + "." * 16 + "::4", "ecrans", "bourg-01.txt")
+        refus(v, "bande d'une case au-dessus du toit", c, ["BOURG-01", "colonne 5, ligne 1", "colonne 14, ligne 1"])
+    # 3. on remet le banc de l'ecole contre la haie de l'est (colonnes 16-17 : il reste la colonne 18, une case)
+    with Copie(vraies=True) as c:
+        c.remplacer("45454iMMMPPMMMoO.'\"4", "45454iMMMPPMMMoO'\".4", "ecrans", "bourg-06.txt")
+        refus(v, "banc contre la haie", c, ["BOURG-06", "colonne 18, ligne 7"])
+    # 4. un passage de deux cases est accepte : le banc colle au mur de gauche (colonnes 15-16) laisse
+    #    les colonnes 17 et 18
+    with Copie(vraies=True) as c:
+        c.remplacer("45454iMMMPPMMMoO.'\"4", "45454iMMMPPMMMo'\"..4", "ecrans", "bourg-06.txt")
+        c.charger()
+        v.verifier("passage de 2 cases : accepte", True, True)

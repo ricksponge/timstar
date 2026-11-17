@@ -12,12 +12,12 @@ ouest aucun
 
 grille
 66666666666666666::6
-4.......1.d.a....::4
+4....5454545454..::4
 5N.b.TTTTTTTTTTa.::5
-4eAfNUUUUUUUUUUIF::4
-5gAh.iMEjklmnMoI.::5
-4pqr.iMstuvwxMoI.::4
-5ORc.iyWMzzMCDoI.::5
+eAf.NUUUUUUUUUUIF::4
+gAh..iMEjklmnMoI.::5
+pqr..iMstuvwxMoI.::4
+5ROc.iyWMzzMCDoI.::5
 4...OiGHMPJMKLoIN::4
 5....iMMMPPMMMoI.::5
 4.a......::$%$$$$::4

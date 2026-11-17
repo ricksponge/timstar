@@ -45,6 +45,9 @@ E_AUCUN = 0xFF
 # on definit sa constante E_INT_xx, et le moteur ne s'en sert qu'une fois l'interieur cree.
 INTERIEUR_A_VENIR = "INT-"
 FIN = 0xFF                          # fin d'une liste (portes, personnages, declencheurs)
+# Refuser les passages d'une seule case (passages_etroits). Les tests des autres controles le coupent pour
+# garder un ecran d'essai ancien (ECRAN_FIXE de test_cartes.py) : le jeu, lui, ne le coupe jamais.
+CONTROLER_PASSAGES = True
 
 # Les ecrans vont dans les banques 6 a 8 (doc 07, section 2).
 BANQUE_PREMIERE, BANQUE_DERNIERE, BANQUE_TAILLE = 6, 8, 0x4000
@@ -441,6 +444,58 @@ def collision(e, persos):
     return coll
 
 
+def passages_etroits(ecrans, persos, avec_persos=False):
+    """Les passages d'une seule case : rend la liste des problemes (vide si tout va bien).
+
+    Les pieds du heros font 8 pixels de large, comme une case : dans un passage d'une seule case on ne passe
+    qu'aligne au pixel pres. Le level design (doc 04, regle 6) demande 2 cases au moins.
+
+    REGLE. Une case libre est un « passage d'une seule case » quand ses deux voisines d'un axe sont bloquees
+    (gauche ET droite, ou haut ET bas) et que ses deux voisines de l'autre axe sont libres (on la traverse
+    de part en part : c'est un couloir ou une porte dans une haie, pas le fond d'une niche).
+    Le heros ne passe alors qu'en s'alignant sur cette case, meme si un autre chemin existe plus loin : on l'interdit
+    aussi quand un detour existe, car l'alignement au pixel est penible partout.
+    - Une case voisine hors de l'ecran compte comme bloquee s'il n'y a pas d'ecran voisin de ce cote ;
+      sinon c'est la case du bord de l'ecran voisin qui compte (les passages entre ecrans se jugent ensemble).
+    - Seuls les BLOCS du decor comptent comme bloques (solides, eau). Les personnages et la voiture poses bloquent
+      bien le heros dans le jeu, mais le scenario les place et peut les deplacer : on ne les compte pas ici
+      (avec_persos=True les compte, pour information).
+    - Les cases « porte » (declarees dans le fichier) sont des blocs solides : elles bloquent, donc une porte n'est
+      jamais un passage etroit."""
+    if avec_persos:
+        coll = {i: collision(e, persos) for i, e in ecrans.items()}
+    else:
+        coll = {i: [[0 if libre(b) else 1 for b in ligne] for ligne in e.blocs] for i, e in ecrans.items()}
+    decalage = {"nord": (0, -1), "est": (1, 0), "sud": (0, 1), "ouest": (-1, 0)}
+
+    def libre_en(i, x, y, dx, dy):
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < LARGEUR and 0 <= ny < HAUTEUR:
+            return not coll[i][ny][nx]
+        cote = [c for c, d in decalage.items() if d == (dx, dy)][0]
+        v = ecrans[i].voisins[cote][1]
+        if v is None or v not in ecrans:
+            return False
+        return not coll[v][ny % HAUTEUR][nx % LARGEUR]
+
+    pb = []
+    for i in sorted(ecrans):
+        etroites = []
+        for y in range(HAUTEUR):
+            for x in range(LARGEUR):
+                if coll[i][y][x]:
+                    continue
+                g, d = libre_en(i, x, y, -1, 0), libre_en(i, x, y, 1, 0)
+                h, b = libre_en(i, x, y, 0, -1), libre_en(i, x, y, 0, 1)
+                if (not g and not d and h and b) or (not h and not b and g and d):
+                    etroites.append((x, y))
+        if etroites:
+            cases = ", ".join(f"(colonne {x}, ligne {y})" for x, y in etroites)
+            pb.append(f"{ecrans[i].src.court} ({i}) : passage d'une seule case, à élargir à 2 cases au moins "
+                      f"(les pieds du héros font 8 pixels, doc 04 règle 6) : {cases}")
+    return pb
+
+
 # ----------------------------------------------------------------- chargement
 def charger_ecrans(donnees):
     """Lit donnees/ecrans/*.txt, controle tout. Rend (ecrans par identifiant, palettes, zones, persos).
@@ -461,6 +516,9 @@ def charger_ecrans(donnees):
     pb = valider_ensemble(ecrans)
     if pb:
         raise ErreurDessin("écrans qui ne vont pas ensemble :\n  - " + "\n  - ".join(pb))
+    pb = passages_etroits(ecrans, persos) if CONTROLER_PASSAGES else []
+    if pb:
+        raise ErreurDessin("passages trop étroits :\n  - " + "\n  - ".join(pb))
     return ecrans, palettes, zones, persos
 
 

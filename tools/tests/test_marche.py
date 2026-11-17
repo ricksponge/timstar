@@ -49,13 +49,15 @@ def test_marche(v):
     v.verifier("monte le sentier jusqu'au bord haut", jeu.position(), (136, 0))
     jeu.photo("marche_6_haut_du_sentier")
     jeu.tenir("left", 400)
-    # ligne 1 libre de la colonne 1 a la colonne 18 ; la haie occupe la colonne 0 : pieds a gauche = 8 donc x = 4
-    v.verifier("bloque par la haie de l'ouest", jeu.position(), (4, 0))
+    # T24 : la bande d'une case de la ligne 1 (au-dessus du toit) est fermee par une haie, colonnes 5 a 14 ;
+    # la colonne 15 reste libre : pieds a gauche = colonne 15 = x + 4 >= 120 donc x = 116
+    v.verifier("bloque par la haie au-dessus du toit", jeu.position(), (116, 0))
     jeu.tenir("down", 100)
-    # x = 4 : pieds dans la colonne 1 ; ligne 2 libre, ligne 3 = feuillage de l'arbre ; pieds en bas = y + 15 <= 23
-    v.verifier("bloque par le feuillage de l'arbre", jeu.position(), (4, 8))
+    # x = 116 : pieds dans la colonne 15 ; ligne 2 libre, ligne 3 = le mat de drapeau ; pieds en bas = y + 15 <= 23
+    v.verifier("bloque par le mat du drapeau", jeu.position(), (116, 8))
     jeu.tenir("right", 300)
-    # pieds en ligne 2 : colonnes 1 a 4 libres, colonne 5 = toit de la brigade ; pieds a droite = x + 11 <= 39
-    v.verifier("bloque par le toit de la brigade", jeu.position(), (28, 8))
-    jeu.photo("marche_7_contre_le_toit")
+    # pieds en ligne 2 : colonnes 15 a 18 libres (16 = herbe, 17-18 = sentier), colonne 19 = haie ;
+    # pieds a droite = x + 11 <= 151 donc x = 140
+    v.verifier("bloque par la haie de l'est, en haut", jeu.position(), (140, 8))
+    jeu.photo("marche_7_contre_la_haie")
     jeu.fin()

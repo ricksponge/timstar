@@ -186,3 +186,74 @@ def test_l_image_de_l_outil_est_celle_de_la_console(v):
     masque = np.ones(console.shape[:2], bool)
     masque[y * 3:(y + 16) * 3, x * 3:(x + 16) * 3] = False        # la place du heros
     v.verifier("memes pixels hors du heros", bool((outil[masque] == console[masque]).all()), True)
+
+
+X_MAX, Y_MAX = 160 - 16, 144 - 16        # src/materiel.inc : les positions possibles du heros (coin haut gauche du dessin)
+
+
+def _libre_pixel(coll, x, y):
+    """Comme EstLibre (src/joueur.asm) : les 4 coins des pieds (x+4..x+11, y+8..y+15) sont sur des cases libres."""
+    return all(not coll[py // 8][px // 8] for px in (x + 4, x + 11) for py in (y + 8, y + 15))
+
+
+def _composantes(coll):
+    """Les positions libres du heros (au pixel pres) regroupees par morceaux reliés par des pas d'un pixel."""
+    libres = {(x, y) for x in range(X_MAX + 1) for y in range(Y_MAX + 1) if _libre_pixel(coll, x, y)}
+    numero, n = {}, 0
+    for depart in sorted(libres):
+        if depart in numero:
+            continue
+        numero[depart] = n
+        pile = [depart]
+        while pile:
+            x, y = pile.pop()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                p = (x + dx, y + dy)
+                if p in libres and p not in numero:
+                    numero[p] = n
+                    pile.append(p)
+        n += 1
+    return numero, n
+
+
+def test_au_pixel_pres_tout_reste_relie(v):
+    """T24 : on rejoue la marche du heros pixel par pixel (memes 4 coins que le moteur). Dans chacun des quatre ecrans,
+    toutes les positions libres forment UN SEUL morceau (on n'est jamais coince d'un cote d'un passage d'une case),
+    ce morceau contient les positions de depart et de sortie de chaque bord ouvert, le devant de chaque porte,
+    et il touche toutes les cases libres."""
+    ecrans, _, _, _, coll = charger()
+    for i in ANNEAU:
+        e = ecrans[i]
+        numero, n = _composantes(coll[i])
+        v.verifier(f"{i} : un seul morceau de positions libres (au pixel pres)", n, 1)
+        # chaque bord ouvert : on peut se tenir contre le bord, et ces positions sont dans le morceau
+        for cote, voisin in ((c, e.voisins[c][1]) for c in cartes.COTES):
+            if voisin is None:
+                continue
+            if cote in ("nord", "sud"):
+                bord = [(x, 0 if cote == "nord" else Y_MAX) for x in range(X_MAX + 1)]
+            else:
+                bord = [(0 if cote == "ouest" else X_MAX, y) for y in range(Y_MAX + 1)]
+            ouverts = [p for p in bord if p in numero]
+            v.verifier(f"{i} : sortie {cote} : on peut s'y tenir ({len(ouverts)} positions)", len(ouverts) > 0, True)
+        # le devant de chaque porte : pieds pile sous la case-porte (y = ligne * 8), alignes sur la case
+        for q in e.portes:
+            devant = (q["col"] * 8 - 4, q["ligne"] * 8)
+            v.verifier(f"{i} : devant la porte ({q['col']},{q['ligne']}) on peut se tenir", devant in numero, True)
+        # toutes les cases libres sont touchees par une position libre (les pieds couvrent au moins un pixel de la case)
+        touchees = set()
+        for (x, y) in numero:
+            for px in (x + 4, x + 11):
+                for py in (y + 8, y + 15):
+                    touchees.add((px // 8, py // 8))
+        for y in range(1, cartes.HAUTEUR):          # la ligne 0 est hors d'atteinte : les pieds commencent ligne 1 (y = 0)
+            for x in range(cartes.LARGEUR):
+                if not coll[i][y][x] and (x, y) not in touchees:
+                    v.verifier(f"{i} : la case libre ({x},{y}) est touchee par les pieds", False, True)
+
+
+def test_les_quatre_ecrans_n_ont_aucun_passage_d_une_seule_case(v):
+    """T24 : le controle de tools/cartes.py ne trouve rien dans les vraies donnees (meme avec les personnages
+    poses comptes comme des obstacles, il ne reste que les ecarts voulus autour de la fontaine et des bancs)."""
+    ecrans, _, _, persos, _ = charger()
+    v.verifier("aucun passage d'une seule case", cartes.passages_etroits(ecrans, persos), [])
