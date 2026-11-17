@@ -548,6 +548,7 @@ ReprendreOuCommencer:
     ld a, [wSauvePerso + SVP_REGARD]
     ldh [hDirection], a
     call DepaqueterMission
+    call OptionsAppliquer       ; T40 : son et eclairs reglables, relus de SVC_OPTIONS (carnet/page6.asm ; rend tout)
     ld a, [wSauvePerso + SVP_ECRAN]
     ret
 .debut

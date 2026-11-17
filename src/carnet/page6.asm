@@ -12,31 +12,674 @@
 ;  Si le contenu devient gros, son corps peut vivre en banque BANQUE_CARNET (21, vide aujourd'hui) :
 ;  la routine ci-dessous reste en banque 0 et appelle le corps avec AppelLointain (a = banque, hl = routine).
 ;
-;  CE QUE LA CHARPENTE A DEJA DESSINE quand la routine est appelee (ne pas le refaire) :
-;    - le cadre et le fond blanc (CarnetFond) ;
-;    - en rangee 17 : « B Fermer » (colonne 1) et « n/6 » (colonne 12) (CarnetReperes).
-;  CE QUE LA ROUTINE ECRIT : son titre en rangee 0 colonne 1, puis son contenu dans les rangees 1 a 16.
-;  La macro CTEXTE (carnet.asm) ecrit un texte : CTEXTE <texte>, <colonne>, <rangee>.
+;
+;  CONTRAT DE LA PAGE (T40)
+;    - Entree : CarnetPage6 par la charpente (comme les autres pages). Elle compose d'apres l'etat de la page.
+;    - Touches : CarnetPage6Touches, que le carnet appelle quand la page 6 est affichee (hTouchesNouvelles).
+;      Retenue 1 = touche prise par la page (le carnet ne fait rien), retenue 0 = a la charpente (page suivante,
+;      fermer). Au menu, gauche, droite, B et Start sont a la charpente ; dans un sous-menu, gauche, droite et B
+;      sont pris par la page (B revient au menu) et Start ferme toujours le carnet.
+;    - Sortie : rien a rendre. La page ecrit dans wCarnetImage et laisse le carnet la recomposer
+;      et la renvoyer (CarnetTouchesPage, T48) : un appui = environ 12 images de redessin.
+;    - Ce que la page laisse derriere elle : des options dans SVC_OPTIONS (et sur le terrain : wSonCoupe,
+;      wCoffreEclairs) ; une sauvegarde quand une option change ou qu'on garde la partie.
+;
+;  LES BITS DE SVC_OPTIONS (un seul endroit : ici ; sauvegarde.inc dit seulement « options »)
+;    bits 0 et 1 : vitesse du texte, RESERVES (pas encore branches : dialogue.asm remet le rythme a chaque texte)
+;    bit  2      : eclairs du coffre, 1 = oui. C'est COFFRE_OPT_ECLAIRS (coffre.asm, pose par T45) : il n'a pas bouge
+;    bit  3      : son coupe, 1 = silence (meme sens que wSonCoupe, T56)
+;    bits 4 a 6  : libres
+;    bit  7      : « le joueur a deja regle ses options ». A 0 (partie neuve), on ne touche a rien : le jeu garde ses
+;                  valeurs d'origine (son oui, eclairs oui). Sans lui, un octet a zero voudrait dire « eclairs : non ».
+;  OptionsAppliquer remet ces bits dans wSonCoupe et wCoffreEclairs ; elle est appelee par ReprendreOuCommencer.
+;
+;  EFFACER : deux confirmations, curseur sur « Non » chaque fois. Efface UN personnage (au choix). Jamais la
+;  collection, ni le bloc commun. Le personnage joue repart de zero sur place (drapeaux du jalon 1, mission,
+;  points) ; les trois autres sont remis a zero dans la cartouche.
+;  PROVISOIRE T38 : la ligne « Changer » est affichee mais inactive ; T38 la branche dans P6MenuA (cas .changer).
+;  PROVISOIRE T28/T29 : « effacer » garde un bloc valable (EN_COURS) pour le joueur : tant que la copie est prise
+;  en entier, un bloc « jamais joue » ferait refuser la copie ET perdre la collection. Les drapeaux effaces sont
+;  ceux d'avant PLAGE_EVENEMENTS (T29 coupera les drapeaux en deux moities).
 ; ============================================================
+
+DEF OPT_BIT_SON_COUPE  EQU 3
+DEF OPT_BIT_POSEES     EQU 7
+DEF OPT_MASQUE_GARDE   EQU %01110011   ; les bits que cette page ne change pas (vitesse, libres)
+ASSERT (OPT_MASQUE_GARDE & ((1 << COFFRE_OPT_ECLAIRS) | (1 << OPT_BIT_SON_COUPE) | (1 << OPT_BIT_POSEES))) == 0
+DEF P6_BITS_PERDUS     EQU (PLAGE_MOTEUR_COMMUN_DEBUT + PLAGE_MOTEUR_COMMUN_NB) / 8   ; octets de wDrapeaux effaces
+
+; les ecrans de la page (wP6Mode)
+DEF P6_MENU    EQU 0
+DEF P6_OPTIONS EQU 1
+DEF P6_CHOIX   EQU 2    ; quel personnage effacer
+DEF P6_CONF1   EQU 3    ; premiere confirmation
+DEF P6_CONF2   EQU 4    ; seconde confirmation
+DEF P6_NB_MODES EQU 5
+
+; les messages (wP6Msg)
+DEF P6_MSG_RIEN    EQU 0
+DEF P6_MSG_GARDEE  EQU 1
+DEF P6_MSG_MISSION EQU 2
+DEF P6_MSG_EFFACE  EQU 3
+
+SECTION "CarnetPage6_vars", WRAM0
+wP6Mode:    ds 1        ; P6_...
+wP6Cur:     ds 1        ; ligne choisie dans la liste de l'ecran
+wP6Cible:   ds 1        ; le personnage qu'on va effacer (HEROS_...)
+wP6Msg:     ds 1        ; P6_MSG_...
+wP6Rendu:   ds 1        ; la retenue de P6Touches (AppelLointain ne rend pas les drapeaux de la routine)
 
 SECTION "CarnetPage6_banque0", ROM0
 
-EXPORT CarnetPage6, CarnetPage6Touches
+EXPORT CarnetPage6, CarnetPage6Touches, OptionsAppliquer
+EXPORT wP6Mode, wP6Cur, wP6Cible, wP6Msg
 
-; CarnetPage6 : la page « Personnages ».
-;   Entree : le tampon wCarnetImage vient d'etre rempli par CarnetFond et CarnetReperes ; wCarnetPage = CARNET_PAGE_PERSONNAGES.
-;   Sortie : retour avec ret ; modifie tout ; ecrit seulement dans wCarnetImage (jamais en memoire video).
-;   PROVISOIRE T40 : composer la page Personnages. Vide : le titre seul.
+; Seules ces trois routines vivent en banque 0 ; tout le reste est en banque BANQUE_CARNET (voir plus bas).
+
+; CarnetPage6 : la page « Personnages ». Entree : la charpente vient de dessiner le cadre et les reperes.
+; Compose la page d'apres son etat (wP6Mode...). Elle NE remet PAS la page au menu : le carnet la recompose apres
+; chaque touche prise. C'est CarnetPage6Touches qui remet l'etat a zero quand on quitte la page. Modifie tout.
 CarnetPage6:
-    CTEXTE TxtTitrePage6, 1, 0
+    ld a, BANQUE_CARNET
+    ld hl, P6Composer
+    jp AppelLointain
+
+; CarnetPage6Touches : les touches de la page (hTouchesNouvelles), appelee par le carnet (CarnetTouchesPage).
+; Sortie : retenue 1 = touche prise (le carnet recompose la page), retenue 0 = a la charpente. Modifie tout.
+CarnetPage6Touches:
+    ld a, BANQUE_CARNET
+    ld hl, P6Touches
+    call AppelLointain
+    ld a, [wP6Rendu]
+    rra                         ; le bit 0 devient la retenue
     ret
 
-; CarnetPage6Touches : les touches de la page « Personnages » (le crochet est de T48, carnet.asm : CarnetTouchesPage).
-;   Entree : hTouchesNouvelles. Sortie : retenue 1 = touche prise par la page (le carnet recompose et renvoie la page) ;
-;   retenue 0 = elle est pour le carnet (B, Start, gauche, droite). Modifie tout.
-;   PROVISOIRE T40 : vide, elle ne prend rien.
-CarnetPage6Touches:
+; OptionsAppliquer : au demarrage, apres la lecture de la sauvegarde (ReprendreOuCommencer l'appelle) : SVC_OPTIONS
+; -> wSonCoupe et wCoffreEclairs. Bit « deja regle » a 0 : on ne change rien. RENDE TOUS LES REGISTRES (A porte
+; l'ecran a charger).
+OptionsAppliquer:
+    push af
+    push bc
+    ld a, [wSauveCommun + SVC_OPTIONS]
+    ld b, a
+    bit OPT_BIT_POSEES, b
+    jr z, .fin
+    xor a
+    bit OPT_BIT_SON_COUPE, b
+    jr z, .son
+    inc a
+.son
+    ld [wSonCoupe], a
+    xor a
+    bit COFFRE_OPT_ECLAIRS, b
+    jr z, .eclairs
+    inc a
+.eclairs
+    ld [wCoffreEclairs], a
+.fin
+    pop bc
+    pop af
+    ret
+
+; ============================================================
+;  Le corps de la page, en banque BANQUE_CARNET (21)
+; ============================================================
+SECTION "CarnetPage6_corps", ROMX, BANK[BANQUE_CARNET]
+
+; P6Touches : CarnetPage6Touches, dans la banque lointaine : range la retenue dans wP6Rendu.
+P6Touches:
+    call P6Touches0
+    ld a, 0
+    rla
+    ld [wP6Rendu], a
+    ret
+
+; Les ecrans : premiere rangee du curseur, nombre de lignes. Une ligne tous les 2 rangees.
+P6TableEcrans:
+    ASSERT @ - P6TableEcrans == P6_MENU * 2
+    db 6, 3         ; Garder, Options, Effacer (la ligne « Changer » est a part, rangee 4)
+    ASSERT @ - P6TableEcrans == P6_OPTIONS * 2
+    db 5, 3         ; Son, Eclairs, Retour
+    ASSERT @ - P6TableEcrans == P6_CHOIX * 2
+    db 4, 4         ; les quatre personnages
+    ASSERT @ - P6TableEcrans == P6_CONF1 * 2
+    db 8, 2         ; Non, Oui
+    ASSERT @ - P6TableEcrans == P6_CONF2 * 2
+    db 9, 2         ; Non, Oui
+    ASSERT @ - P6TableEcrans == P6_NB_MODES * 2
+
+P6Corps:
+    dw P6CorpsMenu, P6CorpsOptions, P6CorpsChoix, P6CorpsConf1, P6CorpsConf2
+
+; P6Ecran : A = l'ecran -> B = premiere rangee du curseur, C = nombre de lignes. Modifie AF, DE, HL.
+P6Ecran:
+    ld a, [wP6Mode]
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, P6TableEcrans
+    add hl, de
+    ld b, [hl]
+    inc hl
+    ld c, [hl]
+    ret
+
+; ------------------------------------------------------------
+; P6Composer : refait toute la page dans wCarnetImage (cadre, reperes, titre, corps, curseur, message).
+; Modifie tout.
+; ------------------------------------------------------------
+P6Composer:
+    call CarnetFond
+    call CarnetReperes
+    CTEXTE TxtTitrePage6, 1, 0
+    ld a, [wP6Mode]
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, P6Corps
+    add hl, de
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    call P6AppelerHL
+    call P6PoserCurseur
+    ld a, [wP6Msg]
+    and a
+    ret z
+    dec a
+    add a
+    add a                       ; 4 octets par message : deux adresses
+    ld e, a
+    ld d, 0
+    ld hl, P6Messages
+    add hl, de
+    ld a, [hli]
+    ld e, a
+    ld a, [hli]
+    ld d, a
+    ld a, [hli]
+    push af
+    ld a, [hl]
+    ld h, a
+    pop af
+    ld l, a                     ; hl = 2e ligne, de = 1re ligne
+    push hl
+    ld h, d
+    ld l, e
+    ld b, 2
+    ld c, 13
+    call CarnetTexte
+    pop hl
+    ld a, [hl]
+    and a
+    ret z
+    ld b, 2
+    ld c, 14
+    jp CarnetTexte
+
+P6AppelerHL:
+    jp hl
+
+; P6Case : B = colonne, C = rangee -> HL = la case du tampon. BC rendus. Modifie AF, HL.
+P6Case:
+    push de
+    ld hl, wCarnetImage
+    ld de, CARNET_COLS
+    ld a, c
+    and a
+.rangee
+    jr z, .colonne
+    add hl, de
+    dec a
+    jr .rangee
+.colonne
+    ld e, b
+    ld d, 0
+    add hl, de
+    pop de
+    ret
+
+; P6PoserCurseur : dans le tampon, colonne 1 : le curseur sur la ligne choisie, des espaces sur les autres. Modifie tout.
+P6PoserCurseur:
+    call P6Ecran                ; b = rangee, c = nombre de lignes
+    ld a, c
+    ld d, a                     ; d = lignes qui restent
+    ld c, b                     ; c = rangee
+    ld e, 0                     ; e = numero de la ligne
+.ligne
+    ld b, 1
+    call P6Case
+    ld a, [wP6Cur]
+    cp e
+    ld a, CARNET_ESPACE
+    jr nz, .ecrire
+    ld a, SYMBOLE_CHOIX
+.ecrire
+    ld [hl], a
+    inc c
+    inc c
+    inc e
+    dec d
+    jr nz, .ligne
+    ret
+
+; ------------------------------------------------------------
+; Les corps des ecrans (dans le tampon, apres le fond). Chacun modifie tout.
+; ------------------------------------------------------------
+P6CorpsMenu:
+    CTEXTE P6TxtTuEs, 2, 2
+    ld a, [wHerosJoue]
+    call P6Nom
+    ld b, 8
+    ld c, 2
+    call CarnetTexte
+    CTEXTE P6TxtChanger, 3, 4
+    CTEXTE P6TxtGarder, 3, 6
+    CTEXTE P6TxtOptions, 3, 8
+    CTEXTE P6TxtEffacer, 3, 10
+    ret
+
+P6CorpsOptions:
+    CTEXTE P6TxtOptions, 2, 2
+    ld hl, P6TxtSonOui
+    ld a, [wSonCoupe]
+    and a
+    jr z, .son
+    ld hl, P6TxtSonNon
+.son
+    ld b, 3
+    ld c, 5
+    call CarnetTexte
+    ld hl, P6TxtEclairsOui
+    ld a, [wCoffreEclairs]
+    and a
+    jr nz, .eclairs
+    ld hl, P6TxtEclairsNon
+.eclairs
+    ld b, 3
+    ld c, 7
+    call CarnetTexte
+    CTEXTE P6TxtRetour, 3, 9
+    CTEXTE P6TxtAideA, 3, 12
+    ret
+
+P6CorpsChoix:
+    CTEXTE P6TxtEffacerLequel, 2, 2
+    xor a
+.nom
+    push af
+    call P6Nom
+    ld b, 3
+    pop af
+    push af
+    add a
+    add 4
+    ld c, a
+    call CarnetTexte
+    pop af
+    inc a
+    cp HEROS_NB
+    jr nz, .nom
+    CTEXTE P6TxtAideB, 3, 13
+    ret
+
+P6CorpsConf1:
+    CTEXTE P6TxtEffacerCe, 2, 2
+    CTEXTE P6TxtPersonnage, 2, 3
+    ld a, [wP6Cible]
+    call P6Nom
+    ld b, 3
+    ld c, 5
+    call CarnetTexte
+    CTEXTE P6TxtNon, 3, 8
+    CTEXTE P6TxtOui, 3, 10
+    CTEXTE P6TxtCollection, 2, 13
+    ret
+
+P6CorpsConf2:
+    CTEXTE P6TxtDefinitif, 2, 2
+    CTEXTE P6TxtPerdre, 2, 4
+    ld a, [wP6Cible]
+    call P6Nom
+    ld b, 3
+    ld c, 5
+    call CarnetTexte
+    CTEXTE P6TxtVraiment, 2, 7
+    CTEXTE P6TxtNon, 3, 9
+    CTEXTE P6TxtOui, 3, 11
+    CTEXTE P6TxtCollection, 2, 13
+    ret
+
+; P6Nom : A = HEROS_... -> HL = son prenom (texte fini par 0). Modifie AF, DE, HL.
+P6Nom:
+    cp HEROS_NB
+    jr c, .bon
+    xor a
+.bon
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, P6Noms
+    add hl, de
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    ret
+
+P6Noms:
+    ASSERT HEROS_GENDARME == 0 && HEROS_ELEVE == 1 && HEROS_EDUCATRICE == 2 && HEROS_ROUXY == 3
+    dw P6TxtMaximilien, P6TxtTimothee, P6TxtEmilie, P6TxtRouxy
+
+; ------------------------------------------------------------
+; CarnetPage6Touches : les touches de la page (hTouchesNouvelles). Appelee par le carnet quand la page 6 est
+; affichee. Sortie : retenue 1 = touche prise, retenue 0 = a la charpente. Modifie tout.
+; ------------------------------------------------------------
+P6Touches0:
+    ldh a, [hTouchesNouvelles]
+    ld b, a
+    bit TOUCHE_START, b
+    jr nz, .pasPrise            ; Start ferme toujours le carnet
+    ld a, [wP6Mode]
+    and a
+    jr nz, .sousMenu
+    ; au menu : haut, bas et A seulement
+    bit TOUCHE_A, b
+    jp nz, P6MenuA
+    jr .croix
+.sousMenu
+    bit TOUCHE_B, b
+    jp nz, P6Retour
+    bit TOUCHE_A, b
+    jp nz, P6A
+    bit TOUCHE_GAUCHE, b
+    jp nz, P6Cote
+    bit TOUCHE_DROITE, b
+    jp nz, P6Cote
+.croix
+    bit TOUCHE_BAS, b
+    jr nz, .bas
+    bit TOUCHE_HAUT, b
+    jr nz, .haut
+.pasPrise
+    ld a, b
+    and (1 << TOUCHE_B) | (1 << TOUCHE_START) | (1 << TOUCHE_GAUCHE) | (1 << TOUCHE_DROITE)
+    jr z, .rien                 ; pas de touche, ou haut / bas / A deja traites : rien a remettre
+    xor a                       ; la page est quittee (page tournee ou carnet ferme) : menu, curseur sur « Garder »
+    ld [wP6Mode], a
+    ld [wP6Cur], a
+    ld [wP6Msg], a
+.rien
     and a                       ; retenue 0
     ret
+.bas
+    call P6Ecran                ; c = nombre de lignes
+    ld a, [wP6Cur]
+    inc a
+    cp c
+    jr c, .pose
+    xor a
+    jr .pose
+.haut
+    ld a, [wP6Cur]
+    and a
+    jr nz, .moins
+    call P6Ecran
+    ld a, c
+.moins
+    dec a
+.pose
+    ld [wP6Cur], a
+    scf
+    ret
 
+; ------------------------------------------------------------
+; A au menu. La ligne 0 = Garder, 1 = Options, 2 = Effacer.
+; ------------------------------------------------------------
+P6MenuA:
+    xor a
+    ld [wP6Msg], a
+    ld a, [wP6Cur]
+    and a
+    jr z, .garder
+    dec a
+    jr z, .options
+    ; --- Effacer : on demande lequel ; le curseur part sur le personnage joue
+    ld a, P6_CHOIX
+    ld [wP6Mode], a
+    ld a, [wHerosJoue]
+    cp HEROS_NB
+    jr c, .curseur
+    xor a
+.curseur
+    ld [wP6Cur], a
+    jr P6Change
+.options
+    ld a, P6_OPTIONS
+    ld [wP6Mode], a
+    xor a
+    ld [wP6Cur], a
+    jr P6Change
+.garder
+    ; hors mission seulement (docs/v2/02, partie 8)
+    ld a, [wMissionEnCours]
+    cp MISSION_AUCUNE
+    ld a, P6_MSG_MISSION
+    jr nz, .message
+    call SauverPartie
+    ld a, P6_MSG_GARDEE
+.message
+    ld [wP6Msg], a
+    ; PROVISOIRE T38 : « Changer » se branchera ici, comme une ligne de plus avant « Garder »
+    ; (T38 : refuser pendant une mission avec P6_MSG_MISSION, sinon lancer le changement).
+P6Change:                       ; la page change : la touche est prise, le carnet recompose et renvoie la page
+    scf
+    ret
+
+; B dans un sous-menu : on revient au menu (le curseur sur la ligne d'ou l'on vient).
+P6Retour:
+    ld b, 2                     ; effacer et ses confirmations : la ligne « Effacer »
+    ld a, [wP6Mode]
+    cp P6_OPTIONS
+    jr nz, .menu
+    ld b, 1                     ; la ligne « Options »
+.menu
+    xor a
+    ld [wP6Mode], a
+    ld a, b
+    ld [wP6Cur], a
+    jr P6Change
+
+; gauche ou droite dans un sous-menu : sur une option, la change ; sinon rien (mais la touche est prise : la
+; page ne tourne pas pendant une confirmation).
+P6Cote:
+    ld a, [wP6Mode]
+    cp P6_OPTIONS
+    jr nz, P6Prise
+    ld a, [wP6Cur]
+    cp 2
+    jr nc, P6Prise              ; « Retour »
+    jr P6Bascule
+
+P6Prise:
+    scf
+    ret
+
+; A dans un sous-menu.
+P6A:
+    ld a, [wP6Mode]
+    cp P6_OPTIONS
+    jr z, .options
+    cp P6_CHOIX
+    jr z, .choix
+    ; confirmations : la ligne 0 = Non, la ligne 1 = Oui
+    ld b, a
+    ld a, [wP6Cur]
+    and a
+    jr z, P6Retour              ; Non
+    ld a, b
+    cp P6_CONF1
+    jr nz, .effacer
+    ld a, P6_CONF2              ; premier Oui : la seconde confirmation, curseur sur Non
+    ld [wP6Mode], a
+    xor a
+    ld [wP6Cur], a
+    jr P6Change
+.effacer
+    call P6Effacer
+    xor a
+    ld [wP6Mode], a
+    ld a, 2
+    ld [wP6Cur], a
+    ld a, P6_MSG_EFFACE
+    ld [wP6Msg], a
+    jr P6Change
+.choix
+    ld a, [wP6Cur]
+    ld [wP6Cible], a
+    ld a, P6_CONF1
+    ld [wP6Mode], a
+    xor a
+    ld [wP6Cur], a              ; le curseur est sur « Non »
+    jr P6Change
+.options
+    ld a, [wP6Cur]
+    cp 2
+    jr nc, P6Retour             ; « Retour »
+    ; tombe sur P6Bascule
+
+; P6Bascule : change l'option de la ligne wP6Cur (0 = son, 1 = eclairs), la range dans SVC_OPTIONS et garde la partie
+; (une option changee doit survivre a l'extinction). Redessine la ligne. Retenue 1.
+P6Bascule:
+    ld a, [wP6Cur]
+    and a
+    jr nz, .eclairs
+    ld a, [wSonCoupe]
+    xor 1
+    ld [wSonCoupe], a
+    jr .range
+.eclairs
+    ld a, [wCoffreEclairs]
+    xor 1
+    ld [wCoffreEclairs], a
+.range
+    call OptionsRanger
+    call SauverPartie
+    jp P6Change
+
+; ------------------------------------------------------------
+; OptionsRanger : met le son et les eclairs du terrain dans SVC_OPTIONS (et leve le bit « deja regle »).
+; Les autres bits ne bougent pas. Modifie AF, B.
+; ------------------------------------------------------------
+OptionsRanger:
+    ld a, [wSauveCommun + SVC_OPTIONS]
+    and OPT_MASQUE_GARDE
+    or 1 << OPT_BIT_POSEES
+    ld b, a
+    ld a, [wSonCoupe]
+    and a
+    jr z, .son
+    set OPT_BIT_SON_COUPE, b
+.son
+    ld a, [wCoffreEclairs]
+    and a
+    jr z, .eclairs
+    set COFFRE_OPT_ECLAIRS, b
+.eclairs
+    ld a, b
+    ld [wSauveCommun + SVC_OPTIONS], a
+    ret
+
+; ------------------------------------------------------------
+; P6Effacer : efface le personnage wP6Cible. Jamais le bloc commun (la collection y est).
+;   - le personnage joue : son bloc est vide, le jeu repart de zero sur place (drapeaux d'avant les evenements,
+;     mission, points), puis la partie est gardee ;
+;   - un autre : son bloc est mis a zero dans les deux copies de la cartouche (une somme de zeros vaut zero).
+; Modifie tout.
+; ------------------------------------------------------------
+P6Effacer:
+    ld a, [wP6Cible]
+    ld b, a
+    ld a, [wHerosJoue]
+    cp b
+    jr z, .joue
+    ld a, [wSauveNum]
+    push af
+    ld a, b
+    ld [wSauveNum], a           ; AdressePerso lit ce numero
+    call OuvrirSauvegarde
+    ld hl, SAUVE_COPIE_A
+    call AdressePerso
+    call .zero
+    ld hl, SAUVE_COPIE_B
+    call AdressePerso
+    call .zero
+    call FermerSauvegarde
+    pop af
+    ld [wSauveNum], a
+    ret
+.joue
+    ld hl, wSauvePerso
+    ld b, SVP_TAILLE
+    call ViderBloc
+    ld hl, wDrapeaux
+    ld b, P6_BITS_PERDUS
+    xor a
+.drapeaux
+    ld [hli], a
+    dec b
+    jr nz, .drapeaux
+    call InitPoints
+    call InitMissions
+    call RecalculerCollision    ; la liste des presents d'apres les drapeaux (aucun ecran video touche)
+    jp SauverPartie
+.zero
+    ld bc, SVP_TAILLE
+.octet
+    xor a
+    ld [hli], a
+    dec bc
+    ld a, b
+    or c
+    jr nz, .octet
+    ret
+
+; ------------------------------------------------------------
+; Les textes (14 caracteres de large au plus par ligne de liste : colonnes 3 a 18)
+; ------------------------------------------------------------
 TxtTitrePage6:  db " Personnages ", 0
+
+P6TxtTuEs:        db "Tu es", 0
+P6TxtChanger:     db "Changer: bientôt", 0
+P6TxtGarder:      db "Garder la partie", 0
+P6TxtOptions:     db "Options", 0
+P6TxtEffacer:     db "Effacer", 0
+P6TxtSonOui:      db "Son : oui", 0
+P6TxtSonNon:      db "Son : non", 0
+P6TxtEclairsOui:  db "Éclairs : oui", 0
+P6TxtEclairsNon:  db "Éclairs : non", 0
+P6TxtRetour:      db "Retour", 0
+P6TxtAideA:       db SYMBOLE_BOUTON_A, " change", 0
+P6TxtAideB:       db SYMBOLE_BOUTON_B, " retour", 0
+P6TxtEffacerLequel: db "Effacer lequel ?", 0
+P6TxtEffacerCe:   db "Effacer ce", 0
+P6TxtPersonnage:  db "personnage :", 0
+P6TxtDefinitif:   db "C'est définitif !", 0
+P6TxtPerdre:      db "Perdre l'aventure", 0
+P6TxtVraiment:    db "Vraiment ?", 0
+P6TxtNon:         db "Non", 0
+P6TxtOui:         db "Oui", 0
+P6TxtCollection:  db "Collection gardée", 0
+P6TxtMaximilien:  db "Maximilien", 0
+P6TxtTimothee:    db "Timothée", 0
+P6TxtEmilie:      db "Émilie", 0
+P6TxtRouxy:       db "Rouxy", 0
+P6TxtMsgGardee:   db "Partie gardée.", 0
+P6TxtMsgMission1: db "Finis d'abord", 0
+P6TxtMsgMission2: db "ta mission.", 0
+P6TxtMsgEfface:   db "Aventure effacée.", 0
+P6TxtVide:        db 0
+
+P6Messages:                  ; par message, de P6_MSG_GARDEE : la 1re ligne, la 2e ligne
+    dw P6TxtMsgGardee, P6TxtVide
+    dw P6TxtMsgMission1, P6TxtMsgMission2
+    dw P6TxtMsgEfface, P6TxtVide
