@@ -6,7 +6,7 @@
 ;   ---                       fin de la boite (4 boites au plus par texte)
 ;   @ Autre                   un autre locuteur pour cette boite ; « @ » seul : personne
 ;   {pause 30}                pause de 30 images (1 a 255)
-;   {choix}                   (derniere ligne) un choix de reponse suivra (ticket T18)
+;   {choix}                   (fin du texte) un choix de reponse suivra, puis 2 ou 3 lignes « > reponse » (T18)
 ;   <COEUR> <COCHE> ...       un symbole de la police (1 caractere)
 ;
 ; Les textes restent neutres : ni « monsieur » ni « madame » (decision 4 du README).
@@ -36,6 +36,26 @@ Un cœur, une île,
 un être : où ça ?
 « À côté », « là »
 
+; Choix de reponse (T18) : {choix} puis 2 ou 3 reponses, une par ligne, « > » devant (16 caracteres au plus).
+; Question d'une ligne + 2 reponses : tout tient dans les 3 lignes de la boite, on voit la question et les reponses.
 [essai_choix] Gendarme
 Que faites-vous ?
 {choix}
+> Je note
+> Je préviens
+
+; 3 reponses : la question ne tient plus avec elles ; elle reste a l'ecran, A fait place aux reponses.
+[essai_choix3] Gendarme
+Que faites-vous ?
+{choix}
+> Je note
+> Je préviens
+> J'attends
+
+; Question de 2 lignes + 2 reponses : meme cas (la question d'abord, A, puis les reponses).
+[essai_choix2l] Gendarme
+Vous avez vu
+quelque chose ?
+{choix}
+> Oui, un scooter
+> Non, rien

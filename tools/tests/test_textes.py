@@ -102,7 +102,7 @@ def test_outil_refus_structure(v):
     refus(v, "nom de texte manquant", "[]\na\n", "nom du texte")
     refus(v, "du texte avant le premier nom", "Salut\n[t]\na\n", "ligne 1", "avant le premier")
     refus(v, "@ au milieu d'une boite", "[t]\na\n@ X\nb\n", "première ligne de la boîte")
-    refus(v, "choix pas a la fin", "[t]\na\n{choix}\n---\nb\n", "boîte qui n'est pas la dernière")
+    refus(v, "choix pas a la fin", "[t]\na\n{choix}\n> x\n> y\n---\nb\n", "boîte qui n'est pas la dernière")
     refus(v, "choix suivi de texte", "[t]\na\n{choix}\nb\n", "dernière ligne")
     refus(v, "choix avec du texte", "[t]\na {choix}\n", "seul sur sa ligne")
     refus(v, "choix sans texte avant", "[t]\n{choix}\n", "suivre au moins une ligne")
@@ -413,13 +413,14 @@ def test_locuteur_court_et_accents_de_la_police(v):
 
 
 def test_texte_avec_choix_se_termine_et_le_dit(v):
-    """{choix} : le texte s'affiche, le jeu rend la main et note qu'un choix etait demande (T18 le traitera)."""
+    """{choix} : le texte s'affiche, puis les reponses (T18) ; A valide et le jeu rend la main avec DLG_FINI_CHOIX."""
     jeu = demarrer()
     lancer(jeu, "essai_choix")
     assert attendre_phase(jeu, DLG_ECRIT)
     appuyer_a(jeu)
-    attendre_tout_ecrit(jeu)
-    v.verifier("fin de boite : un choix suit", jeu.lire("wDlgSortie"), 2)
+    assert attendre_phase(jeu, 3)                    # DLG_CHOIX : les reponses sont a l'ecran
+    v.verifier("un choix suit : en cours", jeu.lire("wDlgResultat"), DLG_EN_COURS)
+    jeu.attendre(15)
     appuyer_a(jeu)
     jeu.attendre(3)
     v.verifier("rend la main", jeu.lire("hEtat"), ETAT_EXPLORATION)

@@ -25,6 +25,29 @@ meilleur du coin !
 Mais arrivez tôt :
 à midi, il n'en
 reste plus.
+---
+Dites, j'ai trouvé
+un portefeuille
+près du banc.
+---
+Qu'en dites-vous ?
+{choix}
+> À la mairie
+> Je m'en occupe
+
+; Suites du choix (T18) : un texte par reponse. Rien d'humiliant dans aucune.
+[bourg02_pf_mairie] Client
+D'accord, je le
+porte à la mairie.
+Merci du conseil !
+
+[bourg02_pf_brigade] Client
+Merci ! Le voici.
+Trouvé vers 8 h,
+près du banc.
+---
+Je suis rassuré.
+Bon courage !
 
 ; BOURG-04, place de la Mairie : Léa, à gauche de la fontaine
 [bourg04_lea] Léa

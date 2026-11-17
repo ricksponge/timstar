@@ -16,8 +16,10 @@ et a corriger sur un telephone. FORMAT (doc 07, section 4.3) :
                                       <BOUTON_B> <COCHE> <COEUR> ; il compte pour 1 caractere
     {pause 30}                        pause de 30 images (1 a 255) a cet endroit ; compte pour 0 caractere ;
                                       seul sur sa ligne, elle ne compte pas comme une ligne de texte
-    {choix}                           seul sur la derniere ligne de la derniere boite : apres ce texte,
-                                      le jeu affichera un choix de reponse (ticket T18)
+    {choix}                           seul sur une ligne, dans la derniere boite : apres ce texte, le
+                                      jeu affiche un choix de reponse (ticket T18). Il doit etre suivi
+    > Oui, bien sur                   de 2 ou 3 reponses, une par ligne, qui commencent par « > »
+    > Non, merci                      (16 caracteres au plus chacune). Rien d'autre apres.
     \\;                                un point-virgule au debut d'une ligne (ailleurs, « ; » est un
                                       caractere comme un autre)
 
@@ -34,11 +36,13 @@ Format d'une BOITE dans la ROM (lu par src/dialogue.asm) :
     lignes de texte separees par TXT_LIGNE ; {pause n} donne TXT_PAUSE, n
     puis la fin de la boite : TXT_ATTENTE (une autre boite suit),
     TXT_FIN (c'est la derniere) ou TXT_CHOIX (derniere, avec un choix)
+    Apres TXT_CHOIX : un octet = le nombre de reponses (2 ou 3), puis chaque reponse
+    (octets de la police) suivie de TXT_FIN.
 
 Il REFUSE (message en francais : fichier, ligne, limite) : une ligne de plus de 18 caracteres, plus de 3
 lignes dans une boite, plus de 4 boites dans un texte, un nom de locuteur trop long, un caractere
 absent de la police, un texte ou une boite vide, un nom de texte en double, un nom de texte invalide,
-un code { } inconnu, un {choix} mal place, du texte avant le premier [nom], un texte qui ne tient pas
+un code { } inconnu, un {choix} mal place ou sans 2 ou 3 reponses, une reponse de plus de 16 caracteres, du texte avant le premier [nom], un texte qui ne tient pas
 dans les banques 11 a 15.
 """
 import os
@@ -54,6 +58,8 @@ from dessins import ErreurDessin, Source  # noqa: E402
 LIGNE_MAX = 18           # caracteres par ligne de la boite
 LIGNES_MAX = 3           # lignes par boite
 BOITES_MAX = 4           # boites par texte (doc 02, section 3.2)
+REPONSE_MAX = 16         # caracteres d'une reponse (curseur en colonne 1, reponse en colonnes 2 a 17)
+REPONSES_MIN, REPONSES_MAX = 2, 3
 LOCUTEUR_MAX = 16        # caracteres du nom du locuteur (cadre de 18 cases, une espace de chaque cote)
 PAUSE_MAX = 255
 BANQUE_PREMIERE, BANQUE_DERNIERE, BANQUE_TAILLE = 11, 15, 0x4000
@@ -72,6 +78,7 @@ class Boite:
         self.lignes = []                  # lignes visibles (texte)
         self.octets = bytearray()         # corps : lignes, pauses
         self.choix = False
+        self.reponses = []                # (texte, octets) apres {choix}
         self.ligne_fichier = ligne_fichier
         self.nb_car = 0
 
@@ -195,6 +202,9 @@ def lire_fichier(chemin, police, racine):
             return
         if not boite.lignes:
             raise src.erreur(boite.ligne_fichier, f"boîte vide dans le texte « {texte.nom} » : il faut 1 à {LIGNES_MAX} lignes")
+        if boite.choix and not REPONSES_MIN <= len(boite.reponses) <= REPONSES_MAX:
+            raise src.erreur(boite.choix_ligne, f"{{choix}} dans « {texte.nom} » : {len(boite.reponses)} réponse(s) ; "
+                                                f"il en faut {REPONSES_MIN} ou {REPONSES_MAX}, une par ligne « > réponse »")
         texte.boites.append(boite)
         boite = None
 
@@ -247,16 +257,33 @@ def lire_fichier(chemin, police, racine):
             boite.locuteur = (nom, _lire_nom_locuteur(nom, police, src, n)) if nom else None
             boite.locuteur_fixe = True
             continue
+        if ligne.startswith(">"):
+            if boite is None or not boite.choix:
+                raise src.erreur(n, "« > réponse » : une réponse ne peut venir qu'après {choix}")
+            rep = ligne[1:].strip()
+            if not rep:
+                raise src.erreur(n, "réponse vide : écrire « > » puis le texte de la réponse")
+            if len(boite.reponses) >= REPONSES_MAX:
+                raise src.erreur(n, f"{REPONSES_MAX + 1}e réponse : {REPONSES_MAX} réponses au plus après {{choix}}")
+            if "{" in rep:
+                raise src.erreur(n, "pas de code { } dans une réponse")
+            octets, visibles, _ = _lire_ligne(rep, police, src, n)
+            if visibles > REPONSE_MAX:
+                raise src.erreur(n, f"réponse de {visibles} caractères, le maximum est {REPONSE_MAX} : « {rep} »")
+            boite.reponses.append((rep, octets))
+            continue
         # une ligne de texte
         octets, visibles, est_choix = _lire_ligne(ligne, police, src, n)
         if est_choix:
+            if boite is not None and boite.choix:
+                raise src.erreur(n, "{choix} deux fois dans la même boîte")
             if boite is None or not boite.lignes:
                 raise src.erreur(n, "{choix} doit suivre au moins une ligne de texte, dans la boîte du choix")
             boite.choix = True
             boite.choix_ligne = n
             continue
         if boite is not None and boite.choix:
-            raise src.erreur(n, "{choix} doit être la toute dernière ligne du texte")
+            raise src.erreur(n, "après {choix}, il ne peut y avoir que des réponses « > réponse » : {choix} reste la dernière ligne de texte")
         if boite is None:
             nouvelle_boite(n)
         if visibles == 0:
@@ -277,6 +304,16 @@ def lire_fichier(chemin, police, racine):
     return textes
 
 
+def _fin_boite(b, derniere):
+    """Les octets qui ferment une boite : le code de fin, et pour un choix le nombre de reponses puis les reponses."""
+    if b.choix:
+        out = bytearray((TXT_CHOIX, len(b.reponses)))
+        for _, octets in b.reponses:
+            out += octets + bytes((TXT_FIN,))
+        return bytes(out)
+    return bytes((TXT_FIN if derniere else TXT_ATTENTE,))
+
+
 def _encoder_texte(t, src):
     """Remplit t.octets, t.nb_boites, apres les controles de {choix}."""
     out = bytearray()
@@ -287,7 +324,7 @@ def _encoder_texte(t, src):
         loc = b.locuteur[1] if b.locuteur else b""
         out += loc + bytes((TXT_FIN,))
         out += b.octets
-        out.append(TXT_CHOIX if b.choix else TXT_FIN if derniere else TXT_ATTENTE)
+        out += _fin_boite(b, derniere)
     t.octets = bytes(out)
 
 
@@ -333,7 +370,8 @@ def _octets_asm(octets):
 def asm_textes(res):
     o = [ENTETE, "; Les textes (doc 07, section 4.3) : un numero = une banque + une adresse.",
          "; Une boite : nom du locuteur + TXT_FIN, les lignes (TXT_LIGNE entre deux), puis la fin :",
-         "; TXT_ATTENTE (une autre boite suit), TXT_FIN (derniere) ou TXT_CHOIX (derniere, un choix suit).", "",
+         "; TXT_ATTENTE (une autre boite suit), TXT_FIN (derniere) ou TXT_CHOIX (derniere : puis le nombre de reponses,",
+         "; puis chaque reponse suivie de TXT_FIN).", "",
          f"DEF NB_TEXTES EQU {len(res.liste)}",
          f"DEF BANQUE_TEXTES_PREMIERE EQU {BANQUE_PREMIERE}",
          f"DEF BANQUE_TEXTES_DERNIERE EQU {BANQUE_DERNIERE}"]
@@ -360,8 +398,9 @@ def asm_textes(res):
                 qui = _ascii(b.locuteur[0]) if b.locuteur else "(personne)"
                 o.append(f"    ; boite {k + 1} : {qui}" + (" + choix" if b.choix else ""))
                 loc = b.locuteur[1] if b.locuteur else b""
-                o += _octets_asm(loc + bytes((TXT_FIN,)) + bytes(b.octets)
-                                 + bytes((TXT_CHOIX if b.choix else TXT_FIN if k == len(t.boites) - 1 else TXT_ATTENTE,)))
+                o += _octets_asm(loc + bytes((TXT_FIN,)) + bytes(b.octets) + _fin_boite(b, k == len(t.boites) - 1))
+                for rep, _ in b.reponses:
+                    o.append(f"    ; reponse : {_ascii(rep)}")
             o.append("")
     return "\n".join(o)
 

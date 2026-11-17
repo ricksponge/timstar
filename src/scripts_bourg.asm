@@ -14,8 +14,19 @@ Script_Bourg01Habitant:
     fin
 
 ; BOURG-02, rue principale
+; Le client parle du pain, puis du portefeuille trouve pres du banc : un choix (T18).
+;   reponse 0 « A la mairie »    : il le porte lui-meme, pas de point
+;   reponse 1 « Je m'en occupe » : le gendarme prend en charge, 1 point d'attention
 Script_Bourg02Habitant:
-    dire TEXTE_BOURG02_HABITANT
+    choix TEXTE_BOURG02_HABITANT
+    selon .mairie, .brigade
+.mairie
+    dire TEXTE_BOURG02_PF_MAIRIE
+    points 0
+    fin
+.brigade
+    dire TEXTE_BOURG02_PF_BRIGADE
+    points 1
     fin
 
 ; BOURG-04, place de la Mairie

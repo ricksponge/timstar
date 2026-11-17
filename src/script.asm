@@ -353,6 +353,9 @@ TableCommandes:
     dw CmdFin
     dw CmdDire
     dw CmdTourner
+    dw CmdChoix                 ; T18 (script_choix.asm)
+    dw CmdSelon
+    dw CmdPoints
 TableCommandesFin:
 ASSERT (TableCommandesFin - TableCommandes) == SC_NB * 2
 

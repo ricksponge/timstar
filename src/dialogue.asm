@@ -255,7 +255,22 @@ AfficherLigne:
 ;  Apres A : boite suivante (retour a DLG_NETTOIE) ou fermeture.
 ;
 ;  Resultat (wDlgResultat) : DLG_EN_COURS, DLG_FINI (texte fini) ou
-;  DLG_FINI_CHOIX (fini sur TXT_CHOIX : le choix de reponse est l'affaire de T18).
+;  DLG_FINI_CHOIX (fini sur un choix de reponse : le numero choisi est dans wDlgReponse).
+;
+;  LE CHOIX DE REPONSE (ticket T18)
+;  Apres TXT_CHOIX le texte donne : un octet (nombre de reponses, 2 ou 3), puis chaque reponse
+;  (16 caracteres au plus) suivie de TXT_FIN. Les reponses s'affichent DANS la boite, une par ligne,
+;  le curseur (SYMBOLE_CHOIX) en colonne 1, la reponse en colonnes 2 a 17.
+;    - si la question (derniere boite du texte) et les reponses tiennent ensemble dans les 3 lignes
+;      (lignes de question + nombre de reponses <= 3), les reponses s'ecrivent juste sous la question,
+;      sans attendre : on voit la question et les reponses en meme temps ;
+;    - sinon la question reste a l'ecran, la fleche « suite » clignote, et A fait place aux reponses
+;      (elles remplacent le texte de la boite ; le nom du locuteur reste en haut).
+;  Phase DLG_CHOIX : haut / bas deplacent le curseur (il boucle : sous la derniere reponse on revient
+;  a la premiere), A valide, B ne fait rien (on ne peut pas refuser de repondre). Aucun chrono.
+;  Le curseur demarre sur la premiere reponse. Pendant DLG_CHOIX_GARDE images apres l'apparition des
+;  reponses, les touches sont ignorees (pour qu'un A tape trop vite ne valide pas a l'aveugle).
+;  A la validation : wDlgReponse = 0, 1 ou 2 ; wDlgResultat = DLG_FINI_CHOIX ; la boite se ferme.
 ; ============================================================
 
 DEF DLG_RYTHME   EQU 2    ; images par lettre au lancement (1 = tres vite ; 3 = lent)
@@ -266,6 +281,9 @@ DEF DLG_NOM_MAX  EQU 16   ; caracteres du nom du locuteur (cases 2 a 17 de la ra
 DEF DLG_NETTOIE  EQU 0
 DEF DLG_ECRIT    EQU 1
 DEF DLG_ATTENTE  EQU 2
+DEF DLG_CHOIX    EQU 3      ; les reponses sont a l'ecran, le curseur bouge (T18)
+
+DEF DLG_CHOIX_GARDE EQU 10  ; images pendant lesquelles les touches sont ignorees a l'apparition des reponses
 
 ; ce qui suit une boite pleine (wDlgSortie)
 DEF DLG_SORTIE_SUITE EQU 0   ; une autre boite
@@ -294,11 +312,20 @@ wDlgFleche:    ds 1    ; 1 = la fleche est a l'ecran, 0 = le bord
 wDlgFlecheVoulue: ds 1 ; ce que le clignotement demande
 wDlgNomLen:    ds 1    ; longueur du nom du locuteur
 wDlgNom:       ds DLG_NOM_MAX   ; le nom du locuteur (octets de la police)
+; --- le choix de reponse (T18) ---
+wDlgReponse:   ds 1    ; numero de la reponse validee (0, 1 ou 2) : lu par `selon`
+wChoixNb:      ds 1    ; nombre de reponses (2 ou 3)
+wChoixPtr:     ds 2    ; adresse de la premiere reponse (dans la banque du texte)
+wChoixLigne:   ds 1    ; ligne de la boite (0-2) de la premiere reponse
+wChoixCurseur: ds 1    ; reponse pointee par le curseur (0 a nb - 1)
+wChoixGarde:   ds 1    ; images restantes pendant lesquelles les touches sont ignorees
+wChoixIdx:     ds 1    ; (ecriture des reponses) numero en cours
 
 SECTION "DialogueTextes", ROM0
 
 EXPORT LancerTexte, EtatDialogue, wDlgPhase, wDlgSortie, wDlgResultat, wDlgRythme, wDlgFleche
 EXPORT wDlgPtr, wDlgBanque, wDlgNomLen
+EXPORT wDlgReponse, wChoixNb, wChoixLigne, wChoixCurseur, wChoixGarde
 
 ; ------------------------------------------------------------
 ; LancerTexte : lance le texte numero bc (TEXTE_... de textes.inc).
@@ -366,7 +393,7 @@ DlgTour:
     ld a, [wDlgPhase]
     cp DLG_ECRIT
     jp z, DlgEcrit
-    jp nc, DlgAttente
+    jp nc, DlgPhaseHaute        ; attente (2) ou choix (3)
     ; DLG_NETTOIE : suite ci-dessous
 
 ; Efface la boite : rangee 0 = bord (avec le nom du locuteur), rangees 1 a 3 = espaces,
@@ -583,6 +610,23 @@ DlgEcrit:
     ld a, DLG_SORTIE_SUITE
     jr .pleine
 .choix
+    call DlgLirePtr             ; hl : le code TXT_CHOIX ; derriere lui, le nombre de reponses
+    inc hl
+    ld a, [hl]
+    ld b, a
+    ld a, [wDlgLigne]
+    inc a                       ; lignes de la question
+    add b                       ; + reponses
+    cp 4
+    jr nc, .choixApres          ; ne tient pas ensemble : la question reste, A fera place aux reponses
+    ld a, [wDlgLigne]
+    inc a
+    ld [wChoixLigne], a         ; les reponses s'ecrivent juste sous la question
+    xor a
+    ld [wDlgRapide], a
+    call DlgAvancer             ; le code TXT_CHOIX
+    jp DlgChoixDebut
+.choixApres
     ld a, DLG_SORTIE_CHOIX
 .pleine
     ld [wDlgSortie], a
@@ -619,12 +663,9 @@ DlgAttente:
     ld a, [wDlgSortie]
     and a                       ; DLG_SORTIE_SUITE ?
     jp z, DlgLireEntete         ; oui : boite suivante
-    ld b, DLG_FINI
     cp DLG_SORTIE_CHOIX
-    jr nz, .fermer
-    ld b, DLG_FINI_CHOIX        ; (T18 remplacera cette fermeture par le choix de reponse)
-.fermer
-    ld a, b
+    jp z, DlgChoixApresA        ; fin sur un choix : les reponses remplacent le texte
+    ld a, DLG_FINI
     ld [wDlgResultat], a
     call FermerBoite
     ld a, ETAT_EXPLORATION
@@ -647,3 +688,183 @@ DlgEcrireFleche:
     ld a, [wDlgFlecheVoulue]
     ld [wDlgFleche], a
     ret
+
+; ------------------------------------------------------------
+;  Le choix de reponse (T18)
+; ------------------------------------------------------------
+
+; La question est restee a l'ecran et A vient d'etre tape : on efface la fleche « suite » et les
+; reponses prennent la place du texte, des la premiere ligne.
+DlgChoixApresA:
+    xor a
+    ld [wChoixLigne], a
+    ld [wDlgFleche], a
+    ld [wDlgFlecheVoulue], a
+    ld b, BOITE_COL_MAX - 1
+    ld c, 4
+    ld d, TUILE_CADRE_B
+    call EcrireCaseBoite        ; la fleche redevient le bord du bas
+    ; on continue ci-dessous
+
+; Ecrit les reponses. Entree : wDlgPtr sur l'octet « nombre de reponses », wChoixLigne = ligne de la
+; premiere reponse, wDlgRapide a 0. Les lignes sous les reponses sont effacees. Passe en DLG_CHOIX,
+; curseur sur la premiere reponse. Ecrit directement dans la file (peut attendre une image si elle est pleine).
+DlgChoixDebut:
+    call DlgLirePtr
+    ld a, [hli]
+    ld [wChoixNb], a
+    ld a, l
+    ld [wChoixPtr], a
+    ld a, h
+    ld [wChoixPtr + 1], a
+    xor a
+    ld [wChoixCurseur], a
+    ld [wChoixIdx], a
+.reponse                        ; hl = la reponse en cours
+    ld a, [wChoixIdx]
+    ld b, a
+    ld a, [wChoixLigne]
+    add b
+    ld b, a                     ; ligne de la boite
+    ld d, TUILE_ESPACE
+    ld a, [wChoixIdx]
+    and a
+    jr nz, .ecrire
+    ld d, SYMBOLE_CHOIX         ; le curseur est sur la premiere
+.ecrire
+    call DlgEcrireReponse
+    ld a, [wChoixIdx]
+    inc a
+    ld [wChoixIdx], a
+    ld b, a
+    ld a, [wChoixNb]
+    cp b
+    jr nz, .reponse
+    ; effacer les lignes qui restent sous les reponses (jusqu'a la ligne 2)
+    ld a, [wChoixLigne]
+    ld hl, wChoixNb
+    add [hl]
+    ld [wChoixIdx], a           ; premiere ligne a vider
+.vider
+    ld a, [wChoixIdx]
+    cp 3
+    jr nc, .fini
+    ld b, a
+    ld hl, DlgTexteVide
+    ld d, TUILE_ESPACE
+    call DlgEcrireReponse
+    ld hl, wChoixIdx
+    inc [hl]
+    jr .vider
+.fini
+    ld a, DLG_CHOIX_GARDE
+    ld [wChoixGarde], a
+    ld a, DLG_CHOIX
+    ld [wDlgPhase], a
+    ret
+
+DlgTexteVide:
+    db TXT_FIN
+
+; DlgEcrireReponse : hl = reponse (finie par TXT_FIN), b = ligne de la boite (0-2), d = tuile de la
+; colonne 1 (curseur ou espace). La reponse va en colonnes 2 a 18, le reste de la ligne est efface.
+; Sortie : hl derriere le TXT_FIN. Modifie AF, BC, DE, HL.
+DlgEcrireReponse:
+    ld a, b
+    inc a
+    ld c, a                     ; rangee de la boite
+    ld b, 1
+    call EcrireCaseBoite        ; colonne 1 : le curseur ou une espace
+    inc b
+.lettre
+    ld a, [hl]
+    and a
+    jr z, .fin
+    inc hl
+    ld d, a
+    call EcrireCaseBoite
+    inc b
+    ld a, b
+    cp BOITE_COL_MAX
+    jr c, .lettre
+.saute                          ; reponse trop longue (l'outil l'interdit) : on ignore le surplus
+    ld a, [hli]
+    and a
+    jr nz, .saute
+    ret
+.fin
+    inc hl                      ; derriere le TXT_FIN
+    ld d, TUILE_ESPACE
+.bourrage
+    ld a, b
+    cp BOITE_COL_MAX
+    ret nc
+    call EcrireCaseBoite
+    inc b
+    jr .bourrage
+
+; Appelee par DlgTour quand la phase est 2 ou plus (A = la phase).
+DlgPhaseHaute:
+    cp DLG_ATTENTE
+    jp z, DlgAttente
+    ; DLG_CHOIX : suite ci-dessous
+
+; Phase DLG_CHOIX : haut / bas deplacent le curseur (il boucle), A valide, B et les autres touches
+; ne font rien. Aucun chrono.
+DlgChoix:
+    ld a, [wChoixGarde]
+    and a
+    jr z, .pret
+    dec a
+    ld [wChoixGarde], a
+    ret                         ; juste apparues : on laisse un instant avant d'ecouter les touches
+.pret
+    ldh a, [hTouchesNouvelles]
+    ld b, a
+    bit TOUCHE_A, b
+    jr nz, .valide
+    bit TOUCHE_BAS, b
+    jr nz, .bas
+    bit TOUCHE_HAUT, b
+    ret z
+    ld a, [wChoixCurseur]       ; haut : la reponse d'avant, ou la derniere si on est sur la premiere
+    and a
+    jr nz, .pasPremiere
+    ld a, [wChoixNb]
+.pasPremiere
+    dec a
+    jr .change
+.bas
+    ld a, [wChoixCurseur]       ; bas : la reponse d'apres, ou la premiere si on est sur la derniere
+    inc a
+    ld hl, wChoixNb
+    cp [hl]
+    jr c, .change
+    xor a
+.change
+    push af                     ; le nouveau numero
+    ld a, [wChoixCurseur]
+    ld d, TUILE_ESPACE
+    call DlgCaseCurseur         ; l'ancien curseur s'efface
+    pop af
+    ld [wChoixCurseur], a
+    ld d, SYMBOLE_CHOIX
+    jp DlgCaseCurseur           ; le nouveau s'ecrit
+.valide
+    ld a, [wChoixCurseur]
+    ld [wDlgReponse], a
+    ld a, DLG_FINI_CHOIX
+    ld [wDlgResultat], a
+    call FermerBoite
+    ld a, ETAT_EXPLORATION
+    ldh [hEtat], a
+    ret
+
+; DlgCaseCurseur : A = numero de la reponse, d = tuile -> l'ecrit en colonne 1 de sa ligne.
+DlgCaseCurseur:
+    ld hl, wChoixLigne
+    add [hl]
+    inc a                       ; rangee de la boite = ligne + 1
+    ld c, a
+    ld b, 1
+    jp EcrireCaseBoite
