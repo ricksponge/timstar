@@ -3,14 +3,15 @@
 Le cadre (`00-cadre.md`) fait foi. Les recherches de `10-recherches-college.md` font foi sur tout ce que le jeu montre du collège. Les règles de jeu viennent de `02-systemes-communs.md`, les lieux et les identifiants de `04-monde.md`. Aucune recherche en ligne n'a été faite ici : « (à vérifier) » marque ce qui dépasse le document 10 ou ce qui change d'un collège à l'autre.
 
 **Mis à jour le 17 novembre 2026 :** le héros s'appelle **Timothée**, son prénom n'est plus au choix et il n'a qu'un seul dessin ; le jeu se passe au **Plessis-Robinson**, une vraie ville de banlieue, et non plus dans un village de campagne. Le car scolaire devient le bus et le tramway de la ville.
+**Seconde mise à jour du 17 novembre 2026 :** l'auteur a donné les prénoms de sa famille de jeu. Timothée vit avec **Maximilien** (son père, le gendarme), **Émilie** (sa mère, l'éducatrice) et **Rouxy** (le chien), impasse du Verger. Deux copains de sa classe sont nommés, **Ryan** et **Octave** ; son cousin **Enzo** (3e) remplace le grand élève qui aide ; deux autres cousines, **Agathe** (5e) et **Louane** (une autre 6e), sont au même collège. Voir « Qui est qui » dans `00-cadre.md`.
 
-Tout est fictif, sauf le nom de la ville : **aucun collège réel, aucune adresse, aucune personne réelle**, aucune donnée de santé, aucun diagnostic, aucun conseil médical. Timothée est le héros d'un jeu, point.
+Tout est fictif, sauf le nom de la ville : **aucun collège réel, aucune adresse, aucune personne réelle**, aucune donnée de santé, aucun diagnostic, aucun conseil médical. Timothée et sa famille sont des **personnages de jeu**, point.
 
 ---
 
 ## 1. L'aventure en dix lignes, la promesse, le ton
 
-1. **Timothée**, 11 ans, entre en 6e au collège de sa ville, Le Plessis-Robinson. On joue son année, de la visite en CM2 à la fête de fin d'année.
+1. **Timothée** entre en 6e au collège de sa ville, Le Plessis-Robinson. On joue son année, de la visite en CM2 à la fête de fin d'année.
 2. Chaque journée suit **le même déroulé visible** : arrivée, cours, récréation, cantine, cours, sortie.
 3. L'agenda (Start) répond toujours à une seule question : **« maintenant »** et **« ensuite »**.
 4. Trois objets ne quittent jamais le héros : l'**agenda**, le **carnet de correspondance**, le **plan**.
@@ -18,7 +19,7 @@ Tout est fictif, sauf le nom de la ville : **aucun collège réel, aucune adress
 6. Aucun chrono, aucun score, aucune punition. La sonnerie attend que le joueur soit prêt.
 7. Un **adulte repère** et un **endroit calme**, donnés dès le premier épisode, qui ne changent jamais.
 8. Ce qui remplace la note : des **repères acquis** qui s'allument dans l'agenda (« Je sais trouver ma salle »). Ils ne s'éteignent jamais.
-9. On croise l'éducatrice, Rouxy et (en civil, dans son quartier) le gendarme, sans qu'un lien de famille soit dit.
+9. On croise **sa mère Émilie**, **son chien Rouxy** et **son père Maximilien** (en civil : il n'est jamais en service en ville). À la maison, le soir, ils sont là. Jamais un mot de leur travail.
 10. Plan, salles, emploi du temps et horaires viennent de **fichiers de données** : le jeu peut prendre la forme d'un vrai collège avant la vraie rentrée.
 
 **La promesse faite à l'enfant**, dite une fois au début et tenue partout :
@@ -50,26 +51,38 @@ Les quatre points de la promesse : tu ne peux pas perdre ; personne ne te gronde
 
 ## 2. Le héros, la classe, les camarades, les adultes
 
-**Le héros : Timothée.** Son prénom est fixe, et son dessin aussi : **un seul dessin**, pas de choix garçon ou fille, aucun écran de saisie (décision de l'auteur). 11 ans, demi-pensionnaire, à pied, en bus ou en tramway selon sa maison de départ. Point de retour et sauvegarde : sa chambre, et l'agenda en fin de journée.
+**Le héros : Timothée.** Son prénom est fixe, et son dessin aussi : **un seul dessin**, pas de choix garçon ou fille, aucun écran de saisie (décision de l'auteur). Demi-pensionnaire. Il habite **impasse du Verger** (maison C, QUA-02), avec son père Maximilien, sa mère Émilie et Rouxy ; il va au collège **à pied**, en trois écrans (QUA-02, QUA-01, QUA-03, puis le parvis), ou en bus les jours de pluie. Point de retour et sauvegarde : sa chambre (INT-25), et l'agenda en fin de journée.
+
+**Sa famille, telle que le jeu la montre.** Une pièce de vie et une chambre, un parent qui signe un mot, un chien qui attend au coin de la rue. Rien de plus : aucune histoire de famille, aucune difficulté, aucun passé. Son père est gendarme **dans un autre village** et n'entre jamais dans son collège ; sa mère est éducatrice **et Timothée n'est pas suivi par son service** : quand elle vient au collège, c'est pour son travail, et elle ne le mêle jamais à son fils (`00-cadre.md`).
 
 *Ce que cela allège* : une planche de dessins au lieu de deux, l'écran d'apparence et l'écran de saisie du prénom supprimés (`02`, partie 2), et les textes écrivent « Timothée » sans code spécial.
 
 **Dans son sac** (page du carnet, en pictogrammes ; c'est aussi la liste du mini-jeu « Mon sac ») : le carnet de correspondance, l'agenda, la trousse, le plan, une gourde, un cahier par matière du lendemain, le sac de sport les jours d'EPS. Rien d'autre : le sac doit rester léger.
 
-**Sa classe : la 6e 2.** Un chiffre, pas une lettre : les lettres servent aux bâtiments A et B.
+**Sa classe : la 6e 2.** Un chiffre, pas une lettre : les lettres servent aux bâtiments A et B. **Ryan** et **Octave** sont ses deux copains de classe ; les six autres camarades récurrents sont inventés.
 
 | Camarade | Caractère | Ce qu'il apporte |
 |---|---|---|
-| **Maya** | Curieuse, parle vite | Amie possible. Montre le chemin, propose une place à côté d'elle |
-| **Tao** | Calme, timide, observateur | Voisin de table. Prête ses affaires sans rien dire |
+| **Ryan** | Curieux, parle vite | Copain de la 6e 2. Montre le chemin, propose une place à côté de lui |
+| **Octave** | Calme, timide, observateur | Copain de la 6e 2, voisin de table. Prête ses affaires sans rien dire |
 | **Lila** | Organisée, un peu cheffe | Rappelle les devoirs. Devient déléguée (ép. 13) |
 | **Hugo** | Rigolo, bruyant, oublie tout | C'est lui qui oublie toujours son cahier : l'oubli n'est pas une honte |
 | **Awa** | Sportive, franche | Entraîne vers le gymnase, le club, l'association sportive |
-| **Rémi** | En 4e, grand, tranquille | L'élève plus grand qui aide : il explique les couloirs, il dit « c'est normal » |
+| **Enzo** | Son cousin, en 3e, grand, tranquille | L'élève plus grand qui aide : il explique les couloirs, il dit « c'est normal » |
 | **Kévin** | Veut être devant, se moque un peu | Embête sans être un monstre. Il a peur aussi. Il s'excuse de lui-même (ép. 18) |
 | **Nour** | Arrive en novembre | Renverse les rôles : c'est le héros qui lui montre le collège (ép. 17) |
 
 Un neuvième camarade, **Yanis**, est accompagné par une AESH en classe. Rien n'est expliqué : il est là, il participe (question 7 du document 10).
+
+**Ses cousins au collège** (ils ne sont pas dans sa classe, et ils ne remplacent aucun adulte repère) :
+
+| Qui | Classe | Où on le croise | Ce qu'il apporte |
+|---|---|---|---|
+| **Enzo**, 14 ans | 3e | Cour, préau, vestiaires | Le grand cousin tranquille. Il explique les couloirs et il dit « c'est normal ». C'est lui qui fait visiter à l'épisode 1 |
+| **Agathe**, 12 ans | 5e | Cour, CDI, médiathèque | Elle connaît déjà tout le monde. Elle donne un conseil de trop, en riant |
+| **Louane**, 11 ans | Une autre classe de 6e | Parvis, file du self, bus | Elle apprend le collège en même temps que lui. Ils comparent leurs emplois du temps |
+
+Les croiser n'est jamais obligatoire, et ne remplace jamais un adulte : pour une question d'organisation, on va toujours à la vie scolaire ou chez le professeur principal (enseignement 1).
 
 **Les quatorze adultes** (les 14 rôles de la partie 2 du document 10). Noms fictifs et banals.
 
@@ -204,7 +217,7 @@ Chacune est **une petite scène à part**, de deux à quatre minutes, jouée dan
 | I7 | J'ai mal au ventre | Lever la main, demander, aller à l'infirmerie accompagné | Le professeur, l'infirmière | 25 |
 | I8 | Trop de bruit, trop de monde | Demander une pause, aller au lieu calme, respirer | L'adulte repère | 29 |
 | I9 | Un objet perdu | Demander à l'accueil ou à la vie scolaire | Samia, M. Sadi | réserve |
-| I10 | Le bus est en retard | Attendre à l'abri, prévenir la vie scolaire, ne pas partir à pied | Samia, un adulte de l'arrêt | scène seule |
+| I10 | Le bus est en retard | Attendre à l'abri, prévenir la vie scolaire, ne pas partir à pied | Samia, tonton Jean-Claude à la station | scène seule |
 
 **La même forme pour les dix** : une boîte dit ce qui arrive ; une boîte dit ce qu'on ressent (« C'est embêtant. ») ; deux ou trois réponses ; le geste ; une boîte de fin qui nomme le repère acquis. Jamais de blâme, jamais de « la prochaine fois ».
 
@@ -259,8 +272,8 @@ Mécaniques : **L** lire (agenda, plaque, plan, panneau) · **T** trajet et trou
 | Ép. | Titre, moment, lieux | Mission | Ce que fait le joueur | Méc. | Ce qu'il apprend pour de vrai |
 |---|---|---|---|---|---|
 | 1 | **La visite** - juin, en CM2 - COL-01, 02, 03, A0H, SELF | 1. Derrière la grille | Arrive avec la classe de CM2, franchit le portail, regarde la cour | O, T | Le collège est un lieu réel, pas une idée |
-| | | 2. Cinq lieux sur le plan | Suit Rémi, trouve et coche vie scolaire, infirmerie, CDI, self, toilettes | L, T | Où sont les cinq lieux dont on a besoin tout de suite |
-| 2 | **La veille** - fin août - chambre, rue, COL-01 | 3. Mon sac | Prépare le sac du lendemain d'après l'emploi du temps, aidé pas à pas | S | Le sac se fait la veille, matière par matière |
+| | | 2. Cinq lieux sur le plan | Suit son cousin Enzo, trouve et coche vie scolaire, infirmerie, CDI, self, toilettes | L, T | Où sont les cinq lieux dont on a besoin tout de suite |
+| 2 | **La veille** - fin août - chambre, rue, COL-01 | 3. Mon sac | Prépare le sac du lendemain d'après l'emploi du temps, aidé pas à pas par Émilie. Rouxy dort sur le tapis | S | Le sac se fait la veille, matière par matière |
 | | | 4. Le chemin de demain | Fait le trajet maison-collège, repère les passages piétons, l'arrêt de bus et la station du tramway | T, O | Partir à l'heure sans courir. Où est l'arrêt |
 | 3 | **Le jour de la rentrée** - mardi 1er sept. - COL-01 à A1O, SELF | 5. Le portail et l'appel | Montre son carnet à Samia, écoute l'appel, se range avec la 6e 2 | É, L | Le carnet sert à entrer ; l'appel donne sa classe |
 | | | 6. L'emploi du temps et le carnet | Reçoit les deux, lit « maintenant » et « ensuite », note son adulte repère | L | Heure, matière, salle, professeur. À qui s'adresser d'abord |
@@ -273,7 +286,7 @@ Mécaniques : **L** lire (agenda, plaque, plan, panneau) · **T** trajet et trou
 | | | 13. Le premier devoir | Note le devoir dans l'agenda, puis le retrouve le soir sur l'ENT | L, R | Deux endroits pour ne rien oublier |
 | | | 14. Mon sac, tout seul | Refait le sac sans aide | S | Le geste se fait seul au bout de trois fois |
 | 6 | **Vendredi** - sept. - A0E, COL-02, COL-01 | 15. Mon casier | Le reçoit du CPE, met le cadenas, range, puis le vide le soir | R | Le casier allège le sac. On le vide chaque soir |
-| | | 16. Le bus du soir | Trouve l'arrêt et l'heure, monte, valide, s'assoit, laisse sa place | T, É | L'heure du bus. Quoi faire si on le rate |
+| | | 16. Le bus du soir | Trouve l'arrêt et l'heure, monte, valide, s'assoit, laisse sa place. À la station, tonton Jean-Claude fait un signe depuis sa rame | T, É | L'heure du bus. Quoi faire si on le rate |
 
 **Repères acquis.** 1 : entrer au collège, où est la vie scolaire, où est le lieu calme. 2 : préparer mon sac. 3 : montrer mon carnet, lire mon emploi du temps, à qui parler, aller au self. 4 : quoi faire à la sonnerie, trouver ma salle. 5 : lire le plan, si je suis perdu, noter un devoir. 6 : utiliser mon casier.
 
@@ -287,7 +300,7 @@ Mécaniques : **L** lire (agenda, plaque, plan, panneau) · **T** trajet et trou
 | | | 18. Trop de bruit | Demande une pause à l'AED, va au coin calme, respire | C | Il existe un lieu calme et un adulte à qui demander |
 | 8 | **Jour d'EPS** - sept. - chambre, COL-04, GYM, VEST | 19. Le sac de sport | Ajoute la tenue à la liste du sac, la veille | S | Prévoir sa tenue la veille |
 | | | 20. Jusqu'au gymnase | Suit le groupe au plateau sportif puis au gymnase | T | Suivre le groupe. Le gymnase peut être loin |
-| | | 21. Le vestiaire | Se change. Trois choix, dont « arriver déjà en tenue ». Rémi montre une patère | É, C | On peut demander un coin tranquille (à vérifier) |
+| | | 21. Le vestiaire | Se change. Trois choix, dont « arriver déjà en tenue ». Enzo montre une patère | É, C | On peut demander un coin tranquille (à vérifier) |
 | 9 | **La photo de classe** - sept. - COL-03, chambre | 22. L'autorisation | Un mot du carnet à faire signer le soir, à rendre le matin | L, R | Le carnet relie le collège et la maison |
 | | | 23. En rang | Se place, attend. Une carte tombe d'un cartable : on la rapporte à l'accueil | É, I | À qui demander pour un objet perdu |
 | 10 | **Les évaluations** - sept. - A0H, A16 | 24. Le panneau | Le panneau annonce une autre salle. Vérifier, suivre la classe | L, I | Rien ne change sans que le panneau le dise |
@@ -303,12 +316,12 @@ Mécaniques : **L** lire (agenda, plaque, plan, panneau) · **T** trajet et trou
 | | | 34. Ma première permanence | S'installe, travaille ou lit, demande à l'AED | É, R | La permanence est une salle de travail, pas une punition |
 | | | 35. L'heure du milieu | Choisit le CDI, la permanence ou le coin calme | O, É | On a le choix, et chaque choix est bon |
 | 15 | **Le premier contrôle** - oct. - A11, chambre | 36. Le contrôle annoncé | Note la date, la durée et la forme dans l'agenda | L, R | Un contrôle s'annonce à l'avance |
-| | | 37. Réviser à trois | Avec Tao et Maya : trois façons de réviser, on choisit la sienne | R, É | Une matière par jour. Réviser est un geste, pas un don |
+| | | 37. Réviser à trois | Avec Octave et Ryan : trois façons de réviser, on choisit la sienne | R, É | Une matière par jour. Réviser est un geste, pas un don |
 | | | 38. Le jour du contrôle | S'installe, lit la consigne une fois, respire, rend sa copie. Aucune note montrée | C, É | On peut respirer avant d'écrire. La vie continue après |
 
 **Repères acquis.** 7 : demander une pause, me calmer. 8 : me préparer pour l'EPS. 9 : aucun nouveau. 10 : si on change de salle. 11 : si j'ai oublié. 12 : si je suis en retard. 13 : ce qu'est un délégué. 14 : si le professeur est absent, lire le panneau. 15 : réviser un contrôle.
 
-**Fins.** 7 : le coin calme ; Tao est déjà là, sans rien dire. 8 : Awa propose l'association sportive ; oui, non, ou plus tard. 9 : la photo de la 6e 2 en plein écran. 10 : l'écran se ferme tout seul, « Fini. » 11 : la feuille collée dans le cahier ; Hugo : « Moi, quatre fois. » 12 : à la sortie, les grands du quartier qui attendent le bus. 13 : Lila et Tao élus ; Tao n'en revient pas. 14 : le devoir du lendemain déjà fait. 15 : la copie rendue ; l'agenda dit « Ensuite : récréation ».
+**Fins.** 7 : le coin calme ; Octave est déjà là, sans rien dire. 8 : Awa propose l'association sportive ; oui, non, ou plus tard. 9 : la photo de la 6e 2 en plein écran. 10 : l'écran se ferme tout seul, « Fini. » 11 : la feuille collée dans le cahier ; Hugo : « Moi, quatre fois. » 12 : à la sortie, les grands du quartier qui attendent le bus. 13 : Lila et Octave élus ; Octave n'en revient pas. 14 : le devoir du lendemain déjà fait. 15 : la copie rendue ; l'agenda dit « Ensuite : récréation ».
 
 ### Novembre et décembre (épisodes 16 à 19)
 
@@ -321,8 +334,8 @@ Mécaniques : **L** lire (agenda, plaque, plan, panneau) · **T** trajet et trou
 | 18 | **Un mot de trop** - nov. - COL-02, A11, VS | 43. Ce qui s'est dit | Kévin lance une phrase sur les chaussures de Nour devant trois élèves. Rien de plus : une phrase, des regards, une épaule qui baisse | O, É | Reconnaître un mot qui blesse, même dit en riant |
 | | | 44. En parler | Trois chemins, tous bons : la professeure principale, le CPE, ses parents le soir. Le carnet montre une fois le 3018 | É | On ne reste pas seul. Un ami peut le dire pour vous |
 | | | 45. Après | Le CPE reçoit chacun séparément ; le rendez-vous n'est pas montré. Le lendemain, Kévin s'excuse de lui-même | É | Un adulte s'en occupe. On n'a pas à régler ça seul |
-| 19 | **Le premier bulletin** - déc. - A11, chambre | 46. Le conseil de classe | Aide Lila et Tao à préparer trois phrases pour la classe. Le conseil n'est pas joué | R, É | Qui siège au conseil de classe, et pourquoi |
-| | | 47. Le bulletin | Le lit à la maison avec un parent. Aucune note affichée : on lit les appréciations et on souligne une phrase qui fait du bien | L, É | Un bulletin se lit à deux. Il parle du trimestre, pas de soi |
+| 19 | **Le premier bulletin** - déc. - A11, chambre | 46. Le conseil de classe | Aide Lila et Octave à préparer trois phrases pour la classe. Le conseil n'est pas joué | R, É | Qui siège au conseil de classe, et pourquoi |
+| | | 47. Le bulletin | Le lit à la maison avec Émilie ou Maximilien. Aucune note affichée : on lit les appréciations et on souligne une phrase qui fait du bien | L, É | Un bulletin se lit à deux. Il parle du trimestre, pas de soi |
 | | | 48. La séance en classe | L'agenda annonce « Ensuite : intervention ». Un intervenant anime une séance de prévention. On peut poser une question, ou non | É | Poser une question n'est jamais obligatoire. **Changé** : ce n'est plus le gendarme jouable, qui n'intervient pas dans un collège de zone police (`21`, partie 4 bis) |
 
 **Repères acquis.** 16 : si l'alarme sonne. 17 : aider un camarade. 18 : dire stop. 19 : lire mon bulletin.
@@ -334,7 +347,7 @@ Mécaniques : **L** lire (agenda, plaque, plan, panneau) · **T** trajet et trou
 | Ép. | Titre, moment, lieux | Mission | Ce que fait le joueur | Méc. | Ce qu'il apprend pour de vrai |
 |---|---|---|---|---|---|
 | 20 | **Le CDI et le club** - janv. - A04, COL-02, COL-01 | 49. Emprunter un livre | Cherche avec M. Lenoir, emprunte, s'assoit au coin lecture | L, O | Le CDI est ouvert à midi et aux récréations |
-| | | 50. Mon ami d'avant | Retrouve un camarade de CM2 à midi, s'inscrit avec lui à un club | É | On se retrouve à midi, à la cantine, au club |
+| | | 50. Mon ami d'avant | Retrouve un camarade de CM2 à midi, s'inscrit avec lui à un club. Agathe est déjà au club du journal | É | On se retrouve à midi, à la cantine, au club |
 | 21 | **La sortie scolaire** - mars - chambre, COL-01, lac | 51. L'autorisation et la liste | Mot signé, puis un sac qui n'est pas un sac de cours | S, R | Une sortie se prépare autrement qu'un jour de cours |
 | | | 52. Sur place | Reste avec son groupe de quatre. Trois points de rendez-vous, l'heure du retour | T, O | Rester avec son groupe. Connaître l'heure et le lieu |
 | | | 53. Le compte rendu | Choisit trois images de la journée pour le mur de la classe | R, É | Raconter une sortie fait partie de la sortie |
@@ -348,7 +361,7 @@ Mécaniques : **L** lire (agenda, plaque, plan, panneau) · **T** trajet et trou
 
 **Fins.** 20 : le badge du club accroché au sac. 21 : la photo du groupe au mur de la salle. 22 : l'agenda du lendemain, normal : « Demain, journée ordinaire. » 23 : la cour vide, la grille ouverte, le carnet rangé ; « L'an prochain, tu connais le chemin. » Puis la page « Mes repères » en plein écran, une dernière fois.
 
-**Petites scènes de croisement**, sans coffre, posées dans un épisode (partie 7) : la fête de la ville (ép. 10, en septembre) ; la moufle sur le portail (ép. 20) ; Rouxy assis au coin de la rue à chaque sortie, à partir de l'ép. 6.
+**Petites scènes de croisement**, sans coffre, posées dans un épisode (partie 7) : la fête de la ville avec sa famille (ép. 10, en septembre) ; le soir où son père rentre (ép. 6) ; le samedi au marché (ép. 12) ; la moufle sur le portail (ép. 20) ; Rouxy assis au coin de la rue à chaque sortie, à partir de l'ép. 6.
 
 ---
 
@@ -380,26 +393,33 @@ Aucune n'est oubliée. « I » renvoie aux scènes d'imprévus rejouables (4.4).
 
 ## 7. Les croisements avec les trois autres personnages
 
-Aucun lien de famille n'est supposé : les quatre se connaissent de vue et se saluent (cadre). Chaque côté se joue seul et ne bloque jamais l'autre. Les numéros renvoient aux documents 21, 22 et 23.
+**Ce sont son père, sa mère et son chien** (décision de l'auteur, `00-cadre.md`). Chaque côté se joue seul et ne bloque jamais l'autre. Les numéros renvoient aux documents 21, 22 et 23.
+
+**Trois règles tiennent tout.**
+
+1. **La maison est un lieu calme, pas un lieu de mission.** Le soir, on rentre, on fait son sac, on mange, on dort. Une ou deux boîtes avec un parent, jamais plus. Aucune progression n'en dépend.
+2. **Le travail des parents reste dehors.** Son père n'est jamais en service en ville, donc jamais au collège. Sa mère y vient pour son travail, et ne parle jamais d'un jeune devant lui. Aucun des deux ne règle un problème de collège à sa place : pour cela, il y a Mme Chartier et la vie scolaire.
+3. **Rien ne se rate.** Un croisement est une scène de deux boîtes au plus, dans un épisode qui existe déjà, sans coffre et sans mission.
 
 | Avec | Moment | Côté élève | Côté de l'autre |
 |---|---|---|---|
-| Gendarme | Le voisin du dessous (21, n° 1) | Ép. 6, petite scène : on le croise dans sa rue ou à la boulangerie, en civil, un sac de courses à la main. Dire bonjour n'est jamais obligatoire | Rentre de son travail (son ép. 4, octobre) |
-| Gendarme | Le samedi au marché (21, n° 2) | Ép. 12, petite scène : il fait son marché sur la place. Il ne parle pas de son travail | Fait son marché, en civil (son ép. 12, mars) |
-| Gendarme | La sortie scolaire au lac (21, n° 3) | Ép. 21, sortie scolaire : au lac, un gendarme en uniforme passe en patrouille et dit un mot à l'enseignante. C'est la **seule fois** où Timothée le voit à son travail | En service, patrouille près de la base de loisirs (son ép. 17, juin) |
-| Gendarme | La fête de la ville (21, n° 10) | Ép. 10, petite scène : visite un stand, croise les trois autres sur la place | Est à la fête, en civil (son ép. 21) |
-| Éducatrice | Dans le hall (22) | Ép. 17 m. 42 : une adulte de la ville traverse le hall et dit bonjour. Rien ne dit pour qui elle vient | Elle attend dans le hall (son ép. 6, novembre) |
-| Éducatrice | Les matins de collège (22) | Une phrase sans enjeu à la grille, certains matins, à partir de l'ép. 6 | Elle entre par la grille, signe à l'accueil |
-| Éducatrice | La visite des CM2 (22) | Ép. 23 m. 57 : des CM2 visitent ; le héros peut leur montrer une salle, ou non | Elle guide le groupe (son ép. 15, fin juin) |
-| Rouxy | L'objet perdu (23, n° 4) | Ép. 9 m. 23 et **I9** : une carte tombée d'un cartable, rapportée à l'accueil | Il ramasse la carte et la donne à l'adulte de la grille (son ép. 2, septembre) |
-| Rouxy | La moufle (23, n° 5) | Ép. 20, petite scène : la moufle perdue la veille est posée sur le portail | Il déterre une moufle et la pose sur le portail (son ép. 5, janvier) |
-| Rouxy | À la sortie (23, n° 6) | À chaque sortie, à partir de l'ép. 6 : on peut le caresser. Aucun enjeu, aucune mission | Il attend, assis au coin de la rue |
+| **Maximilien**, son père | Le soir, à la maison (21, n° 1) | Ép. 6, petite scène : il rentre, il pose ses clés, il demande comment c'était. Répondre n'est jamais obligatoire | Rentre de son travail, en civil (son ép. 4, octobre) |
+| **Maximilien** | Le samedi au marché (21, n° 2) | Ép. 12, petite scène : toute la famille est sur la place. Il ne parle pas de son travail | Fait son marché, en civil (son ép. 12, mars) |
+| **Maximilien** | La sortie scolaire au lac (21, n° 3) | Ép. 21, sortie scolaire : au lac, un gendarme en uniforme passe en patrouille et dit un mot à l'enseignante. C'est **son père en uniforme**, et c'est la **seule fois** où Timothée le voit à son travail. Deux boîtes, aucun privilège : il salue la classe comme n'importe quelle classe | En service, patrouille près de la base de loisirs (son ép. 17, juin) |
+| **Maximilien** | La fête de la ville (21, n° 10) | Ép. 10, petite scène : visite un stand avec sa famille sur la place | Est à la fête, en civil (son ép. 21) |
+| **Émilie**, sa mère | Dans le hall (22) | Ép. 17 m. 42 : elle traverse le hall, elle dit bonjour, elle continue. **Elle ne dit jamais pour qui elle vient**, pas même à son fils | Elle attend dans le hall (son ép. 6, novembre) |
+| **Émilie** | Les matins de collège (22) | Une phrase sans enjeu à la grille, certains matins, à partir de l'ép. 6 | Elle entre par la grille, signe à l'accueil |
+| **Émilie** | La visite des CM2 (22) | Ép. 23 m. 57 : des CM2 visitent ; le héros peut leur montrer une salle, ou non. C'est sa mère qui guide le groupe | Elle guide le groupe (son ép. 15, fin juin) |
+| **Rouxy**, son chien | L'objet perdu (23, n° 4) | Ép. 9 m. 23 et **I9** : une carte tombée d'un cartable, rapportée à l'accueil | Il ramasse la carte et la donne à l'adulte de la grille (son ép. 2, septembre) |
+| **Rouxy** | La moufle (23, n° 5) | Ép. 20, petite scène : la moufle perdue la veille est posée sur le portail. Il reconnaît l'odeur de son chien | Il déterre une moufle et la pose sur le portail (son ép. 5, janvier) |
+| **Rouxy** | À la sortie (23, n° 6) | À chaque sortie, à partir de l'ép. 6 : son chien l'attend au coin de la rue, tout seul. On peut le caresser. Aucun enjeu, aucune mission | Il attend, assis au coin de la rue |
+| **La famille élargie** | Au collège et dans le quartier | Enzo, Agathe et Louane au collège (partie 2) ; tata Virginie à la boulangerie du retour ; mamie Myriam à la médiathèque ; papy Pierre au bord de l'étang quand c'est trop bruyant à la maison ; le mercredi chez mamie Claudine | Voir `00-cadre.md`, « Qui est qui » |
 
 **Les dates s'accordent** pour tous ces moments. La **fête de la ville** est en septembre dans les quatre documents (date décidée dans `01`) : la petite scène de Timothée est dans l'épisode 10.
 
 **Ce que le changement de lieu a enlevé, et pourquoi.** Le gendarme travaille dans un village voisin, en zone de gendarmerie ; la ville de Timothée est en zone de police nationale (`00-cadre.md`). Trois croisements de la version précédente ne sont donc plus possibles, et sont remplacés ci-dessus : le car scolaire, la présence devant le collège, et l'intervention en classe de 6e. L'imprévu **I10** (« le bus est en retard ») reste, mais se joue **sans lui** : c'est une scène d'arrêt de bus ordinaire, avec un adulte de l'arrêt et la vie scolaire à prévenir. Rien n'est perdu côté apprentissage : attendre, prévenir, ne pas partir à pied.
 
-**Règles, côté élève.** Le jeu ne dit jamais à qui appartient Rouxy, ni si l'élève jouable est suivi par un service, ni qui est de la famille de qui. Un croisement n'ajoute jamais une mission ni un coffre : c'est une scène de deux boîtes au plus, dans un épisode qui existe déjà. Les trois autres ont un dessin et un nom fixes, qu'on les ait lancés ou non. Au collège, le gendarme et l'éducatrice sont des adultes polis et ordinaires : aucun des deux ne gronde, n'inspecte, ni ne parle d'un autre enfant. Et les trois autres n'apportent **aucune information** qu'un adulte du collège ne donnerait : on ne peut pas rater un croisement.
+**Règles, côté élève.** Le jeu dit clairement que Rouxy est son chien et que Maximilien et Émilie sont ses parents. Il ne dit **rien d'autre** de sa famille : pas de métier raconté en détail, pas d'histoire, pas de santé. **Timothée n'est pas suivi par un service** : sa mère y travaille, c'est tout, et aucun personnage ne pose la question. Un croisement n'ajoute jamais une mission ni un coffre : c'est une scène de deux boîtes au plus, dans un épisode qui existe déjà. Les trois autres ont un dessin et un nom fixes, qu'on les ait lancés ou non. Au collège, ses parents sont des adultes polis et ordinaires : aucun des deux ne gronde, n'inspecte, ni ne parle d'un autre enfant, et aucun ne lui donne un avantage. Et les trois autres n'apportent **aucune information** qu'un adulte du collège ne donnerait : on ne peut pas rater un croisement.
 
 ---
 
@@ -490,12 +510,12 @@ Les huit pictogrammes de lieu sont exactement ceux que prévoit déjà le docume
 **1. Le portail, le premier matin**
 
 ```
-NADIA
+SAMIA
 Bonjour. Ton
 carnet, s'il te
 plaît.
 
-NADIA
+SAMIA
 Merci. Entre, la
 cour est à droite.
 ```
@@ -507,7 +527,7 @@ HÉROS
 Je ne trouve pas
 ma salle.
 
-NADIA
+SAMIA
 Ce n'est pas
 grave du tout.
 Ouvre ton agenda.
@@ -516,12 +536,12 @@ AGENDA
 Maintenant :
 Maths, salle A12.
 
-NADIA
+SAMIA
 Le chiffre du
 milieu, c'est
 l'étage.
 
-NADIA
+SAMIA
 C'est là. Je te
 montre, viens.
 ```
@@ -531,7 +551,7 @@ montre, viens.
 **3. Une place à côté de moi** (trois réponses)
 
 ```
-MAYA
+RYAN
 Tu t'assois où ?
 Il reste une place
 à côté de moi.
@@ -540,16 +560,16 @@ Il reste une place
 > Plutôt devant.
 > Je ne sais pas.
 
-MAYA
+RYAN
 Super ! Moi c'est
-Maya.
+Ryan.
 
-MAYA
+RYAN
 D'accord. Je te
 garde la place
 pour demain.
 
-MAYA
+RYAN
 Prends ton temps.
 Je suis là.
 ```
@@ -644,7 +664,7 @@ Un coffre par mission (règle commune). Pour l'élève, **tous les coffres sont 
 | Famille | Nb | Exemples | Page |
 |---|---|---|---|
 | **Autocollants du collège** | 16 | Le portail, le préau, le coin calme, le hall, le plan du hall, le guichet, l'escalier, les casiers, la fontaine à eau, l'affiche du couloir, le CDI, le self, la rampe, le gymnase, l'abri du bus, la cour pleine | Autocollants |
-| **Cartes des camarades et des adultes** | 16 | Les 9 camarades, puis Mme Chartier, Samia, Karim, M. Vasseur, M. Lenoir, Mme Raynal, Josette. Portrait et 3 lignes | Habitants |
+| **Cartes des camarades et des adultes** | 16 | Les 9 camarades (dont Ryan, Octave et son cousin Enzo), puis Mme Chartier, Samia, Karim, M. Vasseur, M. Lenoir, Mme Raynal, Josette. Portrait et 3 lignes | Habitants |
 | **Badges d'épisode** | 23 | Un par épisode terminé, avec son titre | Badges |
 | **Badges de club** | 6 | Échecs, journal, jardin, théâtre, jeux, association sportive. On les gagne en s'inscrivant et en y revenant une fois, pas en gagnant | Autocollants (pas la page Badges, réservée aux badges d'épisode) |
 | **Accessoires de sac** | 8 | Porte-clés, étiquette au prénom, gourde de couleur, mousqueton, écusson de l'AS, pin's de la photo, scoubidou, badge du club préféré | Accessoires |
@@ -695,8 +715,9 @@ Un coffre par mission (règle commune). Pour l'élève, **tous les coffres sont 
 | Quoi | Détail |
 |---|---|
 | Le héros | **Un seul dessin**, 4 directions, un sac sur le dos, plus un portrait. C'est une planche de moins qu'avant |
-| Les camarades | 9 personnages : la marche et 2 postures (assis, debout bras ballants) |
+| Les camarades | 9 personnages : la marche et 2 postures (assis, debout bras ballants). Enzo est un cousin : il compte une seule fois, ici |
 | Les adultes | 14 rôles. Les 8 professeurs partagent 2 silhouettes et se distinguent par la palette et un objet tenu |
+| La famille | Rien à dessiner ici : Maximilien, Émilie et Rouxy sont les trois autres héros. Agathe et Louane (2 dessins) et les grands-parents sont comptés une seule fois, dans `04` partie 8 |
 | Écrans d'interface | 7 : agenda, plan, carnet de correspondance, mon sac, casier, respiration, Mes repères |
 | Pictogrammes | Les 30 de la partie 9, qui servent aussi aux repères acquis |
 | Objets 8 × 8 | Une trentaine : cahier, trousse, gourde, plateau, manuel, cadenas, feuille, livre, ballon, tenue de sport, appareil photo, mot du carnet, badge, enveloppe |
@@ -715,7 +736,7 @@ Un coffre par mission (règle commune). Pour l'élève, **tous les coffres sont 
 - **La fin** : vendredi soir, dans le bus ou sur le chemin. L'agenda affiche « Rien d'ensuite. C'est le week-end. » La page « Mes repères » montre 13 repères allumés sur 30. Carton « À suivre : Un jour de monde ». L'enfant a vécu une semaine entière de 6e, du premier matin au dernier soir.
 - **Écrans** : exactement ceux que le monde commun prévoit pour décembre (COL-01, 02, 03, A0H, A0E, A1H, A1O, VS, A04, A11, A12, SELF, WC, plus une chambre).
 - **Deux adaptations obligatoires**, le bâtiment B et le gymnase étant fermés : la mission 12 (« le long trajet ») va de la salle de l'étage au hall puis aux casiers, 5 écrans, au lieu d'aller au bâtiment B — le vrai long trajet arrive au lot 3 ; la mission 7 (« la visite ») montre les portes de l'infirmerie et du secrétariat depuis le couloir, sans entrer.
-- **Personnages** : le héros, 6 camarades (Maya, Tao, Lila, Hugo, Awa, Rémi), 8 adultes (Mme Bastien, M. Vasseur, Samia, Karim, Mme Chartier, M. Olivier, M. Lenoir, M. Sadi).
+- **Personnages** : le héros, 6 camarades (Ryan, Octave, Lila, Hugo, Awa, Enzo), 8 adultes (Mme Bastien, M. Vasseur, Samia, Karim, Mme Chartier, M. Olivier, M. Lenoir, M. Sadi).
 - **Moteur** : lignes 1 à 7, 10 et 11 du tableau de la partie 12. Les lignes 12, 13 et 14 attendent.
 - **Repli si le temps manque** : épisodes 1 à 4 (11 missions). La fin est alors mercredi midi, « Pas de cours cet après-midi. » C'est encore une vraie fin.
 
@@ -748,7 +769,7 @@ Le lot 6 est le plus important de l'année : c'est celui qui rend le jeu utile *
 10. **Aucun numéro de salle, aucune heure, aucun nom de bâtiment dans un dialogue** (partie 8). L'outil de contrôle le vérifie.
 11. **Un seul mot nouveau de vocabulaire par mission**, expliqué la première fois. Aucun sigle non développé.
 12. **Les adultes ne se contredisent jamais** sur une règle : mêmes mots pour la même règle.
-13. **Le jeu ne dit rien de la famille du héros** : une pièce de vie, un parent qui signe un mot, et c'est tout. Aucun lien de famille avec les trois autres personnages.
+13. **Le jeu dit qui est sa famille, et rien de plus** : Maximilien est son père, Émilie sa mère, Rouxy son chien ; les autres sont des grands-parents, des oncles, des tantes, des cousins. Une pièce de vie, un parent qui signe un mot, un chien qui attend : c'est tout. **Aucune histoire de famille**, aucun passé, aucune difficulté, aucun mot sur le travail d'un parent. Et Timothée n'est jamais présenté comme suivi par un service.
 14. **Aucun nom d'établissement réel, aucune personne réelle, aucun logo, aucune marque.** Les prénoms et noms de ce document seulement.
 15. **En cas de doute sur une scène : on la retire**, ou on la remplace par un moment de récréation ou de CDI. Une scène de moins ne coûte rien ; une scène qui inquiète coûte le joueur.
 
@@ -767,7 +788,7 @@ Le lot 6 est le plus important de l'année : c'est celui qui rend le jeu utile *
 2. **Le lot du 15 décembre** : épisodes 1 à 6 (16 missions) comme proposé, ou le repli à 4 épisodes pour laisser du temps aux trois autres aventures ?
 3. **L'adulte repère** : la professeure principale, avec l'AED du guichet comme remplaçante toujours trouvable. D'accord, ou le CPE ?
 4. **Le nom de la classe** : « 6e 2 », un chiffre pour ne pas confondre avec les bâtiments A et B. D'accord ?
-5. **Le bus, le tramway ou la marche** : en ville, les trois sont possibles, et il n'y a plus de car de ramassage. Par défaut, Timothée habite l'immeuble de la rue de l'École (maison B) et vient à pied en deux écrans. Veut-on garder un trajet en bus ou en tramway comme situation à apprendre (question 11 du document 04) ?
+5. **Le bus, le tramway ou la marche** : *réglée en partie.* Timothée habite la maison de la famille, impasse du Verger (maison C), et vient à pied en trois écrans. Reste la question 11 du document 04 : veut-on en plus un écran « dans le bus » ou « dans le tramway » comme situation à apprendre, avec tonton Jean-Claude aux commandes ?
 6. **Les casiers** : un par demi-pensionnaire. On garde, sachant que beaucoup de collèges n'en ont pas ?
 7. **Kévin** : l'épisode 18 est la seule scène délicate. On la garde telle quelle, on la raccourcit à deux missions, ou on la reporte après le lot 4 ?
 8. **La sauvegarde** : *réglée.* Le bloc d'un personnage passe de 136 à 158 octets, pour les quatre aventures à la fois, avant toute diffusion (`02`, partie 10).
@@ -777,6 +798,9 @@ Le lot 6 est le plus important de l'année : c'est celui qui rend le jeu utile *
 12. **Yanis et l'AESH** : on montre un camarade accompagné, sans rien expliquer. D'accord, ou on retire ce camarade ?
 13. **Le mode « mon collège »** : viser un vrai collège pour la rentrée de septembre 2027 demande le lot 6 en août. Est-ce la bonne priorité, avant d'ajouter des épisodes ?
 14. **Le nom du collège** : *réglée.* Il n'a pas de nom dans les textes, qui disent « le collège » ; le nom vit dans `textes.txt` (`04`, question 1).
+15. **Nouveau : comment Timothée appelle ses parents.** Dans les boîtes, « maman » et « papa », ou « Émilie » et « Maximilien » ? Le document propose **« maman » et « papa »** quand il leur parle, et les prénoms quand le jeu les nomme de l'extérieur (la carte de collection, l'écran de choix du personnage).
+16. **Nouveau : trois cousins au collège**, est-ce trop ? Enzo (3e) rend un vrai service : c'est le grand élève qui rassure. Agathe (5e) et Louane (6e) sont du décor utile. On peut n'en garder qu'un ou deux sans rien casser.
+17. **Nouveau : le cousin qui remplace Rémi.** Enzo reprend exactement le rôle de Rémi (il fait visiter à l'épisode 1, il montre une patère au vestiaire). D'accord, ou faut-il garder un grand élève qui ne soit **pas** de la famille, pour que l'aide vienne du collège et non des cousins ?
 
 ## Sources
 

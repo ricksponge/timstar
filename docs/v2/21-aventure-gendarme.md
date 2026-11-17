@@ -2,6 +2,7 @@
 
 Version 2, jeu à quatre personnages. Ce document adapte l'histoire de la version 1 (`docs/03-bible-narrative.md`) au nouveau format. Il ne la réécrit pas. Le cadre `00-cadre.md` fait foi.
 **Mis à jour le 17 novembre 2026.** Le jeu se passe au Plessis-Robinson, une vraie ville. Cette ville est en zone de police nationale : **l'aventure du gendarme reste au village**, Saint-Aubin-sur-Vère, qui est inventé et qui garde la carte de la version 1. Le gendarme **habite la ville** et rentre chez lui le soir. Il n'y est jamais en service. Partie 4 bis : ce que cela oblige à revoir.
+**Seconde mise à jour du 17 novembre 2026.** Le gendarme s'appelle **Maximilien**. Il habite avec **Émilie** (l'éducatrice), **Timothée** (l'élève de 6e) et **Rouxy** (le cocker) : les quatre héros sont une famille (`00-cadre.md`). Il n'habite plus seul dans un appartement : il rentre dans **la maison de la famille** (INT-24, impasse du Verger). Son frère **tonton Mathieu** et sa nièce **Léa** vivent au village. Rien de son enquête ni de ses missions ne change.
 
 Tout est fictif, sauf le nom de la ville. Aucun insigne officiel. « (à vérifier) » signale un point sur la gendarmerie réelle dont nous ne sommes pas sûrs. Aucune recherche en ligne n'a été faite pour ce document : il n'y a donc pas de liste de sources.
 
@@ -9,7 +10,7 @@ Tout est fictif, sauf le nom de la ville. Aucun insigne officiel. « (à vérifi
 
 ## 1. L'aventure en dix lignes
 
-1. **On garde** le héros : un jeune gendarme en première affectation à Saint-Aubin-sur-Vère, village inventé. **Apparence fixe, aucun prénom à saisir** (décision de l'auteur) : un seul dessin, et les textes l'appellent « le gendarme ».
+1. **On garde** le héros : un jeune gendarme en première affectation à Saint-Aubin-sur-Vère, village inventé. Il s'appelle **Maximilien**. **Apparence fixe, aucun prénom à saisir** (décision de l'auteur) : un seul dessin. Au village, les habitants et les collègues l'appellent « le gendarme » ou « Maximilien » ; sa famille l'appelle par son prénom.
 2. **On garde** l'équipe (Collin, Marchand, Benali, Lacroix, Petit) et les 12 habitants récurrents.
 3. **On garde** les 12 lieux, les 25 missions et leur ordre.
 4. **On garde** l'enquête : 4 vols et une tentative, 8 indices, 4 fausses pistes. Le coupable reste le livreur.
@@ -20,6 +21,8 @@ Tout est fictif, sauf le nom de la ville. Aucun insigne officiel. « (à vérifi
 9. **Ce qui change** : le gendarme croise l'élève, l'éducatrice et Rouxy. Dix moments sont vécus des deux côtés.
 10. **Ce qui change** : des missions libres, à refaire à volonté, entre deux épisodes.
 11. **Ce qui change** : il **habite la ville** et travaille au village. Matin et soir, le trajet en voiture (`04`, partie 2.8). En ville, il est en civil : aucune mission, aucun uniforme.
+12. **Ce qui change** : il rentre dans **une maison où il y a du monde** — Émilie, Timothée, Rouxy. Le soir est une scène de deux boîtes, jamais une mission. Il ne parle pas de l'enquête à la maison.
+13. **Ce qui change** : deux membres de sa famille vivent au village, sur des écrans qui existent déjà — son frère **tonton Mathieu**, qui travaille à la base de loisirs du lac (LAC-05), et sa nièce **Léa** (8 ans), celle du doudou perdu. Cela n'ouvre aucun écran et ne change aucune mission.
 
 ---
 
@@ -32,7 +35,7 @@ Le coffre : chaque mission en donne un. La colonne indique ce que le dernier cof
 | N° | Titre | Période | Lieu principal | Missions | Avancée de l'enquête | Coffre de fin |
 |---|---|---|---|---|---|---|
 | | **Saison 1 - Bienvenue à Saint-Aubin** | | | | | |
-| 1 | Premier jour | Début septembre | Brigade, bourg | **La prise de poste**, **Le tour du bourg**, **Le doudou perdu** | Le tableau est vide : « Pour l'instant. » | Carnet neuf, croissant de la boulangerie |
+| 1 | Premier jour | Début septembre | Brigade, bourg | **La prise de poste**, **Le tour du bourg**, **Le doudou perdu** (Léa est sa nièce : c'est pour cela qu'elle ose lui parler) | Le tableau est vide : « Pour l'instant. » | Carnet neuf, croissant de la boulangerie |
 | 2 | La porte forcée | Fin septembre | Lac | *N1 La sortie des classes*, **La porte forcée**, *N2 Le tour des voisins* | Premier vol. **Indice 1** : semelle à chevrons | Repère numéroté, lampe torche |
 | | **Saison 2 - Le métier rentre** | | | | | |
 | 3 | À l'accueil | Octobre | Brigade | **L'accueil**, *N3 Le trousseau de clés* | Aucune. On apprend à écouter | Tampon de l'accueil, porte-clés |
@@ -52,7 +55,7 @@ Le coffre : chaque mission en donne un. La colonne indique ce que le dernier cof
 | 15 | Avec les jeunes | Mai, juin | Bord de Vère, Moulin-Neuf | *N17 Le banc du lavoir*, *N18 Parti sans prévenir* | Aucune. Thomas Leroy devient un allié | Ballon, lunettes de soleil (accessoire) |
 | | **Saison 5 - L'été au lac** | | | | | |
 | 16 | Tranquillité vacances | Juillet | Lotissement, lac | **Tranquillité vacances**, *N19 Retour de vacances* | Quatrième vol, dans l'impasse. Même porte arrière | Carte de tournée, valise |
-| 17 | La base de loisirs | Juillet, août | Lac | **Baignade et vélos**, *N20 Pas de feu en forêt* | Aucune. Épisode de respiration | Sonnette de vélo, bouée |
+| 17 | La base de loisirs | Juillet, août | Lac | **Baignade et vélos**, *N20 Pas de feu en forêt* | Aucune. Épisode de respiration. Tonton Mathieu tient l'accueil de la base | Sonnette de vélo, bouée |
 | 18 | Où est M. Faure ? | Août | Forêt | **Où est M. Faure ?**, **La cabane** | **Indices 7 et 8** : la cabane, la même semelle | Casquette, cadenas, coffre rare possible |
 | | **Saison 6 - Un an déjà** | | | | | |
 | 19 | Le tableau | Début septembre | Brigade, hameaux | **Le tableau**, **Les tournées** | Les 8 indices sont reliés. Le suspect est nommé | Fil rouge du tableau |
@@ -97,7 +100,7 @@ Types : ceux du game design (`02-game-design.md`, section 4), ses deux variantes
 | N17 | Le banc du lavoir | Bord de Vère | Des jeunes se retrouvent le soir, un riverain se plaint. Le joueur écoute les deux côtés, avec l'éducatrice | Tapage | La médiation : chacun parle, on cherche un accord |
 | N18 | Parti sans prévenir | Bourg, Moulin-Neuf | Un adolescent n'est pas rentré de sa promenade. 3 témoins, 2 traces. Retrouvé au vieux moulin, calme | Recherche de personne (courte) | Une absence d'un mineur se prend au sérieux tout de suite (à vérifier). On ne gronde pas : on écoute |
 | N19 | Retour de vacances | Lotissement, impasse | Des vacanciers rentrent : porte arrière forcée. Constat avec Lacroix, puis plainte | Relevé d'indices + plainte | La même méthode, maintenant sans aide |
-| N20 | Pas de feu en forêt | Forêt, lisière | Des promeneurs préparent un barbecue. Le joueur explique l'interdiction et propose la base du lac | Tapage | La règle s'explique. L'interdiction de feu vient d'un arrêté (à vérifier) |
+| N20 | Pas de feu en forêt | Forêt, lisière | Des promeneurs préparent un barbecue. Le joueur explique l'interdiction et propose la base du lac, où son frère Mathieu travaille | Tapage | La règle s'explique. L'interdiction de feu vient d'un arrêté (à vérifier) |
 | N21 | La fête du village | Place de la Mairie, au village | Pose les barrières avec Petit, puis patrouille à pied : 3 petites situations | Ronde | Sécuriser une fête, c'est surtout préparer |
 | N22 | Le nouveau | Brigade | Un jeune gendarme arrive. Le joueur lui fait visiter la brigade, comme Marchand l'a fait | Nouveau : le tutoriel à l'envers | Transmettre. La boucle est bouclée |
 
@@ -116,7 +119,14 @@ Types : ceux du game design (`02-game-design.md`, section 4), ses deux variantes
 
 ## 4. Les croisements avec les trois autres personnages
 
-Aucun lien de famille n'est supposé. Les quatre se connaissent de vue et se saluent. Chaque moment est une scène des deux côtés ; les documents des autres aventures restent maîtres de leur côté.
+**Ce sont sa femme, son fils et son chien** (décision de l'auteur, `00-cadre.md`). Chaque moment est une scène des deux côtés ; les documents des autres aventures restent maîtres de leur côté.
+
+**La règle du métier, qui compte autant que celle du lieu.** Le lien de famille n'ouvre aucune porte et ne change aucune mission.
+
+- **Il ne mélange jamais les deux.** Aucune mission ne concerne sa famille. Il n'intervient jamais pour son fils, ni au collège, ni dans la rue.
+- **Il ne parle pas de l'enquête à la maison.** Sa phrase est écrite d'avance : « On y travaille. Je ne peux pas en dire plus. »
+- **Léa est sa nièce, et cela ne lui donne rien.** Dans « Le doudou perdu », il fait exactement ce qu'il ferait pour n'importe quel enfant : il écoute, il interroge trois témoins, il rend le doudou, il rend compte à Marchand.
+- **Au village, il est en service**, et personne de sa famille de la ville n'y vient, sauf lors d'une sortie amenée par un adulte.
 
 **La règle du lieu, qui commande tout.** Le gendarme est en service **au village**, et en civil **en ville**. Un croisement ne peut donc avoir lieu que de trois façons :
 
@@ -128,20 +138,20 @@ Aucun lien de famille n'est supposé. Les quatre se connaissent de vue et se sal
 
 | N° | Moment | Côté gendarme | Côté de l'autre personnage | Façon |
 |---|---|---|---|---|
-| 1 | Le voisin du dessous (épisode 4) | Rentre de son travail, en civil, un sac de courses à la main. Deux boîtes, aucun enjeu | **Timothée** : le croise dans sa rue ou à la boulangerie. On peut dire bonjour, sans obligation | Voisin |
-| 2 | Le samedi au marché (épisode 12) | En civil, fait son marché avec Petit, qui habite aussi la ville | **Timothée** et **l'éducatrice** : le croisent sur la place. Il ne parle jamais de son travail | Voisin |
+| 1 | Le soir, à la maison (épisode 4) | Rentre de son travail, en civil, un sac de courses à la main. Il pose ses clés dans la pièce de vie (INT-24), caresse Rouxy, demande à Timothée comment c'était. Deux boîtes, aucun enjeu | **Timothée** : son père rentre. Répondre n'est jamais obligatoire. **Rouxy** : il l'entend arriver avant tout le monde | Chez lui |
+| 2 | Le samedi au marché (épisode 12) | En civil, fait son marché avec sa famille. Mamie Claudine est aux étals, avec son panier | **Timothée** et **Émilie** : sont sur la place avec lui. Il ne parle jamais de son travail | Chez lui |
 | 3 | La sortie scolaire au lac (épisode 17) | En service, passe en patrouille près de la base de loisirs. Dit un mot à l'enseignante | **Timothée** : sortie scolaire au lac (son lot 5). Il voit un gendarme en uniforme, pour la première fois | Visite |
 | 4 | La visite de la brigade (épisode 13 de `22`) | En service, reçoit le groupe à l'accueil, montre la voiture devant la brigade, répond aux questions | **Éducatrice** : prépare les questions avec le groupe, les amène en minibus | Visite |
-| 5 | Parti sans prévenir (épisode 15) | Recueille les témoignages, suit les traces jusqu'au vieux moulin : le jeune est parti à la campagne | **Éducatrice** : signale l'absence par sa cheffe de service, dit seulement où le jeune aime aller, lui parle la première | À distance, puis visite |
+| 5 | Parti sans prévenir (épisode 15) | Recueille les témoignages, suit les traces jusqu'au vieux moulin : le jeune est parti à la campagne. **L'alerte passe par la cheffe de service et par la brigade, jamais par le couple** : c'est la règle, et c'est dit en une phrase | **Émilie** : signale l'absence par sa cheffe de service, dit seulement où le jeune aime aller, lui parle la première | À distance, puis visite |
 | 6 | L'atelier deux-roues (libre L6) | En service, vérifie les vélos pendant une sortie du groupe au village. 5 questions des jeunes | **Éducatrice** : organise la sortie, aide un jeune timide à poser sa question | Visite |
-| 7 | La casquette et la cabane (épisode 18) | Suit un chien du village jusqu'à la casquette de M. Faure. Plus tard, le voit gratter devant la cabane | **Rouxy** : ne peut plus jouer cette scène (il vit en ville). Un chien du village, sans nom, la tient. Rouxy perd ce croisement | - |
-| 8 | Le chien sans collier (libre L4) | En civil, devant son immeuble, trouve un chien perdu et le conduit à la mairie de la ville | **Rouxy** : rencontre ce chien perdu et le conduit jusqu'à lui | Voisin |
+| 7 | La casquette et la cabane (épisode 18) | Suit un chien du village jusqu'à la casquette de M. Faure. Plus tard, le voit gratter devant la cabane | **Rouxy** : ne peut pas jouer cette scène (il ne va jamais au village, même si c'est son humain qui y travaille). Un chien du village, sans nom, la tient | - |
+| 8 | Le chien sans collier (libre L4) | En civil, devant chez lui, trouve un chien perdu et le conduit à la mairie de la ville | **Rouxy** : rencontre ce chien perdu et le conduit jusqu'à son propre humain, devant la maison | Chez lui |
 | 9 | La moufle et le trousseau | Les objets que Rouxy dépose en ville ne passent plus par lui : ils vont à l'école, au service, à la mairie | **Rouxy** et **l'éducatrice** : gardent ces croisements entre eux | À distance |
-| 10 | La fête de la ville (épisode 21, en septembre) | En civil, sur la place du Marché, avec sa famille ou seul. Il ne travaille pas ce jour-là | **Les trois** : sont sur la place. Premier événement commun. Chacun y a une petite scène | Voisin |
+| 10 | La fête de la ville (épisode 21, en septembre) | En civil, sur la place du Marché, avec Émilie, Timothée et Rouxy. Les grands-parents, les oncles, les tantes et les cousins sont là aussi, un par écran au plus. Il ne travaille pas ce jour-là | **Les trois** : sont sur la place. Premier événement commun. Chacun y a une petite scène | Chez lui |
 
 Sa propre mission *N21 La fête du village* reste au village, en service, un autre week-end : ce sont **deux fêtes**, et non une (question 10).
 
-Règles : un croisement ne bloque jamais l'autre aventure. Il se joue même si l'autre personnage n'a jamais été choisi. Rouxy ne remplace aucun indice : il attire seulement l'attention au bon endroit.
+Règles : un croisement ne bloque jamais l'autre aventure. Il se joue même si l'autre personnage n'a jamais été choisi. Rouxy ne remplace aucun indice : il attire seulement l'attention au bon endroit. **Deux croisements nouveaux naissent de la famille** : le chien perdu que Rouxy conduit jusqu'à sa porte (n° 8) et la fête de la ville en famille (n° 10). Aucun écran de plus.
 
 ---
 
@@ -169,17 +179,17 @@ Le gendarme ne travaille plus là où vivent les trois autres. Six points de la 
 
 ## 5. Quand on ne joue pas le gendarme
 
-Les trois autres personnages vivent **en ville**. Ils n'y voient donc jamais le gendarme en service : ils le voient **en civil, chez lui**, le soir, le week-end, au marché. Sa place dépend de la période de l'année du personnage joué, pas de la progression de sa propre aventure. Il ne dit jamais rien de l'enquête : aucune révélation.
+Les trois autres vivent **en ville**, et c'est sa famille : ils ne le voient donc jamais en service, mais ils le voient **en civil, chez lui**, le soir, le week-end, au marché. Sa place dépend de la période de l'année du personnage joué, pas de la progression de sa propre aventure. Il ne dit jamais rien de l'enquête : aucune révélation, même à la maison.
 
 | Période | Où on le voit, en ville et en civil | Ce qu'il fait |
 |---|---|---|
 | Septembre | Place du Marché, Grande Rue | Fait ses courses, salue |
-| Octobre | Rue de l'École, devant son immeuble | Rentre de son travail, un sac à la main |
+| Octobre | Impasse du Verger, devant la maison | Rentre de son travail, un sac à la main |
 | Novembre, décembre | Boulangerie, place un samedi matin | Attend son tour, parle de la pluie |
-| Janvier, février | Station du tramway | Gratte le pare-brise de sa voiture, part travailler |
+| Janvier, février | Impasse du Verger, devant la maison | Gratte le pare-brise de sa voiture, part travailler |
 | Mars, avril | Marché du samedi, médiathèque | Rapporte un livre |
 | Mai, juin | Parc, bord de l'étang | Passe le soir, dit bonjour aux jeunes |
-| Juillet, août | Parc, entrée du bois | Promène, en short, méconnaissable |
+| Juillet, août | Parc, entrée du bois | Promène Rouxy, en short, méconnaissable |
 | Septembre (l'année suivante) | Place du Marché, à la fête de la ville | En civil, avec tout le monde |
 
 **Au village, en service**, il ne se voit que dans les rares scènes où un autre personnage y vient : la sortie scolaire au lac (`20`), la sortie du service et la visite de la brigade (`22`). Là, il est en uniforme.
@@ -210,14 +220,20 @@ GENDARME
 Il fait chaud.
 Pensez à boire.
 
-GENDARME (à Rouxy)
-Salut, le chien.
-Tu te promènes ?
+GENDARME (à Rouxy, chez lui)
+Alors, Rouxy.
+Tu as encore
+pris le jardin ?
 
 GENDARME (sur l'enquête)
 On y travaille.
 Je ne peux pas
 en dire plus.
+
+GENDARME (le soir, à la maison)
+Journée tranquille.
+Et toi, c'était
+comment ?
 ```
 
 ---
@@ -284,12 +300,12 @@ Un coffre par mission (règle commune). La pioche du gendarme compte **48 objets
 |---|---|---|
 | Extérieurs, au village | Brigade (déjà fait), rue principale, place de la Mairie, école des Tilleuls, arrivée au lac, maison Fournier | 6, dont 5 à faire |
 | Intérieurs, au village | Accueil, bureau, garage de la brigade | 3 |
-| Intérieur, en ville | Son logement (INT-29). La scène du soir : il rentre, il pose ses clés, il dort. Deux boîtes | 1 |
+| Intérieur, en ville | La pièce de vie de la maison (INT-24), **partagée avec Rouxy et Timothée** : plus besoin d'un logement à lui. La scène du soir : il rentre, il pose ses clés, Rouxy lui saute dessus. Deux boîtes | 1, déjà demandé par `23` |
 | Trajet | Aucun écran : un carton, un bruit de moteur, un fondu (`04`, partie 2.8) | 0 |
 | Écrans spéciaux | Carton d'épisode, fin de mission avec coffre, tableau d'enquête (1 carte), carton « À suivre » | 4 |
 | Communs aux quatre aventures | Titre, choix du personnage, carnet | Voir le document des systèmes communs |
 
-Les 4 autres écrans du bourg et la boulangerie ne sont pas nécessaires au lot 1. Environ 12 personnages à dessiner, **et un seul dessin de gendarme au lieu de deux** (décision de l'auteur).
+Les 4 autres écrans du bourg et la boulangerie ne sont pas nécessaires au lot 1. Environ 12 personnages à dessiner, **et un seul dessin de gendarme au lieu de deux** (décision de l'auteur). **La famille ne coûte aucun dessin au lot 1** : Léa est déjà dessinée, et la scène du soir n'emploie que les trois autres héros, déjà dessinés. Elle fait même **gagner un écran** sur le lot de décembre (`04`, partie 3.3) : INT-29 n'est plus nécessaire.
 
 **Repli si le temps manque** (l'aventure de l'élève passe en premier) : l'épisode 1 seul. 3 missions, 4 extérieurs, 3 intérieurs. La fin provisoire devient le doudou rendu à Léa et la phrase de Marchand.
 
@@ -362,14 +378,16 @@ Liste des points à reprendre, sans réécriture. `05`, `06`, `07` et `09` n'ont
 4. **Thomas Leroy** : peut-il être un des jeunes suivis par l'éducatrice, ou reste-t-il à part ?
 5. **Royer visible dans les autres aventures** : bonne idée, ou risque de dévoiler la fin ?
 6. **Rouxy et la cabane** : accepte-t-on que le chien attire l'attention sur un lieu de l'enquête ?
-7. **Le gendarme non joué** : *réglée.* Il n'y a plus de prénom à saisir. Dans les textes, il est « le gendarme ». Reste au goût de l'auteur : lui donner un prénom écrit d'avance, ou non.
+7. **Le gendarme non joué** : *réglée.* Il n'y a plus de prénom à saisir, et l'auteur lui a donné un prénom écrit d'avance : **Maximilien**. Dans les textes du village, « le gendarme » reste possible et souvent plus court (18 caractères par ligne) ; chez lui, on l'appelle par son prénom.
 8. **Rejouer un épisode fini** depuis le carnet : oui ou non ?
 9. **Lot 1** : *réglée.* Épisodes 1 et 2 (décision de l'auteur : 14 épisodes au total le 15 décembre).
 10. **Deux fêtes** : il y en a bien deux maintenant, et ce n'est pas la même chose qu'avant. La **fête de la ville** (place du Marché, en septembre) est l'événement commun aux quatre : il y est en civil. La **fête du village** (mission N21, en service) est la sienne, un autre week-end. D'accord, ou faut-il n'en garder qu'une ?
 11. **La prévention à l'école plutôt qu'au collège.** Le collège est en ville, hors de sa zone : ses missions N7 et N9 passent donc à l'école du village, en CM2. D'accord ? Sinon, il faut inventer une raison pour qu'il entre dans un collège de zone police (partenariat, intervenant invité : à vérifier).
 
-12 bis. **Le trajet et le logement.** Il habite la ville et travaille au village : d'accord pour une scène du soir chez lui (une boîte ou deux, un écran d'intérieur), ou le trajet suffit-il sans jamais montrer son logement ?
-13 bis. **Ses collègues.** Habitent-ils la ville comme lui (Petit, pour le croisement du marché), ou le village ? Rien n'est écrit, et rien ne doit l'être tant que l'auteur n'a pas choisi.
+12 bis. **Le trajet et le logement.** *Réglée.* Il rentre dans la maison de la famille (INT-24, impasse du Verger), qui est déjà demandée par Rouxy : la scène du soir ne coûte donc aucun écran, et l'appartement INT-29 n'est plus le sien.
+13 bis. **Ses collègues.** Habitent-ils la ville comme lui, ou le village ? Rien n'est écrit, et rien ne doit l'être tant que l'auteur n'a pas choisi. Le croisement du marché n'a plus besoin de Petit : Maximilien y est avec sa famille.
+14 bis. **Nouveau : Léa l'appelle-t-elle « tonton » ?** Les textes de la mission « Le doudou perdu » sont **déjà codés** et ne disent rien de la famille : ils marchent tels quels. Si l'auteur veut que Léa dise « tonton », il faut retoucher `donnees/textes/doudou.txt` — un petit ticket de contenu, à faire avant le lot 1 ou jamais. Et faut-il que la mission reste la même ? Ce document propose : **oui, rigoureusement la même**. C'est plus juste, et c'est plus drôle.
+15 bis. **Nouveau : son frère au village.** Tonton Mathieu travaille à la base de loisirs du lac (épisode 17). Est-ce bien, ou vaut-il mieux qu'aucun membre de sa famille ne travaille dans sa zone de compétence (à vérifier : un gendarme peut-il servir là où vit son frère) ?
 
 ### Réalisme à faire confirmer
 
@@ -383,5 +401,5 @@ Liste des points à reprendre, sans réécriture. `05`, `06`, `07` et `09` n'ont
 19. **Vide-grenier** (L5) : que contrôle vraiment un gendarme sur une vente d'occasion ?
 20. **Accueil** (L3) : la procuration de vote se fait-elle en brigade ?
 21. Les points 1 à 15 de la section 7 de la bible narrative restent ouverts.
-22. **Zone de compétence** : une commune des Hauts-de-Seine est bien en zone de police nationale, et un gendarme qui y habite n'y a aucune mission (à vérifier : c'est la décision de l'auteur, elle n'a pas été confirmée par une source).
+22. **Zone de compétence** : une commune des Hauts-de-Seine est bien en zone de police nationale, et un gendarme qui y habite n'y a aucune mission (à vérifier : c'est la décision de l'auteur, elle n'a pas été confirmée par une source). **Et un gendarme peut-il être affecté dans la commune où vit son frère** (à vérifier) ?
 23. **Habiter loin de sa brigade** : un gendarme en première affectation est-il logé en caserne, ou peut-il habiter à vingt minutes de là (à vérifier) ? Le jeu ne montre aucune caserne, aucun logement de fonction.

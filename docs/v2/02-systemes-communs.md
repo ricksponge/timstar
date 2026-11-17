@@ -9,7 +9,7 @@ Aucune recherche en ligne n'a été utilisée : tout vient des documents du dép
 
 ## 1. Le jeu en dix lignes
 
-1. Une ville, Le Plessis-Robinson, et quatre personnages jouables : Timothée (élève de 6e), l'éducatrice, le gendarme, Rouxy. Le gendarme travaille dans un village voisin, inventé (`04`).
+1. Une ville, Le Plessis-Robinson, et quatre personnages jouables, **qui sont une famille** : Timothée (élève de 6e), Émilie (sa mère, éducatrice), Maximilien (son père, gendarme) et Rouxy (leur cocker). Maximilien travaille dans un village voisin, inventé (`04`).
 2. Chaque personnage a sa propre aventure, découpée en épisodes de 15 à 30 minutes.
 3. On choisit son personnage au départ. On en change quand on veut, hors mission, depuis le carnet.
 4. Les quatre aventures avancent chacune de leur côté. Aucune n'attend une autre.
@@ -34,7 +34,7 @@ Aucune recherche en ligne n'a été utilisée : tout vient des documents du dép
 | N° | Écran | Ce qu'on voit | Touches |
 |---|---|---|---|
 | 1 | Titre | `TIMSTAR`, la mention de fiction, « Appuie sur Start ». | Start ou A |
-| 2 | « Qui veux-tu être ? » | Quatre vignettes, 2 × 2. Chacune : un portrait, le nom ou le rôle (« TIMOTHÉE », « L'ÉDUCATRICE », « LE GENDARME », « ROUXY »), puis l'état. | Croix : choisir. A : valider. B : titre. |
+| 2 | « Qui veux-tu être ? » | Quatre vignettes, 2 × 2. Chacune : un portrait, le prénom (« TIMOTHÉE », « ÉMILIE », « MAXIMILIEN », « ROUXY ») et le rôle en petit (élève, éducatrice, gendarme, cocker), puis l'état. | Croix : choisir. A : valider. B : titre. |
 | 3 | Confirmation | Le personnage, son nom, « C'est parti ? Oui / Non ». | A |
 | 4 | Carton d'épisode | « Épisode 1 », le titre, la saison. | A |
 
@@ -101,7 +101,7 @@ Quand on joue un personnage, les trois autres sont des **habitants ordinaires** 
 - **Leur apparence et leur nom sont fixes** (décision de l'auteur) : un seul dessin chacun, le même qu'on les ait lancés ou non. Rien à charger depuis la sauvegarde, rien à écrire dans un texte à la volée.
 - **Simplification assumée** : l'autre héros n'est pas affiché là où on l'a laissé en changeant. Il suit sa table. C'est plus simple, et jamais bloquant.
 - **Le gendarme est un cas à part** : en ville, il n'est jamais en service. On le croise en civil, à la boulangerie, au marché, devant chez lui. Son uniforme ne se voit qu'au village, où les trois autres ne vont presque jamais (`04`, partie 4).
-- Aucun lien de famille n'est écrit dans ces répliques : les quatre se connaissent, c'est tout (cadre).
+- Ces répliques sont celles qu'on entend **en passant**, dans la rue : elles ne disent rien du travail de personne et ne révèlent aucune avancée d'aventure. Les scènes de famille, elles, se passent à la maison et sont décrites par chaque aventure.
 
 ### 4.2 Les événements communs
 
@@ -395,7 +395,7 @@ P = petit, M = moyen, G = gros. **[M]** = maquette à valider avant de coder.
 
 1. **Date.** *Réglée.* La version du 15 décembre contient 14 épisodes (voir partie 7). Les systèmes de ce document font environ 23 tickets, en plus des 23 du jalon 1.
 2. **Titre.** *Réglée.* Le jeu s'appelle **TIMSTAR**. L'en-tête de la cartouche porte `TIMSTAR` (7 caractères sur 11). À poser en même temps que l'écran titre, jamais après.
-3. **Noms et apparences.** *Réglée.* Timothée, l'éducatrice, le gendarme et Rouxy ont un nom et une apparence fixes. Aucune saisie, aucun choix, un seul dessin chacun. Reste au goût de l'auteur : comment le jeu nomme l'éducatrice et le gendarme dans les textes (« l'éducatrice », « le gendarme », ou un prénom écrit d'avance).
+3. **Noms et apparences.** *Réglée, et complétée le 17 novembre au soir.* Les quatre ont un prénom écrit d'avance — **Timothée, Émilie, Maximilien, Rouxy** — et une apparence fixe. Aucune saisie, aucun choix, un seul dessin chacun. Les quatre sont **une famille** (`00-cadre.md`, « Qui est qui »). Dans les textes du travail, « l'éducatrice » et « le gendarme » restent possibles quand la ligne de 18 caractères est juste.
 4. **Jetons** : d'accord pour cette petite monnaie commune, ou aucun échange du tout ?
 5. **Collection commune** aux quatre (proposé), ou une collection par personnage ?
 6. **Appréciation et coffre** : le bonus du niveau 3 (rare plus vite) convient-il, ou le coffre doit-il ignorer l'appréciation pour tout le monde ? (L'appréciation est en paroles seulement pour le gendarme et l'éducatrice, absente pour l'élève et Rouxy : réglé.)

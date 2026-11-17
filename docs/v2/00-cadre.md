@@ -3,6 +3,7 @@
 Ce document fixe ce qui est commun à tous les documents du dossier `docs/v2/`. En cas de contradiction, il fait foi sur les documents de `docs/` (version 1, un seul jeu de gendarme), qui restent utiles comme base.
 
 **Mis à jour le 17 novembre 2026** : titre, lieu et héros sont décidés (parties « Décisions de l'auteur » et « Le lieu »).
+**Mis à jour une seconde fois le 17 novembre 2026** : l'auteur a donné les **prénoms** de ses personnages. Les quatre héros sont **Maximilien** (le gendarme), **Émilie** (l'éducatrice), **Timothée** (l'élève) et **Rouxy** (le cocker), et ils forment **une famille**. Autour d'eux : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines, deux copains de 6e. Voir « Qui est qui » plus bas : ce tableau fait foi sur les prénoms.
 
 ## Ce qui change
 
@@ -10,16 +11,20 @@ Le jeu n'est plus seulement la vie d'un gendarme. C'est un grand jeu d'aventure,
 
 | Personnage | Son aventure |
 |---|---|
-| Timothée, l'élève de 11 ans | Son entrée au collège, en 6e. |
-| L'éducatrice spécialisée | Son métier : accompagner des enfants et des jeunes. |
-| Le gendarme | La vie d'une brigade : missions du quotidien et enquête. Reprend la version 1. |
-| Rouxy, le cocker | Un chien roux aux longues oreilles, qui vit sa propre aventure à travers la ville. |
+| **Timothée**, l'élève de 6e | Son entrée au collège, en 6e. |
+| **Émilie**, l'éducatrice spécialisée | Son métier : accompagner des enfants et des jeunes. |
+| **Maximilien**, le gendarme | La vie d'une brigade : missions du quotidien et enquête. Reprend la version 1. |
+| **Rouxy**, le cocker | Un chien roux aux longues oreilles, qui vit sa propre aventure à travers la ville. |
+
+Les quatre sont **une famille** : Maximilien et Émilie sont les parents de Timothée, et Rouxy est leur chien. Ils habitent la même maison (`04`, partie 2.4).
 
 ## Décisions de l'auteur
 
 - **Le jeu s'appelle TIMSTAR.** Le titre de travail « Brigade » n'est plus utilisé. `TIMSTAR` tient en 7 caractères, donc dans les 11 de l'en-tête de cartouche.
 - **Le jeu se passe au Plessis-Robinson** (Hauts-de-Seine, Île-de-France), une vraie ville de banlieue parisienne. Voir « Le lieu » ci-dessous.
-- **Le héros élève s'appelle Timothée.** Son prénom n'est pas au choix du joueur, et il n'y a qu'un seul dessin : pas de choix garçon ou fille. Il en va de même pour le gendarme (un homme) et l'éducatrice (une femme) : **une apparence fixe chacun, aucun prénom à saisir**.
+- **Les quatre héros ont un prénom fixe : Timothée, Émilie, Maximilien, Rouxy.** Aucun prénom n'est au choix du joueur, et il n'y a qu'un seul dessin par personnage : pas de choix garçon ou fille. Le gendarme est un homme, l'éducatrice est une femme : **une apparence fixe chacun, aucun prénom à saisir**.
+- **Les quatre héros sont une famille.** Maximilien et Émilie sont les parents de Timothée ; Rouxy est leur chien. Une seule maison pour les quatre. C'est tout ce que les documents disent du lien : pas d'histoire de famille, pas de passé, pas de difficulté.
+- **La famille autour d'eux est écrite** : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines (partie « Qui est qui »). Ils donnent des lieux, des petites missions et des scènes du quotidien, et ils remplacent des personnages anonymes des documents (la voisine du premier, le gardien des jardins, la petite fille du parc, le promeneur de l'étang, la boulangère de la ville).
 - Un vrai jeu complet, très fourni, avec une longue durée de vie et beaucoup d'aventures. On ne voit pas petit.
 - On choisit son personnage au début, et on peut en changer en cours de jeu.
 - À chaque mission réussie, un coffre surprise s'ouvre.
@@ -30,9 +35,9 @@ Le jeu n'est plus seulement la vie d'un gendarme. C'est un grand jeu d'aventure,
 
 ## Le lieu : deux endroits, reliés par un trajet
 
-**La ville : Le Plessis-Robinson.** C'est une vraie ville des Hauts-de-Seine, en Île-de-France, au sud de Paris, d'environ 30 000 habitants (à vérifier). Ce n'est plus un village de campagne : c'est une ville de banlieue, avec des quartiers de maisons et d'immeubles, un centre commerçant, des parcs et un étang, un tramway et des bus. Timothée, l'éducatrice et Rouxy y vivent. C'est le lieu principal du jeu.
+**La ville : Le Plessis-Robinson.** C'est une vraie ville des Hauts-de-Seine, en Île-de-France, au sud de Paris, d'environ 30 000 habitants (à vérifier). Ce n'est plus un village de campagne : c'est une ville de banlieue, avec des quartiers de maisons et d'immeubles, un centre commerçant, des parcs et un étang, un tramway et des bus. **La famille y habite** : Timothée, Émilie, Rouxy, et Maximilien qui y rentre chaque soir. Les grands-parents, deux des oncles et tantes et six des sept cousins y vivent aussi. C'est le lieu principal du jeu.
 
-**Le village : Saint-Aubin-sur-Vère**, commune rurale **inventée**. Le Plessis-Robinson est en zone de police nationale, pas de gendarmerie : l'aventure du gendarme se passe donc dans la commune rurale où il est affecté. Il y travaille, et il **rentre chez lui le soir**, au Plessis-Robinson. Le village garde la carte de la version 1 : les quatre écrans du bourg et les deux intérieurs de la brigade déjà codés sont les siens, et ne changent pas.
+**Le village : Saint-Aubin-sur-Vère**, commune rurale **inventée**. Le Plessis-Robinson est en zone de police nationale, pas de gendarmerie : l'aventure du gendarme se passe donc dans la commune rurale où il est affecté. Il y travaille, et il **rentre chez lui le soir**, au Plessis-Robinson. C'est aussi le village de **tonton Mathieu** et de sa fille **Léa** : une raison de plus pour que Maximilien connaisse les chemins. Le village garde la carte de la version 1 : les quatre écrans du bourg et les deux intérieurs de la brigade déjà codés sont les siens, et ne changent pas.
 
 **Le trajet** relie les deux : une transition jouée toute seule, en voiture, comme le voyage rapide de la version 1. Aucun écran de route à dessiner.
 
@@ -43,11 +48,75 @@ Le jeu n'est plus seulement la vie d'un gendarme. C'est un grand jeu d'aventure,
 - **Aucune adresse, aucun nom d'établissement réel, aucune personne réelle.** Aucun bâtiment réel n'est reconnaissable.
 - Ce qui vient d'une recherche est reformulé, avec ses sources, et marqué « (à vérifier) » quand il n'a pas pu être confirmé.
 
+## Qui est qui
+
+**Tableau récapitulatif, pour les agents qui écriront les dialogues.** Tous ces personnages sont des **personnages de jeu** : des prénoms, des rôles et des lieux de fiction. Aucun n'est une personne réelle. Les âges des cousins sont des choix de fiction, pour varier les scènes. Aucun nom de famille.
+
+### La famille, les quatre héros
+
+| Prénom | Qui c'est | Où on le trouve | En un mot |
+|---|---|---|---|
+| **Maximilien** | Le gendarme. Père de Timothée | Au village, en service (brigade, BOURG-01) ; en ville, en civil, à la maison | Calme, méthodique, explique avant de sanctionner |
+| **Émilie** | L'éducatrice spécialisée. Mère de Timothée | Le Service (« la Maison bleue », SRV-01), et partout dans la ville | Chaleureuse, drôle, sait attendre |
+| **Timothée** | L'élève de 6e | Le collège, la maison, le parc | Appliqué, inquiet de la nouveauté, content d'y arriver |
+| **Rouxy** | Le cocker de la famille | Toute la ville, par les passages bas | Gourmand, curieux, toujours content |
+
+Ils habitent tous les quatre la **maison C**, impasse du Verger (QUA-02) : pièce de vie et panier de Rouxy (INT-24), chambre de Timothée (INT-25), jardin avec une chatière et une haie trouée.
+
+### Les grands-parents
+
+| Prénom | Qui c'est | Où on le trouve | En un mot | Ce qu'il donne au jeu |
+|---|---|---|---|---|
+| **papi Jacques** | Père de Maximilien | Sa parcelle aux jardins partagés (RIV-03) ; maison A, rue des Jardins (QUA-01) | Bricoleur, raconte deux fois la même histoire | Porter un outil ou la musette au jardin (Rouxy) ; l'atelier jardin des jeunes sur la parcelle voisine (Émilie) |
+| **mamie Myriam** | Mère de Maximilien | La médiathèque (INT-32) et la boîte à livres de la rue des Jardins (QUA-01) | Douce, parle bas, lit à voix haute | Trouver un livre court avant un exposé (Timothée) ; une histoire lue aux petits du Service (Émilie) |
+| **papy Pierre** | Père d'Émilie | Les pontons de l'étang (PRC-02), sa canne à pêche ; maison G, premier étage de l'immeuble de la rue de l'École (QUA-03) | Taiseux, patient, lance le bâton sans se lever | Le bâton à rapporter (Rouxy) ; un banc tranquille quand il y a trop de bruit (Timothée) |
+| **mamie Claudine** | Mère d'Émilie | Le marché du samedi (CEN-02) ; même palier que papy Pierre | Bavarde, tricote, oublie tout | Le parapluie oublié et le poireau tombé (Rouxy) ; le goûter du mercredi (Timothée) |
+
+### Les oncles et les tantes
+
+| Prénom | Qui c'est | Métier et lieu | En un mot |
+|---|---|---|---|
+| **tonton Mathieu** | Frère de Maximilien. Vit au village | Employé de la base de loisirs du lac (LAC-05), à Saint-Aubin-sur-Vère | Costaud, rigolard, connaît tout le monde au village |
+| **tata Virginie** | Sœur de Maximilien | Boulangère : la boulangerie de la Grande Rue (CEN-01, INT-30). Habite au-dessus, maison D | Rapide, généreuse, un croûton pour tout le monde |
+| **tonton Jean-Claude** | Frère d'Émilie | Conducteur de tramway : la station (CEN-03). Habite maison B, immeuble de la rue de l'École (QUA-03) | Fier de sa rame, salue de la main, jamais pressé |
+
+### Les cousins et les cousines
+
+| Prénom | Âge | Où on le croise | En un mot | Enfant de |
+|---|---|---|---|---|
+| **Giovanni** | 16 ans | Grande Rue, devant la boulangerie ; la fête | Grand, taquin, toujours en train de manger | tonton Jean-Claude |
+| **Enzo** | 14 ans | Au collège, en 3e : cour, préau, vestiaires | Tranquille. C'est lui qui explique les couloirs | tata Virginie |
+| **Agathe** | 12 ans | Au collège, en 5e : cour, CDI, médiathèque | Vive, bavarde, connaît déjà tout le monde | tata Virginie |
+| **Louane** | 11 ans | Au collège, dans une autre classe de 6e : parvis, self, bus | Timide. Elle apprend le collège en même temps que Timothée | tata Virginie |
+| **Maria** | 9 ans | École élémentaire (QUA-03), le parc, la place | Rigolote, raconte tout deux fois | tonton Jean-Claude |
+| **Léa** | 8 ans | **Au village** : place de la Mairie (BOURG-04), école des Tilleuls | Elle perd son doudou. Déjà écrite et déjà codée (mission « Le doudou perdu », `21`) | tonton Mathieu |
+| **Lola** | 6 ans | École élémentaire, l'aire de jeux du parc | La plus petite, colle aux grands | tonton Jean-Claude |
+
+**Léa** est la cousine du village : c'est aussi la petite-fille d'Odile Fournier, habitante du village (version 1, inchangé). Les cousins du village ne viennent en ville que pour une fête de famille ou la fête de la ville : **Timothée ne va au village qu'avec sa classe** (`04`, partie 4.2, raison 9).
+
+### Les deux copains de 6e
+
+| Prénom | Qui c'est | En un mot |
+|---|---|---|
+| **Ryan** | Dans sa classe, la 6e 2 | Curieux, parle vite. Il propose une place à côté de lui |
+| **Octave** | Dans sa classe, la 6e 2 | Calme, timide. Voisin de table, prête ses affaires sans rien dire |
+
+Les six autres camarades récurrents de la 6e 2 (Lila, Hugo, Awa, Kévin, Nour, et Yanis accompagné par une AESH) sont inventés et restent inchangés (`20`, partie 2).
+
+### Qui n'est pas de la famille
+
+**L'équipe de la brigade** (Collin, Marchand, Benali, Lacroix, Petit), **les adultes du collège** (Mme Chartier, Samia, M. Vasseur, les professeurs...), **l'équipe du Service** (Catherine, Mehdi, Isabelle, Julie, Denis), **les huit jeunes accompagnés** et **les habitants du village** (René Girard, Sophie Garnier, Odile Fournier, Paul Mercier...) sont des collègues, des camarades et des gens du quartier. Ils ne changent pas, et aucun lien de famille ne leur est ajouté.
+
+---
+
 ## Décisions de travail (à confirmer par l'auteur)
 
 - **Changer de personnage** : depuis le carnet (Start), quand aucune mission n'est en cours. On retrouve l'autre personnage là où on l'avait laissé. Chaque personnage a sa progression dans la sauvegarde.
 - **Les personnages se croisent** : on voit les autres vivre leur journée quand on joue l'un d'eux. Le gendarme, lui, ne se croise en ville que **hors service**, en civil : son uniforme reste dans son village (voir `21`).
-- **Les liens entre les quatre personnages** (famille ou non, qui habite où, à qui est le chien) ne sont pas fixés. Les documents ne doivent pas les supposer : les quatre se connaissent et se croisent, c'est tout. L'auteur décidera.
+- **Les liens entre les quatre personnages sont fixés** (décision de l'auteur, et non plus une question ouverte) : Maximilien et Émilie sont les parents de Timothée, Rouxy est leur chien, et les quatre partagent la maison C (`04`, partie 2.4). Les documents peuvent donc écrire « sa mère », « son père », « son chien », « à la maison ». Trois règles encadrent ce lien :
+  1. **Le métier reste le métier.** Émilie n'accompagne jamais Timothée dans son travail, et Timothée n'est pas suivi par son service. Maximilien n'est jamais en service en ville, donc jamais au collège de son fils.
+  2. **Rien de la vie privée ne passe dans le travail.** Émilie ne parle d'aucun jeune à la maison. Maximilien ne parle pas de son enquête.
+  3. **Aucune histoire de famille.** Pas de dispute, pas de séparation, pas de deuil, pas de santé. La maison est un lieu calme où l'on rentre le soir.
 - **On ne peut pas perdre.** Une mission se termine toujours. Il y a donc un coffre à chaque mission ; la surprise est dans ce qu'il contient.
 - **Les coffres** donnent des objets à collectionner (visibles dans le carnet), des accessoires pour les personnages, et parfois un coffre rare qui ouvre un mini-jeu ou un lieu secret.
 - **Découpage en épisodes** : chaque aventure est une suite d'épisodes courts (15 à 30 minutes), jouables dans l'ordre. Cible à terme : 4 à 6 heures par aventure. La version du 15 décembre contient les premiers épisodes de chaque aventure, avec un début et une fin.
@@ -70,7 +139,8 @@ Elle s'adresse d'abord à un enfant de 10 ou 11 ans qui a besoin de repères sta
 
 - Français simple, phrases courtes.
 - Le dépôt est public : aucune donnée personnelle, aucun nom de personne réelle, aucun nom d'établissement réel, aucune donnée de santé.
-- **Timothée est le héros d'un jeu, point.** Aucun document ne dit qu'un enfant réel porte ce prénom, ni son âge réel, ni son établissement, ni sa santé, ni un lien de famille avec l'auteur.
+- **Ce sont des personnages de jeu, point.** Les prénoms de la partie « Qui est qui » sont ceux que l'auteur a choisis pour son jeu. Aucun document ne dit qu'une personne réelle porte l'un de ces prénoms, ni son âge réel, ni son adresse, ni son établissement, ni sa santé, ni un lien de famille avec l'auteur. La famille décrite ici est **la famille du jeu**.
+- **Aucun nom de famille** pour la famille du jeu : des prénoms seulement.
 - Tout est fictif, sauf le nom de la ville. Aucun insigne ou logo officiel n'est reproduit.
 - Ce qui vient d'une recherche en ligne est reformulé, avec la liste des sources (titre et adresse) en fin de document. Ce qui n'a pas pu être vérifié est marqué « (à vérifier) ».
 - Chaque document se termine par les questions ouvertes pour l'auteur.

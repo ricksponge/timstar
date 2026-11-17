@@ -4,6 +4,7 @@ Version 2, jeu à quatre personnages. Document de pré-production.
 `00-cadre.md` fait foi. Les lieux et les habitants viennent de `03-bible-narrative.md` et de `04-level-design.md`.
 « (proposition) » : choix de ce document, à valider. « (à caler) » : dépend d'un autre document de `docs/v2/` écrit en parallèle (systèmes communs, monde commun, autres aventures).
 **Mis à jour le 17 novembre 2026 :** Rouxy vit au **Plessis-Robinson**, une vraie ville de banlieue, et non plus dans un village de campagne. Ses lieux et ses amis animaux changent de décor ; ses mécaniques, ses mini-jeux et son fil rouge ne changent pas. La partie 11 dit ce que le changement a coûté.
+**Seconde mise à jour du 17 novembre 2026 :** on sait maintenant à qui est le chien. **Rouxy est le chien de la famille** : **Maximilien** (le gendarme), **Émilie** (l'éducatrice) et **Timothée** (l'élève de 6e). Ses « humains » ne sont plus deux dessins neutres : ce sont les trois autres héros, déjà dessinés (**2 dessins en moins**). Et la dizaine d'habitants de la ville qui restaient à écrire (question 13) sont maintenant la famille : grands-parents, oncle, tante, cousins. Ses mécaniques ne changent pas d'une ligne.
 
 Tout est fictif, sauf le nom de la ville. Aucune recherche en ligne n'a servi à ce document : pas de liste de sources.
 
@@ -11,12 +12,12 @@ Tout est fictif, sauf le nom de la ville. Aucune recherche en ligne n'a servi à
 
 ## 1. L'aventure en dix lignes
 
-1. Rouxy est un cocker roux aux longues oreilles. Il vit au Plessis-Robinson, dans une maison à jardin, avec « ses humains ».
+1. Rouxy est un cocker roux aux longues oreilles. Il vit au Plessis-Robinson, impasse du Verger, dans une maison à jardin, avec sa famille : Maximilien, Émilie et Timothée.
 2. Chaque épisode est une sortie : il passe par la chatière et suit sa truffe.
 3. Il suit des odeurs, rapporte des objets, creuse, se faufile là où personne ne passe.
 4. Il se fait des amis : un chat, des canards, une poule, une vieille chienne, un écureuil.
-5. Les habitants le connaissent tous. Ils le caressent et lui glissent un petit quelque chose.
-6. Sans le savoir, il rend service au gendarme, à l'élève et à l'éducatrice.
+5. Les habitants le connaissent tous, et la moitié sont de sa famille. Ils le caressent et lui glissent un petit quelque chose.
+6. Sans le savoir, il rend service aux trois autres : il rapporte, il déterre, il attend au coin de la rue.
 7. Il range ses trouvailles dans sa cachette : c'est sa collection.
 8. Une odeur revient partout, qu'il ne connaît pas. Elle est violette. C'est le fil rouge.
 9. Au fil des saisons, il en trouve six morceaux. Le soir de la fête de la ville, il la suit jusqu'au bout.
@@ -144,7 +145,17 @@ Cocker roux, longues oreilles qui traînent, queue toujours en mouvement. Joyeux
 
 ### Ses humains
 
-Le cadre ne dit pas à qui est le chien. Ce document ne le décide pas. À la maison, on voit « ses humains » à hauteur de chien : des jambes, des pantoufles, une main qui caresse, une voix courte. Deux dessins neutres suffisent. Si l'auteur décide un jour, il suffit de changer ces deux dessins dans les données.
+**C'est la famille des quatre héros** (décision de l'auteur, `00-cadre.md`) : **Maximilien**, **Émilie** et **Timothée**. Ils sont déjà dessinés : les deux dessins neutres de la version précédente de ce document **ne sont plus nécessaires**.
+
+À hauteur de chien, chacun est d'abord une odeur et une habitude :
+
+| Son humain | Pour Rouxy, c'est... | Sa bulle habituelle |
+|---|---|---|
+| **Timothée** | Le cartable et le tapis de la chambre. Il part le matin, il revient l'après-midi : c'est pour cela que Rouxy va l'attendre au coin de la rue | Cartable, cœur |
+| **Émilie** | Le sac qui sent le pain d'épices et la terre du jardin. Elle dit « toi encore ? » et elle ouvre quand même | Main, cœur |
+| **Maximilien** | La voiture qui démarre tôt, les clés qui tombent dans la coupelle le soir. Rouxy l'entend arriver avant tout le monde | Clés, « ! » puis cœur |
+
+Règle de ton : **aucun des trois ne gronde**. Au pire, un doigt levé et le paillasson (partie 1). La maison reste le lieu calme où l'épisode commence et finit.
 
 ### Ses amis animaux (6)
 
@@ -153,30 +164,30 @@ Le cadre ne dit pas à qui est le chien. Ce document ne le décide pas. À la ma
 | Moustache | Chat gris | Boulangerie, arrière-cours | Digne, boudeur, câlin en secret |
 | Plume | Cane | Les pontons de l'étang | Cheffe de file, autoritaire, compte ses canetons |
 | Cocotte | Poule rousse | L'enclos des jardins partagés | Étourdie, s'affole pour rien, oublie tout de suite |
-| Biscotte | Vieille chienne du gardien | Cabane des jardins partagés | Calme, sage, dort beaucoup |
+| Biscotte | La vieille chienne de papi Jacques | Cabane de sa parcelle, aux jardins partagés | Calme, sage, dort beaucoup |
 | Noisette | Écureuil | La lisière du bois, au bout du parc | Farceur, chipe ce qui roule |
 | Gribouille | Loutre (à revoir, question 3) | La berge basse, la vieille écluse | Timide, joueuse, ne se montre qu'à Rouxy |
 
-### Les habitants de la ville, à hauteur de chien
+### Les gens de la ville, à hauteur de chien
 
-**Ce sont des habitants de la ville, et non plus ceux du village.** Les 12 habitants de la bible narrative restent au village, avec le gendarme : Rouxy ne les rencontre plus. Dans les épisodes ci-dessous, ils sont donc désignés par leur **rôle** (la factrice, le boulanger, la voisine du premier, le gardien des jardins, la petite fille du parc). **Une liste d'une dizaine d'habitants de la ville reste à écrire**, avec leurs noms : c'est le seul vrai travail en plus que le changement de décor coûte à cette aventure. Rouxy les connaît par leur odeur et par ce qu'ils ont dans les poches.
+**Ce sont les gens de la ville, et non plus ceux du village.** Les 12 habitants de la bible narrative restent au village, avec le gendarme : Rouxy ne les rencontre plus. **La question 13 est maintenant réglée** : la dizaine d'habitants de la ville qui restaient à nommer, c'est **la famille**. Rouxy les connaît par leur odeur et par ce qu'ils ont dans les poches. Il reste seulement deux rôles sans nom, qui n'en ont pas besoin.
 
-| Habitant | Pour Rouxy, c'est... | Sa bulle habituelle |
-|---|---|---|
-| René Girard, boulanger | L'odeur du pain. Un croûton tombe toujours. | Pain |
-| Sophie Garnier, factrice | La sacoche aux biscuits. Il l'adore. | Lettre, cœur |
-| Odile Fournier | Les meilleures caresses, un gilet qui sent la lavande. | Main |
-| Léa | La balle. Toujours partante. | Balle |
-| Paul Mercier | Les bottes qui sentent la vache. Bougon, mais il gratte derrière l'oreille. | Os |
-| Claire Vincent, pharmacienne | L'odeur qui pique : Rouxy éternue. | « ! » |
-| Jean Dupuis, garagiste | L'odeur d'huile. Un vieux chiffon à tirer. | Jouet |
-| Alain Perrin, brocanteur | Mille vieilles odeurs. Il échange des trésors. | Os |
-| Marcel Blanc | Le lac, les bâtons. | Balle |
-| Henri Faure | Le promeneur de la forêt, la casquette. | Main |
-| Nadia Morel, Monique Lambert | Des jambes pressées et gentilles. | Cœur |
-| Thomas Leroy | Le scooter qui pétarade, puis une main douce. | Main |
+| Qui | Où | Pour Rouxy, c'est... | Sa bulle habituelle |
+|---|---|---|---|
+| **papi Jacques** | Sa parcelle, aux jardins partagés (RIV-03) | La musette du casse-croûte, et Biscotte qui dort. Il gratte derrière l'oreille sans arrêter de parler. | Os |
+| **mamie Myriam** | La médiathèque (CEN-02, INT-32), la boîte à livres (QUA-01) | Les meilleures caresses, un gilet qui sent la lavande. Elle sort toujours avec un biscuit. | Main |
+| **papy Pierre** | Les pontons de l'étang (PRC-02) | Le bâton. Il le lance sans se lever, pendant des heures. | Balle |
+| **mamie Claudine** | Le marché du samedi (CEN-02), l'immeuble de la rue de l'École | Un panier qui perd ses légumes, un parapluie oublié quelque part. | Lettre, cœur |
+| **tata Virginie** | La boulangerie de la Grande Rue (CEN-01) | L'odeur du pain. Un croûton tombe toujours. | Pain |
+| **tonton Jean-Claude** | La station du tramway (CEN-03) | Un bruit énorme et une main par la fenêtre. Rouxy ne monte pas : panneau « chien barré ». | « ! » puis cœur |
+| **Maria** et **Lola**, 9 et 6 ans | L'aire de jeux du parc (PRC-02), la rue de l'École | La balle, la carotte du bonhomme de neige. Toujours partantes. | Balle |
+| **Giovanni**, 16 ans | La Grande Rue, devant la boulangerie | Des cagettes à porter, et un morceau qui tombe « par hasard ». | Pain |
+| La factrice | Toute la ville (sa tournée) | La sacoche aux biscuits. Il l'adore. | Lettre, cœur |
+| Le brocanteur | Le stand du marché (CEN-02) | Mille vieilles odeurs. Il échange des trésors. | Os |
 
-Rouxy croise aussi le gendarme, l'élève et l'éducatrice (section 5). Il ne croise pas le livreur : l'enquête reste dans l'aventure du gendarme.
+- **Les cousins du collège** (Enzo, Agathe, Louane) se croisent au coin de la rue, à l'heure de la sortie, avec Timothée.
+- **Léa** est la cousine du village : Rouxy ne la rencontre jamais, parce qu'il ne va jamais au village. Il la rencontre une fois par an, à la **fête de la ville** (épisode 12), quand la famille du village monte en ville.
+- Rouxy croise aussi les trois autres héros, qui sont ses humains (section 5). Il ne croise pas le livreur : l'enquête reste dans l'aventure du gendarme.
 
 ---
 
@@ -191,9 +202,9 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 |---|---|---|
 | La chatière | Sort de la maison, trotte, court | Déplacement, passage bas |
 | La bonne odeur | Renifle l'air, suit le pain jusqu'à la boulangerie (CEN-01) | Piste jaune |
-| La pantoufle | Rapporte la pantoufle laissée au jardin | Prendre, porter, donner |
+| La pantoufle | Rapporte au jardin la pantoufle de Maximilien, oubliée dehors | Prendre, porter, donner |
 
-**Fin.** Caresse, panier, « zzz ». La page Odeurs s'ouvre avec deux dessins.
+**Fin.** Caresse de Timothée, panier, « zzz ». La page Odeurs s'ouvre avec deux dessins.
 
 ### Épisode 2 - « Le gant de la factrice » (tour du centre et du quartier, septembre)
 
@@ -221,7 +232,7 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 | Mission | Le joueur fait | Mécanique |
 |---|---|---|
 | Les flaques | Saute dans cinq flaques, pour le plaisir | Déplacement |
-| Le parapluie | Porte à la voisine du premier le parapluie oublié à la mairie, d'abri en abri | Piste coupée par la pluie |
+| Le parapluie | Porte à mamie Claudine le parapluie qu'elle a oublié à la mairie, d'abri en abri | Piste coupée par la pluie |
 | Pattes propres | S'essuie sur le paillasson avant d'entrer | Bulle, tuile « paillasson » |
 
 **Fin.** Une serviette, un radiateur. Dans la vase du bord de l'étang : une patte palmée (2/6).
@@ -232,7 +243,7 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 |---|---|---|
 | Les pas dans la neige | Suit des pas jusqu'à l'aire de jeux du parc (PRC-02) | Piste en traces de pas |
 | La moufle | Déterre une moufle et la pose sur le portail | Creuser, poser |
-| Le bonhomme | Apporte une carotte, puis un bâton, aux enfants | Livrer deux fois |
+| Le bonhomme | Apporte une carotte, puis un bâton, à Maria et à Lola | Livrer deux fois |
 
 **Fin.** Le bonhomme de neige porte le foulard de Rouxy. Pas de morceau d'odeur : la neige cache tout.
 
@@ -241,18 +252,18 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 | Mission | Le joueur fait | Mécanique |
 |---|---|---|
 | Sans bruit | Traverse le centre au pas. S'il court, une fenêtre s'allume : « chut ». | Test de B, bulle |
-| Le torchon | Rapporte au boulanger le torchon tombé dans la rue | Porter, donner |
+| Le torchon | Rapporte à tata Virginie le torchon tombé devant la boulangerie | Porter, donner |
 | Le scooter | Suit le bruit d'un scooter de livraison jusqu'à l'arrière-cour | Piste bleue |
 
-**Fin.** Deux yeux brillent sous un ponton, puis « plouf » (3/6). Croissant tiède, retour au panier avant le réveil de la maison.
+**Fin.** Deux yeux brillent sous un ponton, puis « plouf » (3/6). Croissant tiède, retour au panier avant le réveil de la maison. Maximilien, lui, est déjà parti travailler.
 
 ### Épisode 7 - « Le marché du samedi » (place du Marché, mars)
 
 | Mission | Le joueur fait | Mécanique |
 |---|---|---|
 | Mille odeurs | Renifle trois étals : trois dessins de plus dans la truffe | Renifler |
-| Le poireau | Rattrape le poireau tombé du panier de la voisine du premier | Piste, porter |
-| La balle | Rapporte la balle d'une petite fille, cinq fois | Mini-jeu « balle » |
+| Le poireau | Rattrape le poireau tombé du panier de mamie Claudine | Piste, porter |
+| La balle | Rapporte la balle de Maria, cinq fois | Mini-jeu « balle » |
 | Le troc | Échange un vieil os contre une médaille au stand du brocanteur | Porter, donner |
 
 **Fin.** La médaille au collier. Un étal de poisson sent un peu le violet (4/6).
@@ -272,7 +283,7 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 | Mission | Le joueur fait | Mécanique |
 |---|---|---|
 | Cocotte | Ramène trois poules dans leur enclos, sans courir | Réaction des poules |
-| Le casse-croûte | Porte la musette du gardien des jardins jusqu'à sa parcelle, en bavant | Livrer |
+| Le casse-croûte | Porte la musette de papi Jacques jusqu'à sa parcelle, en bavant | Livrer |
 | Biscotte | Déterre un os près de la cabane et l'offre à la vieille chienne | Creuser, donner |
 
 **Fin.** Sieste sous la cabane avec Biscotte.
@@ -281,7 +292,7 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 
 | Mission | Le joueur fait | Mécanique |
 |---|---|---|
-| Le bâton | Rapporte le bâton lancé par un promeneur | Mini-jeu « balle » |
+| Le bâton | Rapporte le bâton lancé par papy Pierre, depuis son ponton | Mini-jeu « balle » |
 | Le chapeau envolé | Suit le chapeau le long de la rive, de PRC-02 à RIV-02 | Piste bleue |
 | Les roseaux | Se faufile dans les roseaux : un nid d'herbes, vide et tiède | Passage bas, renifler |
 
@@ -306,26 +317,30 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 | La grande piste | Suit enfin l'étoile violette : place, parc, berge basse, vieille écluse (BRG-01) | Piste violette, passages bas |
 | Gribouille | Offre un trésor de sa cachette à la loutre | Porter, donner |
 
-**Fin.** Truffe contre truffe. Retour sur la place : tous les amis sont là, musique. Rouxy s'endort sous la table. Dans la truffe, l'étoile devient le portrait de Gribouille.
+**Fin.** Truffe contre truffe. Retour sur la place : tous les amis sont là, toute la famille aussi — même Léa, venue du village —, musique. Rouxy s'endort sous la table. Dans la truffe, l'étoile devient le portrait de Gribouille.
 
 ---
 
 ## 5. Les croisements avec les trois autres aventures
 
-Règle : chaque côté se joue seul et se termine seul. Si l'autre côté a déjà été joué, un petit détail en plus apparaît (des traces de pattes, un peu de bave). Rien n'est jamais bloqué. Côté Rouxy, ce sont de petites scènes en plus dans l'épisode, sans coffre. Tous ces moments sont à caler avec les trois autres documents.
+Règle : chaque côté se joue seul et se termine seul. Si l'autre côté a déjà été joué, un petit détail en plus apparaît (des traces de pattes, un peu de bave). Rien n'est jamais bloqué. Côté Rouxy, ce sont de petites scènes en plus dans l'épisode, sans coffre.
+
+**Les trois autres sont ses humains**, et cela ne change rien à ses mécaniques : Rouxy ne comprend ni les métiers, ni les liens. Il reconnaît une odeur, il veut une caresse. Deux croisements nouveaux naissent de la famille (n° 9 et n° 10), et **la question 8 est réglée** : il y a bien un croisement avec le gendarme en ville, hors service — le soir, quand il rentre.
 
 | N° | Épisode | Côté Rouxy | Côté de l'autre personnage |
 |---|---|---|---|
-| 1 | 1 | Il trouve un doudou près de la fontaine, le promène, le pose sur le seuil de la Maison bleue contre un croûton. | **Éducatrice** : le doudou d'un petit, perdu la veille, attend sur le seuil. Personne ne sait comment il est arrivé là. |
+| 1 | 1 | Il trouve un doudou près de la fontaine, le promène, le pose sur le seuil de la Maison bleue contre un croûton. | **Émilie** : le doudou d'un petit, perdu la veille, attend sur le seuil. Personne ne sait comment il est arrivé là. |
 | 2 | 4 | Il trouve un carnet sous la pluie et le pose sur le paillasson de la mairie. | Aucun autre personnage. Une bonne action pour rien, un peu mâchouillée : c'est le gag. |
-| 3 | - | *(supprimé)* La casquette du promeneur de la forêt. | **Le gendarme n'est plus croisable par Rouxy** : il travaille au village, où le chien ne va jamais. Sa mission « Où est M. Faure ? » garde la casquette, trouvée par un chien du village, sans nom (`21`, partie 4 bis). |
-| 4 | 2 | Il ramasse une carte tombée d'un cartable et la donne à l'adulte de la grille du collège. | **Élève**, scène « objet perdu » : la carte est à l'accueil. On apprend à qui demander. |
-| 5 | 5 | Il déterre une moufle et la pose sur le portail. | **Élève** : la moufle perdue la veille est sur le portail, sur le chemin du collège. |
-| 6 | Tous | Il attend, assis au coin de la rue, à l'heure de la sortie. | **Élève** : on peut le caresser en rentrant. Un moment calme, sans enjeu. |
-| 7 | 7 | Il rapporte un trousseau de clés tombé au marché, jusqu'à une porte qu'il ne connaît pas (la Maison bleue est à l'angle de la place). | **Éducatrice** : ses clés sont sur le seuil de son lieu de travail. |
-| 8 | 10 | Il pose sa balle aux pieds d'un jeune assis à l'écart, et attend. | **Éducatrice** : au bord de l'étang, le jeune lance la balle, puis invite les autres à jouer. |
+| 3 | - | *(supprimé)* La casquette du promeneur de la forêt. | **Rouxy ne croise jamais son humain au travail** : Maximilien est en service au village, où le chien ne va jamais. Sa mission « Où est M. Faure ? » garde la casquette, trouvée par un chien du village, sans nom (`21`, partie 4 bis). |
+| 4 | 2 | Il ramasse une carte tombée d'un cartable et la donne à l'adulte de la grille du collège. | **Timothée**, scène « objet perdu » : la carte est à l'accueil. On apprend à qui demander. |
+| 5 | 5 | Il déterre une moufle et la pose sur le portail. | **Timothée** : la moufle perdue la veille est sur le portail, sur le chemin du collège. |
+| 6 | Tous | Il attend, assis au coin de la rue, à l'heure de la sortie. | **Timothée** : on peut le caresser en rentrant. Un moment calme, sans enjeu. |
+| 7 | 7 | Il rapporte un trousseau de clés tombé au marché, jusqu'à une porte qu'il ne connaît pas (la Maison bleue est à l'angle de la place). | **Émilie** : ses clés sont sur le seuil de son lieu de travail. |
+| 8 | 10 | Il pose sa balle aux pieds d'un jeune assis à l'écart, et attend. | **Émilie** : au bord de l'étang, le jeune lance la balle, puis invite les autres à jouer. Elle dit en une boîte que c'est son chien, et rien de plus. |
+| 9 | 4, et tous les soirs | Il entend la voiture, court à la porte, saute sur **Maximilien** qui rentre et pose ses clés. Une bulle, deux images. | **Maximilien** (21, n° 1) : il rentre chez lui, en civil. Le chien le repère avant tout le monde. |
+| 10 | Libre | Il rencontre un chien perdu, sans collier, et le conduit jusqu'à sa propre porte, où son humain le prend en charge. | **Maximilien** (21, n° 8, mission libre L4) : en civil, devant chez lui, il conduit le chien trouvé à la mairie. |
 
-Rouxy ne comprend rien de tout cela. Il voulait une caresse ou un croûton. C'est ce qui est drôle.
+Rouxy ne comprend rien de tout cela. Il voulait une caresse ou un croûton. C'est ce qui est drôle. **Il ne va jamais au village** : même quand son humain y travaille toute la journée, le chien reste en ville (`04`, partie 4.2, raison 12).
 
 ---
 
@@ -339,10 +354,10 @@ Un coffre par mission (règle commune). Pour Rouxy, le coffre est une vieille bo
 | Jouets | 10 | Balle, canard qui couine, corde à nœuds, vieux chiffon | Trésor. Certains s'essaient à la maison (2 images, un bruit). |
 | Colliers | 6 | Rouge, bleu, vert, à pois, à médaille, de fête | Change la couleur du collier (une couleur de palette) |
 | Foulards | 6 | Carreaux, pois, rayures, de neige, de fête, de pluie | Un petit dessin 8×8 au cou |
-| Cartes d'amis | 12 | Les 6 animaux et 6 habitants | Remplit la page Amis |
+| Cartes d'amis | 12 | Les 6 animaux, puis papi Jacques, mamie Myriam, papy Pierre, mamie Claudine, tata Virginie et tonton Jean-Claude | Remplit la page Amis |
 | **Total** | **44** | | |
 
-- 39 coffres de mission, plus 5 trésors enterrés (les cachettes), donnent les 44 objets. On peut tout avoir.
+- 39 coffres de mission, plus 5 trésors enterrés (les cachettes), donnent les 44 objets. On peut tout avoir. **Le total ne change pas** : les 6 cartes d'habitants deviennent 6 cartes de famille, une pour une. Ses humains n'ont pas de carte : on les voit tous les jours.
 - **Coffres rares** (4) : chacun rend un mini-jeu rejouable depuis la maison.
 - **Le badge de chaque épisode** (12) va dans la page Badges et s'ajoute aux 44 objets (`02`, partie 7).
 - **La cachette** : un écran à part (ARC-04, atteint par un passage bas depuis la pelouse du parc, PRC-02). Les trésors y sont posés un à un, bien visibles. C'est la collection, sans liste ni texte.
@@ -431,7 +446,7 @@ Points à surveiller :
 |---|---|
 | Rouxy | 26 images, plus un portrait pour le choix du personnage |
 | Animaux | Moustache, Plume, Cocotte, Biscotte, Noisette, Gribouille : 2 à 4 images chacun. Canetons en 8×8. |
-| Ses humains | Deux dessins neutres vus d'en bas (jambes, pantoufles) |
+| Ses humains | **Rien à dessiner** : ce sont Maximilien, Émilie et Timothée, les trois autres héros, déjà dessinés. Les deux dessins neutres de la version précédente sont supprimés |
 | Objets 8×8 | Une vingtaine : pantoufle, gant, bouchon, parapluie, moufle, carotte, torchon, poireau, musette, bâton, casquette, clés... |
 | Pictogrammes | 30 |
 | Tuiles | 4 passages bas, terre meuble (2 états), flaque, paillasson, panier, gamelle, muret, roseaux ouverts, pas dans la neige, boîte-coffre |
@@ -456,7 +471,7 @@ L'aventure de Timothée passe en premier dans la fabrication (cadre). L'auteur a
 
 | Ce qui change | Combien |
 |---|---|
-| Une dizaine d'habitants de la ville à nommer et à écrire (les 12 du village restent au gendarme) | le vrai travail en plus |
+| ~~Une dizaine d'habitants de la ville à nommer et à écrire~~ : **réglé par la famille**. Il ne reste que deux rôles sans nom (la factrice, le brocanteur) | plus rien à inventer |
 | Trois croisements avec le gendarme supprimés : le doudou, le carnet, la casquette | 3 scènes à remplacer, dont 2 le sont ci-dessus |
 | Les amis animaux changent de lieu : la cane sur l'étang, la poule et la vieille chienne aux jardins partagés, l'écureuil au bois | aucun dessin de plus |
 | La loutre devient peu vraisemblable | question 3, au choix de l'auteur |
@@ -468,22 +483,23 @@ L'aventure de Timothée passe en premier dans la fabrication (cadre). L'auteur a
 2. **Un seul jeu de tuiles** porte le parc, l'étang, les jardins et les arrière-cours (`04`, partie 8), au lieu de piocher dans la forêt, le lac et la ferme du village.
 3. **Le village ne reçoit aucun passage bas** : les écrans déjà codés du bourg ne sont pas touchés (`04`, partie 2.7).
 4. Les mécaniques, les quatre mini-jeux, la truffe, la cachette et les 44 objets **ne changent pas d'une ligne**.
+5. **La famille remplit la ville sans rien coûter** : les gens que Rouxy connaît ont un nom, un lieu et une poche, et les 6 cartes d'habitants de sa collection sont écrites. Ses « humains » ne demandent plus aucun dessin (−2).
 
 ---
 
 ## Questions ouvertes pour l'auteur
 
 1. **Le nom.** *Réglée.* La gendarme de la version 1 s'appelait Roux, trop proche de « Rouxy ». Elle devient **Hélène Lacroix** dans les documents de la version 2. Rouxy garde son nom.
-2. **Ses humains.** Qui sont-ils, et où est la maison ? Ce document ne décide rien. Deux dessins neutres suffisent-ils en attendant ?
+2. **Ses humains.** *Réglée.* C'est la famille : Maximilien, Émilie et Timothée, impasse du Verger (maison C, `04` partie 2.4). Les trois sont déjà dessinés ; les deux dessins neutres sont supprimés.
 3. **Le fil rouge.** L'odeur inconnue mène à une loutre amie. **Une loutre dans un étang de banlieue est peu vraisemblable (à vérifier)** : le ton du jeu est réaliste. Trois possibilités : garder la loutre quand même (c'est un jeu) ; la remplacer par un animal crédible en ville (un hérisson, un héron, une famille de canards sauvages, une chatte et ses petits) ; ou un trésor à déterrer.
 4. **Zéro texte ou presque ?** Ici, les humains ont une phrase courte, jamais nécessaire. Faut-il aller jusqu'à aucun mot du tout ?
 5. **Pas de note.** *Réglée.* L'appréciation disparaît pour Rouxy (comme pour l'élève) : seul le coffre récompense.
 6. **Les saisons.** *Réglée.* Chaque aventure garde son calendrier ; seuls les événements communs sont datés pour tous (la fête de la ville, la rentrée : septembre).
 7. **Les intérieurs.** Rouxy entre-t-il dans les commerces (boulangerie, mairie), ou reste-t-il sur le seuil ? Ici : sur le seuil, sauf à la maison.
-8. **Les croisements.** Il en reste **six** : trois avec Timothée, trois avec l'éducatrice. Les trois croisements avec le gendarme tombent, parce qu'il travaille au village (`21`, partie 4 bis). Est-ce acceptable, ou faut-il lui inventer un croisement en ville, hors service (par exemple : Rouxy le suit jusqu'à sa porte le soir) ?
-9. **Le doudou.** Dans le croisement 1, c'est Rouxy qui a déplacé le doudou d'un petit du service. Drôle, ou gênant ? (Ce n'est plus le doudou de la mission du gendarme, qui se passe au village.)
+8. **Les croisements.** *Réglée.* Il en a maintenant **huit** : trois avec Timothée, trois avec Émilie, et deux avec Maximilien **en ville, hors service** — le soir où il rentre (n° 9) et le chien perdu conduit jusqu'à sa porte (n° 10). Au village, il n'y en a toujours aucun : Rouxy n'y va jamais.
+9. **Le doudou.** Dans le croisement 1, c'est Rouxy qui a déplacé le doudou d'un petit du service. Drôle, ou gênant ? (Ce n'est plus le doudou de la mission du gendarme, qui se passe au village, et ce n'est pas celui de Lola : on ne mélange pas la famille et le travail d'Émilie.)
 10. **L'eau.** Rouxy ne nage pas dans ce document (plus simple). Un cocker qui ne va pas à l'eau, est-ce acceptable ?
 11. **La collection.** 44 objets, tous obtenables. Assez, trop ?
 12. **Le passage de la berge** (épisode 12) : *réglée.* C'est l'écran BRG-01 de `04` (hors grille, passage bas), qui longe l'étang jusqu'à une vieille écluse. Il est construit à la mise à jour 3, pas avant.
-13. **Nouveau : les habitants de la ville.** Rouxy ne connaît plus les 12 habitants du village. Une dizaine d'habitants de la ville restent à nommer (la factrice, le boulanger, la voisine du premier, le gardien des jardins, le brocanteur, la petite fille du parc...). Qui les écrit, et avec quels noms ?
+13. **Les habitants de la ville.** *Réglée.* Ce sont les grands-parents, la tante, l'oncle et les petits cousins (partie 3). Deux rôles restent sans nom, et n'en ont pas besoin : la factrice et le brocanteur. Reste une petite question : **faut-il un nom pour la factrice**, que Rouxy adore et qui a sa carte d'ami dans la version précédente ?
 14. **Nouveau : un chien en ville.** Il traverse des rues, il croise des voitures à l'arrêt, des poussettes, des livreurs. La règle « aucune voiture ne roule près de lui » tient-elle en ville, ou faut-il la rendre visible (passages piétons, laisse tenue par personne, grilles) ?

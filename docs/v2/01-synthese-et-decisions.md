@@ -18,10 +18,10 @@ On joue **quatre personnages**, chacun avec sa propre aventure. On choisit au d�
 
 | Personnage | Ce qu'on y fait | Son ton |
 |---|---|---|
-| **Timothée, élève de 6e** | Son année de 6e, de la visite en CM2 à la fête de fin d'année. Lire un emploi du temps, trouver sa salle, préparer son sac, savoir à qui parler. | Rassurant, concret, sans note ni chrono |
-| **L'éducatrice spécialisée** | Son métier : accompagner huit enfants et adolescents, pour qu'ils fassent de plus en plus de choses seuls. Fil rouge : leur stand à la fête de la ville. | Chaleureux, souvent drôle |
-| **Le gendarme** | La vie d'une brigade, au village : patrouilles, accueil, contrôles, prévention, et une enquête sur quatre cambriolages. Reprend la version 1. | Calme, réaliste, sans violence |
-| **Rouxy, le cocker** | Des sorties par la chatière, dans la ville : suivre des odeurs, rapporter des objets, creuser, se faufiler. Presque sans texte. | Tendre, l'aventure de détente |
+| **Timothée**, élève de 6e | Son année de 6e, de la visite en CM2 à la fête de fin d'année. Lire un emploi du temps, trouver sa salle, préparer son sac, savoir à qui parler. | Rassurant, concret, sans note ni chrono |
+| **Émilie**, l'éducatrice spécialisée | Son métier : accompagner huit enfants et adolescents, pour qu'ils fassent de plus en plus de choses seuls. Fil rouge : leur stand à la fête de la ville. | Chaleureux, souvent drôle |
+| **Maximilien**, le gendarme | La vie d'une brigade, au village : patrouilles, accueil, contrôles, prévention, et une enquête sur quatre cambriolages. Reprend la version 1. | Calme, réaliste, sans violence |
+| **Rouxy**, le cocker | Des sorties par la chatière, dans la ville : suivre des odeurs, rapporter des objets, creuser, se faufiler. Presque sans texte. | Tendre, l'aventure de détente |
 
 **Ce qui les relie.**
 
@@ -32,7 +32,7 @@ On joue **quatre personnages**, chacun avec sa propre aventure. On choisit au d�
 5. **Une seule sauvegarde**, avec un bloc commun et un bloc par personnage.
 6. **La fête de la ville**, à la fin, où les quatre sont sur la place du Marché en même temps. Le gendarme garde sa propre fête du village, en service, un autre week-end.
 
-Le jeu ne dit jamais qui est de la famille de qui, ni à qui appartient Rouxy (`00-cadre.md`). Les quatre se connaissent et se saluent, c'est tout. **Timothée est le héros d'un jeu** : aucun document ne dit qu'un enfant réel porte ce prénom.
+**Mise à jour du 17 novembre 2026, le soir : les quatre héros sont une famille.** L'auteur a donné les prénoms de ses personnages, et le lien est maintenant fixé (`00-cadre.md`, partie « Qui est qui ») : **Maximilien** et **Émilie** sont les parents de **Timothée**, et **Rouxy** est leur chien. Ils habitent la maison C, impasse du Verger. Autour d'eux : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines, et deux copains de 6e. Le métier reste séparé de la famille : Émilie n'accompagne pas son fils, Maximilien n'est jamais en service en ville, et personne ne parle de son travail à la maison. **Ce sont des personnages de jeu** : aucun document ne dit qu'une personne réelle porte l'un de ces prénoms.
 
 Console : Game Boy Color, assembleur, vue de dessus, écrans fixes, dialogues de 3 lignes de 18 caractères. Aucune violence, tout public.
 
@@ -74,7 +74,7 @@ Durée : 4 à 6 heures par aventure, soit 16 à 24 heures en tout. C'est cohére
 | Reste du jalon 2 de la version 1 (bourg complet, carnet Indices et Carte, fin d'épisode) | ~7 |
 | **Total du 15 décembre** | **~104 tickets** |
 
-Dessins : environ **300 tuiles de décor** si l'on ne dessine que ce que montrent les 41 écrans (5 jeux de tuiles neufs sont entamés, 550 tuiles si on les fait entiers : `04`, partie 8), plus **un seul dessin par humain** (3 planches, et non 6), 26 images pour Rouxy, et environ 45 personnages secondaires.
+Dessins : environ **300 tuiles de décor** si l'on ne dessine que ce que montrent les 41 écrans (5 jeux de tuiles neufs sont entamés, 550 tuiles si on les fait entiers : `04`, partie 8), plus **un seul dessin par humain** (3 planches, et non 6), 26 images pour Rouxy, et environ 56 personnages secondaires (45, plus 13 pour la famille et moins 2 dessins neutres supprimés : `04`, partie 8). Aucun de ces 13 n'est nécessaire au 15 décembre.
 
 ### 2.3 Est-ce tenable ?
 
@@ -137,14 +137,14 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 | 3.7 n° 17 Palette d'accent | RÉGLÉ | Par écran ; ticket de l'outil à créer |
 | 3.7 n° 18 Sourire du jeune | RÉGLÉ | Formule de `22` |
 | 3.7 n° 19 Noms de lieux | RÉGLÉ | « Service de l'Étang », collège sans nom ; homonymie à vérifier dans une vraie ville |
-| 3.7 n° 20 Maisons de départ | OUVERT | Choix de l'auteur. Défaut : Timothée B, éducatrice D, Rouxy C, gendarme G |
+| 3.7 n° 20 Maisons de départ | RÉGLÉ | Les quatre héros sont une famille : tous partent de la maison C. Les six autres maisons sont attribuées à la famille élargie (`04`, partie 2.4) |
 | 3.8 Lieu du jeu | RÉGLÉ | Le Plessis-Robinson (réel) pour trois personnages ; le village inventé pour le gendarme |
 | 3.9 Héros fixes | RÉGLÉ | Timothée, l'éducatrice, le gendarme : un nom, un dessin, aucune saisie |
 | 3.10 Croisements avec le gendarme | RÉGLÉ, à valider | Six croisements tombent ou changent : il n'est pas en service en ville (`21`, partie 4 bis) |
-| 3.11 Habitants de Rouxy | OUVERT | Il ne connaît plus les 12 habitants du village : une dizaine d'habitants de la ville à écrire (`23`, question 13) |
+| 3.11 Habitants de Rouxy | RÉGLÉ | Ce sont les grands-parents, l'oncle, la tante et les petits cousins (`23`, partie 3). Deux rôles restent sans nom : la factrice, le brocanteur |
 | 3.12 Noms de lieux dans une vraie ville | OUVERT, à vérifier | Les noms inventés du jeu ne doivent désigner aucun lieu réel du Plessis-Robinson |
 
-**24 réglés, 7 ouverts.** Les détails sont donnés sous chaque écart. Les cinq décisions de l'auteur du 17 novembre en ont réglé quatre (titre, lot du gendarme, cible d'écrans, apparences) et en ont ouvert trois nouveaux (habitants de Rouxy, croisements à valider, homonymie des noms de lieux).
+**26 réglés, 5 ouverts.** Les détails sont donnés sous chaque écart. Les cinq décisions de l'auteur du 17 novembre en ont réglé quatre (titre, lot du gendarme, cible d'écrans, apparences) et en ont ouvert trois nouveaux (habitants de Rouxy, croisements à valider, homonymie des noms de lieux). **Les prénoms de la famille, donnés le même jour, en ont réglé deux de plus** : les maisons de départ (3.7 n° 20) et les habitants de la ville de Rouxy (3.11).
 
 ### 3.1 La date de la fête
 
@@ -269,7 +269,7 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 | 17 | **La palette d'accent par écran** | `04` partie 8 : une couleur par bâtiment, mais l'outil n'autorise qu'une palette d'accent par zone. `04` question 8. | Faire évoluer l'outil de dessin : une palette d'accent **par écran**. C'est un ticket moyen, et il est nécessaire au collège de décembre. | `tools/dessins.py`, `04` question 8 répondue | **RÉGLÉ** : `04` (partie 8, question 8). Le ticket de l'outil de dessin reste à créer. |
 | 18 | **Le sourire du jeune au lac** | `23` croisement 8 : « le jeune sourit pour la première fois ». `22` propose à la place : « lance la balle, puis invite les autres » (pas de pitié). | La formule de `22`. Elle respecte son garde-fou 11. | `23` partie 5, croisement 8 | **RÉGLÉ** : `23` (croisement 8) et `22`. |
 | 19 | **Les noms de lieux ne sont pas choisis** | `04` question 1 : nom du collège et du Service. `22` proposait « Service de la Vère » et « la Maison bleue ». `20` question 14 : le collège reste « le collège ». | Pour le collège : **aucun nom dans les textes** ; le nom vit dans `textes.txt`. Pour le Service : **« Service de l'Étang »** — « de la Vère » ne va plus, la Vère étant la rivière du village. | `04` question 1, `22` question 2 | **RÉGLÉ**, avec une vérification plus sérieuse qu'avant : la ville est réelle, donc aucun nom inventé du jeu ne doit désigner un lieu réel du Plessis-Robinson (7.3). |
-| 20 | **Les maisons de départ** | `04` question 3, `20` question 5, `23` question 2 : personne ne décide, et le choix touche aux liens entre les quatre. | Par défaut, et sans rien dire des liens : Timothée = **maison B** (immeuble de la rue de l'École, à deux écrans du collège), Rouxy = **maison C** (jardin et haie trouée, donc chatière et passage bas), éducatrice = **maison D** (appartement au-dessus d'un commerce, sans jardin). Le gendarme a son logement, **G**. | `04` parties 2.4 et 10, `20` partie 2, `23` partie 3 | **OUVERT.** Choix de l'auteur, qui touche aux liens entre les personnages. Le car scolaire n'entre plus dans l'argument : en ville, Timothée va à pied. |
+| 20 | **Les maisons de départ** | `04` question 3, `20` question 5, `23` question 2 : personne ne décidait, et le choix touchait aux liens entre les quatre. | L'auteur a tranché les liens : **les quatre sont une famille et partent tous de la maison C** (impasse du Verger, QUA-02), qui a le jardin et la haie trouée dont Rouxy a besoin. Les six autres maisons vont à la famille élargie : A les parents de Maximilien, B tonton Jean-Claude, D tata Virginie, G les parents d'Émilie ; E et F restent les deux familles visitées par Émilie. | `04` parties 2.4 et 10, `20` partie 2, `23` partie 3 | **RÉGLÉ.** Une maison au lieu de trois : **un écran de moins** pour le 15 décembre (`04`, partie 3.3), et l'appartement INT-29 libéré. |
 
 ---
 
@@ -398,7 +398,7 @@ Réunies des quatre aventures et du cadre. Elles s'appliquent à **tous** les te
 21. Tout est fictif. Aucun nom de personne réelle, aucun nom d'établissement réel, aucune marque, aucun logo, aucun insigne officiel.
 22. Aucune donnée personnelle, aucune donnée de santé, nulle part : ni dans un texte, ni dans un fichier de données, ni dans un ticket, ni dans un message.
 23. Les données d'un vrai collège ne vont jamais dans le dépôt. Elles vivent dans un dossier privé, ignoré par git.
-24. Le jeu ne dit rien des liens de famille entre les quatre personnages, ni à qui appartient Rouxy.
+24. Le jeu dit que les quatre sont une famille (Maximilien et Émilie, parents de Timothée ; Rouxy, leur chien), et **rien de plus** : aucune histoire de famille, aucun passé, aucune difficulté, et le travail des parents reste dehors (`00-cadre.md`).
 25. Aucun numéro de salle, aucune heure, aucun nom de bâtiment dans un dialogue. Ils n'apparaissent que dans l'agenda, sur les plaques, sur le plan et sur le panneau, qui sont fabriqués depuis les données.
 26. Les prénoms et noms utilisables sont ceux des documents, et eux seuls. Le héros élève s'appelle **Timothée** : c'est un personnage de jeu, et rien d'autre ne doit être écrit à son sujet.
 27. Ce qui vient d'une recherche en ligne est reformulé, avec ses sources en fin de document. Ce qui n'a pas été vérifié est marqué « (à vérifier) ».

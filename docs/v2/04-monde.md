@@ -2,7 +2,7 @@
 
 Ce document donne la carte que les quatre aventures utilisent. Le cadre (`00-cadre.md`) fait foi. La carte de la version 1 (`docs/04-level-design.md`) reste la base : ses règles de construction d'un écran s'appliquent ici sans changement.
 
-**Mis à jour le 17 novembre 2026 : le jeu se passe au Plessis-Robinson.** La commune rurale n'est plus le lieu du jeu ; elle reste le village où le gendarme est affecté. Il y a donc **deux endroits**, reliés par un trajet.
+**Mis à jour le 17 novembre 2026 : le jeu se passe au Plessis-Robinson.** *Seconde mise à jour du même jour : les prénoms de la famille sont posés, et chaque personnage a maintenant son lieu (`00-cadre.md`, « Qui est qui »). Les sept maisons A à G sont attribuées (partie 2.4). Aucun écran nouveau : la famille remplit des lieux qui existaient déjà.* La commune rurale n'est plus le lieu du jeu ; elle reste le village où le gendarme est affecté. Il y a donc **deux endroits**, reliés par un trajet.
 
 Le nom de la ville est réel. Quelques recherches en ligne ont servi à rendre son allure crédible (sources en fin de document) ; elles sont reformulées, et ce qui n'a pas pu être confirmé est marqué « (à vérifier) ». **Tous les lieux précis du jeu sont inventés** : rues, places, parc, service, commerces. Le collège est fictif et n'a pas de nom. Ce qui touche au fonctionnement réel d'un collège ou d'un service est marqué « (à vérifier) » et relève des documents de recherche.
 
@@ -12,7 +12,7 @@ Le nom de la ville est réel. Quelques recherches en ligne ont servi à rendre s
 
 1. **La ville : Le Plessis-Robinson** (Hauts-de-Seine, Île-de-France), au sud de Paris, environ 30 000 habitants (à vérifier). C'est le lieu principal : Timothée, l'éducatrice et Rouxy y vivent.
 2. Son allure : une ville-jardin. Des maisons mitoyennes à façades colorées et des jardinets, des immeubles de quelques étages, beaucoup d'arbres, un étang, des bois juste à côté, un tramway récent et des bus.
-3. Dans la ville : un **centre commerçant** autour d'une grande rue et d'une place de marché, un **collège**, un **quartier de maisons**, le **service** de l'éducatrice, un **parc avec son étang**, des **jardins partagés**, et les lieux de Rouxy.
+3. Dans la ville : un **centre commerçant** autour d'une grande rue et d'une place de marché, un **collège**, un **quartier de maisons**, le **service** d'Émilie, un **parc avec son étang**, des **jardins partagés**, et les lieux de Rouxy.
 4. **Le village : Saint-Aubin-sur-Vère**, commune rurale inventée, à une vingtaine de minutes en voiture (à vérifier : la distance n'est pas fixée, et ne doit pas l'être). C'est la brigade du gendarme.
 5. Le village **ne change pas** : les 41 écrans extérieurs et les 15 intérieurs de la version 1 sont gardés tels quels, identifiants compris. **Aucune sortie ne leur est ajoutée.** Les quatre écrans du bourg et les deux intérieurs de la brigade déjà codés sont les siens.
 6. Le gendarme habite la ville et travaille au village. Il fait le **trajet** matin et soir : une transition jouée toute seule, en voiture, sans écran de route.
@@ -39,13 +39,14 @@ Le cœur commerçant. C'est le carrefour des quatre personnages, comme la place 
 
 | Id | Nom | On y voit | Sorties | Intérieur |
 |---|---|---|---|---|
-| CEN-01 | La Grande Rue | Façades colorées, boulangerie, brasserie, horloge, bancs, logement au-dessus d'un commerce | E CEN-02, O CEN-03 ; bas vers ARC-01 | INT-30 boulangerie, INT-26 (maison D) |
+| CEN-01 | La Grande Rue | Façades colorées, boulangerie, brasserie, horloge, bancs, logement au-dessus d'un commerce | E CEN-02, O CEN-03 ; bas vers ARC-01 | INT-30 **la boulangerie de tata Virginie**, INT-26 (maison D, son logement au-dessus) |
 | CEN-02 | Place du Marché | Mairie, fontaine, halle du marché, kiosque, arbres taillés | O CEN-01, S SRV-01, E CEN-03 (par le mail) ; bas vers ARC-02 et ARC-03 | INT-31 accueil de la mairie, INT-32 médiathèque. **P** |
-| CEN-03 | Station du tramway | Quai, abri, poteau d'arrêt, passage piéton, rame à l'arrêt | O CEN-01, N COL-01, E QUA-03 | **P** (tramway) |
+| CEN-03 | Station du tramway | Quai, abri, poteau d'arrêt, passage piéton, rame à l'arrêt. **Tonton Jean-Claude** conduit la rame | O CEN-01, N COL-01, E QUA-03 | **P** (tramway) |
 
 - La **place du Marché** remplace la place de la Mairie du bourg comme lieu commun des quatre. Marché le samedi matin.
 - La **médiathèque** est un second lieu calme, en ville, ouvert à tous les personnages.
-- Le logement du personnage D est au-dessus d'un commerce de la Grande Rue, sans jardin.
+- Le logement de la maison D est au-dessus de la boulangerie, dans la Grande Rue, sans jardin : c'est celui de **tata Virginie** et de ses trois enfants (Enzo, Agathe, Louane).
+- La **boulangerie** (INT-30) sert aux quatre aventures : le croûton de Rouxy, le pain que Jade apprend à acheter seule (`22`), le pain que Timothée rapporte le soir.
 
 ### 2.2 Le collège (COL, lettre K) : 5 extérieurs, 29 intérieurs
 
@@ -138,37 +139,43 @@ Toujours sur rendez-vous et accompagnée du jeune. Elle n'entre jamais dans une 
 
 ### 2.4 Quartier et lieux de vie : 3 extérieurs, 11 intérieurs
 
-Qui habite où n'est pas décidé. Les maisons portent une lettre. Les données disent seulement « maison de départ de tel personnage = telle lettre ».
+**Qui habite où est décidé** (décision de l'auteur, `00-cadre.md`). Les maisons gardent leur lettre : les données disent toujours « maison de départ de tel personnage = telle lettre », et une lettre suffit à tout déplacer.
+
+**Les quatre héros habitent la même maison, la maison C** : c'est une famille. Cela ne coûte aucun écran, et cela en fait **gagner un** (partie 3.3).
 
 **Quartier des Jardins (QUA, lettre Q)** : la ville-jardin. Maisons mitoyennes, jardinets, haies, quelques immeubles de trois étages.
 
 | Id | Nom | On y voit | Sorties | Intérieur |
 |---|---|---|---|---|
-| QUA-01 | Rue des Jardins | Maisons mitoyennes à façades colorées, jardinets, boîte à livres | O QUA-03, N QUA-02 | Maison A |
-| QUA-02 | Impasse du Verger | Maison avec jardin, pommier, haie trouée | S QUA-01 | Maison C |
-| QUA-03 | Rue de l'École | Grille et façade de l'école élémentaire, panneau, immeubles de trois étages, places de stationnement | N COL-01, O CEN-03, E QUA-01 | INT-33 (salle de réunion de l'école), maisons B, E et G. **P** |
+| QUA-01 | Rue des Jardins | Maisons mitoyennes à façades colorées, jardinets, **la boîte à livres de mamie Myriam** | O QUA-03, N QUA-02 | Maison A |
+| QUA-02 | Impasse du Verger | **La maison de la famille**, jardin, pommier, haie trouée, la voiture devant la porte | S QUA-01 | Maison C (INT-24, INT-25). **P** |
+| QUA-03 | Rue de l'École | Grille et façade de l'école élémentaire (celle de Maria et de Lola), panneau, immeubles de trois étages, places de stationnement | N COL-01, O CEN-03, E QUA-01 | INT-33 (salle de réunion de l'école), maisons B, E et G. **P** |
 
 **Les maisons**
 
-| Maison | Où | Écrans | Rôle |
+| Maison | Où | Écrans | Qui y habite |
 |---|---|---|---|
-| A | QUA-01 | INT-20 pièce de vie, INT-21 chambre | Lieu de vie possible. À pied du collège |
-| B | QUA-03, immeuble | INT-22 pièce de vie, INT-23 chambre | Lieu de vie possible. À pied ou deux arrêts de tramway |
-| C | QUA-02 | INT-24 pièce de vie, INT-25 chambre. Jardin sur l'écran extérieur | Lieu de vie possible. Jardin avec passage bas |
-| D | CEN-01, au-dessus d'un commerce | INT-26 appartement | Lieu de vie possible. Sans jardin |
-| E | QUA-03, immeuble | INT-27 pièce de vie | Domicile visité par l'éducatrice |
+| A | QUA-01 | INT-20 pièce de vie, INT-21 chambre | **Papi Jacques et mamie Myriam** (les parents de Maximilien). À pied du collège |
+| B | QUA-03, immeuble | INT-22 pièce de vie, INT-23 chambre | **Tonton Jean-Claude**, Giovanni, Maria et Lola |
+| C | QUA-02 | INT-24 pièce de vie **avec le panier de Rouxy et la chatière**, INT-25 **chambre de Timothée**. Jardin sur l'écran extérieur | **La famille : Maximilien, Émilie, Timothée, Rouxy.** Jardin avec passage bas |
+| D | CEN-01, au-dessus de la boulangerie | INT-26 appartement | **Tata Virginie**, Enzo, Agathe et Louane. Sans jardin |
+| E | QUA-03, immeuble | INT-27 pièce de vie | Domicile visité par Émilie (la famille de Jade) |
 | F | PRC-01, résidence au bord du parc | INT-28 pièce de vie | Domicile visité, à l'autre bout de la ville |
-| G | QUA-03, immeuble | INT-29 pièce de vie | **Logement du gendarme**, en ville. Il y rentre le soir |
+| G | QUA-03, immeuble, premier étage | INT-29 pièce de vie | **Papy Pierre et mamie Claudine** (les parents d'Émilie). Même immeuble que tonton Jean-Claude |
+
+- Les sept maisons servent maintenant toutes, et **aucune n'a été ajoutée**. C'est l'ancien logement du gendarme (INT-29) qui devient celui de papy Pierre et de mamie Claudine : Maximilien rentre chez lui, dans la maison C.
+- **Mamie Claudine est « la voisine du premier »** que Rouxy connaît (`23`) : le parapluie oublié, le poireau tombé du panier.
+- Les visites d'Émilie (maisons E et F) ne sont **jamais** chez un membre de la famille : son travail et sa famille ne se mélangent pas (`00-cadre.md`).
 
 Toutes les chambres partagent un plan. Toutes les pièces de vie en partagent deux. Seuls les meubles et les couleurs changent.
 
-**La maison de Rouxy** est l'une des maisons A ou C, avec une lettre dans les données (il faut un jardin pour la chatière, donc ni B, ni D, ni un immeuble). Elle n'a aucun écran nouveau :
+**La maison de Rouxy est la maison C**, celle de la famille (il faut un jardin pour la chatière, donc ni B, ni D, ni un immeuble). Elle n'a aucun écran nouveau, et c'est aussi la maison de Timothée, d'Émilie et de Maximilien :
 
 | Id | Nom | On y voit | Sorties |
 |---|---|---|---|
-| Pièce de vie de sa maison (INT-20 ou INT-24) | La maison de Rouxy | Le panier dans un coin, la gamelle, un paillasson, des pantoufles. Une chatière dans la porte du jardin | Porte de la rue ; chatière (bas) vers le jardin |
+| INT-24 | La pièce de vie de la famille | Le panier dans un coin, la gamelle, un paillasson, des pantoufles. Une chatière dans la porte du jardin. Le soir, Maximilien pose ses clés ; la chambre de Timothée est à côté | Porte de la rue ; chatière (bas) vers le jardin ; porte vers INT-25 |
 | (même pièce, dans le coin) | Le panier | Un panier et un coussin. Rouxy s'y couche : « zzz ». C'est son **point de retour** et le début et la fin de chaque épisode | - |
-| Écran extérieur de la maison (QUA-01 ou QUA-02) | Le jardin | Pelouse, un trou dans la haie, une pantoufle oubliée | Chatière (bas) vers la maison ; trou dans la haie (bas) vers la rue |
+| QUA-02 | Le jardin, impasse du Verger | Pelouse, pommier, un trou dans la haie, une pantoufle oubliée. **P** : la voiture de Maximilien, devant la maison | Chatière (bas) vers la maison ; trou dans la haie (bas) vers la rue |
 
 ### 2.5 Les lieux de Rouxy : 11 extérieurs (hors la maison, voir 2.4)
 
@@ -177,7 +184,7 @@ Toutes les chambres partagent un plan. Toutes les pièces de vie en partagent de
 | Id | Nom | On y voit | Sorties |
 |---|---|---|---|
 | PRC-01 | Entrée du parc | Grille ouverte, kiosque, allée, bancs, façade d'une résidence (maison F) | N CEN-01, E PRC-02, S RIV-01 | 
-| PRC-02 | La pelouse et l'étang | Aire de jeux, pontons, roseaux, un grand saule, canards | O PRC-01, E PRC-03 ; bas S RIV-02 (portillon) ; bas vers ARC-04 ; bas vers BRG-01 (plus tard) |
+| PRC-02 | La pelouse et l'étang | Aire de jeux (Lola et Maria y jouent), pontons (**papy Pierre y pêche**), roseaux, un grand saule, canards | O PRC-01, E PRC-03 ; bas S RIV-02 (portillon) ; bas vers ARC-04 ; bas vers BRG-01 (plus tard) |
 | PRC-03 | La lisière du bois | Grands arbres, souches, sentier, écureuil | O PRC-02 ; bas S RIV-03 |
 
 L'étang et sa promenade sont la touche la plus reconnaissable de la vraie ville. Le bois est à la lisière de la commune (à vérifier : la limite exacte n'est pas reproduite).
@@ -188,7 +195,7 @@ L'étang et sa promenade sont la touche la plus reconnaissable de la vraie ville
 |---|---|---|---|
 | RIV-01 | Le petit pont | Passerelle au-dessus d'une tranchée verte, haies, bancs | N PRC-01, E RIV-02 |
 | RIV-02 | Le terrain en friche | Grillage soulevé, palettes, herbes hautes, vieille remorque | O RIV-01, E RIV-03 ; bas N PRC-02 |
-| RIV-03 | Les jardins partagés | Parcelles, cabanes à outils, poules dans un enclos, vieille chienne qui dort, tuyau d'arrosage | O RIV-02 ; bas N PRC-03 |
+| RIV-03 | Les jardins partagés | Parcelles (**celle de papi Jacques**), cabanes à outils, poules dans un enclos, **Biscotte, sa vieille chienne, qui dort**, tuyau d'arrosage | O RIV-02 ; bas N PRC-03 |
 
 **Arrière-cours (ARC, hors grille)**
 
@@ -218,16 +225,18 @@ Les arrière-cours forment « l'envers du centre » : Rouxy va de la Grande Rue 
 
 ### 2.6 Les lieux communs de la ville
 
-| Lieu | Écran | Ce qui s'y passe pour les quatre |
-|---|---|---|
-| Place du Marché | CEN-02 | Le carrefour de tous. Fontaine au centre |
-| Marché | CEN-02 | Étals sous la halle le samedi matin (section 7) |
-| Boulangerie | CEN-01, INT-30 | Humains à l'intérieur. Rouxy attend dehors, près d'un anneau |
-| Médiathèque | CEN-02, INT-32 | Lieu calme en ville. Rouxy attend dehors |
-| Parc | PRC-01, PRC-02 | Mercredi, soir, week-end |
-| Station du tramway et arrêt de bus | CEN-03, COL-01 | Matin et fin d'après-midi |
+| Lieu | Écran | Ce qui s'y passe pour les quatre | Qui de la famille y est |
+|---|---|---|---|
+| Place du Marché | CEN-02 | Le carrefour de tous. Fontaine au centre | Toute la famille à la fête de la ville |
+| Marché | CEN-02 | Étals sous la halle le samedi matin (section 7) | Mamie Claudine, son panier et son tricot |
+| Boulangerie | CEN-01, INT-30 | Humains à l'intérieur. Rouxy attend dehors, près d'un anneau | Tata Virginie derrière le comptoir ; Giovanni qui porte les cagettes |
+| Médiathèque | CEN-02, INT-32 | Lieu calme en ville. Rouxy attend dehors | Mamie Myriam ; Agathe au rayon des bandes dessinées |
+| Parc | PRC-01, PRC-02 | Mercredi, soir, week-end | Papy Pierre aux pontons ; Maria et Lola à l'aire de jeux |
+| Station du tramway et arrêt de bus | CEN-03, COL-01 | Matin et fin d'après-midi | Tonton Jean-Claude aux commandes de la rame |
+| Jardins partagés | RIV-03 | Plus tard pour les humains, tout de suite pour Rouxy | Papi Jacques sur sa parcelle, avec Biscotte |
+| La maison, impasse du Verger | QUA-02, INT-24, INT-25 | Le soir : on rentre, on fait son sac, on dort | Les quatre héros |
 
-Sur chaque lieu commun, **une des 4 places de personnage est réservée à un autre héros** qui passe. C'est ainsi que les quatre se croisent. **Le gendarme n'y passe qu'en civil, hors service** (voir 2.8).
+Sur chaque lieu commun, **une des 4 places de personnage est réservée à un autre héros** qui passe. C'est ainsi que les quatre se croisent. **Maximilien n'y passe qu'en civil, hors service** (voir 2.8). Un parent, un grand-parent ou un cousin compte comme n'importe quel autre personnage : jamais plus de 4 à l'écran, héros compris.
 
 ### 2.7 Le village du gendarme : rien de neuf
 
@@ -235,12 +244,14 @@ Le village **Saint-Aubin-sur-Vère** garde exactement la carte de la version 1 :
 
 Les trois autres n'y viennent que par exception, et toujours amenés par un adulte : la sortie scolaire au lac (`20`, lot 5), la sortie du service et la visite de la brigade (`22`, épisodes 13 et 15). Rouxy n'y va jamais.
 
+**La famille du village**, sur des écrans qui existent déjà : **tonton Mathieu** travaille à l'accueil de la base de loisirs du lac (LAC-05) ; sa fille **Léa** vit au village, va à l'école des Tilleuls (BOURG-06) et joue sur la place de la Mairie (BOURG-04), où elle donne la mission « Le doudou perdu » (déjà codée). Sa grand-mère est **Odile Fournier**, de la maison du lac (LAC-02), inchangée. **Aucun écran, aucune sortie, aucun dessin nouveau** : Léa est déjà dessinée.
+
 ### 2.8 Le trajet entre la ville et le village
 
-- Le gendarme part de son logement (maison G, QUA-03) ou de la place du Marché, et arrive devant la brigade (BOURG-01). Le soir, l'inverse.
+- Maximilien part de chez lui (maison C, impasse du Verger, QUA-02) ou de la place du Marché, et arrive devant la brigade (BOURG-01). Le soir, l'inverse : il rentre dans la pièce de vie (INT-24), où Rouxy, Timothée et Émilie sont déjà là.
 - **Aucun écran de route.** C'est la mécanique du voyage rapide de la version 1 : un carton, un bruit de moteur, un fondu. Une vingtaine de minutes dans l'histoire, deux secondes à l'écran.
-- Les deux points de stationnement du trajet (QUA-03 en ville, BOURG-01 au village) sont découverts dès son épisode 1.
-- La voiture de service du service d'accompagnement fait le même trajet pour une sortie (`22`).
+- Les deux points de stationnement du trajet (**QUA-02** en ville, devant sa maison, et BOURG-01 au village) sont découverts dès son épisode 1. Le **P** de QUA-03 reste celui du quartier.
+- La voiture du Service d'Émilie fait le même trajet pour une sortie (`22`). Les deux voitures ne partent jamais ensemble : aucun trajet de famille n'est joué.
 - Le trajet est aussi un moment d'histoire : **le gendarme change de tenue**. En ville, il est en civil ; au village, en uniforme. C'est la règle qui dit ce qu'il peut faire où (section 4).
 
 ---
@@ -283,17 +294,18 @@ Inchangé : voir `docs/04-level-design.md`. La grille de la version 1 n'est pas 
 | **Ville** | | | | |
 | Centre-ville | 3 | 3 | 3 | 0 |
 | Collège | 5 | 29 | 3 | 10 |
-| Quartier et maisons (dont l'école et le logement du gendarme) | 3 | 11 | 2 | 3 |
+| Quartier et maisons (dont l'école) | 3 | 11 | 2 | **2** |
 | Service | 2 | 4 | 2 | 3 |
 | Parc | 3 | 0 | 2 | 0 |
 | Coulée verte et jardins partagés | 3 | 0 | 0 | 0 |
 | Arrière-cours, cachette et berge | 5 | 0 | 4 | 0 |
-| *Total ville* | *24* | *47* | *16* | *16* |
+| *Total ville* | *24* | *47* | *16* | *15* |
 | **Village (version 1, inchangé)** | 41 | 15 | 6 | 3 |
-| **Total** | **65** | **62** | **22** | **19** |
+| **Total** | **65** | **62** | **22** | **18** |
 
 - **Jeu complet : 127 écrans.** À 420 octets l'écran, environ 53 Ko. La cartouche de 1 Mo le permet (décision de `01` : le texte et les dessins dépassent 512 Ko).
-- **15 décembre : 41 écrans**, pour les 14 épisodes décidés par l'auteur. Collège : COL-01, 02, 03, puis A0H, A0E, A1H, A1O, VS, A04, A11, A12, SELF, WC. Le bâtiment B et le gymnase sont visibles mais fermés (« Pas de cours ici cette semaine. »). Centre : les trois extérieurs. Maisons : **un seul écran par maison utilisée** : la chambre pour Timothée, la pièce du panier pour Rouxy, la pièce de vie pour le gendarme. Les pièces de vie des autres attendent. Service : accueil, salle d'activités, bureau, jardin. Rouxy : les quatre arrière-cours avec la cachette, et les deux écrans du parc. Village : les 6 extérieurs et les 3 intérieurs des épisodes 1 et 2 du gendarme (brigade, rue principale, place, école, arrivée au lac, maison Fournier).
+- **15 décembre : 40 écrans à faire, pour une cible de 41.** La cible de l'auteur ne change pas : la famille en fait simplement **gagner un**, qui reste en marge. Collège : COL-01, 02, 03, puis A0H, A0E, A1H, A1O, VS, A04, A11, A12, SELF, WC. Le bâtiment B et le gymnase sont visibles mais fermés (« Pas de cours ici cette semaine. »). Centre : les trois extérieurs. Maisons : **deux écrans en tout, et non trois**, parce que les quatre héros habitent la maison C : la chambre de Timothée (INT-25) et la pièce de vie (INT-24), qui porte à la fois le panier de Rouxy et la scène du soir de Maximilien. Les autres maisons attendent. Service : accueil, salle d'activités, bureau, jardin. Rouxy : les quatre arrière-cours avec la cachette, et les deux écrans du parc. Village : les 6 extérieurs et les 3 intérieurs des épisodes 1 et 2 du gendarme (brigade, rue principale, place, école, arrivée au lac, maison Fournier).
+- **L'écran gagné** peut rester en marge (c'est la prudence, vu l'avertissement ci-dessous) ou servir à la pièce de vie des grands-parents (INT-20 ou INT-29), qui n'est nécessaire à aucun épisode de décembre.
 - **Si le temps manque**, on retire dans cet ordre : l'arrière-cour ARC-01 (la cachette reste), le jardin du Service, le CDI, la maison Fournier et l'arrivée au lac (l'épisode 2 du gendarme se replie sur l'épisode 1). **PRC-02 reste** : l'épisode 3 de Rouxy y place le passage vers la cachette et la première odeur violette. Plancher : environ **34 écrans**.
 - Avertissement : au 17 novembre, un seul écran existe et le format des cartes (ticket T06) est à refaire. 41 écrans en quatre semaines est une cible haute. C'est le chiffre le plus ambitieux des deux proposés, et c'est celui que l'auteur a choisi.
 
@@ -305,15 +317,16 @@ Inchangé : voir `docs/04-level-design.md`. La grille de la version 1 n'est pas 
 
 ### 4.1 Dans la ville
 
-| Zone | Timothée | Éducatrice | Gendarme (hors service) | Rouxy |
+| Zone | Timothée | Émilie | Maximilien (hors service) | Rouxy |
 |---|---|---|---|---|
 | Centre-ville | oui | oui | oui | oui |
 | Commerces, mairie, médiathèque | oui | oui | oui | non (1) |
 | Collège, dehors | oui, aux heures (5) | rdv (4) | non (11) | parvis seul (6) |
 | Collège, dedans | oui | rdv, accompagnée : bâtiment A du bas, CDI, self, gymnase, plateau (4 bis) | non (11) | non (6) |
+| Chez les grands-parents, l'oncle, la tante (A, B, D, G) | oui, hors mission | oui, hors mission | oui, hors mission | oui, s'il y a un jardin ou une porte ouverte (15) |
 | École élémentaire | non (3) | rdv | non (11) | non (1) |
 | Quartier des Jardins | oui | oui | oui | oui |
-| Maisons | sa maison de départ | rdv | son logement | sa maison de départ |
+| Maisons | la maison C, chez lui | la maison C, chez elle ; E et F sur rdv | la maison C, chez lui | la maison C, chez lui |
 | Service | accueil seul (7) | oui | accueil seul (7) | jardin, par le passage bas |
 | Parc | oui | oui | oui | oui |
 | Coulée verte, jardins partagés | tard | rdv (atelier jardin) | tard | oui |
@@ -322,7 +335,7 @@ Inchangé : voir `docs/04-level-design.md`. La grille de la version 1 n'est pas 
 
 ### 4.2 Au village
 
-| Zone | Timothée | Éducatrice | Gendarme (en service) | Rouxy |
+| Zone | Timothée | Émilie | Maximilien (en service) | Rouxy |
 |---|---|---|---|---|
 | Bourg, commerces, mairie | tard, sortie (9) | rdv, sortie du service | oui | non (12) |
 | Brigade | non (2) | accueil seul, sur rendez-vous (épisode 13 de `22`) | oui | non (12) |
@@ -344,17 +357,20 @@ Les raisons, telles que le jeu les donne (une seule boîte, ou un pictogramme po
 10. Hors de la ville, Rouxy s'arrête au panneau et fait demi-tour.
 11. **Le gendarme n'est pas en service dans sa ville.** En ville, il est en civil : il fait ses courses, il rentre chez lui, il salue. Il n'y mène aucune mission, il n'entre ni au collège ni à l'école pour son travail, et il ne porte pas l'uniforme. C'est la conséquence directe du lieu (`00-cadre.md`) : la ville est en zone de police nationale.
 12. Rouxy ne va jamais au village : c'est trop loin pour un chien, et aucune de ses missions ne l'y mène.
+13. **Les maisons de la famille ne sont pas des lieux de mission** : on y entre entre deux missions, pour une ou deux boîtes. Aucune progression n'en dépend.
+14. **Léa et tonton Mathieu ne font pas venir Timothée au village** : la raison 9 tient toujours. Ce sont les cousins du village qui montent en ville pour une fête.
+15. Chez les grands-parents, Rouxy entre par le jardin de la maison A ; dans les immeubles (B, D, G), il attend en bas.
 
 **Points de départ**
 
 | Personnage | Départ | Point de retour |
 |---|---|---|
-| Timothée | La chambre de sa maison de départ. Puis à pied, en bus ou en tramway jusqu'à COL-01 | Sa chambre, et l'agenda en fin de journée |
-| Éducatrice | SRV-01, devant le Service | Bureau INT-19 |
-| Gendarme | BOURG-01, devant la brigade (inchangé) | Bureau INT-02 au village ; son logement INT-29 en ville, le soir |
-| Rouxy | Son panier, dans sa maison de départ. Sortie par une chatière (passage bas) | Son panier |
+| Timothée | Sa chambre, INT-25 (maison C). Puis à pied (QUA-02, QUA-01, QUA-03) ou en bus jusqu'à COL-01 | Sa chambre, et l'agenda en fin de journée |
+| Émilie | SRV-01, devant le Service | Bureau INT-19 |
+| Maximilien | BOURG-01, devant la brigade (inchangé) | Bureau INT-02 au village ; la pièce de vie INT-24 en ville, le soir |
+| Rouxy | Son panier, dans la pièce de vie INT-24. Sortie par la chatière (passage bas) | Son panier |
 
-La partie se garde automatiquement (carton d'épisode, coffre, fin de mission) et à la main depuis le carnet (`02`, partie 8) : ces lieux ne sont que des **points de retour**. La maison de départ de chacun est une simple lettre dans les données. Proposition par défaut, sans rien dire des liens : à décider (question 3).
+La partie se garde automatiquement (carton d'épisode, coffre, fin de mission) et à la main depuis le carnet (`02`, partie 8) : ces lieux ne sont que des **points de retour**. La maison de départ reste une simple lettre dans les données : pour les quatre héros, c'est **C** (question 3, réglée).
 
 ---
 ## 5. Le collège en détail
@@ -588,6 +604,9 @@ Limite : 192 tuiles par jeu. Les 10 tuiles de passages bas entrent dans l'« ext
 - **Les couleurs de bâtiment ne coûtent aucune tuile** : c'est la palette d'accent. Mais l'outil n'en permet qu'une par zone. Il faut pouvoir la choisir par écran (question 8).
 - **Ce que le prénom et l'apparence fixes font gagner** : un seul dessin par humain au lieu de deux, donc **3 planches de héros au lieu de 6**. Pas d'écran de saisie du prénom, pas d'écran de choix d'apparence, pas de grille de lettres à dessiner.
 - Les personnages nouveaux (élèves, professeurs, jeunes du Service, Rouxy) ne sont pas comptés ici.
+- **La famille coûte 13 dessins de personnage, et en rend 2 : +11 en tout.** À dessiner : 4 grands-parents, 3 oncles et tantes, 6 cousins. **Léa est déjà dessinée** (ticket T13 de la version 1) : elle ne coûte rien. En moins : les **2 dessins neutres** des « humains » de Rouxy (`23`), qui n'ont plus de raison d'être — à la maison, ce sont Maximilien, Émilie et Timothée, déjà dessinés.
+- **Aucune tuile de décor nouvelle** : la famille n'ajoute aucun écran. Elle habite des maisons, des commerces et des parcelles déjà prévus.
+- Pour le **15 décembre**, la famille ne coûte **aucun dessin nouveau** : les épisodes de décembre ne font voir que les quatre héros, Léa (déjà dessinée) et les personnages déjà prévus. Les grands-parents, les oncles, les tantes et les cousins arrivent avec les lots suivants.
 
 ---
 ## 9. Un collège adaptable à un vrai établissement
@@ -619,7 +638,7 @@ Limite : 192 tuiles par jeu. Les 10 tuiles de passages bas entrent dans l'« ext
 
 1. **Noms.** *Réglée en partie.* Le Service s'appelle « Service de l'Étang », surnom « la Maison bleue ». Le collège n'a pas de nom dans les textes : le nom vit dans `textes.txt`. Le village garde son nom inventé, Saint-Aubin-sur-Vère. **Reste à vérifier** qu'aucun lieu réel du Plessis-Robinson ne porte les noms inventés du jeu (Service de l'Étang, Maison bleue, rue des Jardins, impasse du Verger, rue de l'École, parc de l'Étang). La ville est réelle : cette vérification compte plus qu'avant.
 2. **Taille du collège.** 5 écrans dehors et 29 dedans, sur deux bâtiments et deux niveaux : est-ce la bonne taille pour « s'y perdre un peu » sans décourager ?
-3. **Maisons de départ.** Quelle lettre pour Timothée, l'éducatrice et Rouxy ? Par défaut, et sans rien dire des liens : Timothée **B** (immeuble, à pied du collège), l'éducatrice **D** (au-dessus d'un commerce), Rouxy **C** (jardin et haie trouée). Le gendarme a son logement, **G**.
+3. **Maisons de départ.** *Réglée.* Les quatre héros sont une famille : ils partent tous de la **maison C** (impasse du Verger, QUA-02), avec le jardin et la haie trouée dont Rouxy a besoin. Les six autres maisons sont attribuées en 2.4 : A les parents de Maximilien, B tonton Jean-Claude, D tata Virginie, G les parents d'Émilie, E et F les deux familles visitées par Émilie.
 4. **Cible du 15 décembre.** *Réglée.* 41 écrans, pour 14 épisodes. Le plancher reste d'environ 34 si le temps manque. Le bâtiment B et le gymnase sont fermés au début.
 5. **Sorties ajoutées au village** : *réglée, et annulée.* La ville est un endroit à part : le village de la version 1 ne reçoit **aucune sortie nouvelle** et **aucun passage bas**. C'est du travail en moins.
 6. **Rouxy au collège.** Interdit, sauf un passage secret vers le plateau sportif plus tard : oui ou non ?
@@ -633,7 +652,9 @@ Limite : 192 tuiles par jeu. Les 10 tuiles de passages bas entrent dans l'« ext
 14. **Écrans hors grille et bâtiment à plusieurs écrans** : deux exceptions aux règles de la version 1. Acceptées ?
 15. **Nouveau : combien de ville montrer ?** Une vraie ville de 30 000 habitants a bien plus que 24 écrans extérieurs. Le jeu en montre un morceau : le centre, un quartier, le collège, le parc. Est-ce assez pour qu'elle paraisse une ville, ou faut-il un deuxième quartier (immeubles, centre commercial, gymnase) dans une mise à jour ?
 16. **Nouveau : le gendarme hors service en ville.** Il n'y a aucune mission : il y fait ses courses, il rentre chez lui, il salue. Cela convient-il, ou veut-on lui donner un rôle en ville (par exemple la prévention au collège, en partenariat) ? Dans la réalité, le collège de cette ville ne relève pas d'une brigade de gendarmerie (à vérifier).
-17. **Nouveau : quelle fête finale ?** Les quatre se retrouvent à la **fête de la ville**, sur la place du Marché, en septembre. Le gendarme y est en civil. Sa propre mission « fête du village » reste au village, en service, un autre week-end. Deux fêtes : d'accord, ou une seule ?
+17. **Nouveau : la famille dans la ville.** Les grands-parents, les oncles, les tantes et les cousins occupent des lieux qui existaient déjà (boulangerie, médiathèque, pontons de l'étang, jardins partagés, station du tramway, école élémentaire). Est-ce la bonne répartition, ou veut-on déplacer quelqu'un ? Et faut-il montrer **l'intérieur** d'une maison de grands-parents (un écran, INT-20 ou INT-29), ou se contenter de les croiser dehors ?
+18. **Nouveau : le stationnement devant la maison.** Le trajet de Maximilien part maintenant de l'impasse du Verger (QUA-02 gagne un **P**) et non plus de la rue de l'École. Cela convient-il, ou préfère-t-on qu'il laisse sa voiture au **P** de QUA-03, comme avant ?
+19. **Nouveau : quelle fête finale ?** Les quatre se retrouvent à la **fête de la ville**, sur la place du Marché, en septembre. Le gendarme y est en civil. Sa propre mission « fête du village » reste au village, en service, un autre week-end. Deux fêtes : d'accord, ou une seule ?
 
 ## Sources
 

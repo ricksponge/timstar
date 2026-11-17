@@ -3,14 +3,15 @@
 Version 2, jeu à quatre personnages. Document de pré-production.
 `00-cadre.md` fait foi. Tout ce qui touche au métier vient de `11-recherches-educatrice.md` (« les recherches »). Les règles communes viennent de `02-systemes-communs.md`.
 « (proposition) » : choix de ce document, à valider. « (à caler) » : dépend d'un autre document. « (à vérifier) » : dépasse ce que disent les recherches.
-**Mis à jour le 17 novembre 2026.** Le héros est **une éducatrice**, avec une apparence fixe et **aucun prénom à saisir** (décision de l'auteur) : un seul dessin, et les textes disent « l'éducatrice ». Le service est en ville, au **Plessis-Robinson** ; le village de la version 1 n'est plus que la brigade du gendarme, où elle se rend en sortie.
+**Mis à jour le 17 novembre 2026.** Le héros est **une éducatrice**, avec une apparence fixe et **aucun prénom à saisir** (décision de l'auteur) : un seul dessin. Le service est en ville, au **Plessis-Robinson** ; le village de la version 1 n'est plus que la brigade du gendarme, où elle se rend en sortie.
+**Seconde mise à jour du 17 novembre 2026.** L'éducatrice s'appelle **Émilie**. Elle vit impasse du Verger avec **Maximilien** (le gendarme), **Timothée** (son fils, en 6e) et **Rouxy** (le chien) : les quatre héros sont une famille (`00-cadre.md`). **Son métier ne change pas d'une ligne**, et une règle neuve le protège : sa famille n'entre jamais dans son travail (partie 6). Elle n'accompagne pas son fils, elle ne parle d'aucun jeune à la maison, et elle ne passe jamais par son mari pour son travail.
 Tout est fictif. Aucune recherche en ligne n'a été faite pour ce document : il n'y a pas de liste de sources. Les lieux sont calés sur `04-monde.md` (« le monde commun ») : ses identifiants d'écran sont entre parenthèses.
 
 ---
 
 ## 1. L'aventure en dix lignes
 
-1. On joue une éducatrice spécialisée qui arrive en septembre dans un petit service du Plessis-Robinson.
+1. On joue **Émilie**, éducatrice spécialisée, qui arrive en septembre dans un petit service du Plessis-Robinson.
 2. Le service se déplace dans la ville : école, collège, immeubles, club, marché, médiathèque, parc. Il a aussi un atelier et un jardin.
 3. Elle accompagne huit enfants et adolescents. On les voit grandir pendant un an.
 4. Elle ne soigne pas, elle ne fait pas la classe. Elle aide chacun à faire de plus en plus de choses seul.
@@ -69,7 +70,8 @@ Tout est fictif. Aucune recherche en ligne n'a été faite pour ce document : il
 
 Le monde commun demande si un jardin et un atelier sont fidèles au métier : oui d'après les recherches, qui citent les ateliers cuisine, jardin et bricolage (horaires à vérifier).
 
-Partenaires déjà connus : Monique Lambert (maire), Nadia Morel (directrice de l'école), René Girard (boulanger), Paul Mercier (agriculteur). Les adultes du collège et l'entraîneur du club sont à nommer avec l'aventure de l'élève.
+Partenaires de la ville : **tata Virginie**, la boulangère de la Grande Rue (c'est la sœur de Maximilien ; pour le Service, c'est simplement la commerçante patiente qui laisse à Jade le temps de commander), **papi Jacques**, qui a une parcelle aux jardins partagés et prête ses outils à l'atelier jardin, et **mamie Myriam**, bénévole à la médiathèque, qui lit une histoire aux petits. Émilie travaille avec eux **comme avec n'importe quel partenaire** : elle ne leur parle d'aucun jeune.
+Partenaires du village, pour les sorties : Monique Lambert (maire), Nadia Morel (directrice de l'école du village), René Girard (boulanger du village), Paul Mercier (agriculteur). Les adultes du collège et l'entraîneur du club sont à nommer avec l'aventure de l'élève.
 
 **Le véhicule.** La **voiture du service**, garée devant le Service : petite, blanche, avec une hirondelle bleue sur la portière (dessin inventé, aucun logo réel). Elle sert de voyage rapide, comme la voiture du gendarme : elle ne se conduit pas. On choisit sur la carte un point de stationnement déjà visité (collège, station du tramway, rue de l'École, place du Marché ; et au village, la brigade et le lac). Pour les sorties en groupe, le même dessin en plus long : le minibus, conduit par Mehdi. Pas de voyage rapide quand le trajet est la mission (épisodes 5 et 11).
 
@@ -94,6 +96,7 @@ Huit jeunes, toujours les mêmes. Le joueur ne lit jamais pourquoi ils viennent 
 - Un pas en arrière n'est pas un échec : à l'épisode 8, Eliott ne veut pas venir. C'est une mission réussie quand même.
 - Les familles se voient peu, toujours accueillantes, toujours celles qui connaissent le mieux leur enfant.
 - Thomas Leroy et les autres habitants de la version 1 ne sont pas accompagnés par le service (proposition).
+- **Timothée n'est pas l'un d'eux, et aucun membre de la famille ne l'est.** Le fils d'Émilie n'est pas suivi par le service de sa mère : c'est la règle, et aucun personnage ne pose la question. Inès est en 6e dans le même collège que lui, et le jeu ne dit pas s'ils sont dans la même classe (question 5).
 
 ---
 
@@ -196,7 +199,7 @@ Mécaniques : **A** aider à faire seul, **O** observer, **P** préparer, **C** 
 | | | 9. À la mairie | Présente le projet à la maire, réserve le stand | É, D | La mairie est un partenaire |
 | 4 | **Le jardin d'automne** - octobre, jardin | 10. À chacun sa tâche | Répartit trois tâches entre Eliott, Sacha et Jade | O, R | Une activité se choisit pour la personne |
 | | | 11. Le potiron de M. Mercier | Aide Eliott à garder les graines pour le printemps | A | Un projet prend du temps |
-| | | 12. Rouxy au jardin | Rouxy entre par la haie. Reste en retrait pendant que Jade s'approche | C | Un animal aide à entrer en contact. On ne presse pas |
+| | | 12. Rouxy au jardin | Rouxy entre par la haie : c'est son chien, et elle le dit en une boîte (« C'est le mien. Il fait ça tous les jours. »). Reste en retrait pendant que Jade s'approche | C | Un animal aide à entrer en contact. On ne presse pas |
 | 5 | **Le pain tout seul** - novembre, Grande Rue, maison E | 13. Les mots pour le dire | Jade choisit ses images : bonjour, une baguette, merci | P | On s'entraîne avant |
 | | | 14. Dix pas derrière | Suit Jade jusqu'à la boulangerie, de plus en plus loin | D, A | L'autonomie se gagne pas à pas |
 | | | 15. Chez Jade | Écoute ses parents d'abord, puis raconte le progrès | É | La famille est le premier partenaire |
@@ -234,7 +237,7 @@ Mécaniques : **A** aider à faire seul, **O** observer, **P** préparer, **C** 
 | | | 33. Le premier entraînement | Regarde du banc. Trois indices, aucune intervention | O | On aide aussi le club à bien accueillir |
 | | | 34. Les semis | Eliott montre aux petits comment semer les graines d'octobre | A | Celui qui a appris peut apprendre aux autres |
 | 13 | **Le banc de l'étang** - mai, parc, puis la brigade (sortie) | 35. Avant la rencontre | Écoute les ados du quartier qui se retrouvent le soir au bord de l'étang (Lina en fait partie). Les aide à dire ce qu'ils veulent | É | On prépare une rencontre avec ceux qu'elle concerne. **Changé** : c'était le lavoir du village, avec le gendarme. En ville, la rencontre se prépare avec un médiateur de la ville (question 13) |
-| | | 36. Le banc | Avec le gendarme et le riverain : reformule, propose un horaire et un lieu | C, É | Chacun parle, on cherche un accord |
+| | | 36. Le banc | Avec le médiateur de la ville et le riverain : reformule, propose un horaire et un lieu. **Sans le gendarme** : il n'est pas en service en ville, et c'est son mari — raison de plus pour qu'il n'y soit pas. Papy Pierre pêche un peu plus loin et dit seulement : « Ils ne font pas de mal, ces jeunes. » | C, É | Chacun parle, on cherche un accord |
 | | | 37. La visite de la brigade | Prépare les questions du groupe. Jade pose la sienne | P, A | Prévenir ensemble, chacun dans son rôle |
 | 14 | **La promenade du moulin** - juin, sortie au village, bord de Vère, Moulin-Neuf | 38. Prêts à partir | Prépare la marche. Lina choisit ce qu'elle veut photographier | P | Le groupe a son mot à dire |
 | | | 39. Le compte n'y est pas | Au retour, Eliott n'est pas là. Prévient Catherine, qui appelle la brigade. On le retrouve vite au vieux moulin, tranquille. L'éducatrice lui parle la première. Aucun reproche | É, C | En cas d'inquiétude, on alerte et on ne reste pas seule |
@@ -255,43 +258,52 @@ Mécaniques : **A** aider à faire seul, **O** observer, **P** préparer, **C** 
 | | | 47. Un peu trop de bruit | La fanfare passe. Noé et Eliott ont besoin de calme : le coin calme était prévu | C | Prévoir le calme fait partie de la fête |
 | | | 48. De loin | Regarde le stand tourner sans elle : cinq petites scènes à repérer | O | Réussir, c'est devenir un peu inutile |
 
-**Fins.** 15 : Sacha connaît trois repères du collège. Avec lui et sa famille, on écrit trois objectifs pour l'an prochain (mini-jeu « assembler », dans la scène de fin). 16 : Eliott lance la balle, puis propose une partie aux autres. Lina prend la photo. 17 : la soupe d'essai de Malo est validée par René Girard. 18 : Lina présente son expo, Inès joue un air, la maire remercie « le stand des jeunes ». Mehdi : « On fait quoi, l'an prochain ? » Le tableau du projet se vide : huit nouvelles cases.
+**Fins.** 15 : Sacha connaît trois repères du collège. Avec lui et sa famille, on écrit trois objectifs pour l'an prochain (mini-jeu « assembler », dans la scène de fin). 16 : Eliott lance la balle, puis propose une partie aux autres. Lina prend la photo. 17 : la soupe d'essai de Malo est goûtée et validée par la boulangère de la Grande Rue. 18 : Lina présente son expo, Inès joue un air, la maire remercie « le stand des jeunes ». Mehdi : « On fait quoi, l'an prochain ? » Le tableau du projet se vide : huit nouvelles cases.
 
-**Missions libres, rejouables** (après l'épisode indiqué, un jeton à la clé) : l'atelier deux-roues avec le gendarme (13), arroser le potager (12), une partie de jeu de l'oie avec Noé (1), le goûter du mercredi (2).
+**Missions libres, rejouables** (après l'épisode indiqué, un jeton à la clé) : l'atelier deux-roues avec le gendarme, au village (13), arroser le potager aux jardins partagés (12), une partie de jeu de l'oie avec Noé (1), le goûter du mercredi (2), **l'heure de lecture à la médiathèque** avec la bénévole (6).
 
 ---
 
 ## 6. Les croisements avec les trois autres personnages
 
-Aucun lien de famille n'est supposé. Chaque côté se joue seul et ne bloque jamais l'autre. Les numéros entre parenthèses renvoient aux tableaux des documents 21 et 23. « Nouveau » : n'existe pas encore dans l'autre document, à lui proposer.
+**Ce sont son mari, son fils et son chien** (décision de l'auteur, `00-cadre.md`). Chaque côté se joue seul et ne bloque jamais l'autre. Les numéros entre parenthèses renvoient aux tableaux des documents 21 et 23.
+
+**La règle de la juste distance, étendue à sa famille.** C'est la règle la plus importante de cette aventure, et le lien de famille la rend plus visible, pas plus faible.
+
+1. **Elle n'accompagne jamais son fils.** Timothée n'est pas suivi par son service, et aucun personnage ne le demande.
+2. **Elle ne parle d'aucun jeune à la maison.** Pas un prénom, pas une anecdote. Sa phrase est écrite d'avance : « Ça, je le garde pour moi. C'est mon métier. »
+3. **Elle ne passe jamais par son mari pour son travail.** Quand elle s'inquiète (mission 39), elle prévient **sa cheffe de service**, qui appelle la brigade. Jamais un appel privé. C'est dit en une phrase, et c'est une leçon du métier.
+4. **Au collège, elle croise son fils comme n'importe quel élève** : bonjour, et elle continue. Elle ne dit jamais pour qui elle vient.
+5. **La famille élargie est un partenaire ordinaire** : la boulangère laisse Jade commander à son rythme, papi Jacques prête ses outils puis s'en va, mamie Myriam lit une histoire. Aucun d'eux ne sait rien d'un jeune.
 
 | Avec | Moment | Côté éducatrice | Côté de l'autre personnage |
 |---|---|---|---|
-| **Élève** | Dans le hall du collège (ép. 6) - nouveau | Elle attend dans le hall. L'élève jouable passe : elle dit bonjour | Il voit une adulte du village dans le hall. Elle dit bonjour. Rien ne dit pour qui elle vient |
-| **Élève** | La visite des CM2 (ép. 15) - nouveau | Inès guide le groupe. L'élève jouable est dans le couloir | Scène annoncée dans l'agenda : des CM2 visitent. Il peut leur montrer une salle, ou non |
-| **Élève** | Les matins de collège - nouveau | Elle entre par la grille, signe à l'accueil | Il la croise à la grille certains matins. Une phrase, sans enjeu |
+| **Timothée**, son fils | Dans le hall du collège (ép. 6) | Elle attend dans le hall. Son fils passe : elle dit bonjour, et elle continue. **Rien ne dit pour qui elle vient**, pas même à lui | Sa mère traverse le hall. Deux boîtes, aucun enjeu |
+| **Timothée** | La visite des CM2 (ép. 15) | Inès guide le groupe ; Émilie reste au fond. Son fils est dans le couloir | Scène annoncée dans l'agenda : des CM2 visitent. Il peut leur montrer une salle, ou non |
+| **Timothée** | Les matins de collège | Elle entre par la grille, signe à l'accueil | Il la croise à la grille certains matins. Une phrase, sans enjeu |
+| **Timothée** | Le soir, à la maison | Elle rentre, elle demande comment c'était, elle signe un mot du carnet. Jamais un mot de son travail | Il peut répondre, ou non (`20`, partie 7) |
 | *(supprimé)* | Le banc du lavoir | **Ce croisement tombe** : le lavoir est au village, les ados sont en ville. Elle garde sa scène au bord de l'étang, avec un médiateur de la ville | Le gendarme garde sa médiation au village, avec des jeunes du village |
-| **Gendarme** | Parti sans prévenir (21, n° 5) | Signale l'absence par sa cheffe de service. Dit seulement où Eliott aime aller : au vieux moulin, à la campagne. Lui parle la première | En service, recueille les témoignages et suit les traces jusqu'au vieux moulin. Le lieu explique pourquoi c'est bien sa brigade qui cherche |
-| **Gendarme** | L'atelier deux-roues (21, n° 6), mission libre | Organise une sortie au village et l'atelier sur place, aide un jeune timide à poser sa question | En service, vérifie les vélos, répond aux questions |
-| **Gendarme** | La visite de la brigade (21, n° 4), ép. 13 | Prépare les questions avec le groupe, et conduit le minibus au village | En service, reçoit le groupe à l'accueil, montre la voiture devant la brigade, répond. **C'est le croisement le plus fort des deux aventures** |
+| **Maximilien**, son mari | Parti sans prévenir (21, n° 5) | Signale l'absence par sa cheffe de service, **jamais par son mari**. Dit seulement où Eliott aime aller : au vieux moulin, à la campagne. Lui parle la première. Une boîte le dit en clair : « Ce n'est pas à moi d'appeler. » | En service, recueille les témoignages et suit les traces jusqu'au vieux moulin. Le lieu explique pourquoi c'est bien sa brigade qui cherche |
+| **Maximilien** | L'atelier deux-roues (21, n° 6), mission libre | Organise une sortie au village et l'atelier sur place, aide un jeune timide à poser sa question. Devant le groupe, ils se vouvoient : c'est le travail | En service, vérifie les vélos, répond aux questions |
+| **Maximilien** | La visite de la brigade (21, n° 4), ép. 13 | Prépare les questions avec le groupe, et conduit le minibus au village. Mehdi conduit. **Le groupe ne sait pas que c'est son mari, et elle ne le dit pas** | En service, reçoit le groupe à l'accueil, montre la voiture devant la brigade, répond. **C'est le croisement le plus fort des deux aventures** |
 | *(supprimé)* | Le trajet sûr (ép. 15) | **Ce croisement tombe** : le trajet s'apprend en ville, où il n'est pas en service. Elle mène le groupe seule | Le gendarme garde sa prévention au village |
 | **Rouxy** | Les clés (23, n° 7) | Les clés perdues au marché sont sur le seuil de la Maison bleue | Rapporte un trousseau jusqu'à une porte qu'il ne connaît pas |
 | **Rouxy** | La balle au bord de l'étang (23, n° 8) | Attend. C'est Eliott qui décide de jouer | Pose sa balle aux pieds d'un jeune assis à l'écart, et attend |
-| **Rouxy** | Rouxy au jardin (ép. 4) - nouveau | Reste en retrait pendant que Jade s'approche | Entre au jardin par le passage bas, s'assoit, reçoit une caresse |
-| **Les trois** | La fête de la ville (21, n° 10 ; 23, ép. 12) | Tient le stand, puis regarde de loin | Le gendarme est là en civil, Timothée visite le stand, Rouxy passe sous la table |
+| **Rouxy**, son chien | Rouxy au jardin (ép. 4) | Reste en retrait pendant que Jade s'approche. Elle dit en une boîte que c'est son chien, et rien de plus | Entre au jardin par le passage bas, s'assoit, reçoit une caresse |
+| **Les trois** | La fête de la ville (21, n° 10 ; 23, ép. 12) | Tient le stand, puis regarde de loin. Sa famille passe au stand comme tout le monde, et elle ne quitte pas son poste | Maximilien est là en civil, Timothée visite le stand, Rouxy passe sous la table |
 
 **Règles de ces croisements.**
 
-- **Avec l'élève.** Le jeu ne dit jamais si l'élève jouable est accompagné par le service. L'éducatrice lui parle comme à n'importe quel élève. Elle ne nomme jamais devant lui le jeune qu'elle vient voir.
-- **Avec le gendarme.** Il travaille au village, pas en ville : ils ne se croisent donc que lors d'une **sortie du groupe au village** (visite de la brigade, atelier vélo) ou **à distance** (un jeune parti à la campagne). Ils se parlent en général, jamais un mot sur la vie d'un jeune. Dans « Parti sans prévenir », elle donne le strict utile pour le retrouver, par la voie prévue. Cet épisode se place en juin de mon côté, en mai ou juin côté gendarme : cela s'accorde. **Deux croisements de la version précédente tombent** : le banc du lavoir et le trajet sûr (voir le tableau, et `21` partie 4 bis).
-- **Avec Rouxy.** Il sert de médiation, sans jamais être un outil : c'est lui qui vient, c'est le jeune qui décide. Le jeu ne dit pas à qui il appartient. Le document 23 a été corrigé : le jeune « lance la balle, puis invite les autres » (pas de pitié).
+- **Avec son fils.** Le jeu dit que Timothée est son fils, et il dit aussi, clairement, qu'**il n'est pas suivi par son service**. Elle lui parle comme à n'importe quel élève quand elle est au collège. Elle ne nomme jamais devant lui le jeune qu'elle vient voir.
+- **Avec son mari.** Il travaille au village, pas en ville : ils ne se croisent au travail que lors d'une **sortie du groupe au village** (visite de la brigade, atelier vélo) ou **à distance** (un jeune parti à la campagne). Devant le groupe et devant les collègues, ils se tiennent au travail : vouvoiement, rien de privé, jamais un mot sur la vie d'un jeune. Dans « Parti sans prévenir », elle donne le strict utile pour le retrouver, par la voie prévue. Cet épisode se place en juin de mon côté, en mai ou juin côté gendarme : cela s'accorde. **Deux croisements de la version précédente tombent** : le banc du lavoir et le trajet sûr (voir le tableau, et `21` partie 4 bis).
+- **Avec Rouxy.** Il sert de médiation, sans jamais être un outil : c'est lui qui vient, c'est le jeune qui décide. Le jeu dit que c'est son chien, en une boîte, et rien de plus : il n'est jamais amené exprès pour un jeune. Le document 23 a été corrigé : le jeune « lance la balle, puis invite les autres » (pas de pitié).
 - **La date de la fête** : septembre, comme dans les documents 21 et 23 (date commune décidée dans `01`). C'est la **fête de la ville**, sur la place du Marché.
 
 ---
 
 ## 7. Quand on ne joue pas l'éducatrice
 
-Elle suit une table de présence (règle commune 4.1). Sa place dépend de la période du personnage joué. Elle est toujours en mouvement, un sac sur l'épaule. Elle n'est jamais montrée en séance avec un jeune reconnaissable : on la voit seule, avec Mehdi, ou de loin avec un petit groupe.
+Elle suit une table de présence (règle commune 4.1). Sa place dépend de la période du personnage joué. Elle est toujours en mouvement, un sac sur l'épaule. Elle n'est jamais montrée en séance avec un jeune reconnaissable : on la voit seule, avec Mehdi, ou de loin avec un petit groupe. Le soir, on la voit **à la maison** (INT-24), impasse du Verger : c'est le seul endroit où elle n'a pas son sac.
 
 | Période | Matin | Après-midi | Soir |
 |---|---|---|---|
@@ -301,6 +313,7 @@ Elle suit une table de présence (règle commune 4.1). Sa place dépend de la p�
 | Mars, avril | Place, un jour de marché | Station du tramway | Jardin |
 | Mai, juin | Gymnase | Bord de l'étang | Bord de l'étang, avec les ados |
 | Juillet, août | Lac, près de la base | Jardin : les potirons | Maison bleue |
+| Le soir, toute l'année | - | - | À la maison, impasse du Verger : une boîte, jamais deux |
 | Septembre (fête de la ville) | Place : elle monte le stand | Place : au stand | Place : elle regarde de loin |
 
 Quelques phrases (lignes de 18 caractères au plus) :
@@ -330,13 +343,17 @@ fête ? Les jeunes
 tiennent un stand.
 
 ÉDUCATRICE (à Rouxy)
-Salut, Rouxy.
-Doucement, hein.
+Toi encore ?
+Allez, rentre.
 
 ÉDUCATRICE (si on l'interroge)
 Ça, je le garde
 pour moi. C'est
 mon métier.
+
+ÉDUCATRICE (à la maison, le soir)
+J'ai fini.
+On mange quoi ?
 
 ÉDUCATRICE (après la fête)
 Tu as goûté la
@@ -344,7 +361,7 @@ soupe ? C'est
 Malo, le chef.
 ```
 
-Rouxy, quand on le joue, la reconnaît à son sac : il sent le pain d'épices et la terre du jardin (proposition pour le document 23).
+Rouxy, quand on le joue, la reconnaît à son sac : il sent le pain d'épices et la terre du jardin. C'est **son humaine** : son odeur est la première de la page Odeurs (`23`).
 
 ---
 
@@ -447,7 +464,7 @@ Points à surveiller :
 3. Aucune histoire de famille douloureuse. Aucune famille fautive. Les parents sont ceux qui savent.
 4. Aucune violence, aucun cri, aucune punition, aucun placement, aucune scène de détresse. Une tension : des bras croisés, un silence, puis une bonne fin.
 5. L'éducatrice parle **au** jeune, jamais **de** lui devant lui. Elle lui demande son avis.
-6. Elle ne répète rien de privé : ni au gendarme, ni à un voisin, ni à l'élève, ni au joueur. Seule exception écrite : prévenir sa cheffe de service quand on s'inquiète.
+6. Elle ne répète rien de privé : **ni à son mari**, ni à un voisin, ni à son fils, ni au joueur. Seule exception écrite : prévenir sa cheffe de service quand on s'inquiète.
 7. Elle n'est pas une héroïne. Les réussites sont celles des jeunes : « Tu l'as fait », jamais « Je t'ai aidé ».
 8. Les félicitations sont précises et vraies. Pas de « bravo » à chaque boîte.
 9. Elle ne donne aucun conseil médical ou éducatif qui pourrait s'appliquer à un vrai enfant. Elle dit ce qu'elle fait, pas ce qu'il faudrait faire.
@@ -455,7 +472,8 @@ Points à surveiller :
 11. Pas de pitié, pas de « malgré » : on ne dit pas « il y arrive malgré... ». On dit « il y arrive ».
 12. Juste distance : pas de cadeau personnel, pas de secret « entre copains ». Les dessins vont au mur du service.
 13. Format : 3 lignes de 18 caractères, une idée par boîte, aucun sigle. « Le service », « le projet », « la réunion ».
-14. Aucun nom réel, aucun établissement réel, aucun logo. Prénoms et noms de ce document seulement.
+14. Aucun nom réel, aucun établissement réel, aucun logo. Prénoms et noms de ce document et de « Qui est qui » (`00-cadre.md`) seulement.
+16. **La famille ne sert jamais le travail, et le travail ne sert jamais la famille.** Aucun passe-droit, aucun raccourci, aucune confidence. Si une scène a besoin d'un lien de famille pour fonctionner, c'est qu'elle est mal écrite : on la réécrit avec un partenaire ordinaire.
 15. En cas de doute sur une scène : on la retire, ou on la remplace par un moment d'atelier.
 
 ### Questions ouvertes pour l'auteur
@@ -470,7 +488,9 @@ Points à surveiller :
 8. **La fête** : *réglée.* Septembre, pour les quatre aventures.
 9. **Le mot du soir** demande de lire trois phrases. On le garde une fois par épisode, ou on le rend facultatif ?
 10. **Les trois croisements avec Timothée** (hall, visite des CM2, matins de collège) sont-ils acceptés par son document ?
-13. **Nouveau : qui prépare la rencontre du banc de l'étang ?** Le gendarme n'est pas en service en ville. Je propose un **médiateur de la ville** (un personnage de plus, deux dialogues) ou un **agent de la police municipale** (à vérifier : ce métier fait-il cela ?). Troisième possibilité : personne, et la rencontre se prépare entre les ados, un riverain et elle.
+13. **Nouveau : qui prépare la rencontre du banc de l'étang ?** Le gendarme n'est pas en service en ville, et c'est de plus son mari : deux raisons de ne pas l'y mettre. Je propose un **médiateur de la ville** (un personnage de plus, deux dialogues) ou un **agent de la police municipale** (à vérifier : ce métier fait-il cela ?). Troisième possibilité : personne, et la rencontre se prépare entre les ados, un riverain et elle.
+15. **Nouveau : le lien de famille se dit-il à l'écran ?** Ce document propose : **oui, une fois chacun, en une boîte** (« C'est mon chien. », « Bonjour, maman. »), et plus jamais ensuite pendant le travail. L'autre choix serait de ne jamais le dire et de laisser le joueur le comprendre. D'accord avec la première solution ?
+16. **Nouveau : la boulangère est sa belle-sœur.** Pour Jade, c'est juste la commerçante patiente. Faut-il que le jeu le dise (une boîte, à la fête), ou qu'il n'en dise jamais rien du côté du travail ?
 14. **Nouveau : combien de sorties au village ?** Trois sont prévues (brigade, moulin, lac), plus l'atelier vélo. Chacune demande le minibus et un trajet. Est-ce trop, pour un service qui travaille d'abord dans sa ville ?
 11. **Dix-huit épisodes et 48 missions** : *réglée.* La sauvegarde grandit (64 étapes, 32 bits d'épisodes : `02`, partie 10).
 12. **Une relecture par une éducatrice ou un éducateur en exercice** est-elle possible avant d'écrire les dialogues ?

@@ -1,6 +1,6 @@
 # Documents de pré-production
 
-**TIMSTAR.** Jeu Game Boy Color en assembleur, à quatre personnages : Timothée (élève de 6e), une éducatrice spécialisée, un gendarme, et Rouxy le cocker.
+**TIMSTAR.** Jeu Game Boy Color en assembleur, à quatre personnages : Maximilien (gendarme), Émilie (éducatrice spécialisée), Timothée (élève de 6e) et Rouxy le cocker. La ville est Le Plessis-Robinson.
 Les documents de la version 2 (`docs/v2/`) font foi sur ceux-ci, qui ont été écrits pour un jeu de gendarme seul. Commencer par `docs/v2/00-cadre.md`.
 
 | N° | Document | Ce qu'il contient |
@@ -22,7 +22,7 @@ Les documents de la version 2 (`docs/v2/`) font foi sur ceux-ci, qui ont été �
 
 - **Titre : TIMSTAR.** L'en-tête de cartouche porte `TIMSTAR` (7 caractères sur 11). Reste à poser : l'octet d'en-tête et le renommage du fichier.
 - **Lieu : Le Plessis-Robinson**, vraie ville des Hauts-de-Seine, environ 30 000 habitants (à vérifier). Une ville de banlieue, pas un village : centre commerçant, collège, quartiers, parc et étang, tramway. Tous les lieux précis du jeu sont inventés ; le collège est fictif et sans nom ; aucune adresse, aucun établissement réel.
-- **Héros élève : Timothée.** Prénom fixe, un seul dessin, aucun choix garçon ou fille, aucun écran de saisie. Même règle pour le gendarme (un homme) et l'éducatrice (une femme).
+- **Prénoms fixes pour les quatre héros :** Maximilien (gendarme), Émilie (éducatrice spécialisée), Timothée (élève de 6e), Rouxy (le cocker). Un seul dessin chacun, aucun choix garçon ou fille, aucun écran de saisie de prénom.
 - **Le gendarme habite la ville et travaille ailleurs.** La ville est en zone de police nationale : son aventure se passe dans **Saint-Aubin-sur-Vère**, village inventé qui garde la carte de la version 1 (les quatre écrans du bourg et les deux intérieurs de la brigade déjà codés sont les siens). Il rentre chez lui le soir ; le trajet est une transition, sans écran de route.
 - **Version du 15 décembre 2026 : 14 épisodes** (Timothée 1 à 6, gendarme 1 et 2, éducatrice 1 à 3, Rouxy 1 à 3), 40 missions, 41 écrans.
 
