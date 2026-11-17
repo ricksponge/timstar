@@ -7,6 +7,7 @@
 
 INCLUDE "materiel.inc"       ; adresses et constantes du materiel
 INCLUDE "variables.inc"      ; toutes les variables (HRAM et WRAM)
+INCLUDE "charmap.inc"        ; table de caracteres de la police (fabrique par tools/police.py)
 INCLUDE "interruptions.asm"  ; fin d'image, transfert rapide des personnages
 INCLUDE "demarrage.asm"      ; entete et mise en route
 INCLUDE "boucle.asm"         ; boucle principale et machine a etats
@@ -14,8 +15,10 @@ INCLUDE "touches.asm"        ; la manette
 INCLUDE "joueur.asm"         ; deplacement et collisions du gendarme
 INCLUDE "perso.asm"          ; table des personnages
 INCLUDE "video.asm"         ; file d'ecritures video et palettes (porte d'entree de l'ecran)
+INCLUDE "dialogue.asm"      ; boite de dialogue : police, fenetre, ligne de texte (T14)
 INCLUDE "copies.asm"         ; copies vers la memoire video
 INCLUDE "banques.asm"        ; banques de ROM (+ banque 1 de demonstration)
+INCLUDE "police.inc"          ; tuiles de la police et du cadre (fabrique par tools/police.py)
 INCLUDE "constantes.inc"     ; types de collision, premiere tuile des personnages (fabrique par tools/dessins.py)
 INCLUDE "zone_bourg.inc"     ; tuiles et blocs de la zone bourg (fabrique par tools/dessins.py)
 INCLUDE "persos.inc"         ; tuiles et constantes des personnages (fabrique par tools/dessins.py)

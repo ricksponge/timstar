@@ -27,3 +27,6 @@ clean:
 	rm -rf build/* $(ROM)
 
 .PHONY: test clean
+
+# T14 : le module police est aussi une dependance des donnees fabriquees
+$(TAMPON): tools/police.py

@@ -12,6 +12,7 @@ SECTION "InterruptionVBlank", ROM0
 ;   1. copier les personnages de wOAM vers $FE00 (transfert rapide)
 ;   2. soit envoyer les palettes (si hPalettes = 1), soit vider la file
 ;      d'ecritures video (32 cases au plus) : jamais les deux dans la meme image
+;   2b. regler la fenetre (boite de dialogue) d'apres hBoite
 ;   3. lever le drapeau « image finie »
 ; Registres : tous rendus tels quels. Banque de ROM : jamais touchee.
 InterruptionVBlank:
@@ -29,6 +30,22 @@ InterruptionVBlank:
     ldh [hPalettes], a      ; fait ; les cases en attente passeront a l'image suivante
     pop hl
 .fini
+    ; la fenetre (boite de dialogue) : allumee ou eteinte selon hBoite (dialogue.asm)
+    ldh a, [hBoite]
+    and a
+    jr z, .fenetreEteinte
+    ld a, BOITE_WX
+    ldh [rWX], a
+    ld a, BOITE_WY
+    ldh [rWY], a
+    ldh a, [rLCDC]
+    or %01100000            ; bit 5 : fenetre allumee ; bit 6 : sa carte en $9C00
+    jr .fenetreEcrire
+.fenetreEteinte
+    ldh a, [rLCDC]
+    and %10011111
+.fenetreEcrire
+    ldh [rLCDC], a
     ld a, 1
     ldh [hVBlank], a
     pop af

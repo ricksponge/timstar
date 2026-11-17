@@ -15,6 +15,7 @@ Boucle:
     call LireTouches            ; croix + boutons, tenues et nouvelles
     call EtatCourant            ; la logique de l'etat du jeu
     call PreparerPersonnages    ; remplit la table fantome (copiee a la fin d'image)
+    call CacherSousBoite        ; boite de dialogue ouverte : cache les personnages en dessous
     jr Boucle
 
 ; Appelle la routine de l'etat actuel (hEtat), par la table de sauts.

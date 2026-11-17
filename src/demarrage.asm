@@ -44,6 +44,9 @@ Demarrage:
     ld bc, Tuiles_PersosFin - Tuiles_Persos
     call Copier
 
+    ; la police et le cadre de la boite de dialogue (banque video 1), boite fermee
+    call InitDialogue
+
     ; la file d'ecritures video est vide ; aucune demande de palettes en attente
     xor a
     ldh [hFileLec], a

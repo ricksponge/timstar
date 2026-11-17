@@ -1,0 +1,71 @@
+; Police et cadre de la boite de dialogue (ticket T14).
+; La planche police.png a 16 colonnes : la tuile de la ligne L, colonne C a le numero L*16+C.
+; Ce numero est AUSSI l'octet qui represente le caractere dans les textes (aucune table a l'execution).
+; Les tuiles vont en memoire video, BANQUE 1, a partir de $8000 (palette de decor 7 = interface).
+; Les octets $00 a $0F sont des codes de controle (jamais affiches) ; $10 a $1F : le cadre.
+; Pour ecrire un caractere difficile : U+XXXX (par exemple U+0020 pour l'espace, U+003B pour le point-virgule).
+
+planche police.png
+
+; --- le cadre de la boite : tuile <nom> <numero en hexadecimal>
+tuile cadre_hg 10
+tuile cadre_h 11
+tuile cadre_hd 12
+tuile cadre_g 13
+tuile cadre_d 14
+tuile cadre_bg 15
+tuile cadre_b 16
+tuile cadre_bd 17
+tuile cadre_b_suite 18
+
+; --- caracteres : car <caractere> <numero en hexadecimal> ; plage <premier> <dernier> <numero du premier>
+car U+0020 20
+car ! 21
+car " 22
+car ' 27
+car ( 28
+car ) 29
+car , 2C
+car - 2D
+car . 2E
+car / 2F
+car : 3A
+car U+003B 3B
+car ? 3F
+plage 0 9 30
+plage A Z 41
+plage a z 61
+
+; --- lettres accentuees et signes ($80 a $9F)
+car é 80
+car è 81
+car ê 82
+car ë 83
+car à 84
+car â 85
+car ç 86
+car ù 87
+car û 88
+car î 89
+car ï 8A
+car ô 8B
+car œ 8C
+car É 8D
+car È 8E
+car À 8F
+car Ç 90
+car « 91
+car » 92
+car ’ 93
+car … 94
+car Ê 95
+car Î 96
+car Ô 97
+symbole suite 98
+symbole choix 99
+symbole bouton_a 9A
+symbole bouton_b 9B
+car ° 9C
+car € 9D
+symbole coche 9E
+symbole coeur 9F

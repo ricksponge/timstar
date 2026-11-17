@@ -802,6 +802,8 @@ def fabriquer(donnees, sortie):
     for nom, z in zones.items():
         print(f"zone {nom} : {len(z.tuiles_video)} tuiles sur {TUILES_MAX}, {len(z.blocs)} blocs")
     print(f"personnages : {len(persos.liste)} planches, {len(persos.tuiles)} tuiles")
+    import police                      # T14 : police et cadre de la boite de dialogue
+    police.fabriquer(donnees, sortie)
     return palettes, zones, persos
 
 

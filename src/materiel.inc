@@ -18,6 +18,12 @@ DEF rBCPD EQU $FF69   ; palettes du decor : donnee
 DEF rOCPS EQU $FF6A   ; palettes des personnages : position
 DEF rOCPD EQU $FF6B   ; palettes des personnages : donnee
 DEF rIE   EQU $FFFF   ; interruptions autorisees
+DEF rWY   EQU $FF4A   ; fenetre : ligne ou elle commence (T14)
+DEF rWX   EQU $FF4B   ; fenetre : colonne + 7 ou elle commence (T14)
+
+; --- la boite de dialogue, dans la couche « fenetre » (voir dialogue.asm) ---
+DEF BOITE_WY EQU 104  ; 13 rangees de cases au-dessus : la boite fait les 5 dernieres
+DEF BOITE_WX EQU 7    ; tout a gauche
 
 ; --- la puce MBC5 de la cartouche : on lui parle en ecrivant dans la ROM ---
 DEF rRAMG   EQU $0000   ; $0A ouvre la memoire de sauvegarde, $00 la ferme
