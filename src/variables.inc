@@ -10,6 +10,9 @@ hJoueurX:         ds 1   ; position du gendarme
 hJoueurY:         ds 1
 hTouches:          ds 1  ; touches tenues (bits TOUCHE_...)
 hTouchesNouvelles: ds 1  ; touches enfoncees a cette image seulement
+hDirection:       ds 1   ; ou regarde le gendarme (DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE)
+hImage:           ds 1   ; image d'animation : 0 = immobile, 1 et 2 = les deux images de marche
+hAnim:            ds 1   ; compteur de pas (0-15) : un pas = 8 pixels parcourus
 hBanque:          ds 1   ; numero de la banque de ROM visible en $4000-$7FFF
 hDemo:            ds 1   ; rempli par la routine de demonstration de la banque 1
 ; --- file d'ecritures video et palettes (voir video.asm) ---

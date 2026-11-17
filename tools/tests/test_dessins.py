@@ -91,7 +91,8 @@ def test_les_vraies_donnees_passent(v):
         sortie = os.path.join(c.tmp, "sortie")
         dessins.fabriquer(c.donnees, sortie)
         v.verifier("fichiers écrits", sorted(os.listdir(sortie)),
-                   ["constantes.inc", "persos.inc", "planche_bourg.png", "zone_bourg.inc"])
+                   ["constantes.inc", "persos.inc", "planche_bourg.png", "poses_gendarme.png",
+                    "zone_bourg.inc"])
 
 
 # ---------- les refus de tuiles et de couleurs ----------

@@ -100,6 +100,9 @@ Demarrage:
     ldh [hTouches], a
     ldh [hTouchesNouvelles], a
     ldh [hEtat], a              ; ETAT_EXPLORATION
+    ldh [hDirection], a         ; DIR_BAS : le gendarme regarde vers nous
+    ldh [hImage], a             ; pose immobile
+    ldh [hAnim], a
     ldh [rSCX], a
     ldh [rSCY], a
 

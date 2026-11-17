@@ -3,8 +3,105 @@
 ; ============================================================
 
 SECTION "Joueur", ROM0
-; Avancer d'un pixel dans chaque direction demandee, si la place est libre
+; Le tour du gendarme : se tourner, avancer (1 pixel par image, 2 avec B), animer.
+; Avancer de 2 pixels = deux fois un pixel : si le 2e ne passe pas (mur a 1 pixel),
+; le gendarme s'arrete juste contre le mur, sans le traverser ni rester a distance.
 DeplacerJoueur:
+    call ChoisirDirection
+    ldh a, [hJoueurX]
+    ld h, a
+    ldh a, [hJoueurY]
+    ld l, a
+    push hl                     ; la position d'avant, pour savoir si on a bouge
+    call DeplacerUnPixel
+    ldh a, [hTouches]
+    bit TOUCHE_B, a
+    jr z, .vitesse1
+    call DeplacerUnPixel        ; B tenu : un 2e pixel (essai separe, donc collisions justes)
+    ld c, 2                     ; le pas avance de 2 par image
+    jr .anime
+.vitesse1
+    ld c, 1
+.anime
+    pop hl
+    ldh a, [hJoueurX]
+    cp h
+    jr nz, .aBouge
+    ldh a, [hJoueurY]
+    cp l
+    jr nz, .aBouge
+    ; arret (ou bloque contre un mur) : pose immobile, le pas repart de zero
+    xor a
+    ldh [hImage], a
+    ldh [hAnim], a
+    ret
+.aBouge
+    ldh a, [hAnim]
+    add c                       ; 8 pixels parcourus = on change de jambe
+    and 15
+    ldh [hAnim], a
+    swap a                      ; bit 3 -> bit 7
+    rlca                        ; -> bit 0 (0 ou 1)
+    and 1
+    inc a                       ; image 1 ou 2
+    ldh [hImage], a
+    ret
+
+; Vers ou regarde le gendarme : la derniere touche de la croix enfoncee. Si on la
+; relache alors qu'une autre est encore tenue, il se tourne vers celle-ci.
+; Il se tourne meme s'il est bloque par un mur.
+ChoisirDirection:
+    ldh a, [hTouchesNouvelles]
+    and (1 << TOUCHE_DROITE) | (1 << TOUCHE_GAUCHE) | (1 << TOUCHE_HAUT) | (1 << TOUCHE_BAS)
+    jr nz, .choisir             ; une touche vient d'etre enfoncee : elle gagne
+    ldh a, [hTouches]
+    and (1 << TOUCHE_DROITE) | (1 << TOUCHE_GAUCHE) | (1 << TOUCHE_HAUT) | (1 << TOUCHE_BAS)
+    ret z                       ; aucune touche : on garde le regard
+    ld b, a
+    ldh a, [hDirection]
+    call .bitDeDirection
+    and b
+    ret nz                      ; il regarde encore vers une touche tenue : rien a changer
+    ld a, b
+.choisir
+    bit TOUCHE_BAS, a
+    jr z, .pasBas
+    ld a, DIR_BAS
+    jr .fixer
+.pasBas
+    bit TOUCHE_HAUT, a
+    jr z, .pasHaut
+    ld a, DIR_HAUT
+    jr .fixer
+.pasHaut
+    bit TOUCHE_GAUCHE, a
+    jr z, .pasGauche
+    ld a, DIR_GAUCHE
+    jr .fixer
+.pasGauche
+    ld a, DIR_DROITE
+.fixer
+    ldh [hDirection], a
+    ret
+
+; A = une direction (DIR_...) -> A = le masque de la touche de la croix qui y mene
+.bitDeDirection
+    and a                       ; DIR_BAS ?
+    ld a, 1 << TOUCHE_BAS
+    ret z
+    ldh a, [hDirection]
+    cp DIR_HAUT
+    ld a, 1 << TOUCHE_HAUT
+    ret z
+    ldh a, [hDirection]
+    cp DIR_GAUCHE
+    ld a, 1 << TOUCHE_GAUCHE
+    ret z
+    ld a, 1 << TOUCHE_DROITE
+    ret
+
+; Avancer d'un pixel dans chaque direction demandee, si la place est libre
+DeplacerUnPixel:
     ldh a, [hTouches]
     bit TOUCHE_DROITE, a
     jr z, .pasDroite

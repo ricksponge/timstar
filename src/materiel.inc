@@ -47,6 +47,14 @@ DEF TOUCHE_B      EQU 5
 DEF TOUCHE_SELECT EQU 6
 DEF TOUCHE_START  EQU 7
 
+; --- directions du regard d'un personnage (hDirection) ---
+; Numero de ligne dans les tables de poses fabriquees par tools/dessins.py
+; (ordre de la constante DIRECTIONS de cet outil : bas, haut, gauche, droite).
+DEF DIR_BAS    EQU 0
+DEF DIR_HAUT   EQU 1
+DEF DIR_GAUCHE EQU 2
+DEF DIR_DROITE EQU 3
+
 ; --- les etats du jeu (numero = place dans TableEtats, voir boucle.asm) ---
 DEF ETAT_EXPLORATION EQU 0
 ; Places reservees, a ecrire dans les tickets suivants (doc 07, section 3) :

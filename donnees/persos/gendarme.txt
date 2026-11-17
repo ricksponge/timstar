@@ -1,10 +1,35 @@
-; Le gendarme : 2 x 2 morceaux de 8x8.
+; Le gendarme : 16x16 (2 x 2 morceaux de 8x8) par pose.
 ; « grille » : une ligne par ligne de morceaux, le nom de la palette de chaque morceau
 ; (« - » pour un morceau vide). Les noms sont ceux de palettes.txt, [persos].
+;
+; « pose <direction> <image> <ligne> <colonne> » : la pose est le bloc de 2x2 morceaux dont le
+; coin haut-gauche est la case (ligne, colonne) de la planche, comptee en morceaux de 8x8.
+; Directions : bas (face), haut (dos), gauche, droite. Images : 0 = immobile, 1 et 2 = marche.
+; « pose gauche 0 miroir droite 0 » : le profil gauche est le profil droit retourne par la console.
+; La tete est la meme dans les 3 images : l'outil ne garde qu'un exemplaire de chaque morceau.
+;
+; Planche : une ligne de blocs par direction (face, dos, profil droit), une colonne par image.
 perso gendarme
 code GEND
 planche gendarme.png
 
+pose bas    0 0 0
+pose bas    1 0 2
+pose bas    2 0 4
+pose haut   0 2 0
+pose haut   1 2 2
+pose haut   2 2 4
+pose droite 0 4 0
+pose droite 1 4 2
+pose droite 2 4 4
+pose gauche 0 miroir droite 0
+pose gauche 1 miroir droite 1
+pose gauche 2 miroir droite 2
+
 grille
-tete_kepi  tete_kepi
-uniforme   uniforme
+tete_kepi  tete_kepi  tete_kepi  tete_kepi  tete_kepi  tete_kepi
+uniforme   uniforme   uniforme   uniforme   uniforme   uniforme
+tete_kepi  tete_kepi  tete_kepi  tete_kepi  tete_kepi  tete_kepi
+uniforme   uniforme   uniforme   uniforme   uniforme   uniforme
+tete_kepi  tete_kepi  tete_kepi  tete_kepi  tete_kepi  tete_kepi
+uniforme   uniforme   uniforme   uniforme   uniforme   uniforme

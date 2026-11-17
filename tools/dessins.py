@@ -6,13 +6,16 @@ Ce que l'outil lit (les formats sont decrits dans l'en-tete de chaque fichier) :
   donnees/tuiles/<zone>.png     planche de tuiles de la zone (grille de 8x8)
   donnees/tuiles/<zone>.txt     blocs de la zone : lettre, nom, tuile, palette, collision
   donnees/persos/<perso>.png    planche de morceaux 8x8 d'un personnage ou vehicule
-  donnees/persos/<perso>.txt    palette de chaque morceau
+  donnees/persos/<perso>.txt    palette de chaque morceau et, si le personnage se tourne,
+                                ses poses (lignes « pose » : 4 directions x N images)
 
 Ce qu'il ecrit dans le dossier de sortie (jamais suivi par git) :
   constantes.inc    constantes communes (types de collision, premiere tuile des personnages)
   zone_<zone>.inc   les tuiles de la zone et sa table de blocs
-  persos.inc        les tuiles des personnages et les constantes GEND_T00, GEND_P00...
+  persos.inc        les tuiles des personnages, les constantes GEND_T00, GEND_P00... et,
+                    pour un personnage a poses, la table GEND_POSES (voir asm_persos)
   planche_<zone>.png   image de controle de la planche, palettes appliquees
+  poses_<perso>.png    image de controle des poses d'un personnage (toutes, agrandies)
 
 Il REFUSE (message clair, code de sortie 1) : une tuile a plus de 4 couleurs
 (3 + transparent pour un personnage), une couleur absente de sa palette, une
@@ -41,6 +44,12 @@ PERSOS_TUILES_MAX = 256 - PERSOS_PREMIERE_TUILE
 TYPES = {"libre": 0, "solide": 1, "porte": 2, "eau": 3}
 # types qui bloquent le gendarme dans la carte de collision
 TYPES_BLOQUANTS = ("solide", "eau")
+
+# directions d'un personnage a poses : l'ordre des numeros DIR_BAS, DIR_HAUT, DIR_GAUCHE,
+# DIR_DROITE de src/materiel.inc (le moteur s'en sert comme numero de ligne de la table)
+DIRECTIONS = ("bas", "haut", "gauche", "droite")
+IMAGES_MAX = 4               # images par direction (0 = immobile, 1 et 2 = marche...)
+ATTR_MIROIR = 0x20           # bit « retourner horizontalement » de l'attribut d'un objet
 
 NOM_VALIDE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -379,6 +388,63 @@ class Perso:
         self.grille = []         # lignes de noms de palettes ('-' = pas de morceau)
         self.cols = self.lignes = 0
         self.morceaux = {}       # (ligne, colonne) -> (numero de tuile, emplacement de palette)
+        self.poses_decl = {}     # (direction, image) -> (ligne du fichier, ("bloc", l, c) ou ("miroir", d, i))
+        self.nb_images = 0       # 0 = pas de poses ; sinon images par direction
+        self.poses = {}          # (direction, image) -> 4 x (numero de tuile, attribut), rempli par Persos
+
+
+def lire_pose(mots, p, src, n):
+    """Ligne « pose <direction> <image> <ligne> <colonne> » : la pose est le bloc de 2x2 morceaux
+    dont le coin haut-gauche est le morceau (ligne, colonne) de la planche.
+    Ou « pose <direction> <image> miroir <direction> <image> » : le retournement horizontal
+    d'une autre pose (fait par la console, rien a dessiner)."""
+    if len(mots) not in (5, 6):
+        raise src.erreur(n, "« pose » s'écrit : pose <direction> <image> <ligne> <colonne>  "
+                            "ou  pose <direction> <image> miroir <direction> <image>")
+
+    def direction(t):
+        if t not in DIRECTIONS:
+            raise src.erreur(n, f"direction « {t} » inconnue ({', '.join(DIRECTIONS)})")
+        return t
+
+    cle = (direction(mots[1]), lire_entier(mots[2], src, n, "numéro d'image", 0, IMAGES_MAX - 1))
+    if cle in p.poses_decl:
+        raise src.erreur(n, f"la pose {cle[0]} {cle[1]} est déjà décrite (ligne {p.poses_decl[cle][0]})")
+    if mots[3] == "miroir":
+        if len(mots) != 6:
+            raise src.erreur(n, "« miroir » s'écrit : pose <direction> <image> miroir <direction> <image>")
+        modele = (direction(mots[4]), lire_entier(mots[5], src, n, "numéro d'image", 0, IMAGES_MAX - 1))
+        p.poses_decl[cle] = (n, ("miroir",) + modele)
+    else:
+        if len(mots) != 5:
+            raise src.erreur(n, "« pose » s'écrit : pose <direction> <image> <ligne> <colonne>")
+        p.poses_decl[cle] = (n, ("bloc", lire_entier(mots[3], src, n, "ligne de morceaux"),
+                                 lire_entier(mots[4], src, n, "colonne de morceaux")))
+
+
+def verifier_poses(p, src):
+    """Les poses sont-elles completes et possibles ? Fixe p.nb_images."""
+    if not p.poses_decl:
+        return
+    p.nb_images = max(i for _, i in p.poses_decl) + 1
+    for d in DIRECTIONS:
+        for i in range(p.nb_images):
+            if (d, i) not in p.poses_decl:
+                raise ErreurDessin(f"{src.court} : il manque la pose « pose {d} {i} ... » : un personnage à poses "
+                                   f"en a une par direction ({', '.join(DIRECTIONS)}) et par image "
+                                   f"(0 à {p.nb_images - 1})")
+    for (d, i), (n, desc) in p.poses_decl.items():
+        if desc[0] == "bloc":
+            _, l, c = desc
+            if l + 1 >= p.lignes or c + 1 >= p.cols:
+                raise src.erreur(n, f"la pose {d} {i} : le bloc de 2×2 morceaux en ligne {l}, colonne {c} sort de "
+                                    f"l'image ({p.cols} colonnes × {p.lignes} lignes de morceaux)")
+        else:
+            modele = (desc[1], desc[2])
+            if modele not in p.poses_decl:
+                raise src.erreur(n, f"la pose {d} {i} est le miroir de « {modele[0]} {modele[1]} », qui n'existe pas")
+            if p.poses_decl[modele][1][0] == "miroir":
+                raise src.erreur(n, f"la pose {d} {i} est le miroir d'un miroir : copier plutôt la pose d'origine")
 
 
 def charger_perso(chemin_txt, palettes, racine=None):
@@ -404,6 +470,8 @@ def charger_perso(chemin_txt, palettes, racine=None):
                 p.code = mots[1]
             else:
                 p.planche = os.path.join(os.path.dirname(chemin_txt), mots[1])
+        elif mot == "pose":
+            lire_pose(mots, p, src, n)
         elif mot == "remplace":
             if len(mots) != 3:
                 raise src.erreur(n, "« remplace » s'écrit : remplace <emplacement 0 à 7> <palette de rechange>")
@@ -415,7 +483,7 @@ def charger_perso(chemin_txt, palettes, racine=None):
                 raise src.erreur(n, f"l'emplacement {slot} est déjà remplacé")
             p.remplace[slot] = mots[2]
         else:
-            raise src.erreur(n, f"« {mot} » inconnu avant la ligne « grille » (perso, code, planche, remplace, grille)")
+            raise src.erreur(n, f"« {mot} » inconnu avant la ligne « grille » (perso, code, planche, remplace, pose, grille)")
     for quoi, v in (("perso <nom>", p.nom), ("code <MAJUSCULES>", p.code), ("planche <fichier.png>", p.planche)):
         if v is None:
             raise ErreurDessin(f"{src.court} : il manque la ligne « {quoi} »")
@@ -461,6 +529,7 @@ def charger_perso(chemin_txt, palettes, racine=None):
                 raise ErreurDessin(f"{planche.court} : {lieu} : {explique_couleurs(absentes)} est absente de la palette "
                                    f"« {nom_pal} » ({explique_couleurs(pal)})")
             p.morceaux[(r, c)] = (motif_indices(t, pal, True), slot)
+    verifier_poses(p, src)
     return p
 
 
@@ -485,9 +554,35 @@ class Persos:
                 if motif not in self.tuiles:
                     self.tuiles.append(motif)
                 self.numeros[(p.nom, r, c)] = (PERSOS_PREMIERE_TUILE + self.tuiles.index(motif), slot)
+        for p in liste:
+            self.construire_poses(p)
         if len(self.tuiles) > PERSOS_TUILES_MAX:
             raise ErreurDessin(f"personnages : {len(self.tuiles)} tuiles ; il n'y a de la place que pour "
                                f"{PERSOS_TUILES_MAX} (numéros {PERSOS_PREMIERE_TUILE} à 255)")
+
+    def morceau(self, p, r, c):
+        """(numero de tuile video, emplacement de palette) d'un morceau ; un morceau vide
+        devient une tuile transparente (ajoutee une fois pour tous)."""
+        if (p.nom, r, c) in self.numeros:
+            return self.numeros[(p.nom, r, c)]
+        vide = tuple("0" * 8 for _ in range(8))
+        if vide not in self.tuiles:
+            self.tuiles.append(vide)
+        return PERSOS_PREMIERE_TUILE + self.tuiles.index(vide), 0
+
+    def construire_poses(self, p):
+        """p.poses[(direction, image)] = 4 x (tuile, attribut), dans l'ordre haut-gauche,
+        haut-droite, bas-gauche, bas-droite. Un miroir echange gauche et droite
+        et ajoute le bit de retournement."""
+        for (d, i), (_, desc) in p.poses_decl.items():
+            if desc[0] == "bloc":
+                _, l, c = desc
+                p.poses[(d, i)] = [self.morceau(p, l + dl, c + dc) for dl in (0, 1) for dc in (0, 1)]
+        for (d, i), (_, desc) in p.poses_decl.items():
+            if desc[0] == "miroir":
+                m = p.poses[(desc[1], desc[2])]
+                p.poses[(d, i)] = [(m[1][0], m[1][1] | ATTR_MIROIR), (m[0][0], m[0][1] | ATTR_MIROIR),
+                                   (m[3][0], m[3][1] | ATTR_MIROIR), (m[2][0], m[2][1] | ATTR_MIROIR)]
 
 
 # ---------------------------------------------------------------- chargement
@@ -562,10 +657,26 @@ def asm_persos(pe):
             n, slot = pe.numeros[(p.nom, r, c)]
             o.append(f"DEF {p.code}_T{r}{c} EQU {n}")
             o.append(f"DEF {p.code}_P{r}{c} EQU {slot}")
+    for p in pe.liste:
+        if p.nb_images:
+            o.append(f"DEF {p.code}_NB_IMAGES EQU {p.nb_images}   ; images par direction (0 = immobile)")
     o += ["", 'SECTION "DessinsPersos", ROM0', "", "Tuiles_Persos:"]
     for i, m in enumerate(pe.tuiles):
         o += motif_asm(i, m)
     o += ["Tuiles_PersosFin:", ""]
+    for p in pe.liste:
+        if not p.nb_images:
+            continue
+        o += [f"; Poses de {p.nom} : une ligne de 8 octets par pose, dans l'ordre des numeros",
+              f"; (direction x {p.nb_images} + image) ; directions : {', '.join(DIRECTIONS)} (DIR_... de materiel.inc).",
+              "; Les 4 morceaux : haut-gauche, haut-droite, bas-gauche, bas-droite, chacun = tuile, attribut",
+              "; (palette + bit 5 = retourne). A copier tel quel dans la table des personnages.",
+              f"{p.code}_POSES:"]
+        for d in DIRECTIONS:
+            for i in range(p.nb_images):
+                ent = ", ".join(f"{t}, ${a:02X}" for t, a in p.poses[(d, i)])
+                o.append(f"    db {ent}   ; {d} {i}")
+        o += [f"{p.code}_POSESFin:", ""]
     return "\n".join(o)
 
 
@@ -639,6 +750,37 @@ def planche_controle(zone, palettes, echelle=5):
     return img
 
 
+def poses_controle(p, pe, echelle=8):
+    """Image de controle d'un personnage a poses : une ligne par direction, une colonne
+    par image, telles que la console les montre (palettes appliquees, miroirs faits)."""
+    police = ImageFont.load_default(size=12)
+    marge, cote, bande = 10, 16 * echelle, 62
+    larg = bande + marge + p.nb_images * (cote + marge)
+    img = Image.new("RGB", (larg, 18 + 4 * (cote + marge + 16)), (0x7C, 0xC6, 0x6F))
+    d = ImageDraw.Draw(img)
+    d.text((marge, 2), f"{p.nom} : 0 = immobile, 1 et suivantes = marche", fill=(0x11, 0x11, 0x11), font=police)
+    for ligne, direction in enumerate(DIRECTIONS):
+        y0 = 18 + ligne * (cote + marge + 16)
+        d.text((marge, y0 + cote // 2), direction, fill=(0x11, 0x11, 0x11), font=police)
+        for i in range(p.nb_images):
+            x0 = bande + marge + i * (cote + marge)
+            for k, (tuile, attr) in enumerate(p.poses[(direction, i)]):
+                motif = pe.tuiles[tuile - PERSOS_PREMIERE_TUILE]
+                pal = pe.palettes[attr & 7]
+                for y in range(8):
+                    for x in range(8):
+                        v = int(motif[y][x])
+                        if v == 0:
+                            continue
+                        xx = 7 - x if attr & ATTR_MIROIR else x
+                        px, py = x0 + (k % 2) * 8 * echelle + xx * echelle, y0 + (k // 2) * 8 * echelle + y * echelle
+                        d.rectangle([px, py, px + echelle - 1, py + echelle - 1], fill=rgb_console(pal[v - 1]))
+            miroir = p.poses_decl[(direction, i)][1][0] == "miroir"
+            d.text((x0, y0 + cote + 1), f"{direction} {i}" + (" (miroir)" if miroir else ""),
+                   fill=(0x11, 0x11, 0x11), font=police)
+    return img
+
+
 # ---------------------------------------------------------------- fabrication
 def fabriquer(donnees, sortie):
     """Lit donnees/ et ecrit les .inc et les images de controle dans sortie/."""
@@ -654,6 +796,9 @@ def fabriquer(donnees, sortie):
         ecrire(f"zone_{nom}.inc", asm_zone(z))
         planche_controle(z, palettes).save(os.path.join(sortie, f"planche_{nom}.png"))
     ecrire("persos.inc", asm_persos(persos))
+    for p in persos.liste:
+        if p.nb_images:
+            poses_controle(p, persos).save(os.path.join(sortie, f"poses_{p.nom}.png"))
     for nom, z in zones.items():
         print(f"zone {nom} : {len(z.tuiles_video)} tuiles sur {TUILES_MAX}, {len(z.blocs)} blocs")
     print(f"personnages : {len(persos.liste)} planches, {len(persos.tuiles)} tuiles")
