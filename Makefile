@@ -1,7 +1,9 @@
 RGBDS ?=
 ROM = gendarme.gbc
 
-$(ROM): src/main.asm src/gfx.inc
+SOURCES = $(sort $(wildcard src/*.asm src/*.inc) src/gfx.inc)
+
+$(ROM): $(SOURCES)
 	mkdir -p build
 	$(RGBDS)rgbasm -I src -o build/main.o src/main.asm
 	$(RGBDS)rgblink -m build/gendarme.map -n build/gendarme.sym -o $(ROM) build/main.o

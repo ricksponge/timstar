@@ -1,0 +1,54 @@
+; ============================================================
+;  Interruption de fin d'image
+;  60 fois par seconde, l'ecran previent qu'il a fini une image.
+; ============================================================
+
+; L'emplacement $0040 ne fait que 8 octets : on saute vers la vraie routine.
+SECTION "VBlank", ROM0[$0040]
+    jp InterruptionVBlank
+
+SECTION "InterruptionVBlank", ROM0
+; Le strict necessaire, toujours dans le meme ordre :
+;   1. copier les personnages de wOAM vers $FE00 (transfert rapide)
+;   2. lever le drapeau « image finie »
+; Registres : seul AF est utilise, et il est sauve puis rendu.
+; Banque de ROM : jamais touchee, donc hBanque reste vrai.
+InterruptionVBlank:
+    push af
+    call hCopieOAM
+    ld a, 1
+    ldh [hVBlank], a
+    pop af
+    reti
+
+; ------------------------------------------------------------
+; Routine du transfert rapide. Pendant le transfert, le processeur ne peut
+; lire que la memoire rapide : la routine doit donc VIVRE en HRAM.
+; Ici elle est rangee en ROM (CopieOAMModele) ; InitCopieOAM la recopie en HRAM.
+SECTION "CopieOAMModele", ROM0
+CopieOAMModele:
+LOAD "CopieOAMHram", HRAM
+hCopieOAM:
+    ld a, HIGH(wOAM)
+    ldh [rDMA], a
+    ld a, 40            ; 40 tours de 4 cycles = 160 cycles
+.attendre
+    dec a
+    jr nz, .attendre
+    ret
+hCopieOAMFin:
+ENDL
+CopieOAMModeleFin:
+
+; Recopier la routine de transfert en memoire rapide (une fois, au demarrage).
+InitCopieOAM:
+    ld hl, CopieOAMModele
+    ld de, hCopieOAM
+    ld b, CopieOAMModeleFin - CopieOAMModele
+.copier
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .copier
+    ret

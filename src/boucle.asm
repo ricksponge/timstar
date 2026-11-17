@@ -1,0 +1,40 @@
+; ============================================================
+;  La boucle du jeu : un tour par image, et la machine a etats
+; ============================================================
+
+SECTION "Boucle", ROM0
+Boucle:
+    halt
+    nop
+    ldh a, [hVBlank]
+    and a
+    jr z, Boucle
+    xor a
+    ldh [hVBlank], a
+
+    call LireTouches            ; croix + boutons, tenues et nouvelles
+    call EtatCourant            ; la logique de l'etat du jeu
+    call PreparerPersonnages    ; remplit la table fantome (copiee a la fin d'image)
+    jr Boucle
+
+; Appelle la routine de l'etat actuel (hEtat), par la table de sauts.
+EtatCourant:
+    ldh a, [hEtat]
+    add a               ; 2 octets par adresse
+    ld e, a
+    ld d, 0
+    ld hl, TableEtats
+    add hl, de
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    jp hl               ; la routine de l'etat rend la main avec ret
+
+; Un etat = une routine. L'ordre doit suivre les ETAT_... de materiel.inc.
+; Ajouter ici, plus tard : TITRE, DIALOGUE, CARNET, TRANSITION, FIN_MISSION.
+TableEtats:
+    dw EtatExploration      ; ETAT_EXPLORATION
+
+; Etat « exploration » : le gendarme marche.
+EtatExploration:
+    jp DeplacerJoueur

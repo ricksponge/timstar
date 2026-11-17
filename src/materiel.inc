@@ -1,0 +1,49 @@
+; ============================================================
+;  Constantes du materiel de la console (adresses, bits)
+;  Aucun code ici : ce fichier ne produit aucun octet.
+; ============================================================
+
+; --- adresses du materiel de la console ---
+DEF rP1   EQU $FF00   ; manette
+DEF rIF   EQU $FF0F   ; interruptions en attente
+DEF rNR52 EQU $FF26   ; son (marche / arret)
+DEF rLCDC EQU $FF40   ; reglages de l'ecran
+DEF rSCY  EQU $FF42   ; defilement vertical
+DEF rSCX  EQU $FF43   ; defilement horizontal
+DEF rLY   EQU $FF44   ; ligne en cours de dessin
+DEF rDMA  EQU $FF46   ; transfert rapide vers la table des personnages
+DEF rVBK  EQU $FF4F   ; banque de memoire video
+DEF rBCPS EQU $FF68   ; palettes du decor : position
+DEF rBCPD EQU $FF69   ; palettes du decor : donnee
+DEF rOCPS EQU $FF6A   ; palettes des personnages : position
+DEF rOCPD EQU $FF6B   ; palettes des personnages : donnee
+DEF rIE   EQU $FFFF   ; interruptions autorisees
+
+; --- la puce MBC5 de la cartouche : on lui parle en ecrivant dans la ROM ---
+DEF rRAMG   EQU $0000   ; $0A ouvre la memoire de sauvegarde, $00 la ferme
+DEF rROMB0  EQU $2000   ; numero de la banque de ROM visible en $4000-$7FFF
+DEF rROMB1  EQU $3000   ; 9e bit du numero (toujours 0 : on reste sous 4 Mo)
+DEF rRAMB   EQU $4000   ; banque de la memoire de sauvegarde (une seule : 8 Ko)
+
+DEF TABLE_OAM EQU $FE00   ; table des personnages affichee par la console
+DEF OAM_TAILLE EQU 160    ; 40 personnages (objets) de 4 octets
+
+; --- limites de deplacement du gendarme (coin haut-gauche, en pixels) ---
+DEF X_MAX EQU 160 - 16
+DEF Y_MAX EQU 144 - 16
+
+; --- touches : numero du bit dans hTouches et hTouchesNouvelles ---
+; (1 = enfoncee ; la croix dans les 4 bits bas, les boutons dans les 4 bits hauts)
+DEF TOUCHE_DROITE EQU 0
+DEF TOUCHE_GAUCHE EQU 1
+DEF TOUCHE_HAUT   EQU 2
+DEF TOUCHE_BAS    EQU 3
+DEF TOUCHE_A      EQU 4
+DEF TOUCHE_B      EQU 5
+DEF TOUCHE_SELECT EQU 6
+DEF TOUCHE_START  EQU 7
+
+; --- les etats du jeu (numero = place dans TableEtats, voir boucle.asm) ---
+DEF ETAT_EXPLORATION EQU 0
+; Places reservees, a ecrire dans les tickets suivants (doc 07, section 3) :
+;   TITRE, DIALOGUE, CARNET, TRANSITION, FIN_MISSION
