@@ -65,3 +65,11 @@ $(EPISODES_INC): $(shell find donnees/episodes donnees/missions -type f) tools/e
 	mkdir -p build/donnees
 	python3 tools/episodes.py donnees build/donnees src
 $(ROM): $(EPISODES_INC)
+
+# T57 : la musique (donnees/musiques/*.txt) est controlee et fabriquee par tools/musiques.py en
+# build/donnees/musique_numeros.inc et musique_donnees.inc, inclus par src/musique.asm
+MUSIQUE_INC = build/donnees/musique_donnees.inc
+$(MUSIQUE_INC): $(shell find donnees/musiques -type f) tools/musiques.py
+	mkdir -p build/donnees
+	python3 tools/musiques.py donnees build/donnees
+$(ROM): $(MUSIQUE_INC)

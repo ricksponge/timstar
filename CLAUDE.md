@@ -14,7 +14,7 @@ L'auteur lit sur son téléphone et apprend en même temps : français simple, r
 ## Commandes
 
     make                      fabrique gendarme.gbc et build/gendarme.sym
-    timeout 300 make test     tous les tests ; environ 1 minute. Bien plus long = une panne, pas de la lenteur
+    timeout 1500 make test    tous les tests ; environ 2 minutes machine au repos (343 tests, 17 nov. au soir)
     python3 -I .claude/skills/chantier-parallele/verifier.py     contrôle des numéros partagés jeu / tests
 
 Il faut RGBDS et Python 3 avec `pyboy` (2.9.0) et `pillow`.
@@ -37,5 +37,8 @@ Moteur : un ticket à la fois par ressource partagée. Contenu : autant qu'on ve
   le lisent là, jamais en dur.
 - Un test attend un état du jeu, avec une limite courte. Jamais un nombre d'images au jugé.
 - On mesure avant d'expliquer une panne. Dans un compte rendu : « mesuré » d'un côté, « supposé » de l'autre.
+- Des tests lents viennent presque toujours de plusieurs chantiers qui testent en même temps sur deux cœurs
+  (`uptime`, `ps`), pas d'un défaut. **On ne tue jamais les tests d'un chantier voisin** (`pkill`, `kill`) :
+  on attend, ou on relance les siens. Un `pkill -f lancer.py` a déjà fait perdre son travail à un voisin.
 - Toujours dire ce qui est vérifié, ce qui ne l'est pas, et ce qui a été ajouté sans être demandé.
 - Le dépôt est public : aucun secret, aucun nom de personne réelle, aucune donnée de santé.

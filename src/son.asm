@@ -37,7 +37,7 @@ INCLUDE "son.inc"
 
 SECTION "Son_banque0", ROM0
 
-EXPORT InitSon, SonImage, CmdSon, CmdMusique, DemanderBruitage
+EXPORT InitSon, SonImage, CmdSon, DemanderBruitage
 EXPORT wSonDemande, wSonCoupe, wSonVoies, hSonTravail
 
 ; --- la place d'une voie dans wSonVoies (un emplacement de SONV_TAILLE octets par voie de bruitage) ---
@@ -79,7 +79,7 @@ InitSon:
     ld [wSonVoies + SONV_BASE], a
     ld a, LOW(rNR41)
     ld [wSonVoies + SONV_TAILLE + SONV_BASE], a
-    ret
+    jp InitMusique                  ; T57 : la musique est a l'arret (musique.asm) ; rend la main a l'appelant
 
 ; DemanderBruitage : demande que le bruitage numero A soit joue.
 ;   Le bruitage part a la prochaine fin d'image : on ne touche pas la puce ici, pour ne jamais ecrire dans
@@ -105,8 +105,14 @@ SonImage:
     ldh a, [hSonTravail]
     and a
     jr nz, .travail
-    pop af                          ; rien ne joue, rien n'est demande : 17 cycles comptes et on sort
+    ldh a, [hMusPhase]              ; T57 : la musique joue-t-elle (ou est-elle demandee) ?
+    and a
+    jr nz, .musique
+    pop af                          ; ni son ni musique : 23 cycles comptes et on sort
     ret
+.musique
+    pop af
+    jp MusiqueImage                 ; T57 : la musique rend tous les registres et fait le ret
 .travail
     push bc
     push de
@@ -122,7 +128,7 @@ SonImage:
     pop de
     pop bc
     pop af
-    ret
+    jp MusiqueImage                 ; T57 : la musique joue APRES les bruitages (un bruitage prend sa voie d'abord)
 
 ; SonTravail : le travail d'une image, banque BANQUE_SON visible. Modifie tout.
 SonTravail:
@@ -265,15 +271,6 @@ CmdSon:
     and a                           ; retenue 0
     ret
 
-; CmdMusique : commande de script `musique N` (db parametre).
-;   PROVISOIRE T57 : commande reservee par T25. Vide : elle ne fait rien et le script continue.
-;   Entree : la banque du script est visible ; le curseur du script est juste apres l'octet de commande.
-;   Sortie : retenue 0 = commande suivante, retenue 1 = rendre la main jusqu'a l'image suivante (voir script.asm).
-CmdMusique:
-    call ScriptOctet        ; le parametre (1 octet) : on le lit pour que le script reste aligne
-    and a                   ; retenue 0
-    ret
-
 ; ============================================================
 ;  Les variables du chantier S
 ; ============================================================
@@ -289,3 +286,7 @@ SECTION "VariablesSon", WRAM0
 wSonDemande: db                         ; BRUIT_AUCUN, ou le numero demande (lu a la prochaine fin d'image)
 wSonCoupe:   db                         ; option du joueur : 0 = on entend les bruitages, 1 = silence
 wSonVoies:   ds SONV_NB * SONV_TAILLE   ; un emplacement par voie de bruitage : voie 2 puis voie 4
+
+; T57 : le moteur de musique et ses morceaux (voies 1 et 3 a lui, voies 2 et 4 prêtées entre deux bruitages).
+; Inclus ICI parce que main.asm est gele : un seul point d'accroche pour tout le chantier S.
+INCLUDE "musique.asm"

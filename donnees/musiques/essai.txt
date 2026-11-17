@@ -1,0 +1,20 @@
+# Musique d'essai (T57) : une boucle de 4 mesures, do - la mineur - fa - sol.
+# Un pas = 8 images (0,13 s). Une mesure = 16 pas. Chaque voie dure 64 pas.
+# Notes : do re mi fa sol la si, avec # pour un demi-ton plus haut, puis l'octave (2 a 6) : mi5, fa#4.
+# Un tiret est un silence. Une note s'ecrit note:longueur (longueur en pas).
+# Percussions : bombe, caisse, charley.
+# ATTENTION : la basse (voie 3) sonne UNE OCTAVE PLUS BAS que le nom ecrit (limite de la puce).
+
+morceau essai
+
+voie 1 melodie    timbre=50 enveloppe=$A4
+voie 2 accompagnement timbre=25 enveloppe=$64
+voie 3 basse      volume=100
+voie 4 percussion
+
+onde 0123456789ABCDEFFEDCBA9876543210
+
+1: mi5:4 sol5:4 do6:4 sol5:4  la5:4 do6:4 mi6:4 do6:4  la5:4 fa5:2 la5:2 do6:4 la5:4  si5:4 re6:4 sol5:6 -:2
+2: do5:2 mi5:2 sol5:2 mi5:2 do5:2 mi5:2 sol5:2 mi5:2  la4:2 do5:2 mi5:2 do5:2 la4:2 do5:2 mi5:2 do5:2  fa4:2 la4:2 do5:2 la4:2 fa4:2 la4:2 do5:2 la4:2  sol4:2 si4:2 re5:2 si4:2 sol4:2 si4:2 re5:2 si4:2
+3: do4:4 sol4:4 do4:4 sol4:4  la3:4 mi4:4 la3:4 mi4:4  fa4:4 do5:4 fa4:4 do5:4  sol3:4 re4:4 sol3:4 re4:4
+4: bombe:2 -:2 charley:2 -:2 caisse:2 -:2 charley:2 -:2  bombe:2 -:2 charley:2 -:2 caisse:2 -:2 charley:2 -:2  bombe:2 -:2 charley:2 -:2 caisse:2 -:2 charley:2 -:2  bombe:2 -:2 charley:2 bombe:2 caisse:2 -:2 charley:2 -:2
