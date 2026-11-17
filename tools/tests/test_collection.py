@@ -1,15 +1,18 @@
-"""Tests du ticket T47 : les objets a collectionner (tools/collection.py, donnees/collection/objets.txt).
+"""Tests des tickets T47 (les objets a collectionner) et T44 (le tirage d'un coffre et le hasard).
 
 1. L'outil, sans emulateur : les vraies donnees passent, chaque erreur d'ecriture est REFUSEE avec un message qui dit
    laquelle (nom trop long, famille, rarete, personnage, doublon, plafond de 256, texte trop long, pioche trop petite...).
 2. La cartouche : les donnees fabriquees sont dans gendarme.gbc, a l'adresse donnee par le fichier .sym, en banque
    BANQUE_COLLECTION (lue dans src/materiel.inc, pas ecrite ici).
+3. T44, dans l'emulateur : le tirage d'un coffre (jamais de doublon, le compte des rares, le jeton quand la pioche
+   est vide, une pioche par personnage) et le hasard (jamais au-dela de la borne, aucune division).
 """
 import os
+import re
 import sys
 import tempfile
 
-from outils import RACINE, ROM, SYM, lire_constantes, lire_symboles
+from outils import Jeu, RACINE, ROM, SYM, lire_constantes, lire_symboles
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import collection  # noqa: E402
@@ -179,3 +182,230 @@ def test_collection_les_donnees_sont_dans_la_cartouche(v):
     debut = BANQUE * 0x4000 + (adr - 0x4000)
     v.verifier("la liste de la page Accessoires", list(rom[debut:debut + comptes[k]]),
                [o.numero for o in res.par_page()[k]])
+
+
+# ============================================================
+#  Ticket T44 : le tirage d'un coffre (src/collection.asm) et le hasard (src/hasard.asm)
+#
+#  Tout se lit a la source : les numeros de rarete et le nombre d'objets dans les constantes de T47
+#  (build/donnees/collection.inc), les reponses du tirage dans src/collection.asm, les heros dans src/heros.asm.
+#  Les pioches viennent de l'outil de T47 (collection.charger), jamais d'une liste recopiee ici.
+# ============================================================
+
+from test_ecran import appeler  # noqa: E402
+# On n'importe PAS le `lire` de test_ecran : ce fichier a deja sa fonction `lire` (l'outil de T47). Les octets
+# d'un compteur par personnage se lisent avec `compteurs` ci-dessous.
+
+SRC = os.path.join(RACINE, "src")
+T44 = lire_constantes(os.path.join(SRC, "collection.asm"),
+                      r"TIRAGE_[A-Z_]+|COFFRE_[A-Z_]+|JETONS_MAX|COLL_AUCUN|COLL_BITS")
+HEROS = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_[A-Z]+")
+RARETE = lire_constantes(os.path.join(RACINE, "build", "donnees", "collection.inc"), r"COLL_RARE_[A-Z]+|COLL_NB")
+PIOCHES = None          # rempli a la premiere utilisation : {personnage: {numero: objet}}
+
+
+def pioches():
+    """Les pioches des quatre personnages, telles que l'outil de T47 les calcule."""
+    global PIOCHES
+    if PIOCHES is None:
+        res = collection.charger(DONNEES, police=POLICE)
+        PIOCHES = {p: {o.numero: o for o in res.pioche(p)} for p in collection.PERSONNAGES[:4]}
+    return PIOCHES
+
+
+def jeu_pret(limite=150):
+    """Une cartouche lancee, et la boucle du jeu qui tourne vraiment.
+    On attend le PASSAGE par EtatCourant (le fondu du demarrage le retarde), pas un nombre d'images au juge."""
+    jeu = Jeu()
+    vu = []
+    adr = jeu.adresse("EtatCourant")
+    jeu.pb.hook_register(0, adr, lambda _: vu.append(1), None)
+    for _ in range(limite):
+        jeu.pb.tick(1)
+        if vu:
+            break
+    jeu.pb.hook_deregister(0, adr)
+    assert vu, f"la boucle du jeu n'a pas atteint EtatCourant en {limite} images (hEtat = {jeu.lire('hEtat')})"
+    return jeu
+
+
+def compteurs(jeu, nom):
+    """Les HEROS_NB octets d'un compteur par personnage (wCollCoffres, wCollRetard)."""
+    adr = jeu.adresse(nom)
+    return [jeu.pb.memory[adr + i] for i in range(HEROS["HEROS_NB"])]
+
+
+def heros(jeu, numero):
+    """Change le personnage joue (ce que fera T30) : sa pioche et ses compteurs changent avec lui."""
+    jeu.pb.memory[jeu.adresse("wHerosJoue")] = numero
+
+
+def vider_la_pioche(jeu):
+    """Marque les 256 objets comme obtenus : plus rien a tirer."""
+    adr = jeu.adresse("wCollObtenus")
+    for i in range(T44["COLL_BITS"]):
+        jeu.pb.memory[adr + i] = 0xFF
+
+
+def tirer(jeu, avance=1, demande=0):
+    """Un coffre. Rend (reponse, numero de l'objet, rarete) ; numero = COLL_AUCUN quand c'est un jeton."""
+    res = appeler(jeu, "CollTirage", A=avance, B=demande)
+    return res["A"], jeu.lire("wCollDernier"), jeu.lire("wCollRarete")
+
+
+def suite_de_coffres(jeu, nombre, avance=1, demande=0):
+    return [tirer(jeu, avance, demande) for _ in range(nombre)]
+
+
+def test_coffre_cent_coffres_sans_doublon(v):
+    """Mesure : 100 coffres d'affilee. Aucun objet deux fois, aucun objet d'un autre personnage, et quand la
+    pioche est vide le coffre donne un jeton."""
+    jeu = jeu_pret()
+    pioche = pioches()["gendarme"]
+    tires = suite_de_coffres(jeu, 100)
+    objets = [num for rep, num, _ in tires if rep == T44["TIRAGE_OBJET"]]
+    jetons = [1 for rep, _, _ in tires if rep == T44["TIRAGE_JETON"]]
+    v.verifier("100 coffres : aucun doublon", len(set(objets)), len(objets))
+    v.verifier("tous les objets sortent de la pioche du gendarme", [n for n in objets if n not in pioche], [])
+    v.verifier("la pioche entiere est sortie", len(objets), len(pioche))
+    v.verifier("les coffres suivants donnent un jeton", len(jetons), 100 - len(pioche))
+    v.verifier("le compte des jetons", jeu.lire("wCollJetons"), min(100 - len(pioche), T44["JETONS_MAX"]))
+    v.verifier("un coffre d'un jeton compte aussi", compteurs(jeu, "wCollCoffres"),
+               [100, 0, 0, 0])
+    v.verifier("le dernier coffre n'a donne aucun objet", jeu.lire("wCollDernier"), T44["COLL_AUCUN"])
+    jeu.fin()
+
+
+def test_coffre_le_rare_arrive_au_premier_puis_au_plus_tard_au_cinquieme(v):
+    """Mesure : le premier coffre d'un personnage donne un rare, et tant qu'il reste un rare dans la pioche on ne
+    voit jamais COFFRE_RARE_LIMITE coffres courants de suite."""
+    jeu = jeu_pret()
+    rares_de_la_pioche = sum(1 for o in pioches()["gendarme"].values() if o.rarete == RARETE["COLL_RARE_RARE"])
+    tires = suite_de_coffres(jeu, 100)
+    v.verifier("le premier coffre donne un rare", tires[0][2], RARETE["COLL_RARE_RARE"])
+    # on ne regarde que les coffres tires AVANT que le dernier rare de la pioche soit sorti
+    vus, pire, suite = 0, 0, 0
+    for rep, _, rarete in tires:
+        if vus >= rares_de_la_pioche:
+            break
+        if rarete == RARETE["COLL_RARE_RARE"]:
+            vus += 1
+            suite = 0
+        else:
+            suite += 1
+            pire = max(pire, suite)
+    v.verifier(f"les {rares_de_la_pioche} rares de la pioche sont tous sortis", vus, rares_de_la_pioche)
+    v.verifier("jamais plus de COFFRE_RARE_LIMITE coffres courants de suite", pire <= T44["COFFRE_RARE_LIMITE"], True)
+    v.verifier("le compteur du rare est remis a zero par un rare, et avance sinon",
+               compteurs(jeu, "wCollRetard")[0] > 0, True)
+    jeu.fin()
+
+
+def test_coffre_le_rare_arrive_deux_fois_plus_vite_avec_une_avance_de_deux(v):
+    """L'eleve et Rouxy (et une appreciation de niveau 3) font avancer le compteur de 2 : le rare arrive donc au
+    plus tard a la moitie du retard."""
+    jeu = jeu_pret()
+    heros(jeu, HEROS["HEROS_ELEVE"])
+    pioche = pioches()["eleve"]
+    rares_de_la_pioche = sum(1 for o in pioche.values() if o.rarete == RARETE["COLL_RARE_RARE"])
+    tires = suite_de_coffres(jeu, 60, avance=2)
+    v.verifier("les objets sortent de la pioche de l'eleve",
+               [n for rep, n, _ in tires if rep == T44["TIRAGE_OBJET"] and n not in pioche], [])
+    vus, pire, suite = 0, 0, 0
+    for rep, _, rarete in tires:
+        if vus >= rares_de_la_pioche:
+            break
+        if rarete == RARETE["COLL_RARE_RARE"]:
+            vus += 1
+            suite = 0
+        else:
+            suite += 1
+            pire = max(pire, suite)
+    limite = (T44["COFFRE_RARE_LIMITE"] + 1) // 2
+    v.verifier(f"jamais plus de {limite} coffres courants de suite (avance de 2)", pire <= limite, True)
+    v.verifier("les compteurs de l'eleve ont bouge, pas ceux des autres",
+               [1 if n else 0 for n in compteurs(jeu, "wCollCoffres")], [0, 1, 0, 0])
+    jeu.fin()
+
+
+def test_coffre_rare_garanti_sur_demande(v):
+    """Le coffre d'episode (T46) demande un rare : TIRAGE_RARE_GARANTI."""
+    jeu = jeu_pret()
+    rares = sum(1 for o in pioches()["gendarme"].values() if o.rarete == RARETE["COLL_RARE_RARE"])
+    tires = suite_de_coffres(jeu, rares, demande=T44["TIRAGE_RARE_GARANTI"])
+    v.verifier("chaque coffre demande en rare donne un rare",
+               [rarete for _, _, rarete in tires], [RARETE["COLL_RARE_RARE"]] * rares)
+    v.verifier("et aucun doublon", len({n for _, n, _ in tires}), rares)
+    # plus aucun rare : le coffre donne un courant, il n'est jamais vide pour autant
+    rep, num, rarete = tirer(jeu, demande=T44["TIRAGE_RARE_GARANTI"])
+    v.verifier("plus de rare : un courant, jamais rien", (rep, rarete),
+               (T44["TIRAGE_OBJET"], RARETE["COLL_RARE_COURANT"]))
+    jeu.fin()
+
+
+def test_coffre_pioche_vide_donne_un_jeton(v):
+    """Pioche vide (tout est obtenu) : un jeton, et les jetons s'arretent a JETONS_MAX."""
+    jeu = jeu_pret()
+    vider_la_pioche(jeu)
+    rep, num, rarete = tirer(jeu)
+    v.verifier("pioche vide : un jeton", (rep, num), (T44["TIRAGE_JETON"], T44["COLL_AUCUN"]))
+    v.verifier("un jeton de plus", jeu.lire("wCollJetons"), 1)
+    jeu.pb.memory[jeu.adresse("wCollJetons")] = T44["JETONS_MAX"]
+    tirer(jeu)
+    v.verifier(f"les jetons s'arretent a {T44['JETONS_MAX']}", jeu.lire("wCollJetons"), T44["JETONS_MAX"])
+    jeu.fin()
+
+
+def test_coffre_chaque_personnage_a_sa_pioche(v):
+    """Rouxy ne tire que des objets de Rouxy (et les communs), et ses compteurs sont les siens."""
+    jeu = jeu_pret()
+    heros(jeu, HEROS["HEROS_ROUXY"])
+    pioche = pioches()["rouxy"]
+    tires = suite_de_coffres(jeu, len(pioche) + 3)
+    objets = [n for rep, n, _ in tires if rep == T44["TIRAGE_OBJET"]]
+    v.verifier("tous les objets sont ceux de Rouxy", [n for n in objets if n not in pioche], [])
+    v.verifier("la pioche de Rouxy est sortie en entier, sans doublon", sorted(objets), sorted(pioche))
+    v.verifier("les 3 coffres suivants donnent un jeton", jeu.lire("wCollJetons"), 3)
+    v.verifier("ce sont les compteurs de Rouxy qui ont bouge",
+               compteurs(jeu, "wCollCoffres"), [0, 0, 0, len(pioche) + 3])
+    jeu.fin()
+
+
+def test_hasard_tire_sous_la_borne_et_ne_s_arrete_jamais(v):
+    """HasardSousBorne : jamais la borne ni plus, toutes les valeurs sortent, et la graine n'est jamais 0."""
+    jeu = jeu_pret()
+    graine = jeu.adresse("wGraine")
+    for borne in (1, 2, 5, 6, 40, RARETE["COLL_NB"]):
+        tires = [appeler(jeu, "HasardSousBorne", A=borne)["A"] for _ in range(200)]
+        v.verifier(f"borne {borne} : tout est plus petit que la borne", max(tires), borne - 1)
+        attendu = min(borne, 20)
+        v.verifier(f"borne {borne} : au moins {attendu} valeurs differentes en 200 tirages",
+                   len(set(tires)) >= attendu, True)
+        v.verifier(f"borne {borne} : la graine n'est jamais 0",
+                   jeu.pb.memory[graine] | jeu.pb.memory[graine + 1] != 0, True)
+    v.verifier("borne 0 : rend 0 et ne tourne pas sans fin", appeler(jeu, "HasardSousBorne", A=0)["A"], 0)
+    jeu.fin()
+
+
+def test_hasard_une_graine_zero_est_resemee(v):
+    """Une sauvegarde neuve (ou abimee) met la graine a 0 : le registre a decalage tournerait a vide."""
+    jeu = jeu_pret()
+    graine = jeu.adresse("wGraine")
+    jeu.pb.memory[graine] = 0
+    jeu.pb.memory[graine + 1] = 0
+    appeler(jeu, "HasardProchain")
+    v.verifier("la graine a 0 est resemee", jeu.pb.memory[graine] | jeu.pb.memory[graine + 1] != 0, True)
+    jeu.fin()
+
+
+def test_coffre_aucune_division_dans_le_code(v):
+    """Le ticket demande un tirage sans division : la Game Boy ne sait pas diviser, et une division ecrite a la
+    main coute cher. On relit les deux fichiers du ticket."""
+    fautes = []
+    for nom in ("collection.asm", "hasard.asm"):
+        with open(os.path.join(SRC, nom), encoding="utf-8") as f:
+            for n, ligne in enumerate(f, 1):
+                code = ligne.split(";")[0]
+                if "/" in code or re.search(r"\b(call|jp|jr)\s+\w*[Dd]ivis", code):
+                    fautes.append(f"{nom} ligne {n}")
+    v.verifier("aucune division (ni « / », ni appel a une routine de division)", fautes, [])
