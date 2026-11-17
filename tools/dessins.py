@@ -274,6 +274,27 @@ def motif_indices(t, palette, transparent_possible):
     return tuple("".join(str(palette.index(p)) for p in row) for row in t)
 
 
+ACCENTS_ECRAN_MAX = 15       # T58 : un ecran peut choisir parmi 15 accents (4 bits dans l'octet de zone)
+
+
+def verifier_accent(mot, palettes, src, n):
+    """T58 : le mot apres « accent » (fichier de zone ou d'ecran) doit etre le NOM d'un accent de
+    palettes.txt. Un numero de palette est refuse avec la raison : seule la palette 6 change."""
+    if mot.isdigit():
+        p = int(mot)
+        if p == PAL_INTERFACE:
+            raise src.erreur(n, f"palette {p} : réservée à l'interface (boîte de dialogue, menus), "
+                                f"un accent ne peut pas la prendre ; on écrit le NOM d'un accent")
+        if p == PAL_ACCENT:
+            raise src.erreur(n, f"« accent {p} » : on écrit le NOM de l'accent, pas le numéro de la palette "
+                                f"(connus : {', '.join(sorted(palettes.accents))})")
+        raise src.erreur(n, f"palette {p} : seule la palette {PAL_ACCENT} change selon l'écran ou la zone "
+                            f"(connus : {', '.join(sorted(palettes.accents))})")
+    if mot not in palettes.accents:
+        raise src.erreur(n, f"accent « {mot} » inconnu dans palettes.txt "
+                            f"(connus : {', '.join(sorted(palettes.accents))})")
+
+
 def charger_zone(chemin_txt, palettes, racine=None):
     src = Source(chemin_txt, racine)
     z = Zone()
@@ -292,9 +313,7 @@ def charger_zone(chemin_txt, palettes, racine=None):
                 elif mot == "planche":
                     z.planche = os.path.join(os.path.dirname(chemin_txt), mots[1])
                 else:
-                    if mots[1] not in palettes.accents:
-                        raise src.erreur(n, f"accent « {mots[1]} » inconnu dans palettes.txt "
-                                            f"(connus : {', '.join(sorted(palettes.accents))})")
+                    verifier_accent(mots[1], palettes, src, n)
                     z.accent = mots[1]
             else:
                 raise src.erreur(n, f"« {mot} » inconnu avant la ligne « blocs » "
@@ -810,11 +829,11 @@ def asm_persos(pe):
     return "\n".join(o)
 
 
-def couleurs_bg(palettes, zone):
-    """Les 8 palettes de decor d'une zone : 6 = accent de la zone."""
+def couleurs_bg(palettes, zone, accent=None):
+    """Les 8 palettes de decor d'une zone : 6 = accent de la zone, ou `accent` (nom) si un ecran en choisit un (T58)."""
     out = []
     for i in range(NB_PALETTES):
-        out.append(palettes.accents[zone.accent] if i == PAL_ACCENT else palettes.decor[i][1])
+        out.append(palettes.accents[accent or zone.accent] if i == PAL_ACCENT else palettes.decor[i][1])
     return out
 
 

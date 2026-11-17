@@ -135,6 +135,16 @@ ChargerEcran:
     pop af
     call ChangerBanque      ; banque d'origine
 
+    ; T58 : les 4 bits hauts de l'octet de zone = l'accent propre a l'ecran (0 = celui de la zone).
+    ; On les garde sur la pile, et wEcranZone ne contient plus que le numero de zone.
+    ld a, [wEcranZone]
+    ld b, a
+    and $0F
+    ld [wEcranZone], a
+    ld a, b
+    swap a
+    and $0F
+    push af
     ; la zone : adresse des blocs, palettes du decor
     ld a, [wEcranZone]
     call AdresseZone        ; hl = entree de la zone : tuiles, taille, blocs, palettes
@@ -152,6 +162,21 @@ ChargerEcran:
     ld de, wPalDecor
     ld bc, 64
     call Copier
+    pop af                  ; T58 : accent de l'ecran
+    and a
+    jr z, .accentDeLaZone
+    dec a
+    ld l, a
+    ld h, 0
+    add hl, hl
+    add hl, hl
+    add hl, hl              ; hl = 8 * (accent - 1)
+    ld de, AccentsEcran
+    add hl, de
+    ld de, wPalDecor + 6 * 8    ; palette de decor 6 (l'accent) : 8 octets
+    ld bc, 8
+    call Copier
+.accentDeLaZone
     ld hl, PalettesPersos
     ld de, wPalPersos
     ld bc, 64

@@ -76,7 +76,7 @@ def verifier_arrivee(v, jeu, monde, ident, porte, nom):
     v.verifier(f"{nom} : numero d'ecran", numero_ecran(jeu), e.numero)
     verifier_tuiles_de_la_zone(v, jeu, monde, e, nom)
     zone = monde.zones[e.zone]
-    pal = dessins.couleurs_bg(monde.palettes, zone)    # palettes du decor de la zone (8 x 4 couleurs)
+    pal = dessins.couleurs_bg(monde.palettes, zone, e.accent)    # T58 : accent de l ecran ; palettes du decor de la zone (8 x 4 couleurs)
     attendu = []
     for p in pal:
         for c in p:

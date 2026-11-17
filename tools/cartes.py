@@ -14,6 +14,8 @@ Format d'un fichier d'ecran (« ; » = commentaire, lignes vides ignorees) :
   ecran BOURG-01                 identifiant ; le fichier s'appelle bourg-01.txt
   zone bourg                     zone dont on prend les blocs
   musique 0                      facultatif
+  accent college_a               facultatif (T58) : nom d'un accent de palettes.txt pour la palette 6 de CET ecran ;
+                                 sans cette ligne, l'ecran prend l'accent de sa zone
   nord aucun                     voisins : un identifiant d'ecran ou « aucun » (4 lignes obligatoires)
   est aucun
   sud aucun
@@ -110,6 +112,8 @@ class Ecran:
         self.numero = None
         self.zone = None
         self.musique = 0
+        self.accent = None         # T58 : accent propre a l'ecran (nom), ou None = celui de la zone
+        self.ligne_accent = 0
         self.voisins = {}          # cote -> (ligne du fichier, identifiant ou None)
         self.ligne_grille = 0
         self.grille = []           # [(ligne du fichier, texte)]
@@ -184,6 +188,12 @@ def lire_ecran(chemin, racine=None):
             if len(mots) != 2:
                 raise src.erreur(n, "« musique » attend un seul nombre")
             e.musique = dessins.lire_entier(mots[1], src, n, "numéro de musique", 0, 254)
+        elif mot == "accent":
+            if len(mots) != 2:
+                raise src.erreur(n, "« accent » s'écrit : accent <nom d'un accent de palettes.txt>")
+            if e.accent is not None:
+                raise src.erreur(n, f"« accent » est écrit deux fois (déjà ligne {e.ligne_accent})")
+            e.accent, e.ligne_accent = mots[1], n
         elif mot in COTES:
             if len(mots) != 2:
                 raise src.erreur(n, f"« {mot} » s'écrit : {mot} <IDENTIFIANT D'ÉCRAN> ou {mot} aucun")
@@ -568,6 +578,21 @@ def verifier_drapeaux(ecrans, drapeaux):
                 drapeaux_mod.verifier_nom(drapeaux, d["drapeau"], e.src, d["n"], "drapeau")
 
 
+def valider_accent_ecran(e, palettes):
+    """T58 : l'accent declare par un ecran existe, et il a un numero (1 a 15) que le moteur sait ecrire."""
+    if e.accent is None:
+        return
+    dessins.verifier_accent(e.accent, palettes, e.src, e.ligne_accent)
+    if numero_accent(palettes, e.accent) > dessins.ACCENTS_ECRAN_MAX:
+        raise e.src.erreur(e.ligne_accent, f"accent « {e.accent} » : le moteur ne sait choisir que parmi les "
+                                           f"{dessins.ACCENTS_ECRAN_MAX} premiers accents de palettes.txt")
+
+
+def numero_accent(palettes, nom):
+    """T58 : 1 pour le premier accent de palettes.txt, 2 pour le suivant... (0 = pas d'accent propre a l'ecran)."""
+    return list(palettes.accents).index(nom) + 1
+
+
 def charger_ecrans(donnees):
     """Lit donnees/ecrans/*.txt, controle tout. Rend (ecrans par identifiant, palettes, zones, persos).
     Leve ErreurDessin au premier fichier faux, ou avec la liste des problemes entre ecrans."""
@@ -581,6 +606,7 @@ def charger_ecrans(donnees):
         if e.ident in ecrans:
             raise ErreurDessin(f"{e.src.court} : l'écran {e.ident} est déjà décrit dans {ecrans[e.ident].src.court}")
         valider_ecran(e, zones, persos)
+        valider_accent_ecran(e, palettes)
         ecrans[e.ident] = e
     verifier_drapeaux(ecrans, drapeaux_mod.charger(donnees))
     if ECRAN_DEPART not in ecrans:
@@ -625,6 +651,9 @@ def asm_ecran(e, zones, persos, banque):
          f"; {e.ident} (zone {e.zone}) : {e.taille} octets, fichier {os.path.basename(e.src.chemin)}",
          f"{sym}:",
          f"    db ZONE_{zone}, {e.musique}             ; zone, musique"]
+    if e.accent is not None:       # T58 : l'accent de l'ecran dans les 4 bits hauts de l'octet de zone
+        o[-1] = (f"    db ZONE_{zone} | (ACCENT_{e.accent.upper()} << 4), {e.musique}   "
+                 f"; zone, accent propre a l'ecran ({e.accent}), musique")
     voisins = ", ".join("E_AUCUN" if e.voisins[c][1] is None else "E_" + symbole(e.voisins[c][1]) for c in COTES)
     o.append(f"    db {voisins}   ; voisins : nord, est, sud, ouest")
     o.append("    dw .portes, .persos, .declencheurs")
@@ -659,7 +688,7 @@ def interieurs_a_venir(ecrans):
                    if q["vers"] not in ecrans and q["vers"].startswith(INTERIEUR_A_VENIR)})
 
 
-def asm_ecrans(ecrans, zones, persos):
+def asm_ecrans(ecrans, zones, persos, palettes=None):
     banques = repartir_en_banques(ecrans)
     o = [ENTETE, "; Les ecrans, la table des ecrans et leurs constantes (doc 07, section 4.2).",
          "; En-tete d'un ecran (12 octets) : zone, musique, voisins N E S O, adresse des portes,",
@@ -682,6 +711,11 @@ def asm_ecrans(ecrans, zones, persos):
     o.append("; numero de zone")
     for i, nom in enumerate(sorted(zones)):
         o.append(f"DEF ZONE_{nom.upper()} EQU {i}")
+    if palettes is not None:
+        o += ["", "; T58 : numero de chaque accent (1 = le premier de palettes.txt). Dans l'octet de zone d'un ecran, les 4 bits",
+              "; hauts donnent l'accent propre a l'ecran (0 = celui de la zone) : ZONE_xxx | (ACCENT_xxx << 4)."]
+        for nom in palettes.accents:
+            o.append(f"DEF ACCENT_{nom.upper()} EQU {numero_accent(palettes, nom)}")
     o += ["", "; numero de personnage (ordre des fichiers de donnees/persos)"]
     for i, p in enumerate(persos.liste):
         o.append(f"DEF P_{p.nom.upper()} EQU {i}")
@@ -728,6 +762,10 @@ def asm_moteur(palettes, zones, persos):
     o += ["", "; Les palettes de decor de chaque zone (8 palettes de 4 couleurs, 64 octets)"]
     for nom in sorted(zones):
         o += dessins.asm_palettes(f"Palettes_{nom.capitalize()}", dessins.couleurs_bg(palettes, zones[nom]), False)
+    o += ["", "; T58 : les accents de palettes.txt, 8 octets chacun, dans l'ordre : l'accent n (ACCENT_xxx) est a",
+          "; AccentsEcran + 8 * (n - 1). Le chargeur d'ecran en recopie un sur la palette 6 quand l'ecran en declare un.",
+          "EXPORT AccentsEcran"]
+    o += dessins.asm_palettes("AccentsEcran", list(palettes.accents.values()), False)
     o += ["", "; Les palettes des personnages (64 octets)"]
     o += dessins.asm_palettes("PalettesPersos", persos.palettes, True)
     o += ["", "; Les morceaux de chaque personnage : adresse de sa liste, dans l'ordre des numeros P_<NOM>.",
@@ -750,7 +788,7 @@ def asm_moteur(palettes, zones, persos):
 # ---------------------------------------------------------------- fabrication
 def fabriquer(donnees, sortie):
     ecrans, palettes, zones, persos = charger_ecrans(donnees)
-    texte, banques = asm_ecrans(ecrans, zones, persos)
+    texte, banques = asm_ecrans(ecrans, zones, persos, palettes)
     os.makedirs(sortie, exist_ok=True)
     with open(os.path.join(sortie, "ecrans.inc"), "w") as f:
         f.write(texte + "\n" + asm_moteur(palettes, zones, persos))

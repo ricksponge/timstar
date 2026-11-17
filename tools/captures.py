@@ -32,7 +32,7 @@ def rgb_console(c):
 def image_ecran(e, palettes, zones, persos, echelle=ECHELLE, boite=False):
     """L'image (20 x 18 cases) de l'ecran e, telle que la console la montre."""
     z = zones[e.zone]
-    pals = dessins.couleurs_bg(palettes, z)
+    pals = dessins.couleurs_bg(palettes, z, e.accent)   # T58 : l'accent de l'ecran, sinon celui de la zone
     img = Image.new("RGB", (cartes.LARGEUR * 8, cartes.HAUTEUR * 8))
     px = img.load()
     for y, ligne in enumerate(e.blocs):
