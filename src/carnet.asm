@@ -71,7 +71,7 @@ SECTION "Carnet", ROM0
 
 EXPORT InitCarnet, EssayerCarnet, OuvrirCarnet, FermerCarnet, EtatCarnet, CarnetCacher
 EXPORT CarnetChargerDonnees, CarnetComposer, CarnetEnvoyer
-EXPORT CarnetFond, CarnetReperes, CarnetTexte, CarnetTourner, TablePagesCarnet
+EXPORT CarnetFond, CarnetReperes, CarnetTexte, CarnetTourner, TablePagesCarnet, TablePagesTouches, CarnetTouchesPage, CarnetPasDeTouches
 EXPORT hCarnet, wCarnetPage, wCarnetMission, wCarnetTitre, wCarnetEtape, wCarnetNbNotes, wCarnetNotes
 EXPORT wCarnetImage
 
@@ -143,6 +143,11 @@ FermerCarnet:
 ; Si gauche et droite sont enfoncees la meme image, droite gagne.
 ; ------------------------------------------------------------
 EtatCarnet:
+    call CarnetTouchesPage          ; T48 : la page affichee prend ses touches d'abord
+    jr nc, .touchesCarnet
+    call CarnetComposer             ; elle en a pris une : on recompose la page
+    jp CarnetEnvoyer
+.touchesCarnet
     ldh a, [hTouchesNouvelles]
     and (1 << TOUCHE_B) | (1 << TOUCHE_START)
     jr nz, FermerCarnet
@@ -178,6 +183,49 @@ CarnetTourner:
     ld [wCarnetPage], a
     call CarnetComposer
     jp CarnetEnvoyer
+
+; ------------------------------------------------------------
+; CarnetTouchesPage (T48) : donne les touches a la page affichee (TablePagesTouches), avant B, Start, gauche et droite.
+;   Sortie : retenue 1 = la page a pris la touche (EtatCarnet recompose et renvoie la page) ; 0 = elle est pour le carnet.
+; Modifie tout.
+; ------------------------------------------------------------
+CarnetTouchesPage:
+    ld a, [wCarnetPage]
+    cp CARNET_NB_PAGES
+    jr nc, .aucune                  ; numero impossible : rien
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, TablePagesTouches
+    add hl, de
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    jp hl                           ; la routine rend la retenue avec ret
+.aucune
+    and a
+    ret
+
+; Une routine de touches par page : retenue 1 = touche prise. Une page qui n'a rien a faire des touches pointe vers
+; CarnetPasDeTouches. T40 (page 6) remplit CarnetPage6Touches, les autres pages changent leur ligne ici.
+TablePagesTouches:
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_ENCOURS * 2
+    dw CarnetPasDeTouches           ; En cours
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_AMOI * 2
+    dw CarnetPasDeTouches           ; A moi
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_CARTE * 2
+    dw CarnetPasDeTouches           ; Carte
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_COLLECTION * 2
+    dw CarnetPage4Touches           ; Collection (page4.asm, T48)
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_EPISODES * 2
+    dw CarnetPasDeTouches           ; Episodes
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_PERSONNAGES * 2
+    dw CarnetPage6Touches           ; Personnages (page6.asm)
+    ASSERT @ - TablePagesTouches == CARNET_NB_PAGES * 2
+
+CarnetPasDeTouches:
+    and a                           ; retenue 0
+    ret
 
 ; ------------------------------------------------------------
 ; CarnetCacher : appelee a chaque image par la boucle, apres le calcul des personnages. Carnet

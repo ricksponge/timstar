@@ -100,6 +100,7 @@ InitCollection:
     ld a, COLL_AUCUN
     ld [wCollDernier], a
     ld [wCollRarete], a
+    call InitCarnetPage4        ; T48 : les tuiles et la memoire de la page Collection du carnet
     jp HasardSemer
 
 ; CollTirage : le tirage d'un coffre (voir le CONTRAT en tete de fichier).

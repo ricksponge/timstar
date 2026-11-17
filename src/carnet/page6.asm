@@ -21,7 +21,7 @@
 
 SECTION "CarnetPage6_banque0", ROM0
 
-EXPORT CarnetPage6
+EXPORT CarnetPage6, CarnetPage6Touches
 
 ; CarnetPage6 : la page « Personnages ».
 ;   Entree : le tampon wCarnetImage vient d'etre rempli par CarnetFond et CarnetReperes ; wCarnetPage = CARNET_PAGE_PERSONNAGES.
@@ -29,6 +29,14 @@ EXPORT CarnetPage6
 ;   PROVISOIRE T40 : composer la page Personnages. Vide : le titre seul.
 CarnetPage6:
     CTEXTE TxtTitrePage6, 1, 0
+    ret
+
+; CarnetPage6Touches : les touches de la page « Personnages » (le crochet est de T48, carnet.asm : CarnetTouchesPage).
+;   Entree : hTouchesNouvelles. Sortie : retenue 1 = touche prise par la page (le carnet recompose et renvoie la page) ;
+;   retenue 0 = elle est pour le carnet (B, Start, gauche, droite). Modifie tout.
+;   PROVISOIRE T40 : vide, elle ne prend rien.
+CarnetPage6Touches:
+    and a                       ; retenue 0
     ret
 
 TxtTitrePage6:  db " Personnages ", 0

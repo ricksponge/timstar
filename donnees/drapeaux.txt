@@ -28,3 +28,27 @@ doudou_au_sol          Les trois temoins sont entendus et le lieu est dit : le d
 doudou_trouve          Le gendarme a ramasse le doudou : il doit le rendre a Lea.
 doudou_rendu           Le doudou est rendu a Lea : il reste a rendre compte a la brigade (Marchand, INT-02).
 doudou_fini            Le compte rendu est fait, l'ecran de fin est passe : la mission est finie.
+
+; Page Collection du carnet (T48) : une famille d'objets est COMPLETE pour un heros quand il a tous les objets de cette
+; famille qui sont a lui ou communs. La page leve le drapeau une seule fois et dit « Bravo ». Le CONTENU de la recompense
+; (mini-jeu, lieu secret, tenue, scene finale) n'est pas ecrit par T48 : le ticket qui le donne lit le drapeau.
+coll_badge_gendarme       Le gendarme a tous ses badges d'episode.
+coll_badge_eleve          L'eleve a tous ses badges d'episode.
+coll_badge_educatrice     L'educatrice a tous ses badges d'episode.
+coll_badge_rouxy          Rouxy a tous ses badges d'episode.
+coll_autocollant_gendarme Le gendarme a tous ses autocollants.
+coll_autocollant_eleve    L'eleve a tous ses autocollants.
+coll_badge_club_eleve     L'eleve a tous ses badges de club.
+coll_badge_sortie_educatrice L'educatrice a tous ses badges de sortie.
+coll_metier_gendarme      Le gendarme a toutes ses cartes de metier.
+coll_carte_gendarme       Le gendarme a toutes ses cartes d'habitants.
+coll_carte_eleve          L'eleve a toutes ses cartes d'habitants.
+coll_carte_educatrice     L'educatrice a toutes ses cartes d'habitants.
+coll_carte_ami_rouxy      Rouxy a toutes ses cartes d'amis.
+coll_accessoire_gendarme  Le gendarme a tous ses accessoires.
+coll_accessoire_eleve     L'eleve a tous ses accessoires.
+coll_accessoire_educatrice L'educatrice a tous ses accessoires.
+coll_collier_rouxy        Rouxy a tous ses colliers.
+coll_foulard_rouxy        Rouxy a tous ses foulards.
+coll_trophee_gendarme     Le gendarme a tous ses trophees.
+coll_trophee_eleve        L'eleve a tous ses trophees.
