@@ -40,7 +40,7 @@ SECTION "Dialogue", ROM0
 
 ; Exportees : T15 s'en sert, et le test les appelle par leur nom (fichier de symboles).
 EXPORT InitDialogue, EcrireCaseBoite, OuvrirBoite, FermerBoite, CacherSousBoite
-EXPORT AfficherLigne, DemoDialogue, Tuiles_Police, Tuiles_PoliceFin
+EXPORT AfficherLigne, Tuiles_Police, Tuiles_PoliceFin
 
 ; ------------------------------------------------------------
 ; InitDialogue : au demarrage, ECRAN ETEINT. Charge la police et le cadre
@@ -238,23 +238,412 @@ AfficherLigne:
     inc b
     jr .vide
 
-; ------------------------------------------------------------
-; DemoDialogue : MISE AU POINT. Ouvre la boite et y ecrit une phrase d'essai
-; de 3 lignes de 18 caracteres avec accents. Jamais appelee par le jeu : seul
-; le test l'appelle. T15 la remplacera. Modifie tout.
-; ------------------------------------------------------------
-DemoDialogue:
-    call OuvrirBoite
-    ld hl, DemoLigne0
-    ld b, 0
-    call AfficherLigne
-    ld hl, DemoLigne1
-    ld b, 1
-    call AfficherLigne
-    ld hl, DemoLigne2
-    ld b, 2
-    jp AfficherLigne
+; ============================================================
+;  Le dialogue : lire un texte (module « textes », T15), lettre par lettre
+;
+;  Un texte est une suite de boites (format : tools/textes.py, en tete).
+;  LancerTexte ouvre la boite et passe a ETAT_DIALOGUE ; ensuite EtatDialogue
+;  (appelee a chaque image par la boucle) fait tout, SANS jamais attendre :
+;  quand la file d'ecritures video est pleine, elle reessaie a l'image suivante.
+;  Le gendarme ne bouge pas (l'etat ne lit pas la croix). A la fin, le texte
+;  ferme la boite et rend la main a ETAT_EXPLORATION.
+;
+;  Les phases d'une boite (wDlgPhase) :
+;    DLG_NETTOIE : on efface la boite (lignes de texte, nom du locuteur, fleche)
+;    DLG_ECRIT   : une lettre toutes les wDlgRythme images ; A = tout d'un coup
+;    DLG_ATTENTE : boite pleine, la fleche « suite » clignote ; A = suite
+;  Apres A : boite suivante (retour a DLG_NETTOIE) ou fermeture.
+;
+;  Resultat (wDlgResultat) : DLG_EN_COURS, DLG_FINI (texte fini) ou
+;  DLG_FINI_CHOIX (fini sur TXT_CHOIX : le choix de reponse est l'affaire de T18).
+; ============================================================
 
-DemoLigne0: db "Où êtes-vous allé?", TXT_FIN
-DemoLigne1: db "Le garçon est là !", TXT_FIN
-DemoLigne2: db "C'était près d'ici", TXT_FIN
+DEF DLG_RYTHME   EQU 2    ; images par lettre au lancement (1 = tres vite ; 3 = lent)
+DEF DLG_CLIGNOTE EQU 16   ; images entre deux changements de la fleche (puissance de 2)
+DEF DLG_NOM_MAX  EQU 16   ; caracteres du nom du locuteur (cases 2 a 17 de la rangee 0)
+
+; phases d'une boite
+DEF DLG_NETTOIE  EQU 0
+DEF DLG_ECRIT    EQU 1
+DEF DLG_ATTENTE  EQU 2
+
+; ce qui suit une boite pleine (wDlgSortie)
+DEF DLG_SORTIE_SUITE EQU 0   ; une autre boite
+DEF DLG_SORTIE_FIN   EQU 1   ; le texte est fini
+DEF DLG_SORTIE_CHOIX EQU 2   ; le texte est fini, un choix suit
+
+; resultat du dernier texte (wDlgResultat)
+DEF DLG_EN_COURS   EQU 0
+DEF DLG_FINI       EQU 1
+DEF DLG_FINI_CHOIX EQU 2
+
+SECTION "VariablesTextes", WRAM0
+wDlgBanque:    ds 1    ; banque de ROM du texte en cours
+wDlgPtr:       ds 2    ; prochain octet a lire
+wDlgPhase:     ds 1    ; DLG_NETTOIE, DLG_ECRIT, DLG_ATTENTE
+wDlgSortie:    ds 1    ; DLG_SORTIE_... de la boite en cours
+wDlgResultat:  ds 1    ; DLG_EN_COURS, DLG_FINI, DLG_FINI_CHOIX
+wDlgRythme:    ds 1    ; images par lettre (reglable : remis a DLG_RYTHME a chaque lancement)
+wDlgDelai:     ds 1    ; images a attendre avant la prochaine lettre
+wDlgRapide:    ds 1    ; 1 = tout afficher d'un coup (A enfonce pendant l'ecriture)
+wDlgCol:       ds 1    ; colonne (1-18) de la prochaine case
+wDlgLigne:     ds 1    ; ligne de texte (0-2) de la prochaine lettre
+wDlgRangee:    ds 1    ; (nettoyage) rangee de la boite (0-4) de la prochaine case
+wDlgClignote:  ds 1    ; compteur d'images de la fleche
+wDlgFleche:    ds 1    ; 1 = la fleche est a l'ecran, 0 = le bord
+wDlgFlecheVoulue: ds 1 ; ce que le clignotement demande
+wDlgNomLen:    ds 1    ; longueur du nom du locuteur
+wDlgNom:       ds DLG_NOM_MAX   ; le nom du locuteur (octets de la police)
+
+SECTION "DialogueTextes", ROM0
+
+EXPORT LancerTexte, EtatDialogue, wDlgPhase, wDlgSortie, wDlgResultat, wDlgRythme, wDlgFleche
+EXPORT wDlgPtr, wDlgBanque, wDlgNomLen
+
+; ------------------------------------------------------------
+; LancerTexte : lance le texte numero bc (TEXTE_... de textes.inc).
+;   Entree : bc = numero. Sortie : retenue a 0 = lance ; retenue a 1 = numero
+;   inconnu, rien n'est change.   Modifie tout.
+; Ouvre la boite (dure 4 a 5 images : le jeu attend, comme OuvrirBoite), arrete le
+; gendarme (pose immobile), passe a ETAT_DIALOGUE. A appeler depuis la boucle du jeu.
+; Pour lancer un texte plus tard (T16) : ld bc, TEXTE_XXX / call LancerTexte.
+; ------------------------------------------------------------
+LancerTexte:
+    ld a, c
+    sub LOW(NB_TEXTES)
+    ld a, b
+    sbc HIGH(NB_TEXTES)
+    jr c, .connu                ; numero < NB_TEXTES
+    scf                         ; inconnu : retenue a 1, rien lance
+    ret
+.connu
+    ld h, b
+    ld l, c
+    add hl, hl
+    add hl, bc                  ; 3 x numero
+    ld de, TableTextes
+    add hl, de
+    ld a, [hli]
+    ld [wDlgBanque], a
+    ld a, [hli]
+    ld [wDlgPtr], a
+    ld a, [hl]
+    ld [wDlgPtr + 1], a
+    ld a, DLG_RYTHME
+    ld [wDlgRythme], a
+    ld a, DLG_EN_COURS
+    ld [wDlgResultat], a
+    xor a
+    ldh [hImage], a             ; le gendarme se tient immobile pendant tout le dialogue
+    ldh [hAnim], a
+    call OuvrirBoite
+    ldh a, [hBanque]
+    push af
+    ld a, [wDlgBanque]
+    call ChangerBanque
+    call DlgLireEntete
+    pop af
+    call ChangerBanque
+    ld a, ETAT_DIALOGUE
+    ldh [hEtat], a
+    and a                       ; retenue a 0 : lance
+    ret
+
+; ------------------------------------------------------------
+; EtatDialogue : l'etat « dialogue » (un tour par image). Va chercher la banque du
+; texte, travaille, remet la banque d'avant.
+; ------------------------------------------------------------
+EtatDialogue:
+    ldh a, [hBanque]
+    push af
+    ld a, [wDlgBanque]
+    call ChangerBanque
+    call DlgTour
+    pop af
+    jp ChangerBanque
+
+DlgTour:
+    ld a, [wDlgPhase]
+    cp DLG_ECRIT
+    jp z, DlgEcrit
+    jp nc, DlgAttente
+    ; DLG_NETTOIE : suite ci-dessous
+
+; Efface la boite : rangee 0 = bord (avec le nom du locuteur), rangees 1 a 3 = espaces,
+; puis la fleche (colonne 18, rangee 4) redevient le bord. Un curseur (wDlgRangee, wDlgCol)
+; avance case par case ; file pleine = on reprend ici a l'image suivante.
+DlgNettoie:
+.case
+    ld a, [wDlgRangee]
+    cp 4
+    jr z, .bordBas
+    ld d, TUILE_ESPACE
+    and a
+    jr nz, .ecrire
+    call DlgTuileNom            ; rangee 0 : bord ou nom du locuteur
+.ecrire
+    ld a, [wDlgCol]
+    ld b, a
+    ld a, [wDlgRangee]
+    add BOITE_LIGNE0
+    ld c, a
+    ld e, ATTR_BOITE
+    call DemanderCase
+    ret c                       ; file pleine : on reessaiera a la prochaine image
+    ld a, [wDlgCol]
+    inc a
+    ld [wDlgCol], a
+    cp BOITE_COL_MAX
+    jr c, .case
+    ld a, 1
+    ld [wDlgCol], a
+    ld a, [wDlgRangee]
+    inc a
+    ld [wDlgRangee], a
+    jr .case
+.bordBas
+    ld b, BOITE_COL_MAX - 1
+    ld c, BOITE_LIGNE0 + 4
+    ld d, TUILE_CADRE_B
+    ld e, ATTR_BOITE
+    call DemanderCase
+    ret c
+    xor a
+    ld [wDlgLigne], a
+    ld [wDlgDelai], a
+    ld [wDlgRapide], a
+    ld [wDlgFleche], a
+    inc a
+    ld [wDlgCol], a
+    ld a, DLG_ECRIT
+    ld [wDlgPhase], a
+    ret
+
+; Tuile de la rangee 0 pour la colonne wDlgCol : le bord, ou le nom du locuteur
+; (une espace, le nom, une espace). Sortie : d. Modifie AF, C, DE, HL.
+DlgTuileNom:
+    ld a, [wDlgNomLen]
+    and a
+    jr z, .bord
+    ld c, a
+    ld a, [wDlgCol]
+    dec a
+    jr z, .espace               ; colonne 1 : espace avant le nom
+    dec a                       ; rang de la lettre = colonne - 2
+    cp c
+    jr c, .lettre
+    jr z, .espace               ; juste derriere le nom : espace
+.bord
+    ld d, TUILE_CADRE_H
+    ret
+.espace
+    ld d, TUILE_ESPACE
+    ret
+.lettre
+    ld e, a
+    ld d, 0
+    ld hl, wDlgNom
+    add hl, de
+    ld d, [hl]
+    ret
+
+; hl = prochain octet du texte
+DlgLirePtr:
+    ld a, [wDlgPtr]
+    ld l, a
+    ld a, [wDlgPtr + 1]
+    ld h, a
+    ret
+
+; avance le pointeur d'un octet
+DlgAvancer:
+    ld hl, wDlgPtr
+    inc [hl]
+    ret nz
+    inc hl
+    inc [hl]
+    ret
+
+; Lit l'en-tete d'une boite (nom du locuteur + TXT_FIN) et se prepare a nettoyer la boite.
+; La banque du texte doit etre visible.
+DlgLireEntete:
+    call DlgLirePtr
+    ld de, wDlgNom
+    ld b, 0                     ; longueur
+.nom
+    ld a, [hli]
+    and a                       ; TXT_FIN : fin du nom
+    jr z, .fini
+    ld c, a
+    ld a, b
+    cp DLG_NOM_MAX
+    jr nc, .nom                 ; nom trop long (l'outil l'interdit) : on ignore le surplus
+    ld a, c
+    ld [de], a
+    inc de
+    inc b
+    jr .nom
+.fini
+    ld a, b
+    ld [wDlgNomLen], a
+    ld a, l
+    ld [wDlgPtr], a
+    ld a, h
+    ld [wDlgPtr + 1], a
+    ld a, 1
+    ld [wDlgCol], a
+    xor a
+    ld [wDlgRangee], a
+    ld [wDlgPhase], a           ; DLG_NETTOIE
+    ret
+
+; Phase DLG_ECRIT : une lettre toutes les wDlgRythme images. A enfonce : on ecrit tout
+; d'un coup (wDlgRapide), les pauses sont ignorees ; si la file se remplit, on continue
+; a l'image suivante.
+DlgEcrit:
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_A, a
+    jr z, .pasA
+    ld a, 1
+    ld [wDlgRapide], a
+.pasA
+    ld a, [wDlgRapide]
+    and a
+    jr nz, .octet
+    ld a, [wDlgDelai]
+    and a
+    jr z, .octet
+    dec a
+    ld [wDlgDelai], a
+    ret
+.octet
+    call DlgLirePtr
+    ld a, [hl]
+    cp TXT_FIN
+    jr z, .fin
+    cp TXT_ATTENTE
+    jr z, .attente
+    cp TXT_CHOIX
+    jr z, .choix
+    cp TXT_LIGNE
+    jr z, .ligne
+    cp TXT_PAUSE
+    jr z, .pause
+    ; une lettre
+    ld d, a
+    ld a, [wDlgCol]
+    cp BOITE_COL_MAX
+    jr nc, .passer              ; deja au bout de la ligne (l'outil l'interdit) : on ignore
+    ld b, a
+    ld a, [wDlgLigne]
+    inc a                       ; rangee de la boite = ligne + 1
+    add BOITE_LIGNE0
+    ld c, a
+    ld e, ATTR_BOITE
+    call DemanderCase
+    ret c                       ; file pleine : meme lettre a l'image suivante
+    ld a, [wDlgCol]
+    inc a
+    ld [wDlgCol], a
+.passer
+    call DlgAvancer
+    ld a, [wDlgRapide]
+    and a
+    jr nz, .octet               ; tout d'un coup : lettre suivante tout de suite
+    ld a, [wDlgRythme]
+    sub 1
+    jr nc, .delai
+    xor a
+.delai
+    ld [wDlgDelai], a
+    ret
+.ligne
+    call DlgAvancer
+    ld a, [wDlgLigne]
+    inc a
+    ld [wDlgLigne], a
+    ld a, 1
+    ld [wDlgCol], a
+    jr .octet                   ; changer de ligne ne prend pas de temps
+.pause
+    call DlgAvancer             ; le code
+    call DlgLirePtr
+    ld c, [hl]                  ; n images
+    call DlgAvancer             ; le nombre
+    ld a, [wDlgRapide]
+    and a
+    jr nz, .octet               ; tout d'un coup : pas de pause
+    ld a, c
+    ld [wDlgDelai], a
+    ret
+.fin
+    ld a, DLG_SORTIE_FIN
+    jr .pleine
+.attente
+    ld a, DLG_SORTIE_SUITE
+    jr .pleine
+.choix
+    ld a, DLG_SORTIE_CHOIX
+.pleine
+    ld [wDlgSortie], a
+    call DlgAvancer             ; le code de fin de boite
+    xor a
+    ld [wDlgRapide], a
+    ld [wDlgClignote], a
+    ld [wDlgFleche], a          ; a l'ecran : le bord
+    inc a
+    ld [wDlgFlecheVoulue], a    ; on veut la fleche tout de suite
+    ld a, DLG_ATTENTE
+    ld [wDlgPhase], a
+    ret
+
+; Phase DLG_ATTENTE : la boite est pleine. La fleche change toutes les DLG_CLIGNOTE
+; images ; A passe a la boite suivante, ou ferme (retour a l'exploration).
+DlgAttente:
+    ld a, [wDlgClignote]
+    inc a
+    ld [wDlgClignote], a
+    and DLG_CLIGNOTE - 1
+    jr nz, .pasChange
+    ld a, [wDlgFlecheVoulue]
+    xor 1
+    ld [wDlgFlecheVoulue], a
+.pasChange
+    ld a, [wDlgFlecheVoulue]
+    ld hl, wDlgFleche
+    cp [hl]
+    call nz, DlgEcrireFleche    ; (si la file etait pleine, on reessaie a l'image suivante)
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_A, a
+    ret z
+    ld a, [wDlgSortie]
+    and a                       ; DLG_SORTIE_SUITE ?
+    jp z, DlgLireEntete         ; oui : boite suivante
+    ld b, DLG_FINI
+    cp DLG_SORTIE_CHOIX
+    jr nz, .fermer
+    ld b, DLG_FINI_CHOIX        ; (T18 remplacera cette fermeture par le choix de reponse)
+.fermer
+    ld a, b
+    ld [wDlgResultat], a
+    call FermerBoite
+    ld a, ETAT_EXPLORATION
+    ldh [hEtat], a
+    ret
+
+; Ecrit la fleche (ou le bord) voulue en colonne 18, rangee 4.
+DlgEcrireFleche:
+    ld a, [wDlgFlecheVoulue]
+    ld d, TUILE_CADRE_B
+    and a
+    jr z, .ecrire
+    ld d, TUILE_CADRE_B_SUITE
+.ecrire
+    ld b, BOITE_COL_MAX - 1
+    ld c, BOITE_LIGNE0 + 4
+    ld e, ATTR_BOITE
+    call DemanderCase
+    ret c
+    ld a, [wDlgFlecheVoulue]
+    ld [wDlgFleche], a
+    ret

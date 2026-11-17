@@ -33,7 +33,8 @@ COLONNES = 16
 CONTROLE_MAX = 0x1F       # octets reserves aux codes de controle et au cadre
 # codes de controle des textes (doc 07, section 4.3)
 CONTROLES = (("FIN", 0x00), ("LIGNE", 0x01), ("ATTENTE", 0x02), ("PRENOM", 0x03),
-             ("MOT_HEROS", 0x04), ("PAUSE", 0x05))
+             ("MOT_HEROS", 0x04), ("PAUSE", 0x05),
+             ("CHOIX", 0x06))   # CHOIX : fin de boite, un choix de reponse suit (T15, utilise par T18)
 
 
 class Police:

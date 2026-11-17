@@ -1,0 +1,41 @@
+; Textes d'essai du ticket T15. Un fichier = des textes ; un texte = une suite de boites.
+; Les commentaires commencent par « ; ». Les lignes vides sont ignorees.
+;
+;   [nom_du_texte] Locuteur   un texte (le locuteur est facultatif : 16 caracteres au plus)
+;   une ligne de texte        18 caracteres au plus, 3 lignes au plus par boite
+;   ---                       fin de la boite (4 boites au plus par texte)
+;   @ Autre                   un autre locuteur pour cette boite ; « @ » seul : personne
+;   {pause 30}                pause de 30 images (1 a 255)
+;   {choix}                   (derniere ligne) un choix de reponse suivra (ticket T18)
+;   <COEUR> <COCHE> ...       un symbole de la police (1 caractere)
+;
+; Les textes restent neutres : ni « monsieur » ni « madame » (decision 4 du README).
+
+[essai_accueil] Gendarme
+Bonjour, je suis
+de la brigade de
+Saint-Aubin.
+---
+Où étiez-vous hier
+soir, c'était où ?
+Pas loin d'ici ?
+---
+@
+Le garçon est là !
+Ça fait plaisir…
+Merci beaucoup.
+
+[essai_court] Léa
+Oui, c'est ça !
+
+[essai_pause]
+Un instant…{pause 30}
+Voilà, c'est fait.
+---
+Un cœur, une île,
+un être : où ça ?
+« À côté », « là »
+
+[essai_choix] Gendarme
+Que faites-vous ?
+{choix}

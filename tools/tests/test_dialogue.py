@@ -31,7 +31,7 @@ def demarrer():
     return jeu
 
 
-def appeler(jeu, nom, hl=None, b=None, images_max=40):
+def appeler(jeu, nom, hl=None, b=None, bc=None, images_max=40):
     """Fait executer la routine `nom` par le jeu ; rend le nombre d'images prises."""
     pb = jeu.pb
     r, m = pb.register_file, pb.memory
@@ -45,6 +45,8 @@ def appeler(jeu, nom, hl=None, b=None, images_max=40):
                 r.HL = hl
             if b is not None:
                 r.B = b
+            if bc is not None:
+                r.B, r.C = bc >> 8, bc & 0xFF
             sp = r.SP - 2
             r.SP = sp
             m[sp] = point & 0xFF
@@ -195,17 +197,6 @@ def test_ouvrir_deux_fois_et_fermer_sans_ouvrir(v):
     appeler(jeu, "FermerBoite")
     jeu.attendre(3)
     v.verifier("apres ouvrir, ouvrir, fermer : image identique", bool((image(jeu) == avant).all()), True)
-    jeu.fin()
-
-
-def test_demo_dialogue(v):
-    """La routine de mise au point ouvre la boite avec sa phrase d'essai."""
-    jeu = demarrer()
-    appeler(jeu, "DemoDialogue")
-    jeu.attendre(3)
-    t = "Où êtes-vous allé?"
-    lu = [case_fenetre(jeu, 1 + k, 1)[0] for k in range(18)]
-    v.verifier("ligne 0 de la demo", lu, [code(c) for c in t])
     jeu.fin()
 
 

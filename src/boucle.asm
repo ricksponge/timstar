@@ -32,9 +32,10 @@ EtatCourant:
     jp hl               ; la routine de l'etat rend la main avec ret
 
 ; Un etat = une routine. L'ordre doit suivre les ETAT_... de materiel.inc.
-; Ajouter ici, plus tard : TITRE, DIALOGUE, CARNET, TRANSITION, FIN_MISSION.
+; Ajouter ici, plus tard : TITRE, CARNET, TRANSITION, FIN_MISSION.
 TableEtats:
     dw EtatExploration      ; ETAT_EXPLORATION
+    dw EtatDialogue         ; ETAT_DIALOGUE (dialogue.asm)
 
 ; Etat « exploration » : le gendarme marche.
 EtatExploration:

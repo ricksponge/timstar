@@ -14,10 +14,11 @@ $(ROM): $(SOURCES)
 	$(RGBDS)rgblink -m build/gendarme.map -n build/gendarme.sym -o $(ROM) build/main.o
 	$(RGBDS)rgbfix -v -p 0xFF -C -m MBC5+RAM+BATTERY -r 2 -t BRIGADE $(ROM)
 
-$(TAMPON): $(DONNEES) tools/dessins.py tools/cartes.py
+$(TAMPON): $(DONNEES) tools/dessins.py tools/cartes.py tools/textes.py
 	mkdir -p build/donnees
 	python3 tools/dessins.py donnees build/donnees
 	python3 tools/cartes.py donnees build/donnees
+	python3 tools/textes.py donnees build/donnees
 	touch $@
 
 test: $(ROM)
