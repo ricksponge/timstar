@@ -11,8 +11,8 @@ Titre de travail : « Brigade ». Jeu Game Boy Color en assembleur, la vie d'un 
 | 05 | [Direction artistique](05-direction-artistique.md) | Le style, les palettes, la liste des dessins |
 | 06 | [Audio](06-audio.md) | Les musiques, les bruitages, le moteur sonore |
 | 07 | [Technique](07-technique.md) | La cartouche, le programme, les formats de données |
-| 08 | Plan de production | À écrire |
-| 09 | Plan de tests | À écrire |
+| 08 | [Plan de production](08-plan-de-production.md) | Les jalons et les tickets, dans l'ordre |
+| 09 | [Plan de tests](09-plan-de-tests.md) | Comment on vérifie chaque étape |
 
 ## Décisions prises par l'auteur
 
@@ -20,26 +20,34 @@ Titre de travail : « Brigade ». Jeu Game Boy Color en assembleur, la vie d'un 
 - Game Boy Color, assembleur, vue de dessus.
 - Le coupable des cambriolages reste le livreur de colis.
 - La façade de la brigade garde le mot « GENDARMERIE » et le drapeau.
+- Route D12 : la moitié ouest (3 écrans) s'ouvre au chapitre 2, le reste au chapitre 3. Le level design fait foi.
+- 4 personnages au plus par écran, plus 1 véhicule.
+- Monde en écrans fixes, sans défilement.
+- Dialogues : 18 caractères par ligne, 3 lignes.
+- Dessins : des images PNG converties en données assembleur par l'outil (rien que des chiffres dans la cartouche).
+- Cartes : des grilles en texte.
+- Textes neutres : pas de « monsieur » ni de « madame » selon le héros, pour l'instant.
+- L'écran de la brigade est retouché : haies sur les bords, sentier au nord vers l'école.
+- Deux copies internes de la sauvegarde.
+- En-tête de cartouche `BRIGADE` ; le fichier garde le nom `gendarme.gbc` tant que le titre n'est pas choisi.
 
 ## Décisions de travail, à confirmer par l'auteur
 
-- Monde en écrans fixes, sans défilement.
 - Héros : prénom au choix, deux dessins (homme ou femme).
 - Pas de « game over » : appréciation sur trois niveaux.
 - Pas d'horloge ; saisons par chapitre.
 - La voiture sert de voyage rapide, elle ne se conduit pas.
 - Sauvegarde au bureau de la brigade et en fin de mission.
-- Dialogues : 18 caractères par ligne, 3 lignes.
 - Nom du village : Saint-Aubin-sur-Vère.
 
-## Points où les documents ne disent pas la même chose
+## Écarts connus entre les documents
 
-À trancher avant le plan de production.
+Les deux premiers sont tranchés (voir plus haut) ; les documents d'origine n'ont pas été réécrits.
 
-1. **Ouverture de la route D12.** Le concept l'ouvre au chapitre 3. Le game design propose un seul écran au chapitre 2. Le level design ouvre la moitié ouest (3 écrans) au chapitre 2.
-2. **Nombre de personnages par écran.** La direction artistique autorise 6 personnages et 1 véhicule. Le level design se limite à 3 en extérieur et 4 en intérieur.
-3. **Nombre d'écrans.** Le document technique raisonne sur 80 écrans. Le level design en compte 56 (41 extérieurs, 15 intérieurs). Le budget mémoire du document technique est donc plutôt large.
-4. **Outil de dessin.** La direction artistique et le document technique disent tous deux que `tools/dessins.py` doit évoluer (jeu de tuiles par zone, palettes à rôle fixe). C'est cohérent, mais c'est un chantier à part entière.
+1. **Ouverture de la route D12.** Le concept et le game design disent autre chose que le level design. Le level design fait foi.
+2. **Nombre de personnages par écran.** La direction artistique autorise 6 personnages. La règle retenue est 4.
+3. **Nombre d'écrans.** Le document technique raisonne sur 80 écrans, le level design en compte 56 (41 extérieurs, 15 intérieurs). Le budget mémoire est donc plutôt large.
+4. **Outil de dessin.** `tools/dessins.py` doit évoluer (jeu de tuiles par zone, palettes à rôle fixe) : c'est un chantier à part entière.
 
 ## Réalisme
 
