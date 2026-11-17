@@ -418,6 +418,7 @@ ChLancer:
     ld a, [wChHeros]
     call HerosPoser             ; wHerosJoue ET les dessins du personnage (ecran eteint : copie directe)
     call ChPreparerPartie       ; A = l'ecran de la partie
+    call ChgApresLecture        ; T38 : l'episode et les coffres de ce personnage (sans cela, les garder les ecraserait)
     call ChargerEcran
     ld a, [wChHeros]
     ld e, a

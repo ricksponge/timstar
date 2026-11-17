@@ -36,7 +36,10 @@
 ;  EFFACER : deux confirmations, curseur sur « Non » chaque fois. Efface UN personnage (au choix). Jamais la
 ;  collection, ni le bloc commun. Le personnage joue repart de zero sur place (drapeaux du jalon 1, mission,
 ;  points) ; les trois autres sont remis a zero dans la cartouche.
-;  PROVISOIRE T38 : la ligne « Changer » est affichee mais inactive ; T38 la branche dans P6MenuA (cas .changer).
+;  CHANGER (T38) : la 1re ligne du menu. Refusee pendant une mission (P6_MSG_MISSION). Sinon : on choisit le personnage
+;  (P6_QUI, le curseur part sur un AUTRE que le joueur), puis « Jouer avec : X » (P6_JOUER, curseur sur Oui) ; Oui appelle
+;  ChangerHeros (changement.asm), qui garde la partie, change et ferme le carnet. Le curseur du menu ne part JAMAIS sur
+;  « Changer » a l'ouverture : wP6Cur vaut 1 (« Garder ») au demarrage (InitChangement) et quand on quitte la page.
 ;  PROVISOIRE T28/T29 : « effacer » garde un bloc valable (EN_COURS) pour le joueur : tant que la copie est prise
 ;  en entier, un bloc « jamais joue » ferait refuser la copie ET perdre la collection. Les drapeaux effaces sont
 ;  ceux d'avant PLAGE_EVENEMENTS (T29 coupera les drapeaux en deux moities).
@@ -54,7 +57,9 @@ DEF P6_OPTIONS EQU 1
 DEF P6_CHOIX   EQU 2    ; quel personnage effacer
 DEF P6_CONF1   EQU 3    ; premiere confirmation
 DEF P6_CONF2   EQU 4    ; seconde confirmation
-DEF P6_NB_MODES EQU 5
+DEF P6_QUI    EQU 5    ; T38 : avec quel personnage jouer
+DEF P6_JOUER  EQU 6    ; T38 : « Jouer avec : X »
+DEF P6_NB_MODES EQU 7
 
 ; les messages (wP6Msg)
 DEF P6_MSG_RIEN    EQU 0
@@ -137,7 +142,7 @@ P6Touches:
 ; Les ecrans : premiere rangee du curseur, nombre de lignes. Une ligne tous les 2 rangees.
 P6TableEcrans:
     ASSERT @ - P6TableEcrans == P6_MENU * 2
-    db 6, 3         ; Garder, Options, Effacer (la ligne « Changer » est a part, rangee 4)
+    db 4, 4         ; Changer, Garder, Options, Effacer
     ASSERT @ - P6TableEcrans == P6_OPTIONS * 2
     db 5, 3         ; Son, Eclairs, Retour
     ASSERT @ - P6TableEcrans == P6_CHOIX * 2
@@ -146,10 +151,14 @@ P6TableEcrans:
     db 8, 2         ; Non, Oui
     ASSERT @ - P6TableEcrans == P6_CONF2 * 2
     db 9, 2         ; Non, Oui
+    ASSERT @ - P6TableEcrans == P6_QUI * 2
+    db 4, 4         ; les quatre personnages
+    ASSERT @ - P6TableEcrans == P6_JOUER * 2
+    db 8, 2         ; Non, Oui
     ASSERT @ - P6TableEcrans == P6_NB_MODES * 2
 
 P6Corps:
-    dw P6CorpsMenu, P6CorpsOptions, P6CorpsChoix, P6CorpsConf1, P6CorpsConf2
+    dw P6CorpsMenu, P6CorpsOptions, P6CorpsChoix, P6CorpsConf1, P6CorpsConf2, P6CorpsQui, P6CorpsJouer
 
 ; P6Ecran : A = l'ecran -> B = premiere rangee du curseur, C = nombre de lignes. Modifie AF, DE, HL.
 P6Ecran:
@@ -323,6 +332,40 @@ P6CorpsChoix:
     CTEXTE P6TxtAideB, 3, 13
     ret
 
+; T38 : avec quel personnage jouer. Les quatre prenoms comme pour « Effacer ».
+P6CorpsQui:
+    CTEXTE P6TxtQuiJouer, 2, 2
+    xor a
+.nom
+    push af
+    call P6Nom
+    ld b, 3
+    pop af
+    push af
+    add a
+    add 4
+    ld c, a
+    call CarnetTexte
+    pop af
+    inc a
+    cp HEROS_NB
+    jr nz, .nom
+    CTEXTE P6TxtAideB, 3, 13
+    ret
+
+; T38 : « Jouer avec : X », Non puis Oui. Rien n'est perdu : la partie en cours est gardee d'abord.
+P6CorpsJouer:
+    CTEXTE P6TxtJouerAvec, 2, 2
+    ld a, [wP6Cible]
+    call P6Nom
+    ld b, 3
+    ld c, 4
+    call CarnetTexte
+    CTEXTE P6TxtNon, 3, 8
+    CTEXTE P6TxtOui, 3, 10
+    CTEXTE P6TxtGardeeAvant, 2, 13
+    ret
+
 P6CorpsConf1:
     CTEXTE P6TxtEffacerCe, 2, 2
     CTEXTE P6TxtPersonnage, 2, 3
@@ -406,8 +449,10 @@ P6Touches0:
     jr z, .rien                 ; pas de touche, ou haut / bas / A deja traites : rien a remettre
     xor a                       ; la page est quittee (page tournee ou carnet ferme) : menu, curseur sur « Garder »
     ld [wP6Mode], a
-    ld [wP6Cur], a
     ld [wP6Msg], a
+    inc a
+    ld [wP6Cur], a              ; (ligne 1 : « Changer » est la ligne 0)
+    xor a
 .rien
     and a                       ; retenue 0
     ret
@@ -433,13 +478,15 @@ P6Touches0:
     ret
 
 ; ------------------------------------------------------------
-; A au menu. La ligne 0 = Garder, 1 = Options, 2 = Effacer.
+; A au menu. La ligne 0 = Changer, 1 = Garder, 2 = Options, 3 = Effacer.
 ; ------------------------------------------------------------
 P6MenuA:
     xor a
     ld [wP6Msg], a
     ld a, [wP6Cur]
     and a
+    jp z, .changer
+    dec a
     jr z, .garder
     dec a
     jr z, .options
@@ -469,19 +516,43 @@ P6MenuA:
     ld a, P6_MSG_GARDEE
 .message
     ld [wP6Msg], a
-    ; PROVISOIRE T38 : « Changer » se branchera ici, comme une ligne de plus avant « Garder »
-    ; (T38 : refuser pendant une mission avec P6_MSG_MISSION, sinon lancer le changement).
+    jr P6Change
+.changer
+    ; hors mission seulement : sinon le message, comme « Garder »
+    ld a, [wMissionEnCours]
+    cp MISSION_AUCUNE
+    ld a, P6_MSG_MISSION
+    jr nz, .message
+    ld a, P6_QUI
+    ld [wP6Mode], a
+    ld a, [wHerosJoue]
+    inc a
+    and HEROS_NB - 1            ; le curseur part sur un AUTRE personnage que le joueur
+    ASSERT HEROS_NB == 4
+    ld [wP6Cur], a
 P6Change:                       ; la page change : la touche est prise, le carnet recompose et renvoie la page
     scf
     ret
 
 ; B dans un sous-menu : on revient au menu (le curseur sur la ligne d'ou l'on vient).
 P6Retour:
-    ld b, 2                     ; effacer et ses confirmations : la ligne « Effacer »
     ld a, [wP6Mode]
+    cp P6_JOUER
+    jr nz, .pasJouer
+    ld a, P6_QUI                ; « Jouer avec : X » : B (ou Non) revient a la liste, sur X
+    ld [wP6Mode], a
+    ld a, [wP6Cible]
+    ld [wP6Cur], a
+    jr P6Change
+.pasJouer
+    ld b, 3                     ; effacer et ses confirmations : la ligne « Effacer »
     cp P6_OPTIONS
+    jr nz, .pasOptions
+    ld b, 2                     ; la ligne « Options »
+.pasOptions
+    cp P6_QUI
     jr nz, .menu
-    ld b, 1                     ; la ligne « Options »
+    ld b, 0                     ; la liste des personnages : la ligne « Changer »
 .menu
     xor a
     ld [wP6Mode], a
@@ -498,7 +569,7 @@ P6Cote:
     ld a, [wP6Cur]
     cp 2
     jr nc, P6Prise              ; « Retour »
-    jr P6Bascule
+    jp P6Bascule
 
 P6Prise:
     scf
@@ -508,9 +579,13 @@ P6Prise:
 P6A:
     ld a, [wP6Mode]
     cp P6_OPTIONS
-    jr z, .options
+    jp z, .options
     cp P6_CHOIX
     jr z, .choix
+    cp P6_QUI
+    jr z, .qui
+    cp P6_JOUER
+    jr z, .jouer
     ; confirmations : la ligne 0 = Non, la ligne 1 = Oui
     ld b, a
     ld a, [wP6Cur]
@@ -533,6 +608,40 @@ P6A:
     ld a, P6_MSG_EFFACE
     ld [wP6Msg], a
     jr P6Change
+.qui
+    ld a, [wP6Cur]
+    ld [wP6Cible], a
+    ld b, a
+    ld a, [wHerosJoue]
+    cp b
+    jp z, P6Retour              ; c'est deja le personnage joue : rien a changer, retour au menu
+    ld a, P6_JOUER
+    ld [wP6Mode], a
+    ld a, 1
+    ld [wP6Cur], a              ; le curseur est sur « Oui » (rien n'est perdu : la partie est gardee d'abord)
+    jp P6Change
+.jouer
+    ld a, [wP6Cur]
+    and a
+    jp z, P6Retour              ; Non
+    ld a, [wP6Cible]
+    call ChangerHeros           ; garde, fondu, recharge, fondu, ferme le carnet. Retenue 1 : refuse (mission)
+    jr nc, .change
+    ld a, P6_MSG_MISSION
+    ld [wP6Msg], a
+    xor a
+    ld [wP6Mode], a
+    inc a
+    ld [wP6Cur], a
+    jp P6Change
+.change
+    xor a
+    ld [wP6Mode], a             ; la page est remise au menu pour la prochaine ouverture
+    ld [wP6Msg], a
+    inc a
+    ld [wP6Cur], a
+    and a                       ; retenue 0 : le carnet est ferme, rien a recomposer
+    ret
 .choix
     ld a, [wP6Cur]
     ld [wP6Cible], a
@@ -540,11 +649,11 @@ P6A:
     ld [wP6Mode], a
     xor a
     ld [wP6Cur], a              ; le curseur est sur « Non »
-    jr P6Change
+    jp P6Change
 .options
     ld a, [wP6Cur]
     cp 2
-    jr nc, P6Retour             ; « Retour »
+    jp nc, P6Retour             ; « Retour »
     ; tombe sur P6Bascule
 
 ; P6Bascule : change l'option de la ligne wP6Cur (0 = son, 1 = eclairs), la range dans SVC_OPTIONS et garde la partie
@@ -649,7 +758,10 @@ P6Effacer:
 TxtTitrePage6:  db " Personnages ", 0
 
 P6TxtTuEs:        db "Tu es", 0
-P6TxtChanger:     db "Changer: bientôt", 0
+P6TxtChanger:     db "Changer", 0
+P6TxtJouerAvec:   db "Jouer avec :", 0
+P6TxtQuiJouer:    db "Jouer avec qui ?", 0
+P6TxtGardeeAvant: db "Rien n'est perdu.", 0
 P6TxtGarder:      db "Garder la partie", 0
 P6TxtOptions:     db "Options", 0
 P6TxtEffacer:     db "Effacer", 0
