@@ -74,9 +74,12 @@ LancerScript:
 ; Sortie : retenue 1 = un script a demarre ; retenue 0 = rien ne s'est passe. Modifie tout.
 ; ------------------------------------------------------------
 EssayerParler:
+    call HerosChoisirAction     ; T31 : ce que A ferait ici (wHerosAction) ; un humain : ACTION_AUCUNE, sans calcul
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_A, a
     jr z, .rien
+    call HerosAPeutParler       ; T31 : Rouxy ne parle pas (retenue 1) ; un humain : comme avant
+    jr c, .rien
     call TrouverParleur         ; A = place du personnage
     jr c, .rien
     ld [wScriptIdx], a

@@ -49,9 +49,10 @@ BANQUE_ZONES_PREMIERE, BANQUE_ZONES_DERNIERE = 4, 5
 BANQUE_TAILLE = 0x4000
 
 # type de collision d'un bloc : nom dans blocs.txt -> numero ecrit dans la table
-TYPES = {"libre": 0, "solide": 1, "porte": 2, "eau": 3}
+TYPES = {"libre": 0, "solide": 1, "porte": 2, "eau": 3, "bas": 4}
 # types qui bloquent le gendarme dans la carte de collision
-TYPES_BLOQUANTS = ("solide", "eau")
+# (T31 : « bas » est libre pour Rouxy seul ; pour les outils, qui jugent un ecran vu par un humain, il bloque)
+TYPES_BLOQUANTS = ("solide", "eau", "bas")
 
 # directions d'un personnage a poses : l'ordre des numeros DIR_BAS, DIR_HAUT, DIR_GAUCHE,
 # DIR_DROITE de src/materiel.inc (le moteur s'en sert comme numero de ligne de la table)

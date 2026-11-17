@@ -2,7 +2,7 @@
 ;   lettre  nom  tuile  palette  collision
 ; « tuile » = numero dans la planche bourg.png (de gauche a droite, de haut en bas, depuis 0).
 ; Ligne « accent » : palette de decor 6 de la zone (un nom de [accents] de palettes.txt).
-; Palette 7 interdite (interface). Collision : libre, solide, porte, eau.
+; Palette 7 interdite (interface). Collision : libre, solide, porte, eau, bas (T31 : libre pour Rouxy seul, plein pour les humains).
 ; Les lettres servent a ecrire les ecrans en grille (une lettre = un bloc). Commentaires : « ; ».
 
 zone bourg
@@ -147,3 +147,7 @@ _  banc_g         83  4  solide
 Ì  ens_ecole_h2   124 5  solide
 Í  ens_ecole_h3   125 5  solide
 Î  ens_ecole_b3   126 5  solide
+; --- T31 : passages bas (libres pour Rouxy, pleins pour tous les autres) ---
+Ï  trou_haie        59  0  bas
+Ö  dessous_banc     60  2  bas
+Ü  dessous_barriere 61  2  bas

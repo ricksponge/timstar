@@ -211,7 +211,8 @@ EstLibre:
 ; Le pixel (D = X, E = Y) est-il dans une case infranchissable ?
 ; On lit la carte de collision de l'ecran (wCollision, 20 x 18 octets : le type du bloc, avec les
 ; cases des personnages et du vehicule passees a TYPE_SOLIDE). Le bit 0 du type dit « bloque » :
-; solide et eau bloquent, libre et porte non (voir ecran.asm).
+; solide et eau bloquent, libre et porte non (voir ecran.asm). T31 : la case `bas` bloque tout le monde sauf Rouxy
+; (HerosTypeBloque, heros.asm, fait ce test et rend le meme resultat).
 ; Resultat : NZ si oui. B et C sont conserves.
 CaseSolide:
     ld a, e
@@ -238,5 +239,4 @@ CaseSolide:
     ld de, wCollision
     add hl, de
     ld a, [hl]
-    and 1
-    ret
+    jp HerosTypeBloque          ; T31 : le type, vu par le heros joue (heros.asm)

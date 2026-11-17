@@ -16,7 +16,8 @@
 
 ; types de collision stockes dans wCollision : TYPE_LIBRE, TYPE_SOLIDE, TYPE_PORTE,
 ; TYPE_EAU (constantes.inc). Une case est bloquee si son bit 0 vaut 1 : solide (1) et
-; eau (3) bloquent ; libre (0) et porte (2) ne bloquent pas.
+; eau (3) bloquent ; libre (0) et porte (2) ne bloquent pas. T31 : `bas` (4) a un bit 0 a zero mais n'est pas
+; libre : CaseSolide (joueur.asm) l'envoie a HerosTypeBloque, qui le laisse passer a Rouxy seul.
 ASSERT TYPE_LIBRE & 1 == 0
 ASSERT TYPE_PORTE & 1 == 0
 ASSERT TYPE_SOLIDE & 1 == 1

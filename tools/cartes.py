@@ -566,6 +566,47 @@ def passages_etroits(ecrans, persos, avec_persos=False):
     return pb
 
 
+def passages_bas(ecrans):
+    """T31 : les cases « bas » (libres pour Rouxy, pleines pour les humains) doivent se TRAVERSER. Rend la liste des
+    problemes (vide si tout va bien).
+
+    REGLE. Vue du chien, une case « bas » a ses deux voisines libres (libre ou bas) sur un meme axe : gauche ET droite,
+    ou haut ET bas. Sinon c'est une niche ou un cul-de-sac, pas un passage (doc 23, partie 2.3 : un passage bas relie
+    deux endroits). Une voisine hors de l'ecran compte comme la case du bord de l'ecran voisin ; sans ecran voisin,
+    elle compte comme bloquee."""
+    decalage = {"nord": (0, -1), "est": (1, 0), "sud": (0, 1), "ouest": (-1, 0)}
+
+    def chien_passe(i, x, y):
+        return ecrans[i].blocs[y][x].collision in ("libre", "bas")
+
+    def voisine(i, x, y, dx, dy):
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < LARGEUR and 0 <= ny < HAUTEUR:
+            return chien_passe(i, nx, ny)
+        cote = [c for c, d in decalage.items() if d == (dx, dy)][0]
+        v = ecrans[i].voisins[cote][1]
+        if v is None or v not in ecrans:
+            return False
+        return chien_passe(v, nx % LARGEUR, ny % HAUTEUR)
+
+    pb = []
+    for i in sorted(ecrans):
+        impasses = []
+        for y in range(HAUTEUR):
+            for x in range(LARGEUR):
+                if ecrans[i].blocs[y][x].collision != "bas":
+                    continue
+                g, d = voisine(i, x, y, -1, 0), voisine(i, x, y, 1, 0)
+                h, b = voisine(i, x, y, 0, -1), voisine(i, x, y, 0, 1)
+                if not ((g and d) or (h and b)):
+                    impasses.append((x, y))
+        if impasses:
+            cases = ", ".join(f"(colonne {x}, ligne {y})" for x, y in impasses)
+            pb.append(f"{ecrans[i].src.court} ({i}) : case « bas » sans passage : il faut une case libre de chaque côté, "
+                      f"à gauche et à droite ou en haut et en bas (doc 23, partie 2.3) : {cases}")
+    return pb
+
+
 # ----------------------------------------------------------------- chargement
 def verifier_drapeaux(ecrans, drapeaux):
     """T17 : un drapeau de presence (presence=) ou de declencheur (drapeau=) doit etre declare dans donnees/drapeaux.txt."""
@@ -620,6 +661,9 @@ def charger_ecrans(donnees):
     pb = passages_etroits(ecrans, persos) if CONTROLER_PASSAGES else []
     if pb:
         raise ErreurDessin("passages trop étroits :\n  - " + "\n  - ".join(pb))
+    pb = passages_bas(ecrans)
+    if pb:
+        raise ErreurDessin("passages bas qui ne vont pas :\n  - " + "\n  - ".join(pb))
     return ecrans, palettes, zones, persos
 
 

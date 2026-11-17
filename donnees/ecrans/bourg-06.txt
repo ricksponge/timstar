@@ -1,6 +1,7 @@
 ; BOURG-06 : ecole des Tilleuls (cour, grille, grand tilleul)
 ; Voisins : le sentier (colonnes 17-18, bas) descend vers la brigade (BOURG-01), la route (lignes 10-11, droite) mene a la
 ; place de la Mairie (BOURG-04).
+; T31 : un passage bas sous la grille (colonne 8, ligne 13) : libre pour Rouxy, plein pour les autres.
 
 ecran BOURG-06
 zone bourg
@@ -24,7 +25,7 @@ grille
 5gAAh:::::::::::::::
 4pqqr:::::::::::::::
 5BBR..:::::::::{.::5
-4[[[[[[[[[[[[[[{.::4
+4[[[[[[[Ü[[[[[[{.::4
 5.()cBB..BBB.().b::5
 4....O.c.........::4
 5.......O.c......::5
