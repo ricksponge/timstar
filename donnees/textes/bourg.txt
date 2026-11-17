@@ -16,6 +16,16 @@ La brigade, c'est
 juste derrière.
 Bon courage !
 
+; BOURG-01 : ce que dit l'habitant quand on lui parle une deuxieme fois (T17)
+[bourg01_habitant_bis] Habitant
+Re-bonjour ! Vous
+avez trouvé la
+brigade ?
+---
+C'est la grande
+maison derrière
+moi. Bonne journée
+
 ; BOURG-02, rue principale, pres de la boulangerie
 [bourg02_habitant] Client
 Le pain de chez
@@ -57,6 +67,25 @@ brigade ?
 Plus tard, moi,
 je serai gendarme.
 Comme toi !
+
+; BOURG-04 : Léa, deuxieme conversation (T17) : elle remarque le boulanger, arrive apres la premiere
+[bourg04_lea_bis] Léa
+Tu es encore là !
+Ça me plaît.
+---
+Regarde : le
+boulanger est venu
+sur la place.
+
+; BOURG-04 : René Girard, le boulanger, present sur la place apres la premiere parole de Léa (T17)
+[bourg04_girard] René Girard
+Bonjour ! Je livre
+le pain à la
+mairie.
+---
+Passez à la
+boulangerie : le
+pain est chaud !
 
 ; BOURG-04 : Sophie Garnier, la factrice, près du banc de droite
 [bourg04_sophie] Sophie Garnier

@@ -7,6 +7,7 @@
 
 INCLUDE "materiel.inc"       ; adresses et constantes du materiel
 INCLUDE "variables.inc"      ; toutes les variables (HRAM et WRAM)
+INCLUDE "drapeaux.inc"       ; constantes DR_<NOM> des drapeaux (fabrique par tools/drapeaux.py, T17)
 INCLUDE "script.inc"         ; constantes et macros des scripts (T16)
 INCLUDE "charmap.inc"        ; table de caracteres de la police (fabrique par tools/police.py)
 INCLUDE "interruptions.asm"  ; fin d'image, transfert rapide des personnages

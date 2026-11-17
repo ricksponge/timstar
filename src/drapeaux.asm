@@ -1,11 +1,13 @@
 ; ============================================================
-;  Drapeaux d'avancement de l'histoire : VERSION PROVISOIRE (ticket T12)
+;  Drapeaux d'avancement de l'histoire (tickets T12 puis T17)
 ;
-;  Le vrai systeme (noms DR_..., sauvegarde, scripts) arrive avec T17, qui reprend ce fichier.
-;  En attendant : un tableau de bits en memoire vive, pour que la presence des personnages
-;  puisse etre lue (et simulee par les tests). Un drapeau = un numero de 0 a 254 ($FF veut dire
-;  « toujours » ou « aucun » : ce n'est pas un drapeau). InitDrapeaux les baisse tous (au demarrage).
-;  Apres avoir change un drapeau qui concerne l'ecran courant, appeler RecalculerCollision
+;  Ce fichier garde la MEMOIRE des drapeaux : un tableau de bits en memoire vive. La LISTE DES NOMS, elle,
+;  vient de donnees/drapeaux.txt : tools/drapeaux.py en fait les constantes DR_<NOM> (drapeaux.inc) et
+;  verifie que tout drapeau cite par un ecran ou un fichier de src/ existe.
+;  Un drapeau = un numero de 0 a 254 ($FF veut dire « toujours » ou « aucun » : ce n'est pas un drapeau).
+;  InitDrapeaux les baisse tous (au demarrage). Les scripts les changent avec `poser` et `oter` et les
+;  lisent avec `si` et `sinon` (script.inc) ; la fin du script refait la liste des presents.
+;  Hors script, apres avoir change un drapeau qui concerne l'ecran courant, appeler RecalculerCollision
 ;  (elle refait la liste des presents, la collision et le dessin).
 ; ============================================================
 

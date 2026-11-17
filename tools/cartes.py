@@ -31,6 +31,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dessins  # noqa: E402
+import drapeaux as drapeaux_mod  # noqa: E402
 from dessins import ErreurDessin, Source  # noqa: E402
 
 LARGEUR, HAUTEUR = 20, 18
@@ -497,6 +498,17 @@ def passages_etroits(ecrans, persos, avec_persos=False):
 
 
 # ----------------------------------------------------------------- chargement
+def verifier_drapeaux(ecrans, drapeaux):
+    """T17 : un drapeau de presence (presence=) ou de declencheur (drapeau=) doit etre declare dans donnees/drapeaux.txt."""
+    for e in ecrans.values():
+        for p in e.persos:
+            if p["presence"] != "toujours":
+                drapeaux_mod.verifier_nom(drapeaux, p["presence"], e.src, p["n"], "drapeau de présence")
+        for d in e.declencheurs:
+            if d["drapeau"]:
+                drapeaux_mod.verifier_nom(drapeaux, d["drapeau"], e.src, d["n"], "drapeau")
+
+
 def charger_ecrans(donnees):
     """Lit donnees/ecrans/*.txt, controle tout. Rend (ecrans par identifiant, palettes, zones, persos).
     Leve ErreurDessin au premier fichier faux, ou avec la liste des problemes entre ecrans."""
@@ -511,6 +523,7 @@ def charger_ecrans(donnees):
             raise ErreurDessin(f"{e.src.court} : l'écran {e.ident} est déjà décrit dans {ecrans[e.ident].src.court}")
         valider_ecran(e, zones, persos)
         ecrans[e.ident] = e
+    verifier_drapeaux(ecrans, drapeaux_mod.charger(donnees))
     if ECRAN_DEPART not in ecrans:
         raise ErreurDessin(f"l'écran de départ {ECRAN_DEPART} est absent (donnees/ecrans/{ECRAN_DEPART.lower()}.txt)")
     pb = valider_ensemble(ecrans)
@@ -675,14 +688,11 @@ def fabriquer(donnees, sortie):
     os.makedirs(sortie, exist_ok=True)
     with open(os.path.join(sortie, "ecrans.inc"), "w") as f:
         f.write(texte + "\n" + asm_moteur(palettes, zones, persos))
-    # le moteur ne lit pas encore les scripts, drapeaux et declencheurs : les noms de scripts et de
-    # drapeaux ecrits dans un ecran doivent exister (DEF DR_<NOM>, label Script_<Nom>) le jour ou on s'en sert
-    noms = sorted({"DR_" + x.upper() for e in ecrans.values()
-                   for x in [p["presence"] for p in e.persos if p["presence"] != "toujours"]
-                   + [d["drapeau"] for d in e.declencheurs if d["drapeau"]]}
-                  | {"Script_" + x for e in ecrans.values()
-                     for x in [p["script"] for p in e.persos if p["script"]]
-                     + [d["script"] for d in e.declencheurs if d["script"]]})
+    # les scripts : leurs symboles Script_<Nom> doivent etre definis dans src/ (les drapeaux DR_<NOM>, eux, sont
+    # verifies par charger_ecrans et fabriques par tools/drapeaux.py)
+    noms = sorted({"Script_" + x for e in ecrans.values()
+                   for x in [p["script"] for p in e.persos if p["script"]]
+                   + [d["script"] for d in e.declencheurs if d["script"]]})
     if noms:
         print("cartes : ATTENTION, ces symboles doivent etre definis ailleurs : " + ", ".join(noms))
     avenir = interieurs_a_venir(ecrans)

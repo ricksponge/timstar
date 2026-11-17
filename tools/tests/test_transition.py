@@ -178,6 +178,8 @@ def oam_attendue(monde, i):
     par_nom = {p.nom: p for p in monde.persos.liste}
     pos = []
     for p in e.persos:
+        if p["presence"] != "toujours":
+            continue            # T17 : un personnage a drapeau est absent tant que son drapeau est baisse (au demarrage : tous)
         for dc, dl in cartes.emprise(par_nom[p["nom"]]):
             pos.append((8 * (p["ligne"] + dl) + 16, 8 * (p["col"] + dc) + 8))
     return sorted(pos)

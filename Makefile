@@ -16,6 +16,7 @@ $(ROM): $(SOURCES)
 
 $(TAMPON): $(DONNEES) tools/dessins.py tools/cartes.py tools/textes.py
 	mkdir -p build/donnees
+	python3 tools/drapeaux.py donnees build/donnees src
 	python3 tools/dessins.py donnees build/donnees
 	python3 tools/cartes.py donnees build/donnees
 	python3 tools/textes.py donnees build/donnees
@@ -31,3 +32,6 @@ clean:
 
 # T14 : le module police est aussi une dependance des donnees fabriquees
 $(TAMPON): tools/police.py
+
+# T17 : la liste des drapeaux (donnees/drapeaux.txt) et les DR_xxx cites dans src/ sont verifies a chaque changement
+$(TAMPON): tools/drapeaux.py $(wildcard src/*.asm src/*.inc)

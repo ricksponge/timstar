@@ -14,6 +14,10 @@
 ;   - `dire` lance LancerTexte (dialogue.asm) et reste dans ETAT_SCRIPT : c'est ce fichier qui
 ;     regarde wDlgResultat. Les autres etats ne sont pas touches.
 ;   - Fin du script : ETAT_EXPLORATION, et le parleur retrouve le regard qu'il avait avant.
+;   - T17 : `poser` et `oter` changent un drapeau tout de suite ; si un script en a change un, `fin` appelle
+;     RecalculerCollision (les personnages dont le drapeau a change apparaissent ou disparaissent, et tous les
+;     autres reprennent le regard de leur fichier d'ecran). On ne le fait QU'A LA FIN : wScriptParleur est une
+;     place dans wPresents, et ces places changent des qu'un personnage apparait ou disparait.
 ; ============================================================
 
 DEF SCRIPT_PORTEE   EQU 6    ; le point sonde est 6 pixels devant les pieds du gendarme : un ecart de 5 pixels au plus
@@ -36,6 +40,7 @@ wScriptIdx:           ds 1   ; (recherche) place en cours d'examen
 wScriptT1:            ds 1   ; petits calculs de RegardVersJoueur
 wScriptT2:            ds 1
 wScriptT3:            ds 1
+wScriptRecalcul:      ds 1   ; T17 : 1 = un drapeau a change, `fin` refait la liste des personnages presents
 
 SECTION "Script", ROM0
 
@@ -53,6 +58,7 @@ LancerScript:
     ld [wScriptPtr + 1], a
     ld a, SCA_RIEN
     ld [wScriptAttente], a
+    ld [wScriptRecalcul], a     ; (SCA_RIEN = 0) aucun drapeau n'a encore change
     ld a, SCRIPT_RIEN
     ld [wScriptParleur], a
     xor a
@@ -356,6 +362,11 @@ TableCommandes:
     dw CmdChoix                 ; T18 (script_choix.asm)
     dw CmdSelon
     dw CmdPoints
+    dw CmdPoser
+    dw CmdOter
+    dw CmdSi
+    dw CmdSinon
+    dw CmdAller
 TableCommandesFin:
 ASSERT (TableCommandesFin - TableCommandes) == SC_NB * 2
 
@@ -400,6 +411,16 @@ CmdFin:
     ld [wScriptParleur], a
     ld a, ETAT_EXPLORATION
     ldh [hEtat], a
+    ; T17 : un drapeau a change pendant le script : on refait la liste des presents (un personnage
+    ; apparait ou disparait). On le fait ICI, apres que le parleur a repris son regard et que plus rien
+    ; ne se sert de sa place : RecalculerCollision peut changer toutes les places de wPresents.
+    ld a, [wScriptRecalcul]
+    and a
+    jr z, .sansRecalcul
+    xor a
+    ld [wScriptRecalcul], a
+    call RecalculerCollision
+.sansRecalcul
     scf
     ret
 
@@ -452,4 +473,68 @@ CmdTourner:
     call FixerRegard
 .rien
     and a                       ; retenue a 0 : suite
+    ret
+
+; ------------------------------------------------------------
+;  T17 : drapeaux et sauts
+; ------------------------------------------------------------
+
+; poser : db numero de drapeau. Leve le drapeau ; la liste des presents sera refaite a `fin`.
+CmdPoser:
+    call ScriptOctet
+    call PoserDrapeau
+    jr ScriptDrapeauChange
+
+; oter : db numero de drapeau. Baisse le drapeau ; la liste des presents sera refaite a `fin`.
+CmdOter:
+    call ScriptOctet
+    call OterDrapeau
+ScriptDrapeauChange:
+    ld a, 1
+    ld [wScriptRecalcul], a
+    and a                       ; retenue a 0 : suite
+    ret
+
+; si : db drapeau, dw adresse. Saute a l'adresse si le drapeau est leve.
+CmdSi:
+    call ScriptLireDrapeauEtAdresse
+    jr nz, ScriptSauter
+    and a
+    ret
+
+; sinon : db drapeau, dw adresse. Saute a l'adresse si le drapeau est baisse.
+CmdSinon:
+    call ScriptLireDrapeauEtAdresse
+    jr z, ScriptSauter
+    and a
+    ret
+
+; aller : dw adresse. Saute toujours.
+CmdAller:
+    call ScriptOctet
+    ld c, a
+    call ScriptOctet
+    ld b, a
+    ; ... et on enchaine sur ScriptSauter
+
+; ScriptSauter : BC = adresse (dans la banque du script) -> le script reprend la. Retenue 0 : suite.
+ScriptSauter:
+    ld a, c
+    ld [wScriptPtr], a
+    ld a, b
+    ld [wScriptPtr + 1], a
+    and a
+    ret
+
+; ScriptLireDrapeauEtAdresse : lit db drapeau, dw adresse. Sortie : BC = l'adresse, NZ si le drapeau est
+; leve, Z s'il est baisse. Modifie AF, BC, HL.
+ScriptLireDrapeauEtAdresse:
+    call ScriptOctet
+    call TesterDrapeau          ; NZ = leve
+    push af                     ; on garde le resultat du test
+    call ScriptOctet
+    ld c, a
+    call ScriptOctet
+    ld b, a
+    pop af
     ret

@@ -1,0 +1,15 @@
+; Les drapeaux d'avancement : ce que le jeu retient (ticket T17).
+;
+; UNE LIGNE PAR DRAPEAU : le nom, puis un commentaire (obligatoire) qui dit ce que le drapeau retient.
+;   - Le nom : lettres minuscules sans accent, chiffres et _ ; il devient la constante DR_<NOM>
+;     (DR_BOURG04_LEA_VUE) dans les scripts (poser, oter, si, sinon), et s'ecrit sans le DR_ dans un
+;     fichier d'ecran (presence=bourg04_girard_venu, drapeau=...).
+;   - Le numero est le rang dans ce fichier (0, 1, 2...) : 255 drapeaux au plus.
+;   - On AJOUTE a la FIN, on ne retire pas et on ne change pas l'ordre : la sauvegarde (T21) range les
+;     drapeaux par numero.
+; Nom conseille : l'ecran ou la mission d'abord (bourg04_, doudou_), puis le fait au passe (lea_vue).
+; Les lignes qui commencent par « ; » sont des commentaires.
+
+bourg01_habitant_vu    On a deja parle a l'habitant devant la brigade (il dit autre chose la fois suivante).
+bourg04_lea_vue        On a deja parle a Lea sur la place de la Mairie.
+bourg04_girard_venu    Le boulanger Rene Girard est venu sur la place : il apparait apres la premiere parole de Lea.

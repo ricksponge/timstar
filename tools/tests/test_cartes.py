@@ -258,6 +258,7 @@ def test_les_vraies_donnees_donnent_le_format_du_doc_07(v):
 
 def test_porte_et_declencheur_sont_ecrits(v):
     with Copie() as c:
+        c.ecrire("trace_vue    un drapeau d'essai\nhabitant_la   un autre drapeau d'essai\n", "drapeaux.txt")   # T17 : declares
         c.remplacer("perso habitant 3 10",
                     "porte 9 8 vers BOURG-01 9 9\n"
                     "declencheur 4 10 2 1 mode=a drapeau=trace_vue script=TraceDeSemelle\n"

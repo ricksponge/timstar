@@ -8,9 +8,15 @@
 
 SECTION "ScriptsBourg", ROMX, BANK[BANQUE_SCRIPTS]
 
-; BOURG-01, devant la brigade
+; BOURG-01, devant la brigade : la premiere fois il se presente, ensuite il dit autre chose (T17)
 Script_Bourg01Habitant:
+    sinon DR_BOURG01_HABITANT_VU, .premiere
+    dire TEXTE_BOURG01_HABITANT_BIS
+    aller .fini
+.premiere
     dire TEXTE_BOURG01_HABITANT
+    poser DR_BOURG01_HABITANT_VU
+.fini
     fin
 
 ; BOURG-02, rue principale
@@ -30,8 +36,21 @@ Script_Bourg02Habitant:
     fin
 
 ; BOURG-04, place de la Mairie
+; Lea : la premiere fois elle parle de son metier de reve, et le boulanger arrive sur la place (a la fin du
+; script, voir `fin`) ; ensuite elle le remarque (T17)
 Script_Bourg04Lea:
+    si DR_BOURG04_LEA_VUE, .revue
     dire TEXTE_BOURG04_LEA
+    poser DR_BOURG04_LEA_VUE
+    poser DR_BOURG04_GIRARD_VENU
+    fin
+.revue
+    dire TEXTE_BOURG04_LEA_BIS
+    fin
+
+; Le boulanger, qui n'est sur la place qu'apres avoir parle a Lea (presence=bourg04_girard_venu)
+Script_Bourg04Girard:
+    dire TEXTE_BOURG04_GIRARD
     fin
 
 Script_Bourg04Sophie:
