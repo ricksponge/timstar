@@ -1,23 +1,34 @@
 ; ============================================================
-;  Carnet, page 4 Collection (ticket T48)
-;  Chantier K (carnet). FICHIER POSE PAR T25 : les routines ci-dessous sont VIDES.
+;  Carnet, page 4 Collection (grille, detail, recompenses) (ticket T48)
+;  Chantier K (carnet). Charpente posee par T39 : la page est branchee dans TablePagesCarnet
+;  (carnet.asm) et sait afficher SON TITRE. Son CONTENU est le travail de T48.
 ;
 ;  Il est deja inclus par main.asm : le ticket qui le remplit change le CONTENU des routines (et ajoute les
 ;  siennes), sans toucher a main.asm, boucle.asm ni materiel.inc, qui sont geles pour tout le jalon 2.
 ;  Ses variables : une SECTION a lui, a la fin de ce fichier (jamais dans variables.inc). Ses constantes : un
-;  fichier .inc a lui, inclus d'ici et de nulle part ailleurs. Sa banque : voir BANQUE_... dans materiel.inc.
+;  fichier .inc a lui, inclus d'ici et de nulle part ailleurs.
 ;  Ses etiquettes : les lister dans un EXPORT (sans cela rgbasm ne les met pas dans le fichier .sym si rien ne les appelle).
 ;  Nommer ses sections ROM CarnetPage4_xxx (par exemple CarnetPage4_banque0) : tools/budget.py les reconnait ainsi.
-;  Le tableau des pages (TablePagesCarnet, carnet.asm) et CARNET_NB_PAGES sont ecrits par T39 : ce fichier n'y est pas encore branche.
+;  Si le contenu devient gros, son corps peut vivre en banque BANQUE_CARNET (21, vide aujourd'hui) :
+;  la routine ci-dessous reste en banque 0 et appelle le corps avec AppelLointain (a = banque, hl = routine).
+;
+;  CE QUE LA CHARPENTE A DEJA DESSINE quand la routine est appelee (ne pas le refaire) :
+;    - le cadre et le fond blanc (CarnetFond) ;
+;    - en rangee 17 : « B Fermer » (colonne 1) et « n/6 » (colonne 12) (CarnetReperes).
+;  CE QUE LA ROUTINE ECRIT : son titre en rangee 0 colonne 1, puis son contenu dans les rangees 1 a 16.
+;  La macro CTEXTE (carnet.asm) ecrit un texte : CTEXTE <texte>, <colonne>, <rangee>.
 ; ============================================================
 
 SECTION "CarnetPage4_banque0", ROM0
 
 EXPORT CarnetPage4
 
-; CarnetPage4
-;   PROVISOIRE T48 : composer page 4 Collection. Vide : la page reste un cadre blanc.
-;   Entree : le tampon wCarnetImage vient d'etre rempli par CarnetFond (cadre et fond blanc) ; wCarnetPage = la page. Appelee par CarnetComposer (carnet.asm).
+; CarnetPage4 : la page « Collection ».
+;   Entree : le tampon wCarnetImage vient d'etre rempli par CarnetFond et CarnetReperes ; wCarnetPage = CARNET_PAGE_COLLECTION.
 ;   Sortie : retour avec ret ; modifie tout ; ecrit seulement dans wCarnetImage (jamais en memoire video).
+;   PROVISOIRE T48 : composer la collection. Vide : le titre seul.
 CarnetPage4:
+    CTEXTE TxtTitrePage4, 1, 0
     ret
+
+TxtTitrePage4:  db " Collection ", 0

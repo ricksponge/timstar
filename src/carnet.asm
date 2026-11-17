@@ -14,10 +14,15 @@
 ;  Les personnages sont caches tant que hCarnet = 1 (CarnetCacher, appelee par la boucle). Le jeu
 ;  les redessine a chaque image : ils reviennent tout seuls a la fermeture.
 ;
-;  UN CARNET A PLUSIEURS PAGES (le jalon 2 en ajoutera : indices, carte, collection...)
-;  Une page = une routine qui compose le tampon (apres CarnetFond). Elles sont rangees dans
-;  TablePagesCarnet. Pour ajouter une page : une routine, une ligne dans la table, et
-;  CARNET_NB_PAGES + 1. Gauche/droite pour tourner : voir EtatCarnet (point d'accroche).
+;  UN CARNET A SIX PAGES (ticket T39 : la charpente)
+;  Une page = une routine CarnetPageN dans son fichier src/carnet/pageN.asm, et une ligne de
+;  TablePagesCarnet. La routine compose le tampon APRES CarnetFond et CarnetReperes : elle ecrit son
+;  titre en rangee 0 (colonne 1) puis son contenu, et seulement dans wCarnetImage.
+;  Gauche / droite tournent la page (EtatCarnet) : wCarnetPage change, puis CarnetComposer et
+;  CarnetEnvoyer redessinent. Les deux sens bouclent (page 1 a gauche depuis la 6, et l'inverse).
+;  La page 6 n'est pas la derniere par hasard : l'ordre est celui de docs/v2/02, partie 8.
+;  Ce que la charpente dessine pour toutes les pages : le cadre, « B Fermer » et « n/6 » en bas.
+;  Ce que chaque page dessine : son titre, et son contenu quand son ticket sera ecrit.
 ;
 ;  LES DONNEES DE LA PAGE MISSIONS
 ;  Elles sont rangees en memoire de travail par CarnetChargerDonnees :
@@ -33,10 +38,19 @@
 DEF CARNET_COLS       EQU 20
 DEF CARNET_ROWS       EQU 18
 DEF CARNET_CASES      EQU CARNET_COLS * CARNET_ROWS
-DEF CARNET_NB_PAGES   EQU 1     ; pour l'instant : Missions seulement
+DEF CARNET_NB_PAGES   EQU 6     ; T39 : six pages, une routine et un fichier chacune
 DEF CARNET_LIGNE      EQU 17    ; octets d'une ligne de texte rangee en WRAM : 16 caracteres + 0
 DEF CARNET_MAX_NOTES  EQU 4
-DEF CARNET_PAGE_MISSIONS EQU 0
+; Les six pages, dans l'ordre ou gauche et droite les font tourner (docs/v2/02, partie 8).
+; Entre parentheses : le ticket qui ecrira le contenu de la page.
+DEF CARNET_PAGE_ENCOURS     EQU 0   ; En cours : mission, etape, notes (T43 ; T20 l'a deja ecrite pour le gendarme)
+DEF CARNET_PAGE_AMOI        EQU 1   ; A moi : indices, reperes, fiches, odeurs (T43)
+DEF CARNET_PAGE_CARTE       EQU 2   ; Carte : la ville, le lieu du personnage, le « ! » (T41)
+DEF CARNET_PAGE_COLLECTION  EQU 3   ; Collection : la grille et le detail (T48)
+DEF CARNET_PAGE_EPISODES    EQU 4   ; Episodes : avancement et rejouer (T42)
+DEF CARNET_PAGE_PERSONNAGES EQU 5   ; Personnages : changer, garder, options, effacer (T40)
+ASSERT CARNET_NB_PAGES <= 9         ; le numero de page est affiche sur UN chiffre (« n/6 »)
+DEF CARNET_CASE_NUMERO EQU CARNET_COLS * (CARNET_ROWS - 1) + 14   ; la case du chiffre, dans le tampon
 DEF CARNET_ESPACE     EQU CHARVAL(" ")   ; le code de l'espace dans la police (pour couper un texte)
 
 SECTION "VariablesCarnetHram", HRAM
@@ -57,6 +71,7 @@ SECTION "Carnet", ROM0
 
 EXPORT InitCarnet, EssayerCarnet, OuvrirCarnet, FermerCarnet, EtatCarnet, CarnetCacher
 EXPORT CarnetChargerDonnees, CarnetComposer, CarnetEnvoyer
+EXPORT CarnetFond, CarnetReperes, CarnetTexte, CarnetTourner, TablePagesCarnet
 EXPORT hCarnet, wCarnetPage, wCarnetMission, wCarnetTitre, wCarnetEtape, wCarnetNbNotes, wCarnetNotes
 EXPORT wCarnetImage
 
@@ -123,16 +138,46 @@ FermerCarnet:
     ret
 
 ; ------------------------------------------------------------
-; EtatCarnet : l'etat du carnet, appele a chaque image. B ou Start le ferme. Le gendarme ne bouge
-; pas (cet etat ne lit pas la croix). Modifie tout.
+; EtatCarnet : l'etat du carnet, appele a chaque image. B ou Start le ferme ; gauche et droite
+; tournent la page. Le gendarme ne bouge pas (cet etat ne lit ni haut ni bas). Modifie tout.
+; Si gauche et droite sont enfoncees la meme image, droite gagne.
 ; ------------------------------------------------------------
 EtatCarnet:
     ldh a, [hTouchesNouvelles]
     and (1 << TOUCHE_B) | (1 << TOUCHE_START)
     jr nz, FermerCarnet
-    ; Point d'accroche (jalon 2) : TOUCHE_GAUCHE / TOUCHE_DROITE changeront wCarnetPage
-    ; (modulo CARNET_NB_PAGES), puis CarnetComposer + CarnetEnvoyer redessinent la page.
-    ret
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_DROITE, a
+    jr nz, .droite
+    bit TOUCHE_GAUCHE, a
+    ret z
+    ; --- gauche : la page d'avant, et de la premiere on passe a la derniere
+    ld a, [wCarnetPage]
+    and a
+    jr nz, .moins
+    ld a, CARNET_NB_PAGES
+.moins
+    dec a
+    jr CarnetTourner
+    ; --- droite : la page d'apres, et de la derniere on revient a la premiere
+.droite
+    ld a, [wCarnetPage]
+    inc a
+    cp CARNET_NB_PAGES
+    jr c, CarnetTourner
+    xor a
+    ; tombe sur CarnetTourner
+
+; ------------------------------------------------------------
+; CarnetTourner : affiche la page A (0 a CARNET_NB_PAGES - 1). La fenetre reste ALLUMEE : les 360
+; cases passent par la file (32 par image), donc la page se remplace de haut en bas en ~12 images
+; (0,2 s). Le cadre ne change pas, seul l'interieur bouge. A appeler depuis la boucle du jeu
+; (CarnetEnvoyer attend la file avec halt). Modifie tout.
+; ------------------------------------------------------------
+CarnetTourner:
+    ld [wCarnetPage], a
+    call CarnetComposer
+    jp CarnetEnvoyer
 
 ; ------------------------------------------------------------
 ; CarnetCacher : appelee a chaque image par la boucle, apres le calcul des personnages. Carnet
@@ -157,14 +202,20 @@ CarnetCacher:
     ret
 
 ; ------------------------------------------------------------
-; CarnetComposer : prepare le tampon pour la page wCarnetPage (cadre + contenu). Ne touche pas
-; a la memoire video. Modifie tout.
+; CarnetComposer : prepare le tampon pour la page wCarnetPage (cadre, reperes, puis le contenu de
+; la page). Ne touche pas a la memoire video. Modifie tout.
+; Chaque page charge elle-meme ce qu'elle affiche : la charpente ne lit aucune donnee de jeu.
 ; ------------------------------------------------------------
 CarnetComposer:
-    call CarnetChargerDonnees
     call CarnetFond
+    call CarnetReperes
     ld a, [wCarnetPage]
-    add a
+    cp CARNET_NB_PAGES
+    jr c, .bonnePage
+    xor a                   ; garde-fou : un numero de page impossible ramene a la premiere
+    ld [wCarnetPage], a
+.bonnePage
+    add a                   ; 2 octets par adresse
     ld e, a
     ld d, 0
     ld hl, TablePagesCarnet
@@ -174,9 +225,40 @@ CarnetComposer:
     ld l, a
     jp hl                   ; la routine de la page rend la main avec ret
 
-; Une page = une routine. L'ordre suit CARNET_PAGE_... Ajouter ici les pages du jalon 2.
+; Une page = une routine, dans son fichier src/carnet/pageN.asm. L'ordre doit suivre les
+; CARNET_PAGE_... : un ASSERT avant chaque ligne refuse un oubli ou une inversion.
 TablePagesCarnet:
-    dw CarnetPageMissions   ; CARNET_PAGE_MISSIONS
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_ENCOURS * 2
+    dw CarnetPage1          ; En cours (page1.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_AMOI * 2
+    dw CarnetPage2          ; A moi (page2.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_CARTE * 2
+    dw CarnetPage3          ; Carte (page3.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_COLLECTION * 2
+    dw CarnetPage4          ; Collection (page4.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_EPISODES * 2
+    dw CarnetPage5          ; Episodes (page5.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_PERSONNAGES * 2
+    dw CarnetPage6          ; Personnages (page6.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_NB_PAGES * 2   ; la table a exactement CARNET_NB_PAGES pages
+
+; ------------------------------------------------------------
+; CarnetReperes : ce que la charpente ecrit sur toutes les pages, dans le bord du bas :
+;   colonne  1 : « B Fermer »
+;   colonne 12 : « n/6 » entre deux chevrons, le rappel que gauche et droite tournent la page
+; Le titre de la page, lui, est ecrit par la routine de la page (rangee 0, colonne 1).
+; Modifie tout.
+; ------------------------------------------------------------
+CarnetReperes:
+    CTEXTE TxtFermer, 1, CARNET_ROWS - 1
+    CTEXTE TxtNumero, 11, CARNET_ROWS - 1
+    ld a, [wCarnetPage]
+    add CHARVAL("1")                        ; la page 0 s'affiche « 1 »
+    ld [wCarnetImage + CARNET_CASE_NUMERO], a
+    ret
+
+TxtFermer:      db " ", SYMBOLE_BOUTON_B, " Fermer ", 0
+TxtNumero:      db " « 1/", CHARVAL("0") + CARNET_NB_PAGES, " »", 0   ; l'espace de tete efface le bord sous le texte
 
 ; ------------------------------------------------------------
 ; CarnetFond : remplit le tampon avec le cadre (bords, interieur blanc). Modifie AF, BC, DE, HL.
@@ -285,84 +367,6 @@ CarnetEnvoyer:
     nop
     jr .vider
 
-; ------------------------------------------------------------
-; La page MISSIONS
-;
-;   rangee  0 : onglet « Missions » dans le bord du haut
-;   rangee  2 : « Mission en cours »        (titre de la rubrique, colonne 2)
-;   rangees 3, 4 : le titre de la mission   (contenu, colonne 3 ; la rangee 4 ne sert que si le titre est coupe)
-;   rangee  5 : « Étape »
-;   rangees 6, 7 : l'etape en cours (de meme)
-;   rangee  8 : « Notes »
-;   rangees 9 a 16 : 4 notes au plus, 2 lignes chacune, une puce « - » devant la premiere
-;   rangee 17 : rappel « B Fermer » dans le bord du bas
-; Sans mission : un message simple. Modifie tout.
-; ------------------------------------------------------------
-CarnetPageMissions:
-    CTEXTE TxtOnglet, 1, 0
-    CTEXTE TxtFermer, 1, CARNET_ROWS - 1
-    ld a, [wCarnetMission]
-    and a
-    jr nz, .avecMission
-    ; --- aucune mission ---
-    CTEXTE TxtAucune1, 3, 4
-    CTEXTE TxtAucune2, 3, 5
-    CTEXTE TxtAucune3, 3, 8
-    CTEXTE TxtAucune4, 3, 9
-    ret
-.avecMission
-    CTEXTE TxtMission, 2, 2
-    CTEXTE wCarnetTitre, 3, 3
-    CTEXTE wCarnetTitre + CARNET_LIGNE, 3, 4
-    CTEXTE TxtEtape, 2, 5
-    CTEXTE wCarnetEtape, 3, 6
-    CTEXTE wCarnetEtape + CARNET_LIGNE, 3, 7
-    CTEXTE TxtNotes, 2, 8
-    ld a, [wCarnetNbNotes]
-    and a
-    jr nz, .notes
-    CTEXTE TxtAucuneNote, 3, 9
-    ret
-.notes
-    cp CARNET_MAX_NOTES + 1
-    jr c, .nbBon
-    ld a, CARNET_MAX_NOTES          ; jamais plus de 4 notes a l'ecran
-.nbBon
-    ld [wCarnetTmp], a              ; notes restantes
-    ld hl, wCarnetNotes
-    ld c, 9                         ; rangee de la prochaine ligne
-.note
-    push hl
-    ld hl, TxtPuce
-    ld b, 2
-    call CarnetTexte                ; la puce (BC rendu)
-    pop hl
-    ld b, 3
-    call CarnetTexte                ; 1re ligne de la note (HL rendu)
-    ld de, CARNET_LIGNE
-    add hl, de
-    inc c
-    call CarnetTexte                ; 2e ligne
-    ld de, CARNET_LIGNE
-    add hl, de
-    inc c
-    ld a, [wCarnetTmp]
-    dec a
-    ld [wCarnetTmp], a
-    jr nz, .note
-    ret
-
-TxtOnglet:      db " Missions ", 0
-TxtFermer:      db " ", SYMBOLE_BOUTON_B, " Fermer ", 0
-TxtMission:     db "Mission en cours", 0
-TxtEtape:       db "Étape", 0
-TxtNotes:       db "Notes", 0
-TxtPuce:        db "-", 0
-TxtAucuneNote:  db "Rien encore.", 0
-TxtAucune1:     db "Aucune mission", 0
-TxtAucune2:     db "en cours.", 0
-TxtAucune3:     db "Parle aux", 0
-TxtAucune4:     db "habitants.", 0
 
 ; ------------------------------------------------------------
 ; CarnetCopierCoupe : copie un texte de la mission (termine par 0, 18 caracteres au plus : la limite de
