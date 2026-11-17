@@ -7,6 +7,7 @@
 
 INCLUDE "materiel.inc"       ; adresses et constantes du materiel
 INCLUDE "variables.inc"      ; toutes les variables (HRAM et WRAM)
+INCLUDE "script.inc"         ; constantes et macros des scripts (T16)
 INCLUDE "charmap.inc"        ; table de caracteres de la police (fabrique par tools/police.py)
 INCLUDE "interruptions.asm"  ; fin d'image, transfert rapide des personnages
 INCLUDE "demarrage.asm"      ; entete et mise en route
@@ -27,3 +28,5 @@ INCLUDE "textes.inc"         ; table des textes (banque 0) et textes (banques 11
 INCLUDE "ecran.asm"          ; charger un ecran depuis les donnees (grille, collisions, personnages, palettes)
 INCLUDE "drapeaux.asm"       ; drapeaux d'histoire, version provisoire (T12, repris par T17)
 INCLUDE "transition.asm"     ; changer d'ecran par les bords, avec fondu (T09)
+INCLUDE "script.asm"         ; interpreteur de scripts : etat script, touche A, commandes (T16)
+INCLUDE "scripts_bourg.asm"  ; scripts des habitants du bourg (T16), banque BANQUE_SCRIPTS

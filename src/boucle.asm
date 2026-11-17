@@ -37,9 +37,12 @@ TableEtats:
     dw EtatExploration      ; ETAT_EXPLORATION
     dw EtatDialogue         ; ETAT_DIALOGUE (dialogue.asm)
     dw EtatTransition       ; ETAT_TRANSITION (transition.asm)
+    dw EtatScript           ; ETAT_SCRIPT (script.asm)
 
 ; Etat « exploration » : le gendarme marche.
 EtatExploration:
+    call EssayerParler      ; touche A devant un habitant qui a un script : il demarre (script.asm)
+    ret c                   ; (le gendarme ne bouge pas cette image)
     call DetecterBord       ; T09 : un bord franchi lance la transition (retenue a 1)
     ret c
     jp DeplacerJoueur

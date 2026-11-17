@@ -1,0 +1,56 @@
+; Textes des habitants du bourg (ticket T16). Un habitant = un texte ; son script (src/scripts_bourg.asm)
+; le dit quand on lui parle (touche A). Ton : calme, proche des gens, rien sur l'enquete.
+; Textes neutres : ni « monsieur » ni « madame » (decision 4 du README).
+
+; BOURG-01, devant la brigade
+[bourg01_habitant] Habitant
+Bonjour ! Vous
+arrivez à Saint-
+Aubin ?
+---
+Ici, tout le monde
+se connaît. C'est
+un village calme.
+---
+La brigade, c'est
+juste derrière.
+Bon courage !
+
+; BOURG-02, rue principale, pres de la boulangerie
+[bourg02_habitant] Client
+Le pain de chez
+Girard, c'est le
+meilleur du coin !
+---
+Mais arrivez tôt :
+à midi, il n'en
+reste plus.
+
+; BOURG-04, place de la Mairie : Léa, à gauche de la fontaine
+[bourg04_lea] Léa
+Tu es de la
+brigade ?
+---
+Plus tard, moi,
+je serai gendarme.
+Comme toi !
+
+; BOURG-04 : Sophie Garnier, la factrice, près du banc de droite
+[bourg04_sophie] Sophie Garnier
+Bonjour ! Pas le
+temps de bavarder,
+j'ai ma tournée.
+---
+Passez me voir.
+Je connais chaque
+boîte aux lettres
+
+; BOURG-06, école des Tilleuls : Nadia Morel, la directrice
+[bourg06_nadia] Nadia Morel
+Bonjour. L'école
+des Tilleuls est
+calme en ce moment
+---
+Les enfants sont
+en classe. Revenez
+nous voir bientôt.

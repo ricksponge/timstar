@@ -33,8 +33,8 @@ fin
 
 ; Lea (a gauche de la fontaine) et Sophie Garnier (pres du banc de droite) : le dessin de l'habitant les
 ; remplace jusqu'a ce que leurs propres dessins existent.
-perso habitant 6 9 regard=droite
-perso habitant 12 9 regard=gauche
+perso habitant 6 9 regard=droite script=Bourg04Lea
+perso habitant 12 9 regard=gauche script=Bourg04Sophie
 
 ; La porte de la mairie (ligne 6) donne dans INT-04 (cree plus tard).
 porte 9 6 vers INT-04 9 15

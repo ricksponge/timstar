@@ -33,7 +33,7 @@ fin
 
 ; Personnages : leur case occupe la place de tous leurs morceaux (l'habitant 2x2, la voiture 4x3),
 ; et ces cases-la bloquent le gendarme.
-perso habitant 3 10
+perso habitant 3 10 script=Bourg01Habitant
 perso voiture 12 9
 
 ; La porte (2 cases, ligne 8) donne dans l'accueil de la brigade ; INT-01 est cree par T10.
