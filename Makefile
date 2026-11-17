@@ -10,5 +10,10 @@ $(ROM): src/main.asm src/gfx.inc
 src/gfx.inc: tools/dessins.py
 	python3 tools/dessins.py src/gfx.inc
 
+test: $(ROM)
+	python3 -I tools/tests/lancer.py
+
 clean:
-	rm -f build/* $(ROM) src/gfx.inc
+	rm -rf build/* $(ROM) src/gfx.inc
+
+.PHONY: test clean
