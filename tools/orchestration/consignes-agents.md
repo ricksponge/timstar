@@ -33,6 +33,14 @@ Dépôt local : `/home/claude/game_gend` (GitHub : ricksponge/game_gend).
 - Vérifie que ton test échoue bien quand on retire ton changement, si c'est faisable simplement.
 - Termine toujours par `make clean && make && make test` et lis le résultat.
 
+## Quand plusieurs tickets avancent en même temps
+Applique le skill `chantier-parallele` (`.claude/skills/chantier-parallele/SKILL.md`). L'essentiel :
+- Tu prends les numéros (état, commande de script, banque, octet de sauvegarde) que ta mission te donne. Tu n'en inventes pas.
+- Un test ne recopie jamais un numéro du jeu : il le lit à la source (`lire_constantes` dans `tools/tests/outils.py`).
+- Un test attend un état du jeu avec une limite courte, jamais un nombre d'images au jugé.
+- Lance les tests avec `timeout 300 make test` (ils durent environ 1 minute : bien plus, c'est une panne), puis
+  `python3 -I .claude/skills/chantier-parallele/verifier.py`, qui doit finir par `NUMEROS COHERENTS`.
+
 ## Changement visible à l'écran
 L'auteur a renoncé à valider les maquettes pour ce jalon. À la place : enregistre une ou plusieurs captures d'écran de l'émulateur (agrandies ×3, PNG) dans `docs/captures/` avec un nom du type `T08-bourg-b2.png`, et REGARDE-les toi-même (outil de lecture d'image) pour vérifier que le rendu est propre, lisible et conforme à la direction artistique. Corrige ce qui est laid ou illisible avant de rendre.
 
