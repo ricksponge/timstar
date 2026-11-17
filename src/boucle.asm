@@ -36,7 +36,10 @@ EtatCourant:
 TableEtats:
     dw EtatExploration      ; ETAT_EXPLORATION
     dw EtatDialogue         ; ETAT_DIALOGUE (dialogue.asm)
+    dw EtatTransition       ; ETAT_TRANSITION (transition.asm)
 
 ; Etat « exploration » : le gendarme marche.
 EtatExploration:
+    call DetecterBord       ; T09 : un bord franchi lance la transition (retenue a 1)
+    ret c
     jp DeplacerJoueur

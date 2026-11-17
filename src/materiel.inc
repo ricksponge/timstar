@@ -64,5 +64,6 @@ DEF DIR_DROITE EQU 3
 ; --- les etats du jeu (numero = place dans TableEtats, voir boucle.asm) ---
 DEF ETAT_EXPLORATION EQU 0
 DEF ETAT_DIALOGUE    EQU 1   ; une boite de dialogue est ouverte (dialogue.asm, T15)
+DEF ETAT_TRANSITION  EQU 2   ; T09 : fondu, chargement du nouvel ecran, fondu inverse (transition.asm)
 ; Places reservees, a ecrire dans les tickets suivants (doc 07, section 3) :
 ;   TITRE, CARNET, TRANSITION, FIN_MISSION

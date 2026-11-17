@@ -5,6 +5,11 @@ from outils import Jeu, Verificateur
 def test_marche(v):
     jeu = Jeu()
     jeu.attendre(180)
+    # T09 : les bords nord et est de la brigade mènent maintenant à d'autres écrans. Ce test ne vérifie que
+    # les collisions de la brigade : on ferme ces deux voisins (en mémoire) pour que le héros reste dans
+    # l'écran. Les changements d'écran ont leur propre test (test_transition.py).
+    jeu.pb.memory[jeu.adresse("wVoisinNord")] = 0xFF
+    jeu.pb.memory[jeu.adresse("wVoisinEst")] = 0xFF
     jeu.photo("marche_1_depart")
     v.verifier("position de depart", jeu.position(), (72, 78))
 

@@ -26,3 +26,4 @@ INCLUDE "ecrans.inc"         ; constantes, table des ecrans (banque 0) et ecrans
 INCLUDE "textes.inc"         ; table des textes (banque 0) et textes (banques 11 a 15) (fabrique par tools/textes.py)
 INCLUDE "ecran.asm"          ; charger un ecran depuis les donnees (grille, collisions, personnages, palettes)
 INCLUDE "drapeaux.asm"       ; drapeaux d'histoire, version provisoire (T12, repris par T17)
+INCLUDE "transition.asm"     ; changer d'ecran par les bords, avec fondu (T09)
