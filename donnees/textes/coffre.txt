@@ -1,0 +1,21 @@
+; Textes de la scene du coffre surprise (ticket T45). Ils ne passent PAS par la boite de dialogue :
+; l'ecran du coffre (src/coffre.asm) les ecrit lui-meme, une ligne par rangee, centres.
+; Chaque ligne tient donc en 18 caracteres, comme une ligne de boite. Personne ne parle : pas de locuteur.
+
+[coffre_entete]
+Coffre surprise
+
+[coffre_ouvrir]
+<BOUTON_A> Ouvrir
+
+[coffre_continuer]
+<BOUTON_A> Continuer
+
+; Deux lignes : la premiere est ecrite a la rangee 14, la seconde juste en dessous.
+[coffre_nouveau]
+Nouveau !
+Rangé au carnet
+
+; La pioche est vide : le coffre donne un jeton (doc v2/02, 6.4). C'est T44 qui le decidera.
+[coffre_jeton]
+Un jeton

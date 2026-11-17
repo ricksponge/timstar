@@ -94,9 +94,11 @@ def test_les_vraies_donnees_passent(v):
         dessins.fabriquer(c.donnees, sortie)
         ecrits = sorted(os.listdir(sortie))
         # T13 : une image de poses par personnage a poses, et la photo de groupe
+        # T45 : la zone « coffre » (les tuiles de la scene du coffre) s'ajoute aux zones du monde
         attendus = ["charmap.inc", "constantes.inc", "persos.inc", "planche_bourg.png", "planche_police.png",
                     "police.inc", "zone_bourg.inc", "photo_personnages.png",
-                    "planche_interieur.png", "zone_interieur.inc"] + \
+                    "planche_interieur.png", "zone_interieur.inc",
+                    "planche_coffre.png", "zone_coffre.inc"] + \
                    [f"poses_{n}.png" for n in ("collin", "educatrice", "eleve", "garnier", "gendarme", "girard",
                                                "lea", "marchand", "nadia", "rouxy")]
         v.verifier("fichiers écrits", ecrits, sorted(attendus))

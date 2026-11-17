@@ -19,9 +19,10 @@ ROUTINES_ETATS = {
     "ETAT_TITRE": "EtatTitre", "ETAT_CHOIX": "EtatChoix", "ETAT_PRENOM": "EtatPrenom", "ETAT_COFFRE": "EtatCoffre",
     "ETAT_CARTON": "EtatCarton", "ETAT_FIN_EPISODE": "EtatFinEpisode", "ETAT_MINIJEU": "EtatMiniJeu",
 }
-# Les etats encore VIDES. Un ticket qui remplit sa routine retire son etat de cette liste :
-# T32 a rempli ETAT_TITRE (l'ecran titre dessine, il ne rend plus la main sans rien faire) ; voir test_titre.py.
-NOUVEAUX = ["ETAT_CHOIX", "ETAT_PRENOM", "ETAT_COFFRE", "ETAT_CARTON", "ETAT_FIN_EPISODE", "ETAT_MINIJEU"]
+# Les etats reserves par T25 dont la routine est ENCORE VIDE. Un ticket qui ecrit la sienne retire son etat
+# de cette liste et met son propre test a la place (T32 : ETAT_TITRE, voir test_titre.py ;
+# T45 : ETAT_COFFRE, voir test_coffre.py).
+NOUVEAUX = ["ETAT_CHOIX", "ETAT_PRENOM", "ETAT_CARTON", "ETAT_FIN_EPISODE", "ETAT_MINIJEU"]
 # les commandes reservees par T25 : avec un octet de parametre, ou sans
 COMMANDES_AVEC_PARAMETRE = {"SC_EPISODE": "CmdEpisode", "SC_COFFRE": "CmdCoffre", "SC_MINIJEU": "CmdMiniJeu",
                             "SC_SON": "CmdSon", "SC_MUSIQUE": "CmdMusique", "SC_MOMENT": "CmdMoment", "SC_SAISON": "CmdSaison"}
@@ -56,7 +57,7 @@ def test_les_treize_etats_sont_dans_la_table(v):
         v.verifier(f"{nom} ({n}) : la table pointe vers {routine}", adresse, sym[routine][1])
 
 
-def test_les_sept_nouveaux_etats_rendent_la_main_sans_rien_faire(v):
+def test_les_nouveaux_etats_encore_vides_rendent_la_main_sans_rien_faire(v):
     """On pose l'etat en memoire : le jeu continue de tourner, l'etat ne change pas, aucun ecran ne s'ouvre, l'image
     ne bouge pas ; on revient a l'exploration et le gendarme remarche."""
     for nom in NOUVEAUX:

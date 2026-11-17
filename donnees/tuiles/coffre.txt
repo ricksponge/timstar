@@ -1,0 +1,71 @@
+; Zone « coffre » (ticket T45) : les tuiles de la scene du coffre surprise. Une ligne = un bloc.
+;   lettre  nom  tuile  palette  collision
+; Ce n'est pas une zone ou l'on marche : c'est le JEU DE TUILES de l'ecran du coffre (src/coffre.asm).
+; La scene le copie en memoire video pendant que l'ecran est eteint, a la place des tuiles de la zone
+; d'exploration, et le jeu recharge la zone en revenant (wZoneTuiles remis a $FF). Aucun ecran de
+; donnees/ecrans/ ne s'en sert : les lettres ne servent donc a rien, mais l'outil en demande une par bloc.
+;
+; LES COULEURS. La planche est dessinee avec les couleurs de la palette 4 « portes » (le coffre) et de la
+; palette 3 « murs » (l'objet) : c'est ce que l'outil sait verifier. Ce qui compte pour le jeu, c'est le
+; NUMERO de couleur dans la tuile ; l'ecran du coffre pose ses propres couleurs, comme l'ecran de fin de
+; mission (src/fin_mission.asm) :
+;   coffre (palette 4) : 0 = le fond de l'ecran (blanc), 1 = le bois clair, 2 = le contour fonce, 3 = la ferrure.
+;                        Les trois sortes de coffre (bois, dore, bleu) ne changent que ces couleurs.
+;   objet  (palette 3) : 0 = le fond, 1 = le papier, 2 = le ruban, 3 = le contour. Les trois raretes
+;                        (courant, rare, tresor) ne changent que ces couleurs.
+; La planche est fabriquee tuile par tuile, sans doublon : le bloc n est la tuile n.
+
+zone coffre
+planche coffre.png
+accent plancher
+
+blocs
+; --- le coffre : 4 etats de 6 x 6 cases (absent, ferme, entrouvert, ouvert) ---
+a  cof_t00  0  4  libre
+b  cof_t01  1  4  libre
+c  cof_t02  2  4  libre
+d  cof_t03  3  4  libre
+e  cof_t04  4  4  libre
+f  cof_t05  5  4  libre
+g  cof_t06  6  4  libre
+h  cof_t07  7  4  libre
+i  cof_t08  8  4  libre
+j  cof_t09  9  4  libre
+k  cof_t10  10  4  libre
+l  cof_t11  11  4  libre
+m  cof_t12  12  4  libre
+n  cof_t13  13  4  libre
+o  cof_t14  14  4  libre
+p  cof_t15  15  4  libre
+q  cof_t16  16  4  libre
+r  cof_t17  17  4  libre
+s  cof_t18  18  4  libre
+t  cof_t19  19  4  libre
+u  cof_t20  20  4  libre
+v  cof_t21  21  4  libre
+w  cof_t22  22  4  libre
+x  cof_t23  23  4  libre
+y  cof_t24  24  4  libre
+z  cof_t25  25  4  libre
+A  cof_t26  26  4  libre
+B  cof_t27  27  4  libre
+C  cof_t28  28  4  libre
+D  cof_t29  29  4  libre
+E  cof_t30  30  4  libre
+F  cof_t31  31  4  libre
+G  cof_t32  32  4  libre
+H  cof_t33  33  4  libre
+I  cof_t34  34  4  libre
+J  cof_t35  35  4  libre
+K  cof_t36  36  4  libre
+L  cof_t37  37  4  libre
+M  cof_t38  38  4  libre
+N  cof_t39  39  4  libre
+O  cof_t40  40  4  libre
+P  cof_t41  41  4  libre
+Q  cof_t42  42  4  libre
+; --- l'objet qui sort du coffre : 2 x 2 cases ---
+R  cof_t43  43  3  libre
+S  cof_t44  44  3  libre
+T  cof_t45  45  3  libre
+U  cof_t46  46  3  libre
