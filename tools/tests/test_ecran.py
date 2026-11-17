@@ -13,19 +13,21 @@ import numpy as np
 from PIL import Image
 
 from outils import Jeu, RACINE, ROM, SYM, lire_symboles
-from test_cartes import COLLISION_D_AVANT
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import cartes  # noqa: E402
 import dessins  # noqa: E402
 
 DONNEES = os.path.join(RACINE, "donnees")
-CAPTURE_AVANT = os.path.join(RACINE, "docs", "captures", "T04-depart-avant.png")
+# Image de depart de reference : la brigade retouchee par T08 (haies, sentier au nord, voiture sur sa place).
+# Avant T08, c'etait docs/captures/T04-depart-avant.png (l'ancienne brigade, sans haies). Elle ne doit pas
+# changer sans raison : si on redessine la brigade, on la refait ET on la regarde.
+CAPTURE_REFERENCE = os.path.join(RACINE, "docs", "captures", "T08-depart-moteur.png")
 L, H = 20, 18
 
-# Les personnages poses de la brigade AVANT T07 (la table StaticOAM d'avant) : Y, X, tuile, palette.
-# Les numeros de tuiles bougent quand on ajoute des images au heros : on lit le
-# numero reel du premier morceau de l'habitant et on decale toute la table.
+# Les morceaux (tuile, palette) des personnages poses de la brigade, dans l'ordre de la table : l'habitant (4),
+# puis la voiture (12), morceaux ranges ligne par ligne. Les numeros de tuiles bougent quand on ajoute des
+# images au heros : on lit le numero reel du premier morceau de l'habitant et on decale toute la table.
 def _decalage_tuiles(reference=196):
     chemin = os.path.join(RACINE, "build", "donnees", "persos.inc")
     with open(chemin) as f:
@@ -37,12 +39,25 @@ def _decalage_tuiles(reference=196):
 
 _D = _decalage_tuiles()
 
-OAM_D_AVANT = [(y, x, t + _D, p) for y, x, t, p in [
-    (96, 32, 196, 2), (96, 40, 197, 2), (104, 32, 198, 4), (104, 40, 199, 4),
-    (120, 112, 200, 5), (120, 120, 201, 5), (120, 128, 202, 5), (120, 136, 203, 5),
-    (128, 112, 204, 6), (128, 120, 205, 6), (128, 128, 205, 6), (128, 136, 206, 6),
-    (136, 112, 207, 7), (136, 120, 208, 7), (136, 128, 209, 7), (136, 136, 210, 7),
+TUILES_PALETTES = [(t + _D, p) for t, p in [
+    (196, 2), (197, 2), (198, 4), (199, 4),
+    (200, 5), (201, 5), (202, 5), (203, 5),
+    (204, 6), (205, 6), (205, 6), (206, 6),
+    (207, 7), (208, 7), (209, 7), (210, 7),
 ]]
+
+
+def oam_attendue(e, persos):
+    """Les 16 morceaux posés : la position vient des DONNEES (colonne/ligne de chaque perso dans l'ecran,
+    place de chaque morceau dans le perso), pas d'une valeur ecrite en dur. Sprite : Y = 8 * ligne + 16,
+    X = 8 * colonne + 8."""
+    par_nom = {p.nom: p for p in persos.liste}
+    pos = []
+    for p in e.persos:
+        for dc, dl in cartes.emprise(par_nom[p["nom"]]):
+            pos.append((8 * (p["ligne"] + dl) + 16, 8 * (p["col"] + dc) + 8))
+    assert len(pos) == len(TUILES_PALETTES), "les persos de l'ecran ne sont plus l'habitant + la voiture"
+    return [(y, x, t, pal) for (y, x), (t, pal) in zip(pos, TUILES_PALETTES)]
 
 
 # ---------- petits outils ----------
@@ -142,26 +157,39 @@ def test_ecran_de_depart_charge_depuis_les_donnees(v):
     jeu.attendre(180)
     v.verifier("numero de l'ecran courant = E_BOURG_01", jeu.lire("wEcranNum"), e.numero)
     v.verifier("zone de l'ecran courant", jeu.lire("wEcranZone"), 0)
-    v.verifier("les 4 voisins : aucun", lire(jeu, "wVoisinNord", 4), [0xFF] * 4)
+    # les voisins viennent du fichier de l'ecran (T08 : sentier au nord -> BOURG-06, route a l'est -> BOURG-02,
+    # rien au sud ni a l'ouest) ; 0xFF = aucun voisin
+    voisins = [0xFF if e.voisins[c][1] is None else ecrans[e.voisins[c][1]].numero for c in cartes.COTES]
+    v.verifier("les 4 voisins (nord, est, sud, ouest) = ceux du fichier", lire(jeu, "wVoisinNord", 4), voisins)
+    v.verifier("nord et est existent, sud et ouest : aucun", [x != 0xFF for x in voisins], [True, True, False, False])
     v.verifier("la banque de l'ecran", jeu.lire("wEcranBanque"), jeu.symboles["Ecran_BOURG_01"][0])
     verifier_ecran(v, jeu, e, zones, persos, "brigade")
     jeu.fin()
 
 
-def test_collision_de_la_brigade_est_celle_d_avant(v):
+def test_collision_de_la_brigade_retouchee(v):
+    """Depuis T08 la brigade a des haies sur les bords : elle ne ressemble plus a l'ancienne carte (celle de
+    T05, sans haies, voiture en bas a droite). La reference est donc calculee depuis les donnees avec
+    tools/cartes.py ; la carte dessinee a la main (NOUVELLE_COLLISION) est controlee par test_cartes."""
+    ecrans, _, _, persos = cartes.charger_ecrans(DONNEES)
+    attendu = ["".join(str(c) for c in ligne) for ligne in cartes.collision(ecrans["BOURG-01"], persos)]
     jeu = Jeu()
     jeu.attendre(180)
     coll = lire(jeu, "wCollision", L * H)
     obtenu = ["".join(str(c & 1) for c in coll[y * L:(y + 1) * L]) for y in range(H)]
-    v.verifier("blocage case pour case = celui d'avant", obtenu, COLLISION_D_AVANT)
+    v.verifier("blocage case pour case = celui calcule depuis les donnees", obtenu, attendu)
     tester_collision(v, jeu, "brigade")
     jeu.fin()
 
 
-def test_personnages_poses_comme_avant(v):
+def test_personnages_poses_comme_les_donnees(v):
+    """L'habitant (colonne 3, ligne 10) et la voiture (colonne 12, ligne 9, sur sa place dalle) : leurs
+    16 morceaux sont poses la ou les donnees le disent. Avant T08 la voiture etait en bas a droite."""
+    ecrans, _, _, persos = cartes.charger_ecrans(DONNEES)
     jeu = Jeu()
     jeu.attendre(180)
-    v.verifier("16 morceaux d'avant, places 4 a 19 de la table fantome", lire_oam(jeu, 4, 16), OAM_D_AVANT)
+    v.verifier("16 morceaux, places 4 a 19 de la table fantome", lire_oam(jeu, 4, 16),
+               oam_attendue(ecrans["BOURG-01"], persos))
     v.verifier("rien d'autre apres", lire_oam(jeu, 20, 20), [(0, 0, 0, 0)] * 20)
     jeu.fin()
 
@@ -170,9 +198,10 @@ def test_image_de_depart_identique(v):
     jeu = Jeu()
     jeu.attendre(180)
     chemin = jeu.photo("ecran_depart")
-    avant = np.array(Image.open(CAPTURE_AVANT).convert("RGB"))
+    reference = np.array(Image.open(CAPTURE_REFERENCE).convert("RGB"))
     apres = np.array(Image.open(chemin).convert("RGB"))
-    v.verifier("capture de depart = capture d'avant (pixel pour pixel)", bool((avant == apres).all()), True)
+    v.verifier("capture de depart = capture de reference de T08 (pixel pour pixel)",
+               bool((reference == apres).all()), True)
     jeu.fin()
 
 

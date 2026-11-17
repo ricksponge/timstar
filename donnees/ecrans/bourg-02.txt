@@ -1,0 +1,38 @@
+; BOURG-02 : rue principale (boulangerie Girard, maison)
+; Voisins : la place de la Mairie au nord (sentier colonnes 9-10), la brigade a l'ouest. La sortie est (BOURG-03) et la
+; sortie sud (BOURG-08, bord de Vere : colonnes 9-10) arrivent avec T26 : voisins « aucun » pour l'instant.
+
+ecran BOURG-02
+zone bourg
+
+nord BOURG-04
+est aucun
+sud aucun
+ouest BOURG-01
+
+grille
+666666666::666666666
+4......N.::......1.4
+5TTTT/TT.::TT/TTTTT5
+4UUUUUUU.::UUUUUUUU4
+5iMMMMMo.::iùêôäïüo5
+4i}|M}|o.::iâîûëöÀo4
+5i\~M\~o.::i<<<<<<o5
+4iMMMMMo.::i>@?Mzzo4
+5...1.d.a::i^^^MPJo5
+4ef.().1.::iMMMMPPo4
+5pr....B.::#88888985
+4..N.b...::8#8888894
+QQQQQQQQQQQQQQQQQQQQ
+=SV=SV=SV=SV=SV=SV=S
+=XY=XY=XY=XY=XY=XY=X
+ZZZZZZZZZZZZZZZZZZZZ
+5..'".O.c::.BB.().N5
+777777777::777777777
+fin
+
+perso habitant 12 10 regard=bas
+
+; La porte de la boulangerie (ligne 9) donne dans INT-05 (cree plus tard).
+porte 16 9 vers INT-05 9 15
+porte 17 9 vers INT-05 10 15

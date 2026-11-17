@@ -19,31 +19,38 @@ def test_marche(v):
     v.verifier("bloque par l'habitant", jeu.position(), (36, 74))
     jeu.photo("marche_3_contre_habitant")
 
+    # --- Ce qui suit a ete refait pour T08 (brigade retouchee : haies sur les bords, sentier au nord,
+    # voiture sur son emplacement dalle devant la brigade, banc au bas). Chaque valeur est justifiee
+    # par le plan de collision de BOURG-01 (colonne = x / 8, ligne = y / 8 ; les pieds du heros sont le
+    # carre de 8x8 en bas du dessin : colonnes (x+4)/8 a (x+11)/8, lignes (y+8)/8 a (y+15)/8).
     jeu.tenir("down", 200)
-    v.verifier("bloque par le bas de l'ecran", jeu.position()[1], 128)
+    # a x = 36 les pieds sont dans la colonne 5 ; la route occupe les lignes 12 a 15 ; le banc est colonne 5, ligne 16
+    v.verifier("bloque par le banc, au bas de la route", jeu.position(), (36, 112))
+    jeu.photo("marche_4_contre_banc")
     jeu.tenir("right", 300)
-    v.verifier("bloque par le buisson", jeu.position(), (124, 128))
-    jeu.photo("marche_4_contre_buisson")
-
+    # la route (lignes 12 a 15) est ouverte jusqu'au bord : le voisin BOURG-02 n'est pas encore gere par le moteur
+    v.verifier("bord droit de l'ecran, par la route", jeu.position(), (144, 112))
     jeu.tenir("up", 200)
-    v.verifier("bloque sous la voiture", jeu.position(), (124, 120))
+    # colonnes 18-19 : la haie ferme les lignes 0 a 11 ; il ne reste que la route (ligne 12 : pieds a y = 96, donc y = 88)
+    v.verifier("bloque par la haie de l'est", jeu.position(), (144, 88))
+    jeu.tenir("left", 36)
+    jeu.tenir("up", 200)
+    # x = 108 : les pieds sont dans la colonne 13, sous la voiture (colonnes 12 a 15, lignes 9 a 11)
+    v.verifier("bloque sous la voiture", jeu.position(), (108, 88))
     jeu.photo("marche_5_sous_voiture")
-
-    jeu.tenir("left", 60)
+    jeu.tenir("right", 28)
     jeu.tenir("up", 300)
-    v.verifier("remonte jusqu'a la brigade", jeu.position(), (64, 64))
-    jeu.tenir("left", 300)
-    v.verifier("bord gauche de l'ecran", jeu.position(), (0, 64))
-    jeu.tenir("up", 300)
-    v.verifier("bloque sous l'arbre", jeu.position(), (0, 40))
-    jeu.tenir("right", 300)
-    v.verifier("bloque par le tronc", jeu.position(), (4, 40))
-    jeu.tenir("down", 48)
-    jeu.tenir("right", 400)
-    v.verifier("bord droit de l'ecran", jeu.position(), (144, 88))
-    jeu.tenir("up", 300)
-    v.verifier("bord haut de l'ecran", jeu.position(), (144, 0))
-    jeu.photo("marche_6_coin_haut_droit")
+    # x = 136 : les pieds couvrent les colonnes 17 et 18 = le sentier (libre de la ligne 0 a la route)
+    v.verifier("monte le sentier jusqu'au bord haut", jeu.position(), (136, 0))
+    jeu.photo("marche_6_haut_du_sentier")
     jeu.tenir("left", 400)
-    v.verifier("traverse tout le haut", jeu.position(), (0, 0))
+    # ligne 1 libre de la colonne 1 a la colonne 18 ; la haie occupe la colonne 0 : pieds a gauche = 8 donc x = 4
+    v.verifier("bloque par la haie de l'ouest", jeu.position(), (4, 0))
+    jeu.tenir("down", 100)
+    # x = 4 : pieds dans la colonne 1 ; ligne 2 libre, ligne 3 = feuillage de l'arbre ; pieds en bas = y + 15 <= 23
+    v.verifier("bloque par le feuillage de l'arbre", jeu.position(), (4, 8))
+    jeu.tenir("right", 300)
+    # pieds en ligne 2 : colonnes 1 a 4 libres, colonne 5 = toit de la brigade ; pieds a droite = x + 11 <= 39
+    v.verifier("bloque par le toit de la brigade", jeu.position(), (28, 8))
+    jeu.photo("marche_7_contre_le_toit")
     jeu.fin()

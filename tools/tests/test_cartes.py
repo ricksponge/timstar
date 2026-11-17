@@ -1,9 +1,12 @@
 """Tests du module « cartes » (tools/cartes.py). Pas besoin de l'emulateur.
 
-1. Les vraies donnees passent, et la brigade en grille donne EXACTEMENT la carte de
-   collision d'avant le ticket T06 (celle des rectangles « bloque »), case pour case.
+1. Les vraies donnees passent. La carte de collision de BOURG-01 est comparee case pour case a une
+   reference ecrite ici (NOUVELLE_COLLISION, refaite pour T08 qui a retouche la brigade). L'ancienne
+   brigade (celle de T06) est gardee dans ce fichier (ECRAN_FIXE) : elle sert de jeu d'essai aux tests de
+   refus et garde la preuve que la grille donne EXACTEMENT la carte de collision d'avant T06.
 2. Les refus : chaque test fabrique une copie de donnees/ avec UNE erreur et verifie
-   que l'outil la refuse avec un message qui dit laquelle.
+   que l'outil la refuse avec un message qui dit laquelle. Depuis T08, la copie ne contient que l'ancienne
+   brigade (ECRAN_FIXE) : les vrais ecrans du bourg changent, ces tests ne doivent pas en dependre.
 """
 import os
 import re
@@ -45,13 +48,106 @@ COLLISION_D_AVANT = [
 ]
 
 
+# La carte de collision de la brigade RETOUCHEE (T08), 1 = infranchissable. Chaque ligne a ete relue sur le
+# plan de BOURG-01 : haie sur les bords (colonnes 0 et 19, lignes 0 et 17) sauf la route (lignes 12 a 15, a
+# l'ouest et a l'est) et le sentier du nord (colonnes 17-18) ; arbre colonnes 1-3 (feuillage lignes 3 a 5,
+# tronc colonne 2 ligne 6) ; brigade colonnes 5-14 (toit ligne 2, murs lignes 3 a 8) ; mat colonne 15 (lignes 3 a 8)
+# et drapeau colonne 16 (ligne 3) ; habitant colonnes 3-4, lignes 10-11 ; voiture colonnes 12-15, lignes 9-11 (sur
+# son emplacement dalle, au-dessus de la ligne 13 pour ne pas passer sous la boite de dialogue) ; banc colonnes
+# 5-6, ligne 16 ; buissons colonnes 12-13 et 17-18, ligne 16.
+NOUVELLE_COLLISION = [
+    "11111111111111111001",
+    "10000000000000000001",
+    "10000111111111100001",
+    "11110111111111111001",
+    "11110111111111110001",
+    "11110111111111110001",
+    "10100111111111110001",
+    "10000111111111110001",
+    "10000111111111110001",
+    "10000000000011110001",
+    "10011000000011110001",
+    "10011000000011110001",
+    "00000000000000000000",
+    "00000000000000000000",
+    "00000000000000000000",
+    "00000000000000000000",
+    "10000110000011000111",
+    "11111111111111111111",
+]
+
+# L'ancienne brigade (celle de T06), ecrite telle quelle : le jeu d'essai des tests de refus.
+ECRAN_FIXE = """; BOURG-01 : la brigade (doc 04, section 5). Un fichier = un ecran.
+; Les commentaires commencent par « ; ». Les lignes vides sont ignorees.
+;
+; Ce qu'on peut ecrire (une ligne chacun) :
+;   ecran <ID>                   identifiant, comme dans le doc 04 (BOURG-01, COT-02, INT-05...)
+;   zone <nom>                   la zone dont on prend les blocs (donnees/tuiles/<nom>.txt)
+;   musique <numero>             facultatif (0 = aucune)
+;   nord / est / sud / ouest     l'ecran voisin de ce cote, ou « aucun » (les 4 lignes sont obligatoires)
+;   grille ... fin               18 lignes de 20 lettres : la lettre de chaque bloc de la zone
+;   perso <nom> <col> <ligne> [regard=bas] [attitude=immobile] [presence=toujours] [script=Nom]
+;                                un personnage ou un vehicule, pose par sa case (colonne 0-19, ligne 0-17)
+;   porte <col> <ligne> vers <ID> <col> <ligne>
+;                                la case-porte et la case d'arrivee dans l'autre ecran
+;   declencheur <col> <ligne> <largeur> <hauteur> [mode=marche|a] [drapeau=nom] [script=Nom]
+;                                une zone qui declenche un script (moteur : plus tard)
+
+ecran BOURG-01
+zone bourg
+
+; Pour l'instant aucun voisin n'existe (ils arrivent avec le ticket T08).
+; A terme : nord = BOURG-06, est = BOURG-02, ouest = BOURG-05.
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+.......a....b.......
+.c................d.
+.....TTTTTTTTTT.....
+.eAf.UUUUUUUUUUIF...
+.gAh.iMEjklmnMoI....
+.pqr.iMstuvwxMoI....
+..R..iyWMzzMCDoI....
+.....iGHMPJMKLoI..b.
+...b.iMMMPPMMMoI....
+.........::.........
+.N....b..::..c...O..
+.........::.........
+QQQQQQQQQQQQQQQQQQQQ
+SV=SV=SV=SV=SV=SV=SV
+XY=XY=XY=XY=XY=XY=XY
+ZZZZZZZZZZZZZZZZZZZZ
+..a..............0B.
+............1....23.
+fin
+
+; Personnages : leur case occupe la place de tous leurs morceaux (l'habitant 2x2, la voiture 4x3),
+; et ces cases-la bloquent le gendarme.
+perso habitant 3 10
+perso voiture 13 13
+"""
+
+
 class Copie:
-    """Une copie jetable de donnees/ que le test peut abimer."""
+    """Une copie jetable de donnees/ que le test peut abimer. Par defaut, le dossier des ecrans ne contient
+    que l'ancienne brigade (ECRAN_FIXE) ; Copie(vraies=True) garde les vrais ecrans."""
+
+    def __init__(self, vraies=False):
+        self.vraies = vraies
 
     def __enter__(self):
         self.tmp = tempfile.mkdtemp(prefix="t06-")
         self.donnees = os.path.join(self.tmp, "donnees")
         shutil.copytree(DONNEES, self.donnees)
+        if not self.vraies:
+            dossier = os.path.join(self.donnees, "ecrans")
+            for f in os.listdir(dossier):
+                os.remove(os.path.join(dossier, f))
+            with open(os.path.join(dossier, "bourg-01.txt"), "w", encoding="utf-8") as f:
+                f.write(ECRAN_FIXE)
         return self
 
     def __exit__(self, *_):
@@ -108,10 +204,25 @@ def refus(v, nom, copie, morceaux):
 # ---------- les vraies donnees ----------
 
 def test_la_brigade_en_grille_donne_la_collision_d_avant(v):
-    ecrans, _, _, persos = cartes.charger_ecrans(DONNEES)
+    """L'ancienne brigade (ECRAN_FIXE) donne toujours la carte de collision d'avant T06."""
+    with Copie() as c:
+        ecrans, _, _, persos = c.charger()
     coll = cartes.collision(ecrans["BOURG-01"], persos)
     obtenu = ["".join(str(c) for c in ligne) for ligne in coll]
     v.verifier("collision de l'outil = collision d'avant, case pour case", obtenu, COLLISION_D_AVANT)
+
+
+def test_la_brigade_retouchee_donne_la_nouvelle_collision(v):
+    ecrans, _, _, persos = cartes.charger_ecrans(DONNEES)
+    coll = cartes.collision(ecrans["BOURG-01"], persos)
+    obtenu = ["".join(str(c) for c in ligne) for ligne in coll]
+    v.verifier("collision de la brigade retouchee, case pour case", obtenu, NOUVELLE_COLLISION)
+    for y in (12, 13, 14, 15):
+        v.verifier(f"la route est ouverte aux deux bords (ligne {y})", (coll[y][0], coll[y][19]), (0, 0))
+    v.verifier("le sentier du nord est ouvert (colonnes 17-18, ligne 0)", (coll[0][17], coll[0][18]), (0, 0))
+    v.verifier("la voiture est au-dessus de la boite de dialogue (lignes 13 a 17)",
+               [y for y in range(18) for x in range(12, 16) if (x, y) in {(12 + dc, 9 + dl) for dc in range(4) for dl in range(3)}
+                and y >= 13], [])
 
 
 def test_les_ecrans_sont_dans_une_banque_de_cartes(v):
@@ -153,6 +264,20 @@ def test_porte_et_declencheur_sont_ecrits(v):
                and "dw Script_Dire" in t, True)
 
 
+def test_une_porte_vers_un_interieur_a_venir_passe(v):
+    """T08 : une porte peut mener a un interieur INT-xx pas encore dessine ; vers un autre ecran absent, c'est refuse."""
+    with Copie() as c:
+        c.remplacer("perso habitant 3 10", "porte 9 8 vers INT-01 9 15\nperso habitant 3 10", "ecrans", "bourg-01.txt")
+        ecrans, *_ = c.charger()
+        v.verifier("la porte vers INT-01 est lue", [q["vers"] for q in ecrans["BOURG-01"].portes], ["INT-01"])
+        t = open(os.path.join(c.fabriquer(), "ecrans.inc"), encoding="utf-8").read()
+        v.verifier("la porte est ecrite avec la constante de l'interieur", "db 9, 8, E_INT_01, 9, 15" in t, True)
+        v.verifier("la constante E_INT_01 est definie (112 = premier interieur)", "DEF E_INT_01 EQU 112" in t, True)
+    with Copie() as c:
+        c.remplacer("perso habitant 3 10", "porte 9 8 vers BOURG-07 9 9\nperso habitant 3 10", "ecrans", "bourg-01.txt")
+        refus(v, "porte vers un ecran du bourg qui n'existe pas", c, ["BOURG-07", "n'existe pas"])
+
+
 # ---------- les refus de la grille ----------
 
 def test_refuse_une_grille_pas_en_20_par_18(v):
@@ -169,8 +294,8 @@ def test_refuse_une_grille_pas_en_20_par_18(v):
 
 def test_refuse_une_lettre_de_bloc_inconnue(v):
     with Copie() as c:
-        c.remplacer(".......a....b.......", ".......@....b.......", "ecrans", "bourg-01.txt")
-        refus(v, "lettre inconnue", c, ["@", "colonne 7", "zone « bourg »"])
+        c.remplacer(".......a....b.......", ".......§....b.......", "ecrans", "bourg-01.txt")
+        refus(v, "lettre inconnue", c, ["§", "colonne 7", "zone « bourg »"])
     with Copie() as c:
         c.remplacer("zone bourg", "zone lac", "ecrans", "bourg-01.txt")
         refus(v, "zone inconnue", c, ["zone « lac » inconnue"])

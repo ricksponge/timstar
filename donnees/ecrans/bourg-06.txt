@@ -1,0 +1,39 @@
+; BOURG-06 : ecole des Tilleuls (cour, grille, grand tilleul)
+; Voisins : le sentier (colonnes 17-18, bas) descend vers la brigade (BOURG-01), la route (lignes 10-11, droite) mene a la
+; place de la Mairie (BOURG-04).
+
+ecran BOURG-06
+zone bourg
+
+nord aucun
+est BOURG-04
+sud BOURG-01
+ouest aucun
+
+grille
+66666666666666666666
+4eAf7TT/TTTTTTT.eAf4
+5gAh4UUUUUUUUUU.gAh5
+4pqr5iMMÉËÌÍMMoNpqr4
+54R54iMMÊîîÎMMo..RN5
+47777iyWMzzMCDo....4
+54545iGHMPJMKLo....5
+45454iMMMPPMMMoO'".4
+5eAAAf:::::::::{..O5
+4gAqAh:::::::::{...4
+5gAAAh::::::::::::::
+4pqAqr::::::::::::::
+5BBR..:::::::::{.::5
+4[[[[[[[[[[[[[[{.::4
+5.efcBB..efB.ef.b::5
+4.pr.O.c.pr..pr..::4
+5.......O.c......::5
+77777777777777777::7
+fin
+
+; Nadia Morel (la directrice) : le dessin de l'habitant la remplace pour l'instant.
+perso habitant 12 11 regard=gauche
+
+; La porte de l'ecole (ligne 7) donne dans la salle de classe INT-06 (creee plus tard).
+porte 9 7 vers INT-06 9 15
+porte 10 7 vers INT-06 10 15

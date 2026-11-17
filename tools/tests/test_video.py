@@ -15,7 +15,10 @@ from PIL import Image
 from outils import Jeu, RACINE
 
 FILE_PAR_IMAGE = 32
-CAPTURE_AVANT = os.path.join(RACINE, "docs", "captures", "T04-depart-avant.png")
+# Capture de reference de l'image de depart. Avant T08 : T04-depart-avant.png (brigade d'origine). Le ticket T08 a
+# retouche l'ecran de la brigade (haies, sentier, voiture deplacee) : la reference est maintenant la capture du moteur
+# apres retouche, regardee a l'oeil (docs/captures/T08-depart-moteur.png).
+CAPTURE_AVANT = os.path.join(RACINE, "docs", "captures", "T08-depart-moteur.png")
 
 
 # ---------- petits outils ----------
@@ -99,12 +102,12 @@ def demarrer():
 # ---------- les tests ----------
 
 def test_depart_inchange(v):
-    """L'image de depart est identique, pixel pour pixel, a celle d'avant T04."""
+    """L'image de depart est identique, pixel pour pixel, a la capture de reference (T08, voir CAPTURE_AVANT)."""
     jeu = demarrer()
     chemin = jeu.photo("video_depart")
     avant = np.array(Image.open(CAPTURE_AVANT).convert("RGB"))
     apres = np.array(Image.open(chemin).convert("RGB"))
-    v.verifier("capture de depart = capture d'avant T04", bool((avant == apres).all()), True)
+    v.verifier("capture de depart = capture de reference (T08)", bool((avant == apres).all()), True)
     v.verifier("file vide au depart", (jeu.lire("hFileLec"), jeu.lire("hFileEcr")), (0, 0))
     v.verifier("aucune demande de palettes en attente", jeu.lire("hPalettes"), 0)
     v.verifier("position de depart", jeu.position(), (72, 78))

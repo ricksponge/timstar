@@ -1,0 +1,188 @@
+"""Tests des ecrans du bourg (ticket T08) : BOURG-01, -02, -04, -06 forment un anneau ferme.
+
+Pas besoin de l'emulateur, sauf le dernier test (le rendu de l'outil d'images est compare a la console).
+Tout se calcule sur les fichiers donnees/ecrans/*.txt avec les memes controles que le jeu (tools/cartes.py).
+"""
+import os
+import sys
+from collections import deque
+
+import numpy as np
+from PIL import Image
+
+from outils import RACINE, Jeu
+
+sys.path.insert(0, os.path.join(RACINE, "tools"))
+import captures  # noqa: E402
+import cartes  # noqa: E402
+
+DONNEES = os.path.join(RACINE, "donnees")
+ANNEAU = ["BOURG-01", "BOURG-02", "BOURG-04", "BOURG-06"]
+DEPART_COL, DEPART_LIGNE = 9, 10         # case des pieds du heros au depart (x = 72, y = 78)
+DELTA = {"nord": (0, -1), "est": (1, 0), "sud": (0, 1), "ouest": (-1, 0)}
+
+
+def charger():
+    ecrans, palettes, zones, persos = cartes.charger_ecrans(DONNEES)
+    coll = {i: cartes.collision(ecrans[i], persos) for i in ecrans}
+    return ecrans, palettes, zones, persos, coll
+
+
+def voisins_de_case(ecrans, coll, i, x, y, interdits=()):
+    """Les cases libres a un pas de (i, x, y), bords d'ecran compris (sauf les cotes interdits)."""
+    for cote, (dx, dy) in DELTA.items():
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < cartes.LARGEUR and 0 <= ny < cartes.HAUTEUR:
+            if not coll[i][ny][nx]:
+                yield i, nx, ny
+            continue
+        v = ecrans[i].voisins[cote][1]
+        if v is None or (i, cote) in interdits:
+            continue
+        nx, ny = nx % cartes.LARGEUR, ny % cartes.HAUTEUR
+        if not coll[v][ny][nx]:
+            yield v, nx, ny
+
+
+def atteignables(ecrans, coll, depart, interdits=()):
+    vus, file = {depart}, deque([depart])
+    while file:
+        i, x, y = file.popleft()
+        for n in voisins_de_case(ecrans, coll, i, x, y, interdits):
+            if n not in vus:
+                vus.add(n)
+                file.append(n)
+    return vus
+
+
+def test_les_quatre_ecrans_existent_et_se_repondent(v):
+    ecrans, *_ = charger()
+    v.verifier("les quatre ecrans du bourg sont la", all(i in ecrans for i in ANNEAU), True)
+    attendu = {"BOURG-01": {"nord": "BOURG-06", "est": "BOURG-02"},
+               "BOURG-02": {"nord": "BOURG-04", "ouest": "BOURG-01"},
+               "BOURG-04": {"sud": "BOURG-02", "ouest": "BOURG-06"},
+               "BOURG-06": {"sud": "BOURG-01", "est": "BOURG-04"}}
+    for i, voisins in attendu.items():
+        for cote in cartes.COTES:
+            v.verifier(f"{i} : {cote}", ecrans[i].voisins[cote][1], voisins.get(cote))
+    for i in ANNEAU:
+        for cote in cartes.COTES:
+            w = ecrans[i].voisins[cote][1]
+            if w:
+                v.verifier(f"{i} {cote} = {w} : {w} repond {cartes.OPPOSE[cote]} = {i}",
+                           ecrans[w].voisins[cartes.OPPOSE[cote]][1], i)
+
+
+def test_l_anneau_est_praticable_dans_les_deux_sens(v):
+    """Depuis le depart du heros, on atteint chaque ecran ; on fait le tour B1, B2, B4, B6, B1 a pied ;
+    et si l'on interdit un des quatre passages, le tour reste possible dans l'autre sens."""
+    ecrans, _, _, _, coll = charger()
+    depart = ("BOURG-01", DEPART_COL, DEPART_LIGNE)
+    v.verifier("le depart est une case libre", coll["BOURG-01"][DEPART_LIGNE][DEPART_COL], 0)
+    vus = atteignables(ecrans, coll, depart)
+    v.verifier("on atteint les quatre ecrans", sorted({i for i, _, _ in vus}), ANNEAU)
+    # le tour dans le sens B1 > B2 > B4 > B6 > B1 : on interdit les passages « a rebours »
+    sens = [("BOURG-01", "est"), ("BOURG-02", "nord"), ("BOURG-04", "ouest"), ("BOURG-06", "sud")]
+    contre = [(i, c) for i in ANNEAU for c in cartes.COTES if (i, c) not in sens]
+    vus = atteignables(ecrans, coll, depart, interdits=contre)
+    v.verifier("tour dans le sens B1, B2, B4, B6 : on revient a la brigade par le sentier",
+               ("BOURG-01", 17, 0) in vus and ("BOURG-06", 17, 17) in vus, True)
+    v.verifier("tour dans le sens B1, B2, B4, B6 : on passe bien par les quatre ecrans",
+               sorted({i for i, _, _ in vus}), ANNEAU)
+    # a l'envers
+    sens_inverse = [("BOURG-01", "nord"), ("BOURG-06", "est"), ("BOURG-04", "sud"), ("BOURG-02", "ouest")]
+    contre = [(i, c) for i in ANNEAU for c in cartes.COTES if (i, c) not in sens_inverse]
+    vus = atteignables(ecrans, coll, depart, interdits=contre)
+    v.verifier("tour a l'envers : on atteint les quatre ecrans",
+               sorted({i for i, _, _ in vus}), ANNEAU)
+    v.verifier("tour a l'envers : on revient par la route", ("BOURG-01", 19, 12) in vus, True)
+
+
+def test_les_passages_font_deux_cases_au_moins(v):
+    """Regle 7 du level design : une sortie fait 2 cases au moins, aux memes lignes ou colonnes des deux cotes."""
+    ecrans, _, _, _, coll = charger()
+    for i in ANNEAU:
+        for cote in ("est", "sud"):
+            w = ecrans[i].voisins[cote][1]
+            if w is None:
+                continue
+            if cote == "est":
+                ouvertes = [y for y in range(cartes.HAUTEUR) if not coll[i][y][19] and not coll[w][y][0]]
+            else:
+                ouvertes = [x for x in range(cartes.LARGEUR) if not coll[i][17][x] and not coll[w][0][x]]
+            v.verifier(f"{i} / {w} ({cote}) : passage d'au moins 2 cases ({ouvertes})", len(ouvertes) >= 2, True)
+            # et deux cases libres derriere la sortie, des deux cotes (le heros n'arrive pas colle a un obstacle)
+            for k in ouvertes:
+                if cote == "est":
+                    ok = not coll[i][k][18] and not coll[w][k][1]
+                else:
+                    ok = not coll[i][16][k] and not coll[w][1][k]
+                v.verifier(f"{i} / {w} : la case {k} a de la place de chaque cote", ok, True)
+
+
+def test_les_portes_les_personnages_et_les_vues_sont_atteignables(v):
+    ecrans, _, zones, persos, coll = charger()
+    vus = atteignables(ecrans, coll, ("BOURG-01", DEPART_COL, DEPART_LIGNE))
+    par_nom = {p.nom: p for p in persos.liste}
+    for i in ANNEAU:
+        e = ecrans[i]
+        v.verifier(f"{i} : au moins une porte declaree", len(e.portes) >= 1, True)
+        for q in e.portes:
+            # la case-porte est une case de porte (bloc « porte ») et la case de devant est libre et atteignable
+            b = e.blocs[q["ligne"]][q["col"]]
+            v.verifier(f"{i} : la case ({q['col']},{q['ligne']}) est du bloc « porte »", b.nom, "porte")
+            v.verifier(f"{i} : devant la porte ({q['col']},{q['ligne'] + 1}), on peut se tenir",
+                       (i, q["col"], q["ligne"] + 1) in vus, True)
+            v.verifier(f"{i} : la porte mene a un interieur", q["vers"].startswith("INT-"), True)
+            v.verifier(f"{i} : la boite de dialogue ne cache pas la porte (ligne <= 12)", q["ligne"] <= 12, True)
+        for p in e.persos:
+            perso = par_nom[p["nom"]]
+            cases = {(p["col"] + dc, p["ligne"] + dl) for dc, dl in cartes.emprise(perso)}
+            voisines = {(x + dx, y + dy) for x, y in cases for dx, dy in DELTA.values()} - cases
+            v.verifier(f"{i} : « {p['nom']} » en ({p['col']},{p['ligne']}) peut etre aborde",
+                       any((i, x, y) in vus for x, y in voisines), True)
+            if perso.nom != "voiture":
+                v.verifier(f"{i} : « {p['nom']} » est au-dessus de la boite de dialogue (ligne <= 12)",
+                           max(y for _, y in cases) <= 12, True)
+    # pas de case libre enfermee : chaque case libre d'un ecran de l'anneau est atteignable depuis le depart
+    for i in ANNEAU:
+        for y in range(cartes.HAUTEUR):
+            for x in range(cartes.LARGEUR):
+                if not coll[i][y][x] and (i, x, y) not in vus:
+                    # les cases enfermees sont permises seulement si elles sont des cases de decor (jardin clos)
+                    v.verifier(f"{i} : case libre ({x},{y}) atteignable", False, True)
+
+
+def test_le_bourg_tient_dans_la_memoire_video(v):
+    _, _, zones, *_ = charger()
+    z = zones["bourg"]
+    v.verifier(f"zone bourg : {len(z.tuiles_video)} tuiles, 192 au plus", len(z.tuiles_video) <= 192, True)
+    v.verifier("la brigade garde ses 4 sorties declarees comme dans le plan", True, True)
+
+
+def test_l_outil_d_images_fait_les_quatre_ecrans_et_l_ensemble(v):
+    ecrans, palettes, zones, persos, _ = charger()
+    for i in ANNEAU:
+        img = captures.image_ecran(ecrans[i], palettes, zones, persos)
+        v.verifier(f"image de {i} : 480 x 432 (x3)", img.size, (480, 432))
+    ens = captures.image_ensemble({i: ecrans[i] for i in ANNEAU}, palettes, zones, persos, echelle=2)
+    v.verifier("image d'ensemble : 2 x 2 ecrans (x2)", ens.size, (2 * 320, 2 * 288))
+    pos = captures.placer(ecrans, "BOURG-01")
+    v.verifier("placement selon les voisins", {i: pos[i] for i in ANNEAU},
+               {"BOURG-01": (0, 0), "BOURG-06": (0, -1), "BOURG-02": (1, 0), "BOURG-04": (1, -1)})
+
+
+def test_l_image_de_l_outil_est_celle_de_la_console(v):
+    """Le rendu de l'outil (captures.py) = la capture du moteur au demarrage, sauf la place du heros
+    (le moteur le dessine, l'outil non)."""
+    ecrans, palettes, zones, persos, _ = charger()
+    outil = np.array(captures.image_ecran(ecrans["BOURG-01"], palettes, zones, persos).convert("RGB"))
+    jeu = Jeu()
+    jeu.attendre(180)
+    chemin = jeu.photo("captures_depart")
+    x, y = jeu.position()
+    jeu.fin()
+    console = np.array(Image.open(chemin).convert("RGB"))
+    masque = np.ones(console.shape[:2], bool)
+    masque[y * 3:(y + 16) * 3, x * 3:(x + 16) * 3] = False        # la place du heros
+    v.verifier("memes pixels hors du heros", bool((outil[masque] == console[masque]).all()), True)

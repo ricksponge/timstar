@@ -1,0 +1,41 @@
+; BOURG-04 : place de la Mairie (mairie, fontaine, bancs)
+; Voisins : la rue principale au sud (colonnes 9-10), l'ecole a l'ouest (lignes 10-11). La sortie est (BOURG-07, lignes 10-11)
+; arrive avec T26 : voisin « aucun » pour l'instant. La mairie touche le bord haut : pas de sortie au nord.
+
+ecran BOURG-04
+zone bourg
+
+nord aucun
+est aucun
+sud BOURG-02
+ouest BOURG-06
+
+grille
+6666TTTTTTTTTTTT6666
+4eAfUUUUUUUUUUUUeAf4
+5gAhiMMFÁÄÆÇFMMogAh5
+4pqriMMFÂÅÅÈFMMopqr4
+5.R.iyWyWzzCDCDo.R.5
+4..NiGHGHPJKLKLo.a.4
+5...*&&&&PP&&&&+1.d5
+4,888898#--88898#8,4
+5`8_!8898#88888_!#`5
+48#888889éè8888898#4
+898#88888àç#8888898#
+8898#8888898#8888898
+588()#8888898#8)(885
+4.ef.d.a8888...Oef.4
+5.pr..1.8888....prO5
+47777777788777777774
+545454545#8454545455
+7545454548#545454547
+fin
+
+; Lea (a gauche de la fontaine) et Sophie Garnier (pres du banc de droite) : le dessin de l'habitant les
+; remplace jusqu'a ce que leurs propres dessins existent.
+perso habitant 6 9 regard=droite
+perso habitant 12 9 regard=gauche
+
+; La porte de la mairie (ligne 6) donne dans INT-04 (cree plus tard).
+porte 9 6 vers INT-04 9 15
+porte 10 6 vers INT-04 10 15

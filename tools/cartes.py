@@ -41,6 +41,9 @@ ECRAN_DEPART = "BOURG-01"          # l'ecran affiche au demarrage (jusqu'a T07)
 PREFIXES = {"BOURG": 0, "COT": 16, "D12": 32, "ORM": 48, "MOU": 64, "LAC": 80, "FOR": 96, "INT": 112}
 ECRANS_PAR_PREFIXE = 16
 E_AUCUN = 0xFF
+# Une porte peut mener a un interieur qui n'est pas encore dessine (identifiant INT-xx) : on le laisse passer,
+# on definit sa constante E_INT_xx, et le moteur ne s'en sert qu'une fois l'interieur cree.
+INTERIEUR_A_VENIR = "INT-"
 FIN = 0xFF                          # fin d'une liste (portes, personnages, declencheurs)
 
 # Les ecrans vont dans les banques 6 a 8 (doc 07, section 2).
@@ -414,6 +417,8 @@ def valider_ensemble(ecrans):
     for e in ecrans.values():
         for q in e.portes:
             v = q["vers"]
+            if v not in ecrans and v.startswith(INTERIEUR_A_VENIR):
+                continue            # un interieur cree plus tard (T10...) : la porte est deja declaree
             if v not in ecrans:
                 pb.append(str(e.src.erreur(q["n"], f"porte vers {v} : cet écran n'existe pas "
                                                    f"(il faudrait un fichier donnees/ecrans/{v.lower()}.txt)")))
@@ -515,6 +520,12 @@ def asm_ecran(e, zones, persos, banque):
     return o
 
 
+def interieurs_a_venir(ecrans):
+    """Identifiants INT-xx cites par une porte mais sans fichier d'ecran, tries."""
+    return sorted({q["vers"] for e in ecrans.values() for q in e.portes
+                   if q["vers"] not in ecrans and q["vers"].startswith(INTERIEUR_A_VENIR)})
+
+
 def asm_ecrans(ecrans, zones, persos):
     banques = repartir_en_banques(ecrans)
     o = [ENTETE, "; Les ecrans, la table des ecrans et leurs constantes (doc 07, section 4.2).",
@@ -544,6 +555,8 @@ def asm_ecrans(ecrans, zones, persos):
     o += ["", "; numero de chaque ecran (stable : prefixe + numero de l'identifiant)"]
     for e in sorted(ecrans.values(), key=lambda e: e.numero):
         o.append(f"DEF E_{symbole(e.ident)} EQU {e.numero}")
+    for ident in interieurs_a_venir(ecrans):
+        o.append(f"DEF E_{symbole(ident)} EQU {numero_ecran(ident)}      ; interieur pas encore dessine (une porte y mene)")
     haut = max(e.numero for e in ecrans.values()) + 1
     o += [f"DEF NB_ECRANS_TABLE EQU {haut}      ; nombre d'entrees de TableEcrans", ""]
 
@@ -614,6 +627,9 @@ def fabriquer(donnees, sortie):
                      + [d["script"] for d in e.declencheurs if d["script"]]})
     if noms:
         print("cartes : ATTENTION, ces symboles doivent etre definis ailleurs : " + ", ".join(noms))
+    avenir = interieurs_a_venir(ecrans)
+    if avenir:
+        print("cartes : portes vers des interieurs a venir : " + ", ".join(avenir))
     ou = ", ".join(f"{i} en banque {b}" for i, b in sorted(banques.items()))
     print(f"cartes : {len(ecrans)} écran(s) ({ou}) ; écran de départ {ECRAN_DEPART}")
     return ecrans

@@ -1,51 +1,41 @@
-; BOURG-01 : la brigade (doc 04, section 5). Un fichier = un ecran.
-; Les commentaires commencent par « ; ». Les lignes vides sont ignorees.
-;
-; Ce qu'on peut ecrire (une ligne chacun) :
-;   ecran <ID>                   identifiant, comme dans le doc 04 (BOURG-01, COT-02, INT-05...)
-;   zone <nom>                   la zone dont on prend les blocs (donnees/tuiles/<nom>.txt)
-;   musique <numero>             facultatif (0 = aucune)
-;   nord / est / sud / ouest     l'ecran voisin de ce cote, ou « aucun » (les 4 lignes sont obligatoires)
-;   grille ... fin               18 lignes de 20 lettres : la lettre de chaque bloc de la zone
-;   perso <nom> <col> <ligne> [regard=bas] [attitude=immobile] [presence=toujours] [script=Nom]
-;                                un personnage ou un vehicule, pose par sa case (colonne 0-19, ligne 0-17)
-;   porte <col> <ligne> vers <ID> <col> <ligne>
-;                                la case-porte et la case d'arrivee dans l'autre ecran
-;   declencheur <col> <ligne> <largeur> <hauteur> [mode=marche|a] [drapeau=nom] [script=Nom]
-;                                une zone qui declenche un script (moteur : plus tard)
+; BOURG-01 : la brigade (retouchee : haies, sentier au nord, voiture sur sa place)
+; Retouche du ticket T08. Voisins : le sentier (colonnes 17-18) mene a l'ecole (BOURG-06), la route a l'est a la
+; rue principale (BOURG-02). L'ouest (BOURG-05, route vers la D12) n'existe pas encore : route ouverte mais voisin « aucun ».
 
 ecran BOURG-01
 zone bourg
 
-; Pour l'instant aucun voisin n'existe (ils arrivent avec le ticket T08).
-; A terme : nord = BOURG-06, est = BOURG-02, ouest = BOURG-05.
-nord aucun
-est aucun
+nord BOURG-06
+est BOURG-02
 sud aucun
 ouest aucun
 
 grille
-.......a....b.......
-.c................d.
-.....TTTTTTTTTT.....
-.eAf.UUUUUUUUUUIF...
-.gAh.iMEjklmnMoI....
-.pqr.iMstuvwxMoI....
-..R..iyWMzzMCDoI....
-.....iGHMPJMKLoI..b.
-...b.iMMMPPMMMoI....
-.........::.........
-.N....b..::..c...O..
-.........::.........
+66666666666666666::6
+4.......1.d.a....::4
+5N.b.TTTTTTTTTTa.::5
+4eAfNUUUUUUUUUUIF::4
+5gAh.iMEjklmnMoI.::5
+4pqr.iMstuvwxMoI.::4
+5ORc.iyWMzzMCDoI.::5
+4...OiGHMPJMKLoIN::4
+5....iMMMPPMMMoI.::5
+4.a......::$%$$$$::4
+51.d.a...::$$$$%$::5
+4...1.d.a::$$%$$$::4
 QQQQQQQQQQQQQQQQQQQQ
 SV=SV=SV=SV=SV=SV=SV
 XY=XY=XY=XY=XY=XY=XY
 ZZZZZZZZZZZZZZZZZZZZ
-..a..............0B.
-............1....23.
+5....'"..N.bBB...BB5
+77777777777777777777
 fin
 
 ; Personnages : leur case occupe la place de tous leurs morceaux (l'habitant 2x2, la voiture 4x3),
 ; et ces cases-la bloquent le gendarme.
 perso habitant 3 10
-perso voiture 13 13
+perso voiture 12 9
+
+; La porte (2 cases, ligne 8) donne dans l'accueil de la brigade ; INT-01 est cree par T10.
+porte 9 8 vers INT-01 9 15
+porte 10 8 vers INT-01 10 15
