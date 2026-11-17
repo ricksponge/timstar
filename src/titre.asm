@@ -98,7 +98,7 @@ InitAccueil:
     ld [wTitreVisible], a
     ld a, TI_DELAI_DEBUT
     ld [wTitreAttente], a
-    ret
+    jp InitChoix                ; T33 : l'ecran de choix (choix.asm) repart lui aussi de son debut
 
 ; ------------------------------------------------------------
 ; EtatDeDepart : l'etat ou le jeu commence. Depuis T32 : l'ecran titre.

@@ -20,9 +20,9 @@ ROUTINES_ETATS = {
     "ETAT_CARTON": "EtatCarton", "ETAT_FIN_EPISODE": "EtatFinEpisode", "ETAT_MINIJEU": "EtatMiniJeu",
 }
 # Les etats reserves par T25 dont la routine est ENCORE VIDE. Un ticket qui ecrit la sienne retire son etat
-# de cette liste et met son propre test a la place (T32 : ETAT_TITRE, voir test_titre.py ;
+# de cette liste et met son propre test a la place (T32 : ETAT_TITRE, voir test_titre.py ; T33 : ETAT_CHOIX, voir test_choix_heros.py ;
 # T45 : ETAT_COFFRE, voir test_coffre.py).
-NOUVEAUX = ["ETAT_CHOIX", "ETAT_PRENOM", "ETAT_MINIJEU"]   # T36 : ETAT_CARTON et ETAT_FIN_EPISODE ont leur test (test_episode_ecrans.py)
+NOUVEAUX = ["ETAT_PRENOM", "ETAT_MINIJEU"]   # T33 : ETAT_CHOIX (test_choix_heros.py) ; T36 : ETAT_CARTON et ETAT_FIN_EPISODE (test_episode_ecrans.py)
 # les commandes reservees par T25 : avec un octet de parametre, ou sans
 COMMANDES_AVEC_PARAMETRE = {"SC_EPISODE": "CmdEpisode", "SC_COFFRE": "CmdCoffre", "SC_MINIJEU": "CmdMiniJeu",
                             "SC_SON": "CmdSon", "SC_MUSIQUE": "CmdMusique", "SC_MOMENT": "CmdMoment", "SC_SAISON": "CmdSaison"}

@@ -1,0 +1,44 @@
+; Textes de l'ecran « Qui veux-tu etre ? » (ticket T33).
+; Les prenoms sont FIXES (decision de l'auteur : pas de saisie de prenom). 10 caracteres au plus par prenom :
+; une vignette fait 10 cases de large. <BOUTON_A> et <BOUTON_B> sont les dessins des boutons dans la police.
+; tools/tests/test_choix_heros.py verifie que la cartouche dit la meme chose.
+
+; la question, tout en haut (rangee 0)
+titre
+Qui veux-tu être ?
+fin
+
+; ce que font les boutons (rangee 17)
+astuce
+<BOUTON_A> Jouer <BOUTON_B> Titre
+fin
+
+; la confirmation, la premiere fois qu'on joue un personnage (rangee 14) puis les deux reponses (rangee 15)
+question
+C'est parti ?
+fin
+oui
+Oui
+fin
+non
+Non
+fin
+
+; l'etat d'une vignette
+nouveau
+Nouveau
+fin
+episode
+Episode 
+fin
+termine
+Terminé
+fin
+
+; les quatre prenoms, dans l'ordre des heros de src/heros.asm : gendarme, eleve, educatrice, cocker
+prenoms
+Maximilien
+Timothée
+Émilie
+Rouxy
+fin
