@@ -39,3 +39,7 @@ $(TAMPON): tools/drapeaux.py $(wildcard src/*.asm src/*.inc)
 
 # T19 : les missions (donnees/missions/*.txt) sont controlees par tools/missions.py ; les scripts de src/ aussi
 $(TAMPON): tools/missions.py
+
+# T25 : les fichiers des sous-dossiers de src/ (les pages du carnet : src/carnet/page1.asm a page6.asm) comptent aussi
+$(ROM): $(wildcard src/*/*.asm src/*/*.inc)
+$(TAMPON): $(wildcard src/*/*.asm src/*/*.inc)

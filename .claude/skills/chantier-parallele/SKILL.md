@@ -23,7 +23,7 @@ Deux leçons, et tout le skill en découle :
 | Quoi | Valeur normale | Si c'est beaucoup plus |
 |---|---|---|
 | `make clean && make` | quelques secondes | une donnée fausse : lire le message de l'outil |
-| `make test` (230 tests) | environ 1 minute 30 (92 s mesurées le 17 nov. après T23) | **c'est une panne, pas de la lenteur** : aller à « Un test bloque » |
+| `make test` (236 tests) | environ 1 minute 30 (90 s mesurées le 17 nov. après T25 ; 92 s après T23 avec 230 tests) | **c'est une panne, pas de la lenteur** : aller à « Un test bloque » |
 | Un test seul | moins de 3 secondes | il attend quelque chose qui ne vient pas |
 
 Mettre ces chiffres à jour quand on les remesure, avec la date.
@@ -35,6 +35,9 @@ Mettre ces chiffres à jour quand on les remesure, avec la date.
 2. **Réserver les numéros avant de lancer**, dans le fichier qui fait foi, par un petit commit sur `main` :
    la ligne `DEF ... EQU n`, la ligne de la table de sauts pointant vers une routine vide, le compteur (`_NB`).
    Les agents reçoivent leurs numéros déjà posés. Aucun agent ne choisit « le suivant libre ».
+   **Pour le jalon 2, c'est fait par T25** : états, commandes de script, banques, plages de drapeaux, octets de
+   sauvegarde, points d'accroche et fichiers vides sont dans `ressources-partagees.md`, section 1 bis. Un agent qui
+   manque d'un numéro s'arrête et le demande ; on ouvre un petit ticket qui modifie T25, et lui seul.
 3. Deux tickets qui partagent une ressource **à l'exécution** (la fenêtre, la sauvegarde, la file vidéo) ne partent
    pas ensemble, sauf si la ressource a une règle écrite dans `ressources-partagees.md` et un test de cohabitation.
 4. Quand un ticket promet quelque chose à un autre (« T19 fournira la vraie mission au carnet »), l'écrire comme

@@ -1,6 +1,6 @@
 ; ============================================================
 ;  BRIGADE - jeu Game Boy Color, ecrit en assembleur
-;  Fichier principal : il ne contient que la liste des modules.
+;  Fichier principal : il ne contient que la liste des modules. GELE apres T25 (jalon 2) : tous les fichiers y sont deja.
 ;  Un seul objet est assemble ; le Makefile relance l'assemblage
 ;  des que l'un de ces fichiers change.
 ; ============================================================
@@ -41,3 +41,26 @@ INCLUDE "fin_mission.asm"    ; ecran de fin de mission avec appreciation (T19)
 INCLUDE "scripts_bourg.asm"  ; scripts des habitants du bourg (T16), banque BANQUE_SCRIPTS
 INCLUDE "scripts_mission_essai.asm"  ; scripts de la mission d'essai « Le panneau tombe » (T19), banque BANQUE_SCRIPTS
 INCLUDE "scripts_doudou.asm"  ; mission « Le doudou perdu » (T22), banque BANQUE_SCRIPTS
+
+; --- T25 : les fichiers vides du jalon 2, un par chantier (main.asm est GELE apres T25 : aucune ligne a ajouter) ---
+INCLUDE "heros.asm"          ; chantier E : heros variable (T30, T31)
+INCLUDE "titre.asm"          ; chantier C : ecran titre, etat de depart (T32)
+INCLUDE "choix.asm"          ; chantier C : choix du personnage (T33)
+INCLUDE "prenom.asm"         ; chantier C : prenom (T34)
+INCLUDE "episode.asm"        ; chantier G : episodes, carton, fin d'episode (T35 a T37)
+INCLUDE "changement.asm"     ; chantier D : changement de personnage (T38)
+INCLUDE "coffre.asm"         ; chantier I : coffres (T44 a T46)
+INCLUDE "hasard.asm"         ; chantier I : le hasard (T44)
+INCLUDE "collection.asm"     ; chantier J : collection (T47 a T49)
+INCLUDE "croisements.asm"    ; chantier F : les autres heros (T50, T51)
+INCLUDE "saisons.asm"        ; chantier M : saisons, moments (T52, T53)
+INCLUDE "voyage.asm"         ; chantier M : voyage rapide (T54)
+INCLUDE "minijeux.asm"       ; chantier N : cadre des mini-jeux (T55)
+INCLUDE "son.asm"            ; chantier S : son (T56, T57)
+INCLUDE "bruitages.asm"      ; chantier S : bruitages et musique (T56, T57)
+INCLUDE "carnet/page1.asm"   ; chantier K : page 1 du carnet (T43)
+INCLUDE "carnet/page2.asm"   ; chantier K : page 2 (T43)
+INCLUDE "carnet/page3.asm"   ; chantier K : page 3, carte (T41)
+INCLUDE "carnet/page4.asm"   ; chantier K : page 4, collection (T48)
+INCLUDE "carnet/page5.asm"   ; chantier K : page 5, episodes (T42)
+INCLUDE "carnet/page6.asm"   ; chantier K : page 6, personnages (T40)

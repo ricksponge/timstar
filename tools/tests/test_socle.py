@@ -1,0 +1,119 @@
+"""T25 : le socle du jalon 2 : les etats, les commandes de script, les points d'accroche et les banques reserves
+d'avance. Rien ne change pour le joueur : les 7 nouveaux etats rendent la main tout de suite, les nouvelles commandes
+lisent leur parametre et passent a la suite, les points d'accroche sont vides.
+Les numeros sont LUS dans src/ (materiel.inc, script.inc), jamais recopies ici ; seuls les NOMS des routines le sont."""
+import os
+
+from outils import Jeu, RACINE, ROM, lire_constantes, lire_symboles
+import test_scripts as ts
+
+SRC = os.path.join(RACINE, "src")
+ETATS = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+")
+SC = lire_constantes(os.path.join(SRC, "script.inc"), r"SC_[A-Z]+")
+BANQUES = lire_constantes(os.path.join(SRC, "materiel.inc"), r"BANQUE_[A-Z_]+")
+
+# la routine de chaque etat (le nom d'une routine n'est pas un numero)
+ROUTINES_ETATS = {
+    "ETAT_EXPLORATION": "EtatExploration", "ETAT_DIALOGUE": "EtatDialogue", "ETAT_TRANSITION": "EtatTransition",
+    "ETAT_SCRIPT": "EtatScript", "ETAT_CARNET": "EtatCarnet", "ETAT_FIN_MISSION": "EtatFinMission",
+    "ETAT_TITRE": "EtatTitre", "ETAT_CHOIX": "EtatChoix", "ETAT_PRENOM": "EtatPrenom", "ETAT_COFFRE": "EtatCoffre",
+    "ETAT_CARTON": "EtatCarton", "ETAT_FIN_EPISODE": "EtatFinEpisode", "ETAT_MINIJEU": "EtatMiniJeu",
+}
+NOUVEAUX = ["ETAT_TITRE", "ETAT_CHOIX", "ETAT_PRENOM", "ETAT_COFFRE", "ETAT_CARTON", "ETAT_FIN_EPISODE", "ETAT_MINIJEU"]
+# les commandes reservees par T25 : avec un octet de parametre, ou sans
+COMMANDES_AVEC_PARAMETRE = {"SC_EPISODE": "CmdEpisode", "SC_COFFRE": "CmdCoffre", "SC_MINIJEU": "CmdMiniJeu",
+                            "SC_SON": "CmdSon", "SC_MUSIQUE": "CmdMusique", "SC_MOMENT": "CmdMoment", "SC_SAISON": "CmdSaison"}
+COMMANDES_SANS_PARAMETRE = {"SC_CARTON": "CmdCarton", "SC_FINEPISODE": "CmdFinEpisode"}
+# les points d'accroche et les routines vides : toutes en banque 0 (un saut de table ou un appel de la banque 1
+# ne change pas de banque)
+ACCROCHES = ["SonImage", "SauverFinMission", "CoffreFinMission", "TempsDeJeuImage", "EtatDeDepart",
+             "InitHeros", "InitAccueil", "InitEpisode", "InitChangement", "InitCoffre", "InitCollection",
+             "InitCroisements", "InitTemps", "InitMiniJeux", "InitSon"] + [f"CarnetPage{n}" for n in range(1, 7)]
+
+
+def octets_rom0(adresse, n):
+    """Les octets de la banque 0 lus dans le FICHIER de la cartouche. (Pas dans PyBoy : sous $0100 il rend le
+    programme de demarrage de la console, et le linker range de petites routines dans ce creux.)"""
+    with open(ROM, "rb") as f:
+        return list(f.read()[adresse:adresse + n])
+
+
+def test_les_treize_etats_sont_dans_la_table(v):
+    """Chaque ETAT_ a sa ligne dans TableEtats, vers la bonne routine (les ASSERT de boucle.asm le disent deja a
+    l'assemblage ; ici on le relit dans la cartouche)."""
+    sym = lire_symboles()
+    nb = ETATS["ETAT_NB"]
+    v.verifier("13 etats : 6 du jalon 1 + 7 reserves", nb, 13)
+    v.verifier("tous les etats ont une routine connue", sorted(n for n in ETATS if n != "ETAT_NB"), sorted(ROUTINES_ETATS))
+    v.verifier("les numeros se suivent de 0 a ETAT_NB - 1", sorted(ETATS[n] for n in ROUTINES_ETATS), list(range(nb)))
+    table = sym["TableEtats"][1]
+    lu = octets_rom0(table, 2 * nb)
+    for nom, routine in ROUTINES_ETATS.items():
+        n = ETATS[nom]
+        adresse = lu[2 * n] | (lu[2 * n + 1] << 8)
+        v.verifier(f"{nom} ({n}) : la table pointe vers {routine}", adresse, sym[routine][1])
+
+
+def test_les_sept_nouveaux_etats_rendent_la_main_sans_rien_faire(v):
+    """On pose l'etat en memoire : le jeu continue de tourner, l'etat ne change pas, aucun ecran ne s'ouvre, l'image
+    ne bouge pas ; on revient a l'exploration et le gendarme remarche."""
+    for nom in NOUVEAUX:
+        jeu = Jeu()
+        jeu.attendre(180)
+        avant = jeu.pb.screen.image.convert("RGB").tobytes()
+        x0 = jeu.position()[0]
+        jeu.pb.memory[jeu.adresse("hEtat")] = ETATS[nom]
+        jeu.attendre(30)
+        v.verifier(f"{nom} : l'etat reste", jeu.lire("hEtat"), ETATS[nom])
+        v.verifier(f"{nom} : ni boite ni carnet", (jeu.lire("hBoite"), jeu.lire("hCarnet")), (0, 0))
+        v.verifier(f"{nom} : l'image est celle d'avant, pixel pour pixel",
+                   jeu.pb.screen.image.convert("RGB").tobytes() == avant, True)
+        jeu.pb.memory[jeu.adresse("hEtat")] = ETATS["ETAT_EXPLORATION"]
+        jeu.tenir("right", 12)
+        v.verifier(f"{nom} : de retour en exploration, le gendarme marche", jeu.position()[0] > x0, True)
+        jeu.fin()
+
+
+def test_les_points_d_accroche_et_les_routines_vides_sont_en_banque_0(v):
+    sym = lire_symboles()
+    for nom in ACCROCHES + list(ROUTINES_ETATS.values()):
+        v.verifier(f"{nom} existe, en banque 0", sym.get(nom, (None,))[0], 0)
+
+
+def test_la_table_des_commandes_pointe_vers_les_routines_reservees(v):
+    sym = lire_symboles()
+    table = sym["TableCommandes"][1]
+    lu = octets_rom0(table, 2 * SC["SC_NB"])
+    for nom, routine in {**COMMANDES_AVEC_PARAMETRE, **COMMANDES_SANS_PARAMETRE}.items():
+        n = SC[nom]
+        v.verifier(f"{nom} ({n}) : la table pointe vers {routine}", lu[2 * n] | (lu[2 * n + 1] << 8), sym[routine][1])
+    v.verifier("toutes les commandes sont dans la table (SC_NB)", SC["SC_NB"], 25)
+
+
+def test_les_commandes_reservees_lisent_leur_parametre_et_passent_a_la_suite(v):
+    """Un script qui les utilise toutes puis parle. Le parametre vaut 0 : si une commande ne le lisait pas, le
+    script l'executerait comme la commande `fin` (numero 0) et s'arreterait avant le texte ; si elle en lisait trop,
+    il se decalerait. Dans les deux cas le texte n'apparait pas."""
+    script = []
+    for nom in COMMANDES_AVEC_PARAMETRE:
+        script += [SC[nom], ts.SC_FIN]
+    script += [SC[nom] for nom in COMMANDES_SANS_PARAMETRE]
+    script += ts.dire("essai_court") + [ts.SC_FIN]
+    e = ts.Essai([ts.th.entree(ts.th.P_HABITANT, 9, 12, script=ts.ADR_ESSAI)], {ts.ADR_ESSAI: script})
+    ts.appuyer_a(e.jeu)
+    e.jeu.attendre(60)
+    v.verifier("le texte apres les 9 commandes s'affiche : etat script, boite ouverte",
+               (ts.etat(e.jeu), e.jeu.lire("hBoite")), (ts.ETAT_SCRIPT, 1))
+    ts.finir_script(e.jeu)
+    v.verifier("le script finit : retour a l'exploration", ts.etat(e.jeu), ts.ETAT_EXPLORATION)
+    e.fin()
+
+
+def test_les_banques_reservees_sont_dans_la_cartouche(v):
+    """Les numeros de banque des chantiers sont ceux de materiel.inc, distincts, et tiennent dans la cartouche de
+    512 Ko d'aujourd'hui (banques 0 a 31 ; la banque 31 est la fin de cartouche)."""
+    singles = {n: b for n, b in BANQUES.items() if not n.endswith(("_PREMIERE", "_DERNIERE"))}
+    v.verifier("12 banques de chantier reservees (une par chantier de code)", len(singles), 12)
+    v.verifier("distinctes", len(set(singles.values())), len(singles))
+    v.verifier("toutes entre 2 et 30 (ni moteur, ni fin de cartouche)", all(2 <= b <= 30 for b in singles.values()), True)
+    v.verifier("la suite des textes est derriere les banques 11 a 15", (BANQUES["BANQUE_TEXTES_SUITE_PREMIERE"], BANQUES["BANQUE_TEXTES_SUITE_DERNIERE"]), (16, 20))

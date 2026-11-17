@@ -1,7 +1,11 @@
 # Ce que les tickets se disputent
 
-État de `main` au 17 novembre 2026 (après T19, commit 4643e13). **Le code fait foi** : si ce tableau et le code
-ne disent pas la même chose, on corrige le tableau dans la même demande de fusion.
+État de `main` au 17 novembre 2026, **après T25** (le socle du jalon 2). **Le code fait foi** : si ce tableau et le
+code ne disent pas la même chose, on corrige le tableau dans la même demande de fusion.
+
+**Depuis T25, tout ce que le jalon 2 numérote est déjà réservé** (section 1 bis) : un agent ne choisit jamais « le
+numéro suivant ». Il prend le numéro de sa mission, et s'il lui en manque un, il s'arrête et le demande : on ouvre un
+petit ticket qui modifie T25, et lui seul.
 
 ## 1. Les numéros qui se suivent
 
@@ -10,18 +14,21 @@ L'orchestrateur les réserve donc avant de lancer (SKILL.md, moment 1).
 
 | Famille | Où elle fait foi | Table qui doit suivre | Garde-fou déjà en place |
 |---|---|---|---|
-| États du jeu `ETAT_` (0 à 5, `ETAT_NB` = 6) | `src/materiel.inc` | `TableEtats` dans `src/boucle.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
-| Commandes de script `SC_` (0 à 15, `SC_NB` = 16) | `src/script.inc` | `TableCommandes` dans `src/script.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
+| États du jeu `ETAT_` (0 à 12, `ETAT_NB` = 13) | `src/materiel.inc` | `TableEtats` dans `src/boucle.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
+| Commandes de script `SC_` (0 à 24, `SC_NB` = 25) | `src/script.inc` | `TableCommandes` dans `src/script.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
 | Phases `PH_`, `FM_`, `DLG_`, `SCA_`, `COTE_` | le fichier `.asm` du module | - | tests à brancher sur `lire_constantes` (lignes `A FAIRE` de `verifier.py`) |
-| Drapeaux `DR_` | `donnees/drapeaux.txt` (le rang = le numéro) | la sauvegarde range par numéro | `tools/drapeaux.py` ; on ajoute **à la fin**, on ne retire rien |
+| Drapeaux `DR_` | `donnees/drapeaux.txt` (le rang = le numéro) ; les **plages** `PLAGE_` / `MOITIE_` dans `src/materiel.inc` | la sauvegarde range par numéro | `tools/drapeaux.py` ; on ajoute **à la fin**, on ne retire rien ; `verifier.py` contrôle les plages (T29 fera respecter les plages par l'outil) |
 | Missions `M_` (25 au plus) | `donnees/missions/` | les tables de la sauvegarde | `ASSERT` dans `src/script.inc` |
-| Banques de ROM | voir plus bas | - | `rgblink` refuse une banque qui déborde |
-| Octets de la sauvegarde `SV_` | `src/sauvegarde.asm` (format en tête de fichier) | `SAUVE_TAILLE`, `SAUVE_VERSION` | `ASSERT SV_SOMME + 2 == SAUVE_TAILLE` |
+| Banques de ROM | `BANQUE_` de `src/materiel.inc` (chantiers du jalon 2), `src/script.inc` (scripts), les outils `dessins.py`, `cartes.py`, `textes.py` (tuiles, écrans, textes) | - | `rgblink` refuse une banque qui déborde ; `verifier.py` refuse une banque prise deux fois |
+| Octets de la sauvegarde `SV_` (format actuel, version 1) | `src/sauvegarde.asm` (format en tête de fichier) | `SAUVE_TAILLE`, `SAUVE_VERSION` | `ASSERT SV_SOMME + 2 == SAUVE_TAILLE` |
+| Octets de la sauvegarde `SVC_` et `SVP_` (format du jalon 2, mis en service par T27) | `src/sauvegarde.inc` | `SVC_TAILLE` = 112, `SVP_TAILLE` = 158 | un `ASSERT` entre chaque champ et le suivant, et `== 744` pour une copie |
 
 Banques prises : 0 le moteur · 1 fin de mission et textes des missions · 3 police et tuiles des personnages ·
 4 tuiles des zones (`tools/dessins.py` : `BANQUE_TUILES_FIXES`, `BANQUE_ZONES_PREMIERE` à `BANQUE_ZONES_DERNIERE`, 4 et 5) ·
 6 à 8 les écrans (`tools/cartes.py`) · 9 les scripts (`BANQUE_SCRIPTS`) · 11 à 15 les textes (`tools/textes.py`) ·
-31 la fin de cartouche. Libres : 2, 10, 16 à 30 (et 5 tant que la zone suivante n'y est pas).
+31 la fin de cartouche · **et, depuis T25, toutes les autres jusqu'à 30** (tableau de la section 1 bis). Plus aucune
+banque libre sous 32 : après T26 (cartouche de 1 Mo), les banques 32 à 62 sont à demander (petit ticket qui modifie T25).
+Seule la banque 5 n'est à personne (« tant que la zone suivante n'y est pas » : `tools/dessins.py` la prend si besoin).
 
 **Place en banque 0** (T23) : `tools/budget.py` la mesure dans `build/gendarme.map`, `tools/tests/test_budget.py` échoue sous
 2 048 octets libres. Le code et les données que le code relit en permanence restent en banque 0 ; un dessin qu'on copie une
@@ -30,16 +37,125 @@ fois en mémoire vidéo va en banque 3 à 5 et se copie avec `CopierLointain` (a
 Règle pour la sauvegarde : un champ nouveau prend une place gardée, sans changer la taille. Si la taille doit
 changer, `SAUVE_VERSION` monte, et c'est un ticket à lui seul.
 
+## 1 bis. Ce que T25 a réservé pour le jalon 2
+
+Tout est dans `src/materiel.inc` (états, banques, plages de drapeaux), `src/script.inc` (commandes) et
+`src/sauvegarde.inc` (octets de sauvegarde). Chaque numéro pointe vers une routine **vide** qui rend la main : le
+ticket qui l'écrit remplace le contenu de la routine, dans son fichier, et rien d'autre.
+
+**États** (13 : 6 du jalon 1, puis 7 réservés). Le plan dit « 12 » parce qu'il oublie `ETAT_SCRIPT`.
+
+| Numéro | État | Ticket | Routine (banque 0, fichier) |
+|---:|---|---|---|
+| 0 à 5 | `ETAT_EXPLORATION`, `_DIALOGUE`, `_TRANSITION`, `_SCRIPT`, `_CARNET`, `_FIN_MISSION` | jalon 1 | inchangées |
+| 6 | `ETAT_TITRE` | T32 | `EtatTitre` (`titre.asm`) |
+| 7 | `ETAT_CHOIX` | T33 | `EtatChoix` (`choix.asm`) |
+| 8 | `ETAT_PRENOM` | T34 | `EtatPrenom` (`prenom.asm`) |
+| 9 | `ETAT_COFFRE` | T45 | `EtatCoffre` (`coffre.asm`) |
+| 10 | `ETAT_CARTON` | T36 | `EtatCarton` (`episode.asm`) |
+| 11 | `ETAT_FIN_EPISODE` | T36 | `EtatFinEpisode` (`episode.asm`) |
+| 12 | `ETAT_MINIJEU` | T55 | `EtatMiniJeu` (`minijeux.asm`) |
+
+Une routine d'état est en **banque 0** (le saut de la table ne change pas de banque). Son corps peut vivre dans la
+banque du chantier : la routine d'état appelle alors `AppelLointain`. Pour l'écran : les sept nouveaux écrans
+plein cadre prennent le **modèle de `fin_mission.asm`** (écran éteint, décor redessiné, personnages éteints par
+`rLCDC`, un « CONTRAT » en tête de fichier). Ils n'ont besoin d'aucune ligne dans `interruptions.asm` ni `boucle.asm`.
+Pour une boîte de dialogue ou un carnet par-dessus : `hBoite` et `hCarnet`, comme avant.
+
+**Commandes de script** (9 nouvelles, 16 à 24). Chaque macro est déjà dans `script.inc` ; chaque routine vide lit son
+octet de paramètre (s'il y en a un) et passe à la suite. **Le format du paramètre est PROVISOIRE** : un ticket qui
+veut un autre format le dit à la session principale (un script déjà écrit se décalerait).
+
+| Numéro | Commande | Paramètre | Ticket | Routine (fichier) |
+|---:|---|---|---|---|
+| 16 | `SC_EPISODE` | 1 octet : numéro d'épisode | T35 | `CmdEpisode` (`episode.asm`) |
+| 17 | `SC_CARTON` | aucun | T36 | `CmdCarton` (`episode.asm`) |
+| 18 | `SC_FINEPISODE` | aucun | T36 | `CmdFinEpisode` (`episode.asm`) |
+| 19 | `SC_COFFRE` | 1 octet : sorte ou numéro de coffre | T46 | `CmdCoffre` (`coffre.asm`) |
+| 20 | `SC_MINIJEU` | 1 octet : numéro de mini-jeu | T55 | `CmdMiniJeu` (`minijeux.asm`) |
+| 21 | `SC_SON` | 1 octet : numéro de bruitage | T56 | `CmdSon` (`son.asm`) |
+| 22 | `SC_MUSIQUE` | 1 octet : numéro de morceau | T57 | `CmdMusique` (`son.asm`) |
+| 23 | `SC_MOMENT` | 1 octet : le moment | T52 | `CmdMoment` (`saisons.asm`) |
+| 24 | `SC_SAISON` | 1 octet : la saison | T52 | `CmdSaison` (`saisons.asm`) |
+
+Un nom de commande n'a que des lettres (`SC_FINEPISODE`, pas `SC_FIN_EPISODE`) : `tools/tests/test_drapeaux.py` lit `SC_[A-Z]+`.
+
+**Banques** (une par chantier de code ; le corps du chantier y vit, jamais en banque 0).
+
+| Banque | Constante | Chantier | Tickets |
+|---:|---|---|---|
+| 2 | `BANQUE_ACCUEIL` | C : titre, choix, prénom | T32 à T34 |
+| 10 | `BANQUE_EPISODES` | G et D : épisodes, changement de personnage | T35 à T38 |
+| 16 à 20 | `BANQUE_TEXTES_SUITE_PREMIERE` à `_DERNIERE` | textes des aventures : `tools/textes.py` passera de « 11 à 15 » à « 11 à 20 » (une ligne de l'outil, au premier ticket qui en a besoin) | - |
+| 21 | `BANQUE_CARNET` | K : les six pages | T39 à T43, T48 |
+| 22 | `BANQUE_COFFRES` | I : coffre, hasard | T44 à T46 |
+| 23 | `BANQUE_COLLECTION` | J : collection | T47 à T49 |
+| 24 | `BANQUE_CROISEMENTS` | F : autres héros, événements communs | T50, T51 |
+| 25 | `BANQUE_TEMPS` | M : saisons, moments, voyage | T52 à T54 |
+| 26 | `BANQUE_MINIJEUX` | N : cadre des mini-jeux | T55 |
+| 27 | `BANQUE_SON` | S : moteur de son, bruitages | T56 |
+| 28 | `BANQUE_MUSIQUE` | S : moteur de musique, morceaux | T57 |
+| 29 | `BANQUE_SAUVEGARDE` | A : sauvegarde, si son code quitte la banque 0 | T27, T28 |
+| 30 | `BANQUE_HEROS` | E : les quatre héros | T30, T31 |
+
+**Plages de drapeaux** (512 numéros : 256 communs, puis 256 propres au personnage joué). Ce sont des réservations :
+rien ne les fait respecter avant T29 (l'outil), mais `verifier.py` contrôle qu'elles se suivent sans trou ni
+chevauchement. Les 4 aventures ont chacune **les mêmes** numéros propres 256 à 511 : elles ne se disputent pas.
+
+| Numéros | Plage | À qui |
+|---|---|---|
+| 0 à 31 | `PLAGE_JALON1` | les 15 drapeaux déjà écrits au jalon 1 (bourg, panneau, doudou). T29 décide s'ils deviennent « propres au gendarme » |
+| 32 à 47 | `PLAGE_MOTEUR_COMMUN` | moteur et essais, communs |
+| 48 à 175 | `PLAGE_EVENEMENTS` | événements communs : **un octet chacun** (4 bits « vécu par », 4 bits de détail) : 16 événements (T51) |
+| 176 à 239 | `PLAGE_COFFRES` | coffres cachés, un drapeau chacun, ouvert une fois pour les quatre : 64 coffres (T46) |
+| 240 à 255 | `PLAGE_RESERVE_COMMUN` | à demander |
+| 256 à 287 | `PLAGE_MOTEUR_PROPRE` | moteur et essais propres au personnage (épisode d'essai, rejouer) |
+| 288 à 511 | `PLAGE_AVENTURE` | l'aventure du personnage : **une plage par mission**, que la mission déclare (T37) |
+
+**Octets de sauvegarde** : voir `src/sauvegarde.inc`, qui recopie à la lettre les deux tableaux de `docs/v2/02`,
+partie 10 : un bloc commun de 112 octets (`SVC_...`), un bloc de 158 octets par personnage (`SVP_...`), une copie =
+744 octets. Chaque champ a son nom, sa place, sa taille et le ticket qui l'écrit. **T27 met ce format en service**
+(le code lit encore l'ancien) ; personne d'autre n'ajoute un octet dans un bloc.
+
+**Points d'accroche** (tous en banque 0, tous vides, tous marqués `PROVISOIRE` avec le ticket qui les remplit).
+
+| Routine | Appelée par | Entrée | Sortie | Ticket |
+|---|---|---|---|---|
+| `SonImage` (`son.asm`) | `InterruptionVBlank`, une fois par image, après la file ou les palettes et le réglage de la fenêtre, avant de lever `hVBlank` | aucune | rend **tous** les registres ; ne laisse jamais une autre banque visible ; son temps est à compter | T56 |
+| `SauverFinMission` (`sauvegarde.asm`) | `FmFermer` (`fin_mission.asm`), quand le joueur a appuyé sur A sur le bilan | aucune | `ret` ; modifie tout ; n'affiche rien | T28 |
+| `CoffreFinMission` (`coffre.asm`) | `FmFermer`, juste après `SauverFinMission` | `wFmMission` = la mission finie | retenue 0 = pas de coffre, la fermeture continue ; retenue 1 = le coffre a pris la main (`hEtat` change), `FmFermer` ne fait rien de plus, le coffre remettra `ETAT_FIN_MISSION` et `wFmPhase = FM_ATTENTE` et rendra alors retenue 0 | T46 |
+| `EtatDeDepart` (`titre.asm`) | `Demarrage`, tout à la fin, écran de jeu déjà chargé | aucune | A = l'état où le jeu commence (`ETAT_EXPLORATION` aujourd'hui) | T32 |
+| `TempsDeJeuImage` (`sauvegarde.asm`) | `Boucle`, une fois par image, tous les états | aucune | `ret` ; très court | T28 par défaut : **aucun ticket du plan ne compte le temps de jeu** |
+| `InitHeros`, `InitAccueil`, `InitEpisode`, `InitChangement`, `InitCoffre`, `InitCollection`, `InitCroisements`, `InitTemps`, `InitMiniJeux`, `InitSon` (fichier de leur chantier) | `Demarrage`, dans cet ordre, après `InitMissions` (écran éteint, interruptions coupées) | aucune | `ret` ; mettent à zéro les variables du chantier | T30, T32, T35, T38, T44, T48, T50, T52, T55, T56 |
+| `CarnetPage1` à `CarnetPage6` (`src/carnet/pageN.asm`) | `CarnetComposer` (`carnet.asm`) quand T39 aura écrit la table des pages | `wCarnetImage` rempli par `CarnetFond` | `ret` ; n'écrit que dans `wCarnetImage` | T43 (1 et 2), T41 (3), T48 (4), T42 (5), T40 (6) |
+
+**Fichiers vides, un par chantier** (tous déjà inclus par `main.asm`) : `heros.asm`, `titre.asm`, `choix.asm`,
+`prenom.asm`, `episode.asm`, `changement.asm`, `coffre.asm`, `hasard.asm`, `collection.asm`, `croisements.asm`,
+`saisons.asm`, `voyage.asm`, `minijeux.asm`, `son.asm`, `bruitages.asm`, `carnet/page1.asm` à `carnet/page6.asm`.
+
+**Deux pièges trouvés en le faisant**
+- Une étiquette que rien n'appelle n'entre pas dans le fichier `.sym` si elle n'est pas dans un `EXPORT` : un test qui la
+  cherche par son nom ne la trouve pas. Chaque fichier vide a son `EXPORT`.
+- `tools/budget.py` refuse (test `test_budget`) une section ROM dont le nom n'est dans aucun type. Les sections des
+  chantiers s'appellent `<Module>_xxx` (`Coffre_banque0`, `Son_musique`...) : elles sont rangées dans « Modules du jalon 2 ».
+  Un tout petit bout de code peut être rangé par l'éditeur de liens sous `$0100` (dans les trous des vecteurs) : pour
+  lire une table de banque 0 dans un test, lire le fichier `.gbc`, pas la mémoire de PyBoy.
+
 ## 2. Les fichiers que tout le monde veut modifier
+
+**Gelés depuis T25, pour tout le jalon 2** : `src/materiel.inc`, `src/boucle.asm`, `src/main.asm`, et, une fois chacun,
+`src/interruptions.asm` (l'appel `SonImage`) et `src/demarrage.asm` (les `Init...` et `EtatDeDepart`). La table
+`TableCommandes` de `script.asm` et les numéros de `script.inc` sont gelés de la même façon (la routine d'une commande
+vit dans le fichier du chantier). Un ticket qui croit devoir y toucher s'arrête et le dit.
 
 | Fichier | Ce qu'on y ajoute | Règle |
 |---|---|---|
-| `src/main.asm` | une ligne `INCLUDE` | une ligne par ticket, à la fin de la liste |
-| `src/materiel.inc`, `src/script.inc` | des numéros | posés par l'orchestrateur avant de lancer |
-| `src/boucle.asm` | une ligne de table, un appel par image | la ligne de table est posée avec le numéro ; pas d'autre appel sans l'écrire dans la mission |
-| `src/interruptions.asm` | le réglage de la fenêtre | lire d'abord son encadré « QUI TOUCHE A LCDC » ; voir section 3 |
+| `src/main.asm` | **gelé** : tous les fichiers du jalon 2 y sont déjà | un fichier nouveau = un ticket qui modifie T25 |
+| `src/materiel.inc`, `src/script.inc` | des numéros | **posés par T25** ; le contenu d'une commande est dans le fichier de son chantier |
+| `src/boucle.asm` | une ligne de table, un appel par image | **gelé** : la table est complète (13 états) ; l'appel par image est `TempsDeJeuImage` |
+| `src/interruptions.asm` | le réglage de la fenêtre | lire d'abord son encadré « QUI TOUCHE A LCDC » ; voir section 3. Gelé : l'appel du son (`SonImage`) y est posé |
 | `src/variables.inc` | des variables | **ne plus rien y ajouter** : chaque module déclare les siennes dans sa propre `SECTION` |
-| `Makefile` | une dépendance | une ligne à la fin, avec le numéro du ticket en commentaire |
+| `Makefile` | une dépendance | une ligne à la fin, avec le numéro du ticket en commentaire. Les sous-dossiers de `src/` (`src/carnet/`) sont déjà suivis |
 | `tools/tests/outils.py` | une fonction utilitaire | ajouter à la fin ; ne pas changer une fonction existante sans relancer tous les tests |
 | `gendarme.gbc` | la cartouche | jamais fusionnée à la main : on la refabrique après la remise à jour depuis `main` |
 
@@ -59,8 +175,12 @@ Ces conflits-là ne se voient pas à la fusion : les fichiers se mélangent sans
 
 **Dette connue.** Chaque écran a son propre drapeau et sa propre ligne dans la fin d'image et dans la boucle. À
 deux écrans, ça tient. Les prochains écrans plein cadre (titre, choix du personnage, coffre, mini-jeux) en
-ajouteraient chacun une. Avant d'ouvrir ces chantiers en parallèle, prévoir un ticket « socle » : une seule
-variable qui dit à la fin d'image comment régler la fenêtre, et une seule routine qui cache les personnages.
+ajouteraient chacun une. **T25 ne la rembourse pas** (pas de variable unique pour la fenêtre) : il la contourne. Les
+sept nouveaux écrans prennent le modèle `fin_mission.asm` (écran éteint, aucune fenêtre, personnages éteints par
+`rLCDC`) et n'ajoutent rien à la fin d'image ni à la boucle. **Un écran qui voudrait la fenêtre autrement que par
+`hBoite` ou `hCarnet`** (un nouveau réglage de `WX`/`WY`, un nouvel état de personnages cachés) a besoin d'une ligne
+dans `interruptions.asm` ou `boucle.asm` : il s'arrête et le demande ; ce serait alors le moment du ticket « socle »
+(une variable qui dit à la fin d'image comment régler la fenêtre).
 
 ## 4. Le test de cohabitation
 

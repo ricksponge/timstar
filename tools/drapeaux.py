@@ -92,14 +92,15 @@ def verifier_nom(drapeaux, nom, src, n, quoi="drapeau"):
 
 
 def verifier_sources(drapeaux, dossier_src, racine=None):
-    """Refuse un symbole DR_xxx ecrit dans src/*.asm ou src/*.inc sans drapeau declare. Rend le nombre de fichiers lus."""
+    """Refuse un symbole DR_xxx ecrit dans src/**/*.asm ou src/**/*.inc sans drapeau declare. Rend le nombre de fichiers lus."""
     connus = {d.symbole for d in drapeaux.values()} | set(SYMBOLES_SPECIAUX)
     nb = 0
     if not os.path.isdir(dossier_src):
         return nb
-    for f in sorted(os.listdir(dossier_src)):
-        if not f.endswith((".asm", ".inc")):
-            continue
+    # T25 : aussi les sous-dossiers de src/ (les pages du carnet : src/carnet/page1.asm ...)
+    fichiers = sorted(os.path.relpath(os.path.join(r, f), dossier_src)
+                      for r, _, noms in os.walk(dossier_src) for f in noms if f.endswith((".asm", ".inc")))
+    for f in fichiers:
         nb += 1
         chemin = os.path.join(dossier_src, f)
         src = Source(chemin, racine)

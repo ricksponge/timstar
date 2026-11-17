@@ -388,6 +388,24 @@ TableCommandes:
     dw CmdNote
     ASSERT @ - TableCommandes == SC_FINMISSION * 2
     dw CmdFinMission
+    ASSERT @ - TableCommandes == SC_EPISODE * 2
+    dw CmdEpisode               ; T25 : vide (episode.asm, T35)
+    ASSERT @ - TableCommandes == SC_CARTON * 2
+    dw CmdCarton                ; T25 : vide (episode.asm, T36)
+    ASSERT @ - TableCommandes == SC_FINEPISODE * 2
+    dw CmdFinEpisode            ; T25 : vide (episode.asm, T36)
+    ASSERT @ - TableCommandes == SC_COFFRE * 2
+    dw CmdCoffre                ; T25 : vide (coffre.asm, T46)
+    ASSERT @ - TableCommandes == SC_MINIJEU * 2
+    dw CmdMiniJeu               ; T25 : vide (minijeux.asm, T55)
+    ASSERT @ - TableCommandes == SC_SON * 2
+    dw CmdSon                   ; T25 : vide (son.asm, T56)
+    ASSERT @ - TableCommandes == SC_MUSIQUE * 2
+    dw CmdMusique               ; T25 : vide (son.asm, T57)
+    ASSERT @ - TableCommandes == SC_MOMENT * 2
+    dw CmdMoment                ; T25 : vide (saisons.asm, T52)
+    ASSERT @ - TableCommandes == SC_SAISON * 2
+    dw CmdSaison                ; T25 : vide (saisons.asm, T52)
 TableCommandesFin:
 ASSERT (TableCommandesFin - TableCommandes) == SC_NB * 2
 

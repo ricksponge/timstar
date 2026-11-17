@@ -50,6 +50,19 @@ Demarrage:
     call InitCarnet             ; T20 : carnet ferme
     call InitPoints             ; T18 : zero point pour la mission en cours
     call InitMissions           ; T19 : aucune mission en cours
+    ; T25 : un appel par chantier du jalon 2, vers une routine VIDE de son fichier (rien a mettre a zero pour
+    ; l'instant). Le ticket qui a des variables remplit la sienne ; ce fichier n'a plus a changer. Ordre : les
+    ; heros d'abord, le son en dernier (rNR52 a ete coupe plus haut : InitSon le rallume).
+    call InitHeros              ; heros.asm (T30)
+    call InitAccueil            ; titre.asm (T32)
+    call InitEpisode            ; episode.asm (T35)
+    call InitChangement         ; changement.asm (T38)
+    call InitCoffre             ; coffre.asm (T44)
+    call InitCollection         ; collection.asm (T48)
+    call InitCroisements        ; croisements.asm (T50)
+    call InitTemps              ; saisons.asm (T52)
+    call InitMiniJeux           ; minijeux.asm (T55)
+    call InitSon                ; son.asm (T56)
 
     ; la file d'ecritures video est vide ; aucune demande de palettes en attente
     xor a
@@ -73,11 +86,12 @@ Demarrage:
     call ReprendreOuCommencer   ; T21 : sauvegarde valable = on reprend ; sinon partie neuve (devant la brigade)
     call ChargerEcran           ; (A = l'ecran ; ReprendreOuCommencer a aussi pose position, regard, drapeaux)
     call AfficherEcranEteint
+    call EtatDeDepart           ; T25 : A = l'etat ou l'on commence (titre.asm ; ETAT_EXPLORATION jusqu'a T32)
+    ldh [hEtat], a
     xor a
     ldh [hVBlank], a
     ldh [hTouches], a
     ldh [hTouchesNouvelles], a
-    ldh [hEtat], a              ; ETAT_EXPLORATION
     ldh [hImage], a             ; pose immobile
     ldh [hAnim], a
     ldh [rSCX], a

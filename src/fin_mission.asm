@@ -383,7 +383,13 @@ FmAttente:
     jp DemanderPalettes
 
 ; Le joueur a vu son appreciation et appuie sur A : on ferme. (T21 : sauvegarder ici.)
+; T25 : deux points d'accroche, dans cet ordre (routines en banque 0, vides pour l'instant) :
+;   SauverFinMission (sauvegarde.asm, T28) : la partie est gardee ; CoffreFinMission (coffre.asm, T46) : retenue 1 =
+;   le coffre prend la main, on ne ferme pas encore (voir le contrat dans coffre.asm).
 FmFermer:
+    call SauverFinMission
+    call CoffreFinMission
+    ret c                       ; un coffre a pris la main : il rappellera la fermeture
     ld hl, FmPaletteInterface   ; l'invite redevient visible avant le fondu
     ld a, FM_PAL_INVITE
     call FmPoserPalette

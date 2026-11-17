@@ -34,8 +34,10 @@
 ;      fin_mission               SC_FINMISSION calcule l'appreciation (1 a 3) d'apres les points, lance l'ecran de fin ;
 ;                                           le script reprend derriere (en general `fin`) quand le joueur l'a ferme
 ;      sauver                    SC_SAUVER   (T21) sauve la partie, puis « Partie gardee. » ; a mettre a la fin d'une mission
+;  RESERVEES par T25 (numeros 16 a 24, macros en bas de ce fichier, routines vides dans le fichier du chantier) :
+;      episode N, carton, fin_episode, coffre N, minijeu N, son N, musique N, moment N, saison N
 ;  PREVUES, pas encore ecrites (voir doc 07, 4.4) :
-;      plus tard : indice, attendre, marcher, montrer, cacher, musique, son
+;      plus tard : indice, attendre, marcher, montrer, cacher
 ;  Pour en ajouter une : un SC_xxx de plus (avant SC_NB), une macro ici, une entree de TableCommandes
 ;  et sa routine dans script.asm. Une routine rend : retenue 0 = enchainer avec la commande suivante,
 ;  retenue 1 = rendre la main jusqu'a l'image suivante.
@@ -61,7 +63,20 @@ DEF SC_MISSION     EQU 12   ; T19 : commence une mission
 DEF SC_ETAPE       EQU 13   ; T19 : change l'etape de la mission en cours
 DEF SC_NOTE        EQU 14   ; T19 : ecrit une note dans le carnet
 DEF SC_FINMISSION EQU 15   ; T19 : finit la mission, ecran de fin (pas de _ dans le nom : tools/tests/test_drapeaux.py lit les SC_[A-Z]+)
-DEF SC_NB      EQU 16       ; nombre de commandes connues (une commande inconnue arrete le script)
+; --- jalon 2 (T25) : les commandes reservees d'avance. Chaque numero pointe vers une routine VIDE (dans le fichier
+; du chantier) qui lit son parametre et passe a la commande suivante. Le ticket qui la remplit ecrit la routine ;
+; la macro ci-dessous et le numero ne bougent pas. PROVISOIRE : si le parametre doit changer de taille, le ticket
+; le dit a la session principale (un script deja ecrit avec l'ancien format se decalerait).
+DEF SC_EPISODE    EQU 16    ; T35 : `episode N` : demarre l'episode N (episode.asm)
+DEF SC_CARTON     EQU 17    ; T36 : `carton` : montre le carton de l'episode en cours (episode.asm)
+DEF SC_FINEPISODE EQU 18    ; T36 : `fin_episode` : ecran de fin d'episode (episode.asm)
+DEF SC_COFFRE     EQU 19    ; T46 : `coffre N` : ouvre le coffre N, sorte ou numero (coffre.asm)
+DEF SC_MINIJEU    EQU 20    ; T55 : `minijeu N` : ouvre le mini-jeu N (minijeux.asm)
+DEF SC_SON        EQU 21    ; T56 : `son N` : joue le bruitage N (son.asm)
+DEF SC_MUSIQUE    EQU 22    ; T57 : `musique N` : lance le morceau N (son.asm)
+DEF SC_MOMENT     EQU 23    ; T52 : `moment N` : matin, jour ou soir (saisons.asm)
+DEF SC_SAISON     EQU 24    ; T52 : `saison N` : la saison de l'ecran (saisons.asm)
+DEF SC_NB      EQU 25       ; nombre de commandes connues (une commande inconnue arrete le script)
 
 ; --- parametres de `tourner QUI, DIRECTION` ---
 ; QUI : QUI_PARLEUR = celui dont on execute le script ; 0 a 8 = la place dans la liste des presents
@@ -180,4 +195,41 @@ ENDM
 
 MACRO fin_mission       ; fin_mission : appreciation, ecran de fin (voir src/fin_mission.asm)
     db SC_FINMISSION
+ENDM
+
+; --- T25 : les macros des commandes du jalon 2 (PROVISOIRE : un octet de parametre, sauf carton et fin_episode) ---
+MACRO episode           ; episode N : demarre l'episode N (T35)
+    db SC_EPISODE, \1
+ENDM
+
+MACRO carton            ; carton : montre le carton de l'episode en cours (T36)
+    db SC_CARTON
+ENDM
+
+MACRO fin_episode       ; fin_episode : ecran de fin d'episode (T36)
+    db SC_FINEPISODE
+ENDM
+
+MACRO coffre            ; coffre N : ouvre un coffre (T46)
+    db SC_COFFRE, \1
+ENDM
+
+MACRO minijeu           ; minijeu N : ouvre le mini-jeu N (T55)
+    db SC_MINIJEU, \1
+ENDM
+
+MACRO son               ; son N : joue le bruitage N (T56)
+    db SC_SON, \1
+ENDM
+
+MACRO musique           ; musique N : lance le morceau N (T57)
+    db SC_MUSIQUE, \1
+ENDM
+
+MACRO moment            ; moment N : le moment de la journee (T52)
+    db SC_MOMENT, \1
+ENDM
+
+MACRO saison            ; saison N : la saison (T52)
+    db SC_SAISON, \1
 ENDM

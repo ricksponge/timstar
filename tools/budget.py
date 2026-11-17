@@ -26,6 +26,9 @@ TYPES = [
                                r"Dialogue|DialogueTextes|Video|Carnet|Script|ScriptChoix|Ecran|Sauvegarde|Joueur|"
                                r"Personnages|Missions|InterruptionVBlank|FinMissionLancer|FinMission|Touches|"
                                r"CopieOAMModele|Banques|Banque1|FinDeCartouche)$"),
+    ("modules", "Modules du jalon 2 (fichiers vides de T25, remplis par les chantiers)",
+     r"^(Heros|Titre|Choix|Prenom|Episode|Changement|CarnetPage[1-6]|Coffre|Hasard|Collection|Croisements|Saisons|Voyage|"
+     r"MiniJeux|Son|Bruitages)_.*$"),
     ("ecrans", "Donnees d'ecran (grille, portes, personnages)", r"^(Ecran_.*|TableEcrans|EcranDepart|EcranProvisoire)$"),
     ("tuiles", "Tuiles (dessins : police, personnages, zones)", r"^(DessinsPolice|TuilesPersos|Zone[A-Z].*)$"),
     ("tables", "Tables du decor et des personnages (blocs, poses, palettes)", r"^(Blocs[A-Z].*|DessinsPersos|TablesMoteur)$"),

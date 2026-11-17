@@ -13,6 +13,7 @@ SECTION "InterruptionVBlank", ROM0
 ;   2. soit envoyer les palettes (si hPalettes = 1), soit vider la file
 ;      d'ecritures video (32 cases au plus) : jamais les deux dans la meme image
 ;   2b. regler la fenetre d'apres hCarnet (carnet, plein ecran) puis hBoite (boite de dialogue)
+;   2c. T25 : appeler SonImage (son.asm), rien d'autre : ce fichier est GELE pour le jalon 2
 ;   3. lever le drapeau « image finie »
 ; Registres : tous rendus tels quels. Banque de ROM : jamais touchee.
 ;
@@ -72,6 +73,7 @@ InterruptionVBlank:
     and %10011111
 .fenetreEcrire
     ldh [rLCDC], a
+    call SonImage           ; T25 : point d'accroche du son (son.asm) : un appel par image, rend tous les registres
     ld a, 1
     ldh [hVBlank], a
     pop af

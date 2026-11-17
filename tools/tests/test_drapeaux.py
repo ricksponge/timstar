@@ -379,8 +379,11 @@ def test_aller_saute_et_un_saut_sur_place_ne_fige_pas_le_jeu(v):
     ts.appuyer_a(jeu, 1)
     jeu.attendre(50)
     v.verifier("la boucle tourne dans l'état script, sans boîte", (ts.etat(jeu), jeu.lire("hBoite")), (ETAT_SCRIPT, 0))
-    v.verifier("le pointeur du script est sur la boucle", jeu.pb.memory[jeu.adresse("wScriptPtr") + 1] << 8 | jeu.pb.memory[jeu.adresse("wScriptPtr")],
-               ts.ADR_ESSAI + 3)
+    # T25 : l'image s'arrete au milieu d'une des 32 commandes de l'image, donc le pointeur est a un endroit de la
+    # boucle qui depend du temps pris par le reste du jeu (+1 octet quand T25 a ajoute deux appels vides). On
+    # verifie qu'il est DANS la boucle (ses 3 octets, plus celui d'apres), pas a une adresse exacte.
+    ptr = jeu.pb.memory[jeu.adresse("wScriptPtr") + 1] << 8 | jeu.pb.memory[jeu.adresse("wScriptPtr")]
+    v.verifier("le pointeur du script est dans la boucle", ts.ADR_ESSAI <= ptr <= ts.ADR_ESSAI + 3, True)
     jeu.attendre(5)
     v.verifier("l'émulateur avance (la boucle n'a pas gelé le jeu)", jeu.lire("hEtat"), ETAT_SCRIPT)
     e.fin()

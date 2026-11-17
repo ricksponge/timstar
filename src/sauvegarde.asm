@@ -62,6 +62,9 @@ ASSERT SV_DRAPEAUX + SV_DRAPEAUX_NB == SV_SOMME
 ASSERT SV_MISSION + SV_MISSION_NB == SV_DRAPEAUX
 ASSERT SAUVE_COPIE_A + SAUVE_TAILLE <= SAUVE_COPIE_B
 
+; T25 : les octets reserves du jalon 2 (nouveau format par blocs : T27 le met en service ; aucun octet produit ici)
+INCLUDE "sauvegarde.inc"
+
 ; la partie neuve : devant la brigade
 DEF DEPART_X EQU 72
 DEF DEPART_Y EQU 78
@@ -72,6 +75,26 @@ wSauveTampon:   ds SAUVE_TAILLE   ; une copie de travail : on y construit ou on 
 SECTION "Sauvegarde", ROM0
 
 EXPORT wSauveTampon, SauverPartie, LireSauvegarde, ReprendreOuCommencer, EffacerSauvegarde, CmdSauver, EssayerSauver
+
+; ------------------------------------------------------------
+; T25 : deux points d'accroche, vides. Routines en banque 0 (appelees depuis la banque 1 et depuis la boucle).
+; ------------------------------------------------------------
+
+; SauverFinMission
+;   PROVISOIRE T28 : sauvegarde automatique de fin de mission (doc v2/02, partie 8). Aujourd'hui : rien ; le script
+;   de la mission garde la partie avec `sauver` (T21).
+;   Entree : appelee UNE fois par FmFermer (fin_mission.asm), quand le joueur a appuye sur A sur le bilan.
+;   Sortie : retour avec ret ; modifie tout. Ne doit rien afficher (l'ecran de fin est encore la).
+SauverFinMission:
+    ret
+
+; TempsDeJeuImage
+;   PROVISOIRE T28 : compteur du temps de jeu (SVC_TEMPS et SVP_TEMPS). Aujourd'hui : rien. Aucun ticket du plan ne
+;   l'ecrit : T28 par defaut, a confirmer par la session principale.
+;   Entree : appelee UNE fois par image par Boucle (boucle.asm), dans tous les etats.
+;   Sortie : retour avec ret ; modifie tout. Doit rester tres courte (quelques instructions par image).
+TempsDeJeuImage:
+    ret
 
 ; La signature, rangee dans la ROM.
 SauveSignature:

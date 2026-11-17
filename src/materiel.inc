@@ -68,6 +68,61 @@ DEF ETAT_TRANSITION  EQU 2   ; T09 : fondu, chargement du nouvel ecran, fondu in
 DEF ETAT_SCRIPT      EQU 3   ; un script se deroule (script.asm, T16) ; il pilote lui-meme les textes
 DEF ETAT_CARNET      EQU 4   ; T20 : le carnet est ouvert (carnet.asm)
 DEF ETAT_FIN_MISSION EQU 5   ; T19 : ecran de fin de mission avec appreciation (fin_mission.asm)
-DEF ETAT_NB          EQU 6   ; nombre d'etats (boucle.asm le controle par des ASSERT ; les tests lisent ces numeros ici)
-; Places reservees, a ecrire dans les tickets suivants (doc 07, section 3) :
-;   TITRE
+; --- jalon 2 (T25) : les 7 etats reserves d'avance. Chacun pointe vers une routine VIDE qui rend la main
+; tout de suite, dans le fichier de son chantier (voir src/titre.asm, choix.asm, prenom.asm, coffre.asm, episode.asm,
+; minijeux.asm). Le ticket qui l'ecrit remplace le CONTENU de la routine, jamais ce numero ni la table.
+DEF ETAT_TITRE       EQU 6   ; T32 : ecran titre (titre.asm)
+DEF ETAT_CHOIX       EQU 7   ; T33 : « Qui veux-tu etre ? » (choix.asm)
+DEF ETAT_PRENOM      EQU 8   ; T34 : saisie du prenom (prenom.asm)
+DEF ETAT_COFFRE      EQU 9   ; T45 : scene d'ouverture du coffre (coffre.asm)
+DEF ETAT_CARTON      EQU 10  ; T36 : carton d'episode (episode.asm)
+DEF ETAT_FIN_EPISODE EQU 11  ; T36 : ecran de fin d'episode (episode.asm)
+DEF ETAT_MINIJEU     EQU 12  ; T55 : cadre des mini-jeux (minijeux.asm)
+DEF ETAT_NB          EQU 13  ; nombre d'etats (boucle.asm le controle par des ASSERT ; les tests lisent ces numeros ici)
+; Les 6 premiers sont ceux du jalon 1 (exploration, dialogue, transition, script, carnet, fin de mission).
+; Le plan du jalon 2 parle de « 12 etats » parce qu'il oublie ETAT_SCRIPT : 6 + 7 = 13.
+
+; --- les banques de ROM des chantiers du jalon 2 (T25) ---
+; Une banque par chantier : son code et ses donnees (jamais en banque 0 : voir le budget, tools/budget.py).
+; Sa routine d'etat reste en banque 0 (la table de sauts ne change pas de banque) et appelle le corps avec
+; AppelLointain (banques.asm). Les banques deja prises : 0 moteur, 1 fin de mission, 3 tuiles fixes, 4 et 5 zones,
+; 6 a 8 ecrans, 9 scripts, 11 a 15 textes, 31 fin de cartouche (voir ressources-partagees.md, section 1).
+; Apres T26 (cartouche de 1 Mo : 64 banques) les banques 32 a 62 sont libres : on les demande au ticket T25.
+DEF BANQUE_ACCUEIL          EQU 2    ; chantier C : titre, choix du personnage, prenom (T32 a T34)
+DEF BANQUE_EPISODES         EQU 10   ; chantiers G et D : episodes, carton, fin d'episode, changement de personnage (T35 a T38)
+DEF BANQUE_TEXTES_SUITE_PREMIERE EQU 16  ; textes des aventures : tools/textes.py passera de « 11 a 15 » a « 11 a 20 »
+DEF BANQUE_TEXTES_SUITE_DERNIERE EQU 20  ; (la reservation est ici ; la modification de l'outil est au premier ticket qui en a besoin)
+DEF BANQUE_CARNET           EQU 21   ; chantier K : les six pages du carnet (T39 a T43, T48)
+DEF BANQUE_COFFRES          EQU 22   ; chantier I : coffre, hasard (T44 a T46)
+DEF BANQUE_COLLECTION       EQU 23   ; chantier J : collection (T47 a T49)
+DEF BANQUE_CROISEMENTS      EQU 24   ; chantier F : les trois autres heros, evenements communs (T50, T51)
+DEF BANQUE_TEMPS            EQU 25   ; chantier M : saisons, moments, voyage rapide (T52 a T54)
+DEF BANQUE_MINIJEUX         EQU 26   ; chantier N : cadre des mini-jeux (T55)
+DEF BANQUE_SON              EQU 27   ; chantier S : moteur de son et bruitages (T56)
+DEF BANQUE_MUSIQUE          EQU 28   ; chantier S : moteur de musique et morceaux (T57)
+DEF BANQUE_SAUVEGARDE       EQU 29   ; chantier A : format par blocs, copies, sommes (T27, T28), si le code quitte la banque 0
+DEF BANQUE_HEROS            EQU 30   ; chantier E : les quatre heros, action A, case bas (T30, T31)
+
+; --- les plages de drapeaux (T25) : qui a droit a quels numeros ---
+; 512 numeros (doc v2/02, partie 10) : 256 COMMUNS (les quatre aventures les voient) puis 256 PROPRES
+; (ceux du personnage joue ; chaque aventure a les siens, la meme numerotation pour les quatre).
+; Ce sont des RESERVATIONS : l'outil des drapeaux (tools/drapeaux.py, T29) les fera respecter. Un octet = 8 drapeaux.
+; Les feuilles se suivent sans trou : la premiere commence a 0, chacune commence ou la precedente finit.
+DEF MOITIE_COMMUNE_DEBUT   EQU 0
+DEF MOITIE_COMMUNE_NB      EQU 256
+DEF MOITIE_PROPRE_DEBUT    EQU 256
+DEF MOITIE_PROPRE_NB       EQU 256
+DEF PLAGE_JALON1_DEBUT     EQU 0     ; les 15 drapeaux deja ecrits au jalon 1 (bourg, panneau, doudou) : T29 decide ou ils vont
+DEF PLAGE_JALON1_NB        EQU 32
+DEF PLAGE_MOTEUR_COMMUN_DEBUT EQU 32 ; drapeaux du moteur et des essais, communs (jetons de test, episode d'essai)
+DEF PLAGE_MOTEUR_COMMUN_NB EQU 16
+DEF PLAGE_EVENEMENTS_DEBUT EQU 48    ; evenements communs : UN OCTET chacun (4 bits « vecu par », 4 bits de detail) : 16 evenements (T51)
+DEF PLAGE_EVENEMENTS_NB    EQU 128
+DEF PLAGE_COFFRES_DEBUT    EQU 176   ; coffres caches : un drapeau chacun, ouvert une fois pour les quatre : 64 coffres (T46)
+DEF PLAGE_COFFRES_NB       EQU 64
+DEF PLAGE_RESERVE_COMMUN_DEBUT EQU 240 ; reserve, a demander
+DEF PLAGE_RESERVE_COMMUN_NB EQU 16
+DEF PLAGE_MOTEUR_PROPRE_DEBUT EQU 256 ; drapeaux du moteur et des essais, propres au personnage (episode d'essai, rejouer)
+DEF PLAGE_MOTEUR_PROPRE_NB EQU 32
+DEF PLAGE_AVENTURE_DEBUT   EQU 288   ; l'aventure du personnage : une plage par mission, declaree par la mission (T37)
+DEF PLAGE_AVENTURE_NB      EQU 224
