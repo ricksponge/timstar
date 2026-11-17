@@ -49,13 +49,22 @@ ASSERT wCollision - wGrille == ECRAN_CASES
 
 wEcranNum:          ds 1   ; numero de l'ecran courant (E_...), E_AUCUN au debut
 wEcranBanque:       ds 1   ; banque de ROM ou se trouve l'ecran courant
+; --- les personnages PRESENTS de l'ecran (T12) : remplis par PoserPersonnages, dessines a chaque image ---
+; Une entree = PRESENT_TAILLE octets : numero de personnage (P_...), colonne, ligne (en cases),
+; regard (DIR_..., comme hDirection), adresse du script (dw, 0 = aucun). Dans l'ordre du fichier d'ecran.
+DEF PRESENT_TAILLE EQU 6
+DEF PRESENTS_MAX EQU 9          ; 36 places de table fantome / 4 morceaux : au plus 9 personnages de 16x16
+wNbPresents:        ds 1
+wPresents:          ds PRESENTS_MAX * PRESENT_TAILLE
+EXPORT wNbPresents, wPresents
 wZoneBlocs:         ds 2   ; adresse de Blocs_<Zone> de l'ecran courant (3 octets par bloc)
 wZoneTuiles:        ds 1   ; zone dont les tuiles sont en memoire video ($FF = aucune)
 ; --- travail interne ---
-wPoseOAM:           ds 2   ; prochaine place libre dans wOAM
 wPoseCol:           ds 1
 wPoseLigne:         ds 1
 wPoseNb:            ds 1
+wPoseImages:        ds 1   ; images par direction du personnage en cours (0 = sans poses)
+wPoseLibres:        ds 1   ; places libres restantes dans la table fantome (de la place 4 a la place 39)
 wPasse:             ds 1
 
 SECTION "Ecran", ROM0
@@ -169,7 +178,8 @@ AdresseZone:
 ; ------------------------------------------------------------
 ; RecalculerCollision : refait wCollision d'apres wGrille (le type de chaque bloc),
 ; puis pose les personnages (PoserPersonnages) qui bloquent leurs cases.
-; A rappeler quand la liste des personnes presents change (T12). Modifie : tout.
+; A rappeler quand la presence d'un personnage change (un drapeau leve ou baisse : T12) : refait aussi
+; la liste wPresents et le dessin. Modifie : tout.
 ; ------------------------------------------------------------
 RecalculerCollision:
     ld hl, wGrille
@@ -206,26 +216,31 @@ RecalculerCollision:
     ; ... et on enchaine sur les personnages
 
 ; ------------------------------------------------------------
-; PoserPersonnages : place les personnages et le vehicule de l'ecran dans wOAM (a partir de
-; la place 4 : les 4 premieres sont celles du gendarme) et marque leurs cases TYPE_SOLIDE
-; dans wCollision (qui doit deja contenir les types : voir RecalculerCollision).
-; Seuls les personnages au drapeau DR_TOUJOURS sont poses (les autres drapeaux viendront avec T17).
-; Position et dessin seulement : ni regard, ni animation, ni script (T11, T12, T16).
+; PoserPersonnages (T12) : lit la liste des personnages de l'ecran et en tire
+;   - wPresents : la liste des personnages PRESENTS, dans l'ordre du fichier, PRESENT_TAILLE octets
+;     chacun : numero de personnage (P_...), colonne, ligne, regard (DIR_..., deja converti), adresse
+;     du script (dw, 0 = aucun). wNbPresents = leur nombre. C'est cette liste qu'on dessine a chaque image.
+;   - leurs cases passees a TYPE_SOLIDE dans wCollision (qui doit deja contenir les types : voir
+;     RecalculerCollision). Un personnage de 16x16 (il a des poses) occupe 2 x 2 cases ; la voiture,
+;     les cases de ses morceaux.
+;   - un premier dessin (DessinerPersonnagesEcran) : wOAM, a partir de la place 4.
+; Un personnage est present si son drapeau est DR_TOUJOURS, ou si ce drapeau est leve (TesterDrapeau).
+; Un personnage absent n'est ni dans wPresents, ni bloquant. Place : les places 4 a 39 de la table
+; fantome (36 morceaux) et PRESENTS_MAX entrees ; un personnage qui n'y tient plus est ignore (ni
+; dessine ni bloquant), les suivants aussi essaient leur chance : on ne casse jamais l'affichage.
 ; Modifie : tout. La banque visible est rendue.
 ; ------------------------------------------------------------
+; le regard du fichier d'ecran (REGARD_...) devient la direction des poses (DIR_...) : haut et bas sont echanges
+ASSERT DIR_BAS == REGARD_HAUT
+ASSERT DIR_HAUT == REGARD_BAS
+ASSERT DIR_GAUCHE == REGARD_GAUCHE
+ASSERT DIR_DROITE == REGARD_DROITE
+
 PoserPersonnages:
-    ; vider les places 4 a 39 de la table fantome
-    ld hl, wOAM + 16
-    ld b, OAM_TAILLE - 16
     xor a
-.vider
-    ld [hli], a
-    dec b
-    jr nz, .vider
-    ld a, LOW(wOAM + 16)
-    ld [wPoseOAM], a
-    ld a, HIGH(wOAM + 16)
-    ld [wPoseOAM + 1], a
+    ld [wNbPresents], a
+    ld a, (OAM_TAILLE / 4) - 4
+    ld [wPoseLibres], a         ; places libres dans la table fantome
 
     ldh a, [hBanque]
     push af
@@ -240,27 +255,137 @@ PoserPersonnages:
     cp FIN
     jr z, .fini
     push hl                 ; debut de l'entree
-    ld b, a                 ; b = numero de personnage
-    inc hl
-    ld a, [hli]
-    ld [wPoseCol], a
-    ld a, [hli]
-    ld [wPoseLigne], a
-    inc hl                  ; regard : pas encore utilise
-    inc hl                  ; attitude : pas encore utilisee
-    ld a, [hl]              ; drapeau de presence
-    cp DR_TOUJOURS
-    call z, .poser
+    call .traiter
     pop hl
     ld de, PERSO_TAILLE
     add hl, de
     jr .perso
 .fini
     pop af
-    jp ChangerBanque        ; rend la banque d'origine
+    call ChangerBanque      ; rend la banque d'origine
+    jp DessinerPersonnagesEcran
 
-; Pose le personnage b : un morceau 8x8 dans wOAM et une case bloquee, pour chaque morceau.
-.poser
+; Traite l'entree HL du fichier : present ? place ? Si oui : la liste, les cases bloquees.
+.traiter
+    ld a, [hl]
+    ld b, a                 ; b = numero de personnage
+    push hl
+    ld de, 5
+    add hl, de
+    ld a, [hl]              ; drapeau de presence
+    pop hl
+    cp DR_TOUJOURS
+    jr z, .present
+    push hl
+    push bc
+    call TesterDrapeau      ; NZ = leve
+    pop bc
+    pop hl
+    ret z                   ; drapeau baisse : absent
+.present
+    ld a, [wNbPresents]
+    cp PRESENTS_MAX
+    ret nc                  ; la liste est pleine
+    ; combien de morceaux de table fantome ? 4 pour un personnage a poses, sinon sa liste fixe
+    push hl
+    ld a, b
+    add a
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, TablePoses + 2
+    add hl, de
+    ld a, [hl]              ; images par direction : 0 = pas de poses
+    ld [wPoseImages], a
+    ld c, 4
+    and a
+    jr nz, .nbConnu
+    ld a, b
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, TableMorceaux
+    add hl, de
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    ld c, [hl]              ; nombre de morceaux de la voiture
+.nbConnu
+    pop hl
+    ld a, [wPoseLibres]
+    cp c
+    ret c                   ; plus assez de place : ce personnage est ignore
+    sub c
+    ld [wPoseLibres], a
+
+    ; ajouter l'entree a wPresents : code, colonne, ligne, regard, script
+    push hl
+    push hl
+    ld a, [wNbPresents]
+    ld e, a
+    add a
+    add e
+    add a                   ; x 6 (PRESENT_TAILLE)
+    ld e, a
+    ld d, 0
+    ld hl, wPresents
+    add hl, de
+    ld d, h
+    ld e, l                 ; DE = la place dans wPresents
+    pop hl
+    ld a, [hli]             ; code
+    ld [de], a
+    inc de
+    ld a, [hli]             ; colonne
+    ld [de], a
+    inc de
+    ld [wPoseCol], a
+    ld a, [hli]             ; ligne
+    ld [de], a
+    inc de
+    ld [wPoseLigne], a
+    ld a, [hli]             ; regard
+    and 3
+    cp 2
+    jr nc, .regardBon       ; gauche et droite : meme numero
+    xor 1                   ; haut et bas sont echanges
+.regardBon
+    ld [de], a
+    inc de
+    inc hl                  ; attitude : pas encore utilisee
+    inc hl                  ; drapeau
+    ld a, [hli]             ; script
+    ld [de], a
+    inc de
+    ld a, [hl]
+    ld [de], a
+    ld a, [wNbPresents]
+    inc a
+    ld [wNbPresents], a
+    pop hl
+
+    ; les cases bloquees. Avec poses : un carre de 2 x 2 ; sinon, les cases des morceaux.
+    ld a, [wPoseImages]
+    and a
+    jr z, .caseParMorceau
+    ld a, [wPoseCol]
+    ld b, a
+    ld a, [wPoseLigne]
+    ld c, a
+    call .bloquer
+    inc b
+    call .bloquer
+    inc c
+    call .bloquer
+    dec b
+.bloquer                    ; (on arrive ici en tombant : 4e case, puis retour)
+    push bc
+    call AdresseCollision
+    ld [hl], TYPE_SOLIDE
+    pop bc
+    ret
+
+.caseParMorceau
     ld a, b
     add a
     ld e, a
@@ -275,7 +400,6 @@ PoserPersonnages:
     ret z
     ld [wPoseNb], a
 .morceau
-    ; la case occupee : colonne et ligne du personnage + (decalage / 8)
     ld a, [hl]              ; decalage Y en pixels
     srl a
     srl a
@@ -293,44 +417,13 @@ PoserPersonnages:
     ld a, [wPoseCol]
     add b
     ld b, a                 ; b = colonne
-    dec hl
     push hl
     call AdresseCollision
     ld [hl], TYPE_SOLIDE
     pop hl
-    ; le morceau dans la table fantome : Y, X, tuile, attribut
-    ld a, [wPoseOAM]
-    ld e, a
-    ld a, [wPoseOAM + 1]
-    ld d, a
-    ld a, [wPoseLigne]
-    add a
-    add a
-    add a
-    add [hl]                ; + decalage Y
-    add 16
-    ld [de], a
-    inc de
     inc hl
-    ld a, [wPoseCol]
-    add a
-    add a
-    add a
-    add [hl]                ; + decalage X
-    add 8
-    ld [de], a
-    inc de
     inc hl
-    ld a, [hli]             ; tuile
-    ld [de], a
-    inc de
-    ld a, [hli]             ; palette
-    ld [de], a
-    inc de
-    ld a, e
-    ld [wPoseOAM], a
-    ld a, d
-    ld [wPoseOAM + 1], a
+    inc hl                  ; morceau suivant (4 octets par morceau)
     ld a, [wPoseNb]
     dec a
     ld [wPoseNb], a

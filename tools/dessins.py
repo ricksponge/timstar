@@ -390,6 +390,7 @@ class Perso:
         self.morceaux = {}       # (ligne, colonne) -> (numero de tuile, emplacement de palette)
         self.poses_decl = {}     # (direction, image) -> (ligne du fichier, ("bloc", l, c) ou ("miroir", d, i))
         self.nb_images = 0       # 0 = pas de poses ; sinon images par direction
+        self.implicite = False   # T12 : poses fabriquees d'office (une image, meme dessin dans les 4 directions)
         self.poses = {}          # (direction, image) -> 4 x (numero de tuile, attribut), rempli par Persos
 
 
@@ -423,9 +424,16 @@ def lire_pose(mots, p, src, n):
 
 
 def verifier_poses(p, src):
-    """Les poses sont-elles completes et possibles ? Fixe p.nb_images."""
+    """Les poses sont-elles completes et possibles ? Fixe p.nb_images.
+    T12 : un personnage de 2x2 morceaux sans aucune ligne « pose » (l'habitant) a d'office une seule image
+    par direction, la meme dans les 4 : il passe ainsi par la meme routine d'affichage que le heros."""
     if not p.poses_decl:
-        return
+        if p.cols == 2 and p.lignes == 2:
+            for d in DIRECTIONS:
+                p.poses_decl[(d, 0)] = (0, ("bloc", 0, 0))
+            p.implicite = True
+        else:
+            return
     p.nb_images = max(i for _, i in p.poses_decl) + 1
     for d in DIRECTIONS:
         for i in range(p.nb_images):
@@ -677,6 +685,17 @@ def asm_persos(pe):
                 ent = ", ".join(f"{t}, ${a:02X}" for t, a in p.poses[(d, i)])
                 o.append(f"    db {ent}   ; {d} {i}")
         o += [f"{p.code}_POSESFin:", ""]
+    # T12 : la table des poses, indexee par le numero de personnage (P_<NOM>, meme ordre que les fichiers).
+    o += ["; Table des poses : PERSO_POSES_TAILLE octets par personnage, dans l'ordre des numeros P_<NOM> :",
+          "; adresse de la table de poses (dw), nombre d'images par direction (db), un octet reserve.",
+          "; Adresse 0 et 0 image : pas de poses (la voiture), le personnage se dessine par ses morceaux fixes.",
+          "DEF PERSO_POSES_TAILLE EQU 4", "EXPORT TablePoses", "TablePoses:"]
+    for p in pe.liste:
+        if p.nb_images:
+            o.append(f"    dw {p.code}_POSES\n    db {p.code}_NB_IMAGES, 0   ; {p.nom}")
+        else:
+            o.append(f"    dw 0\n    db 0, 0   ; {p.nom} : sans poses")
+    o.append("")
     return "\n".join(o)
 
 
@@ -797,7 +816,7 @@ def fabriquer(donnees, sortie):
         planche_controle(z, palettes).save(os.path.join(sortie, f"planche_{nom}.png"))
     ecrire("persos.inc", asm_persos(persos))
     for p in persos.liste:
-        if p.nb_images:
+        if p.nb_images and not p.implicite:
             poses_controle(p, persos).save(os.path.join(sortie, f"poses_{p.nom}.png"))
     for nom, z in zones.items():
         print(f"zone {nom} : {len(z.tuiles_video)} tuiles sur {TUILES_MAX}, {len(z.blocs)} blocs")

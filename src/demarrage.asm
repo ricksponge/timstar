@@ -64,6 +64,7 @@ Demarrage:
 
     ; l'ecran de depart, charge depuis les donnees : grille, collisions, personnages et
     ; palettes en memoire vive, puis dessin direct (l'ecran est eteint : c'est permis)
+    call InitDrapeaux           ; T12 : aucun drapeau d'histoire leve (version provisoire)
     call InitEcran
     ld a, E_BOURG_01
     call ChargerEcran
