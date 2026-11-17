@@ -69,3 +69,10 @@ car ° 9C
 car € 9D
 symbole coche 9E
 symbole coeur 9F
+
+; --- l'etoile de l'ecran de fin de mission (T19) : 16 x 16 pixels = 4 tuiles (haut gauche, haut droite, bas gauche, bas droite).
+; Elles sont dans les cases libres de la ligne du cadre ; la palette de chaque etoile est choisie par l'ecran de fin.
+tuile etoile_hg 19
+tuile etoile_hd 1A
+tuile etoile_bg 1B
+tuile etoile_bd 1C

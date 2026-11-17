@@ -20,6 +20,7 @@ $(TAMPON): $(DONNEES) tools/dessins.py tools/cartes.py tools/textes.py
 	python3 tools/dessins.py donnees build/donnees
 	python3 tools/cartes.py donnees build/donnees
 	python3 tools/textes.py donnees build/donnees
+	python3 tools/missions.py donnees build/donnees src
 	touch $@
 
 test: $(ROM)
@@ -35,3 +36,6 @@ $(TAMPON): tools/police.py
 
 # T17 : la liste des drapeaux (donnees/drapeaux.txt) et les DR_xxx cites dans src/ sont verifies a chaque changement
 $(TAMPON): tools/drapeaux.py $(wildcard src/*.asm src/*.inc)
+
+# T19 : les missions (donnees/missions/*.txt) sont controlees par tools/missions.py ; les scripts de src/ aussi
+$(TAMPON): tools/missions.py

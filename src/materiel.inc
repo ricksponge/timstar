@@ -67,5 +67,7 @@ DEF ETAT_DIALOGUE    EQU 1   ; une boite de dialogue est ouverte (dialogue.asm, 
 DEF ETAT_TRANSITION  EQU 2   ; T09 : fondu, chargement du nouvel ecran, fondu inverse (transition.asm)
 DEF ETAT_SCRIPT      EQU 3   ; un script se deroule (script.asm, T16) ; il pilote lui-meme les textes
 DEF ETAT_CARNET      EQU 4   ; T20 : le carnet est ouvert (carnet.asm)
+DEF ETAT_FIN_MISSION EQU 5   ; T19 : ecran de fin de mission avec appreciation (fin_mission.asm)
+DEF ETAT_NB          EQU 6   ; nombre d'etats (boucle.asm le controle par des ASSERT ; les tests lisent ces numeros ici)
 ; Places reservees, a ecrire dans les tickets suivants (doc 07, section 3) :
-;   TITRE, CARNET, TRANSITION, FIN_MISSION
+;   TITRE

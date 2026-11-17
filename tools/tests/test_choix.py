@@ -10,7 +10,7 @@ import os
 import shutil
 import sys
 
-from outils import RACINE
+from outils import RACINE, lire_constantes
 from outils import Jeu
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
@@ -22,10 +22,13 @@ from test_textes import (lire, refus, lancer, demarrer, CODE_VERS_CAR, DONNEES, 
                          ligne_boite, attendre_phase, appuyer_a, case_fenetre, TUILE_BORD_BAS, TUILE_FLECHE)
 
 CAPTURES = os.path.join(RACINE, "docs", "captures")
-ETAT_EXPLORATION, ETAT_DIALOGUE, ETAT_SCRIPT = 0, 1, 3
+# les numeros viennent de src/materiel.inc et src/script.inc (lus, jamais ecrits ici)
+_ETATS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
+ETAT_EXPLORATION, ETAT_DIALOGUE, ETAT_SCRIPT = _ETATS["ETAT_EXPLORATION"], _ETATS["ETAT_DIALOGUE"], _ETATS["ETAT_SCRIPT"]
 DLG_ECRIT, DLG_ATTENTE, DLG_CHOIX = 1, 2, 3
 DLG_EN_COURS, DLG_FINI, DLG_FINI_CHOIX = 0, 1, 2
-SC_FIN, SC_DIRE, SC_TOURNER, SC_CHOIX, SC_SELON, SC_POINTS = 0, 1, 2, 3, 4, 5
+_SC = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"SC_[A-Z]+")
+SC_FIN, SC_DIRE, SC_TOURNER, SC_CHOIX, SC_SELON, SC_POINTS = _SC["SC_FIN"], _SC["SC_DIRE"], _SC["SC_TOURNER"], _SC["SC_CHOIX"], _SC["SC_SELON"], _SC["SC_POINTS"]
 CURSEUR = POLICE.symboles["choix"]
 ESPACE = 0x20
 GARDE = 10

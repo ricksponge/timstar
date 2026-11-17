@@ -22,12 +22,12 @@
 ;  LES DONNEES DE LA PAGE MISSIONS
 ;  Elles sont rangees en memoire de travail par CarnetChargerDonnees :
 ;    wCarnetMission  0 = aucune mission, 1 = une mission en cours
-;    wCarnetTitre    titre (16 caracteres au plus, termine par 0)
-;    wCarnetEtape    etape en cours, une ligne (16 caracteres au plus)
+;    wCarnetTitre    titre : 2 lignes de CARNET_LIGNE octets (16 caracteres au plus chacune, finies par 0)
+;    wCarnetEtape    etape en cours : 2 lignes, comme le titre
 ;    wCarnetNbNotes  nombre de notes (0 a 4)
 ;    wCarnetNotes    chaque note = 2 lignes de 16 caracteres, chacune sur CARNET_LIGNE octets
-;  >>> CarnetChargerDonnees EST PROVISOIRE : il affiche une mission d'ESSAI ecrite en dur.
-;  >>> T19 doit la remplacer par la lecture de la vraie mission (voir le bloc « A REMPLACER »).
+;  CarnetChargerDonnees lit la VRAIE mission en cours (missions.asm, T19) : titre, texte de l'etape, notes
+;  recues. Titre, etape et chaque note tiennent sur DEUX lignes de 16 caracteres (texte coupe a un espace).
 ; ============================================================
 
 DEF CARNET_COLS       EQU 20
@@ -37,6 +37,7 @@ DEF CARNET_NB_PAGES   EQU 1     ; pour l'instant : Missions seulement
 DEF CARNET_LIGNE      EQU 17    ; octets d'une ligne de texte rangee en WRAM : 16 caracteres + 0
 DEF CARNET_MAX_NOTES  EQU 4
 DEF CARNET_PAGE_MISSIONS EQU 0
+DEF CARNET_ESPACE     EQU CHARVAL(" ")   ; le code de l'espace dans la police (pour couper un texte)
 
 SECTION "VariablesCarnetHram", HRAM
 hCarnet: ds 1           ; 1 = carnet ouvert et dessine (la fin d'image allume la fenetre plein ecran)
@@ -44,12 +45,12 @@ hCarnet: ds 1           ; 1 = carnet ouvert et dessine (la fin d'image allume la
 SECTION "VariablesCarnet", WRAM0
 wCarnetPage:     ds 1                                   ; page affichee (CARNET_PAGE_...)
 wCarnetMission:  ds 1                                   ; 0 = aucune mission, 1 = une mission en cours
-wCarnetTitre:    ds CARNET_LIGNE
-wCarnetEtape:    ds CARNET_LIGNE
+wCarnetTitre:    ds CARNET_LIGNE * 2
+wCarnetEtape:    ds CARNET_LIGNE * 2
 wCarnetNbNotes:  ds 1
 wCarnetNotes:    ds CARNET_LIGNE * 2 * CARNET_MAX_NOTES
 wCarnetTmp:      ds 1                                   ; petit compteur de travail
-wEssaiMission:   ds 1                                   ; ESSAI (T19 le supprime) : 0 aucune, 1 ou 2 = mission d'essai
+wCarnetTextes:   ds 2                                   ; adresse des textes de la mission lue (banque MISSIONS_BANQUE)
 wCarnetImage:    ds CARNET_CASES                        ; le tampon : tuile de chaque case de la fenetre
 
 SECTION "Carnet", ROM0
@@ -57,7 +58,7 @@ SECTION "Carnet", ROM0
 EXPORT InitCarnet, EssayerCarnet, OuvrirCarnet, FermerCarnet, EtatCarnet, CarnetCacher
 EXPORT CarnetChargerDonnees, CarnetComposer, CarnetEnvoyer
 EXPORT hCarnet, wCarnetPage, wCarnetMission, wCarnetTitre, wCarnetEtape, wCarnetNbNotes, wCarnetNotes
-EXPORT wEssaiMission, wCarnetImage
+EXPORT wCarnetImage
 
 ; Ecrit un texte (adresse \1) dans le tampon a la colonne \2, rangee \3.
 MACRO CTEXTE
@@ -68,15 +69,13 @@ MACRO CTEXTE
 ENDM
 
 ; ------------------------------------------------------------
-; InitCarnet : au demarrage. Carnet ferme ; la mission d'essai est la numero 1 (provisoire).
+; InitCarnet : au demarrage. Carnet ferme.
 ; Modifie AF.
 ; ------------------------------------------------------------
 InitCarnet:
     xor a
     ldh [hCarnet], a
     ld [wCarnetPage], a
-    ld a, 1
-    ld [wEssaiMission], a           ; ESSAI : a supprimer avec T19
     ret
 
 ; ------------------------------------------------------------
@@ -291,9 +290,9 @@ CarnetEnvoyer:
 ;
 ;   rangee  0 : onglet « Missions » dans le bord du haut
 ;   rangee  2 : « Mission en cours »        (titre de la rubrique, colonne 2)
-;   rangee  3 : le titre de la mission      (contenu, colonne 3)
+;   rangees 3, 4 : le titre de la mission   (contenu, colonne 3 ; la rangee 4 ne sert que si le titre est coupe)
 ;   rangee  5 : « Étape »
-;   rangee  6 : l'etape en cours
+;   rangees 6, 7 : l'etape en cours (de meme)
 ;   rangee  8 : « Notes »
 ;   rangees 9 a 16 : 4 notes au plus, 2 lignes chacune, une puce « - » devant la premiere
 ;   rangee 17 : rappel « B Fermer » dans le bord du bas
@@ -314,8 +313,10 @@ CarnetPageMissions:
 .avecMission
     CTEXTE TxtMission, 2, 2
     CTEXTE wCarnetTitre, 3, 3
+    CTEXTE wCarnetTitre + CARNET_LIGNE, 3, 4
     CTEXTE TxtEtape, 2, 5
     CTEXTE wCarnetEtape, 3, 6
+    CTEXTE wCarnetEtape + CARNET_LIGNE, 3, 7
     CTEXTE TxtNotes, 2, 8
     ld a, [wCarnetNbNotes]
     and a
@@ -357,108 +358,224 @@ TxtMission:     db "Mission en cours", 0
 TxtEtape:       db "Étape", 0
 TxtNotes:       db "Notes", 0
 TxtPuce:        db "-", 0
-TxtAucuneNote:  db "Rien pour l'instant.", 0
+TxtAucuneNote:  db "Rien encore.", 0
 TxtAucune1:     db "Aucune mission", 0
 TxtAucune2:     db "en cours.", 0
 TxtAucune3:     db "Parle aux", 0
 TxtAucune4:     db "habitants.", 0
 
 ; ------------------------------------------------------------
-; CarnetCopierChaine : copie un texte (termine par 0) vers une ligne de WRAM de CARNET_LIGNE octets :
-; 16 caracteres au plus (le reste est ignore), puis 0, le reste de la ligne rempli de 0.
-;   Entree : hl = texte source, de = ligne de destination
-;   Sortie : hl = octet juste derriere le 0 de la source, de = ligne suivante (de + CARNET_LIGNE)
-;   Modifie AF, BC. Utilisable par T19 pour copier titre, etape et notes.
+; CarnetCopierCoupe : copie un texte de la mission (termine par 0, 18 caracteres au plus : la limite de
+; tools/missions.py) vers DEUX lignes de WRAM de CARNET_LIGNE octets chacune (16 caracteres + 0).
+;   - texte de 16 caracteres ou moins : tout sur la 1re ligne, la 2e est vide ;
+;   - sinon : coupe au DERNIER espace qui laisse 16 caracteres au plus sur la 1re ligne (l'espace n'est pas
+;     copie), le reste va sur la 2e ligne ; sans espace, coupe a 16 caracteres.
+; Les deux lignes sont d'abord remplies de 0 (rien ne reste d'un texte precedent).
+;   Entree : hl = texte source (la bonne banque de ROM doit etre visible), de = 1re ligne de destination
+;   Sortie : rien de rendu. Modifie AF, BC, DE, HL.
 ; ------------------------------------------------------------
-CarnetCopierChaine:
-    ld b, CARNET_LIGNE - 1          ; places restantes
+CarnetCopierCoupe:
+    push de
+    push hl
+    ld b, CARNET_LIGNE * 2
+    xor a
+.vide
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .vide
+    ; on cherche la coupure : B = longueur du texte, C = indice du dernier espace d'indice 16 au plus
+    pop hl
+    push hl
+    ld b, 0
+    ld c, $FF
+.cherche
+    ld a, [hli]
+    and a
+    jr z, .mesure
+    cp CARNET_ESPACE
+    jr nz, .pasEspace
+    ld a, b
+    cp CARNET_LIGNE                 ; indice 17 ou plus : trop loin pour finir la 1re ligne
+    jr nc, .pasEspace
+    ld c, b
+.pasEspace
+    inc b
+    ld a, b
+    cp 64                           ; garde-fou : un texte sans fin ne bloque pas le jeu
+    jr nz, .cherche
+.mesure
+    ld a, b
+    cp CARNET_LIGNE                 ; moins de 17 caracteres : une seule ligne
+    jr c, .uneLigne
+    ld a, c
+    cp $FF
+    jr nz, .coupeBon
+    ld c, CARNET_LIGNE - 1          ; pas d'espace : coupe a 16 caracteres
+    jr .coupeBon
+.uneLigne
+    ld c, $FF                       ; (indice jamais atteint)
+.coupeBon
+    pop hl                          ; le debut du texte
+    pop de                          ; la 1re ligne
+    ld b, 0                         ; indice du caractere lu
 .copie
     ld a, [hli]
     and a
-    jr z, .fini
-    ld c, a
+    ret z
+    push af
     ld a, b
-    and a
-    jr z, .copie                    ; ligne pleine : on lit la suite sans l'ecrire
-    ld a, c
-    ld [de], a
-    inc de
-    dec b
-    jr .copie
-.fini
-    xor a
-    inc b                           ; b + 1 zeros : le 0 final et le bourrage
-.bourre
-    ld [de], a
-    inc de
-    dec b
-    jr nz, .bourre
-    ret
-
-; ============================================================
-;  A REMPLACER PAR T19 : mission d'ESSAI ecrite en dur
-;  Quand T19 sera fusionne : CarnetChargerDonnees lit la vraie mission (titre, etape, notes) et
-;  remplit les memes variables ; supprimer wEssaiMission, InitCarnet (la ligne qui le pose),
-;  TableMissionsEssai et les deux missions ci-dessous. Le test (tools/tests/test_carnet.py) choisit
-;  la mission d'essai par wEssaiMission : il faudra le brancher sur la vraie mission.
-; ============================================================
-
-; CarnetChargerDonnees : remplit wCarnetMission, wCarnetTitre, wCarnetEtape, wCarnetNbNotes,
-; wCarnetNotes. wEssaiMission : 0 = aucune mission, 1 = essai A (2 notes), 2 = essai B (4 notes).
-CarnetChargerDonnees:
-    ld a, [wEssaiMission]
-    and a
-    ld [wCarnetMission], a          ; (le test d'avant ne touche pas a la retenue ni a la valeur de A)
-    jr z, .aucune
-    ld a, 1
-    ld [wCarnetMission], a
-    ld a, [wEssaiMission]
-    dec a
-    add a
+    cp c
+    jr nz, .normal
+    ; la coupure : DE passe au debut de la 2e ligne (DE = ligne + B, la 2e ligne est a ligne + CARNET_LIGNE)
+    ld a, CARNET_LIGNE
+    sub b
+    add e
     ld e, a
-    ld d, 0
-    ld hl, TableMissionsEssai
+    jr nc, .sansRetenue
+    inc d
+.sansRetenue
+    pop af
+    cp CARNET_ESPACE
+    jr z, .suivant                  ; l'espace de coupure n'est pas copie
+    jr .ecrire
+.normal
+    pop af
+.ecrire
+    ld [de], a
+    inc de
+.suivant
+    inc b
+    jr .copie
+
+; ------------------------------------------------------------
+; CarnetChargerDonnees : remplit wCarnetMission, wCarnetTitre, wCarnetEtape, wCarnetNbNotes et
+; wCarnetNotes d'apres la VRAIE mission en cours (missions.asm) :
+;   - aucune mission en cours (wMissionEnCours = MISSION_AUCUNE) : wCarnetMission = 0, le carnet dit « Aucune mission » ;
+;   - sinon : le titre, le texte de l'etape wMissionEtape et les notes dont le bit est leve dans wMissionNotes
+;     (dans l'ordre des numeros, 4 au plus) sont lus dans les textes de la mission (banque MISSIONS_BANQUE),
+;     chacun coupe sur deux lignes (CarnetCopierCoupe).
+; Un numero de mission sans donnees (case vide de TableMissions) compte comme « aucune mission ». Modifie tout.
+; ------------------------------------------------------------
+CarnetChargerDonnees:
+    ; tout est d'abord vide : titre, etape, nombre de notes, notes (rien ne reste de la fois d'avant)
+    ld hl, wCarnetTitre
+    ld bc, wCarnetTmp - wCarnetTitre
+    xor a
+.vide
+    ld [hli], a
+    dec bc
+    ld d, a
+    ld a, b
+    or c
+    ld a, d
+    jr nz, .vide
+    ld [wCarnetMission], a
+    ld a, [wMissionEnCours]
+    cp NB_MISSIONS
+    ret nc                          ; MISSION_AUCUNE ($FF), ou un numero absurde
+    call MissionEntree              ; (missions.asm) hl = son entree dans TableMissions
+    ld a, [hl]                      ; MI_POINTS
+    and a
+    ret z                           ; case vide : pas de mission
+    ld de, MI_TEXTES
     add hl, de
     ld a, [hli]
     ld h, [hl]
-    ld l, a                         ; hl = la mission d'essai
-    ld de, wCarnetTitre
-    call CarnetCopierChaine
-    ld de, wCarnetEtape
-    call CarnetCopierChaine
-    ld a, [hli]                     ; nombre de notes
-    ld [wCarnetNbNotes], a
-    add a                           ; 2 lignes par note
-    ret z
-    ld de, wCarnetNotes
-.ligne
+    ld l, a                         ; hl = les textes de la mission (banque MISSIONS_BANQUE)
+    ld a, 1
+    ld [wCarnetMission], a
+    ldh a, [hBanque]
     push af
-    call CarnetCopierChaine
+    ld a, MISSIONS_BANQUE
+    call ChangerBanque
+    call CarnetLireTextes
     pop af
+    jp ChangerBanque
+
+; CarnetLireTextes : hl = les textes de la mission, banque MISSIONS_BANQUE visible. Modifie tout.
+CarnetLireTextes:
+    ld a, l
+    ld [wCarnetTextes], a
+    ld a, h
+    ld [wCarnetTextes + 1], a
+    ; le titre
+    call CarnetPointeur             ; hl = texte pointe par la case MT_TITRE (+ 0 : la table commence par le titre)
+    ld de, wCarnetTitre
+    call CarnetCopierCoupe
+    ; l'etape en cours (1 a 8 : la case MT_ETAPES + 2 x (etape - 1)) ; 0 ou case vide : rien
+    ld a, [wMissionEtape]
     dec a
-    jr nz, .ligne
+    cp MISSION_ETAPES_MAX
+    jr nc, .pasEtape
+    add a
+    add MT_ETAPES
+    call CarnetPointeurA
+    ld a, h
+    or l
+    jr z, .pasEtape
+    ld de, wCarnetEtape
+    call CarnetCopierCoupe
+.pasEtape
+    ; les notes : numero 0 a 3, bit k de wMissionNotes ; elles se suivent dans wCarnetNotes
+    ld de, wCarnetNotes
+    xor a
+    ld [wCarnetTmp], a              ; numero de la note regardee
+.note
+    ld a, [wCarnetTmp]
+    ld b, a
+    ld a, [wMissionNotes]
+    inc b
+.decale
+    dec b
+    jr z, .teste
+    srl a
+    jr .decale
+.teste
+    bit 0, a
+    jr z, .suivante
+    ld a, [wCarnetTmp]
+    add a
+    add MT_NOTES
+    push de
+    call CarnetPointeurA
+    pop de
+    ld a, h
+    or l
+    jr z, .suivante                 ; note que la mission n'a pas
+    ld a, [wCarnetNbNotes]
+    cp CARNET_MAX_NOTES
+    jr nc, .suivante
+    inc a
+    ld [wCarnetNbNotes], a
+    push de
+    call CarnetCopierCoupe
+    pop de
+    ld hl, CARNET_LIGNE * 2         ; la note suivante : 2 lignes plus loin
+    add hl, de
+    ld d, h
+    ld e, l
+.suivante
+    ld a, [wCarnetTmp]
+    inc a
+    ld [wCarnetTmp], a
+    cp MISSION_NOTES_MAX
+    jr nz, .note
     ret
-.aucune
-    ld [wCarnetNbNotes], a          ; a = 0
+
+; CarnetPointeur : hl = le texte dont l'adresse est au debut des textes de la mission. CarnetPointeurA : A = decalage de la
+; case dans la table (en octets). Rend hl = l'adresse du texte (0 = pas de texte). Modifie AF, DE, HL.
+CarnetPointeur:
+    xor a
+CarnetPointeurA:
+    ld hl, wCarnetTextes
+    ld e, [hl]
+    inc hl
+    ld d, [hl]
+    ld l, a
+    ld h, 0
+    add hl, de
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
     ret
-
-TableMissionsEssai:
-    dw MissionEssaiA
-    dw MissionEssaiB
-
-; titre, etape, nombre de notes, puis 2 lignes par note
-MissionEssaiA:
-    db "Le tour du bourg", 0
-    db "Aller à la place", 0
-    db 2
-    db "Le boulanger a", 0, "vu un livreur.", 0
-    db "Rendez-vous", 0, "devant l'école.", 0
-
-MissionEssaiB:
-    db "La porte forcée", 0
-    db "Examine la porte", 0
-    db 4
-    db "Vers 18 h, un", 0, "bruit de verre.", 0
-    db "Le voisin n'a", 0, "rien entendu.", 0
-    db "Une trace de", 0, "boue au sol.", 0
-    db "Le livreur est", 0, "passé hier.", 0

@@ -1,0 +1,91 @@
+; Textes de la mission d'essai « Le panneau tombé » (ticket T19). Scripts : src/scripts_mission_essai.asm.
+; Ton : calme, poli, rien sur l'enquete. Textes neutres : ni « monsieur » ni « madame » (decision 4 du README).
+
+; --- BOURG-06 : Nadia Morel prend la mission, puis recoit le compte rendu ---
+[panneau_nadia_debut] Nadia Morel
+Le panneau de
+l'école est tombé
+pendant la nuit.
+---
+Allez voir Sophie,
+la factrice. Elle
+est sur la place.
+---
+Puis revenez me
+dire ce que vous
+avez appris.
+
+[panneau_nadia_rappel] Nadia Morel
+Allez voir Sophie,
+sur la place. Puis
+revenez me voir.
+
+; Compte rendu : deux questions sur les faits (un point chacune si la reponse est juste)
+[panneau_nadia_q1] Nadia Morel
+À quelle heure
+Sophie a-t-elle vu
+le panneau ?
+{choix}
+> Vers midi
+> Vers 8 h
+> Hier soir
+
+[panneau_nadia_q2] Nadia Morel
+Et à votre avis,
+qu'est-ce qui l'a
+fait tomber ?
+{choix}
+> Un vandale
+> Je ne sais pas
+> Sûrement le vent
+
+[panneau_nadia_merci] Nadia Morel
+Très bien, merci !
+Je fais remettre
+le panneau.
+
+[panneau_nadia_fin] Nadia Morel
+Le panneau est de
+nouveau en place.
+
+; --- BOURG-04 : Sophie Garnier, la factrice ---
+[panneau_sophie_a] Sophie Garnier
+Le panneau de
+l'école ? Oui, il
+était par terre.
+---
+Je l'ai vu à 8 h,
+en passant.
+---
+Votre question ?
+{choix}
+> C'est qui ?
+> Rien, merci
+> Autre chose vu ?
+
+[panneau_sophie_vent] Sophie Garnier
+Personne. Mais le
+vent a soufflé
+fort cette nuit.
+
+[panneau_sophie_peu] Sophie Garnier
+Je n'en sais rien.
+Je n'ai rien vu de
+plus, désolée.
+
+[panneau_sophie_fin] Sophie Garnier
+Voilà tout ce que
+je sais.
+---
+Votre réponse ?
+{choix}
+> Merci beaucoup
+> Bon, j'y vais
+
+[panneau_sophie_adieu] Sophie Garnier
+Bonne journée !
+
+[panneau_sophie_deja] Sophie Garnier
+Je vous ai dit ce
+que je sais. Allez
+voir Nadia !

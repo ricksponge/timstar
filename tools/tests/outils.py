@@ -5,6 +5,7 @@ produit par rgblink (build/gendarme.sym). Aucune adresse n'est ecrite en dur.
 """
 import io
 import os
+import re
 import sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -25,6 +26,19 @@ def lire_symboles(chemin=SYM):
             banque, adresse = lieu.split(":")
             symboles[nom.strip()] = (int(banque, 16), int(adresse, 16))
     return symboles
+
+
+def lire_constantes(chemin, motif):
+    """Rend {nom: valeur} des lignes « DEF NOM EQU n » d'un fichier d'assembleur dont le nom suit le motif.
+    Les tests lisent ainsi les numeros d'etat (src/materiel.inc), de commande de script (src/script.inc) et de phase
+    (src/fin_mission.asm) a la source : si un ticket decale un numero, les tests suivent."""
+    out = {}
+    with open(chemin, encoding="utf-8") as f:
+        for ligne in f:
+            m = re.match(r"\s*DEF\s+(%s)\s+EQU\s+(\d+)" % motif, ligne)
+            if m:
+                out[m.group(1)] = int(m.group(2))
+    return out
 
 
 class Jeu:

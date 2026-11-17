@@ -54,10 +54,12 @@ Script_Bourg04Girard:
     fin
 
 Script_Bourg04Sophie:
+    si DR_PANNEAU_PRIS, Script_PanneauSophie    ; T19 : la mission d'essai (scripts_mission_essai.asm)
     dire TEXTE_BOURG04_SOPHIE
     fin
 
 ; BOURG-06, ecole des Tilleuls
+; T19 : Nadia donne la mission d'essai « Le panneau tombe » (scripts_mission_essai.asm) ; son ancien texte
+; (TEXTE_BOURG06_NADIA) n'est plus dit.
 Script_Bourg06Nadia:
-    dire TEXTE_BOURG06_NADIA
-    fin
+    aller Script_PanneauNadia

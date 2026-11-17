@@ -1,0 +1,21 @@
+; Mission d'essai du ticket T19 : « Le panneau tombé » (bourg : Nadia, l'école, Sophie la factrice).
+; Elle sert à montrer toute la chaîne : prise de mission, étapes, notes, compte rendu, écran de fin.
+; Ce n'est PAS « Le doudou perdu » (T22). Quand les vraies missions existent, on pourra la retirer.
+; Format complet : en tête de tools/missions.py. Ses scripts : src/scripts_mission_essai.asm,
+; ses textes : donnees/textes/mission_essai.txt, ses drapeaux : donnees/drapeaux.txt (panneau_...).
+
+[panneau_ecole]
+numero 24
+titre Le panneau tombé
+points 4
+seuils 2 3
+script PanneauNadia
+etape 1 Écouter Nadia
+etape 2 Aller voir Sophie
+etape 3 Questionner Sophie
+etape 4 Rendre compte
+note 1 Panneau à terre 8h
+note 2 Vent cette nuit
+bilan 3 Tout est juste ! | Un compte rendu | comme on les aime.
+bilan 2 Presque parfait : | relisez vos notes | pour la prochaine.
+bilan 1 Retenez ceci : | notez l'heure et | la cause d'abord.

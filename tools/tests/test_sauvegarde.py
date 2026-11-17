@@ -13,11 +13,12 @@ contenu et on regarde ce que le jeu reprend. On verifie aussi :
   - « Non » ne sauve rien.
 Le calcul « attendu » (format, somme) est refait ici en Python, pas lu dans le code assembleur.
 """
+import os
 import random
 
 import numpy as np
 
-from outils import Jeu
+from outils import RACINE, Jeu, lire_constantes
 from test_ecran import appeler, lire
 from test_transition import Monde, chemin, coll_console, marcher, sortir, X_MAX
 
@@ -27,7 +28,9 @@ VERSION = 1
 E_BOURG_01, E_BOURG_02 = 0, 1
 DEPART = (72, 78)
 DIR_BAS, DIR_DROITE = 0, 3
-ETAT_EXPLORATION = 0
+ETAT_EXPLORATION = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_EXPLORATION")["ETAT_EXPLORATION"]
+MISSION = lire_constantes(os.path.join(RACINE, "build", "donnees", "missions.inc"), r"M_[A-Z_]+")["M_PANNEAU_ECOLE"]
+AUCUNE = 0xFF       # MISSION_AUCUNE (src/script.inc)
 # les drapeaux et les points du test : un motif different pour chaque octet (un decalage se verrait)
 DRAPEAUX = [(37 * i + 5) & 0xFF for i in range(32)]
 POINTS = 3
@@ -321,3 +324,76 @@ def test_effacer_la_sauvegarde(v):
     apres = jeu.eteindre()
     v.verifier("effacer : les deux copies sont a zero, le reste est intact",
                apres == bytes(TAILLE) + ram[TAILLE:COPIE_B] + bytes(TAILLE) + ram[COPIE_B + TAILLE:], True)
+
+
+# ---------- T19 : la mission dans la sauvegarde ----------
+
+def etat_mission(jeu):
+    """Ce que le jeu retient de la mission : en cours, etape, notes, points, et l'etape rangee dans wMissionEtapes."""
+    m = jeu.pb.memory
+    return {"en_cours": jeu.lire("wMissionEnCours"), "etape": jeu.lire("wMissionEtape"),
+            "notes": jeu.lire("wMissionNotes"), "points": jeu.lire("wPointsMission"),
+            "table": m[jeu.adresse("wMissionEtapes") + MISSION]}
+
+
+def test_la_mission_en_cours_est_sauvee_et_reprise(v):
+    jeu = Console()
+    jeu.demarrer()
+    m = jeu.pb.memory
+    m[jeu.adresse("wMissionEnCours")] = MISSION
+    m[jeu.adresse("wMissionEtape")] = 3
+    m[jeu.adresse("wMissionNotes")] = 0b0101
+    m[jeu.adresse("wMissionEtapes") + MISSION] = 3
+    jeu.poser_etat()
+    jeu.attendre(10)
+    jeu.sauver_avec_select()
+    avant = etat_mission(jeu)
+    ram = jeu.eteindre()
+    # le format : octet 9 = points, 10 = mission + 1, 11 = etape, 12 = notes, 13 a 16 libres
+    v.verifier("octets de mission de la copie A", list(ram[9:17]), [POINTS, MISSION + 1, 3, 0b0101, 0, 0, 0, 0])
+    v.verifier("copie A : format exact", ram[0:TAILLE], copie_attendue(0, *DEPART, DIR_BAS, POINTS, DRAPEAUX,
+                                                                      mission_reserve=(MISSION + 1, 3, 0b0101, 0, 0, 0, 0)))
+    v.verifier("copie B : identique", ram[COPIE_B:COPIE_B + TAILLE], ram[0:TAILLE])
+    jeu2 = Console(ram=ram)
+    jeu2.demarrer()
+    apres = etat_mission(jeu2)
+    v.verifier("reprise : la mission, l'etape, les notes et les points sont retrouves", apres, avant)
+    v.verifier("reprise : et l'etape est aussi dans wMissionEtapes", apres["table"], 3)
+    jeu2.fin()
+
+
+def test_sans_mission_rien_n_est_invente(v):
+    jeu = Console()
+    jeu.demarrer()
+    v.verifier("partie neuve : aucune mission", etat_mission(jeu),
+               {"en_cours": AUCUNE, "etape": 0, "notes": 0, "points": 0, "table": 0})
+    jeu.poser_etat()
+    jeu.sauver_avec_select()
+    ram = jeu.eteindre()
+    v.verifier("sauve sans mission : les octets de mission sont a zero (sauf les points)", list(ram[9:17]), [POINTS, 0, 0, 0, 0, 0, 0, 0])
+    jeu2 = Console(ram=ram)
+    jeu2.demarrer()
+    v.verifier("reprise sans mission : aucune mission", etat_mission(jeu2),
+               {"en_cours": AUCUNE, "etape": 0, "notes": 0, "points": POINTS, "table": 0})
+    jeu2.fin()
+
+
+def test_une_mission_incoherente_est_ignoree(v):
+    """Une copie dont la somme est juste mais dont la mission est absurde : la partie reprend, sans mission."""
+    for nom, reserve in [("numero hors limites", (99, 1, 0, 0, 0, 0, 0)),
+                         ("case vide de TableMissions", (4, 1, 0, 0, 0, 0, 0)),
+                         ("etape 0", (MISSION + 1, 0, 0, 0, 0, 0, 0)),
+                         ("etape trop grande", (MISSION + 1, 9, 0, 0, 0, 0, 0))]:
+        ram = deux_copies(copie_attendue(E_BOURG_01, *DEPART, DIR_BAS, POINTS, DRAPEAUX, mission_reserve=reserve))
+        jeu = Console(ram=ram)
+        jeu.demarrer()
+        v.verifier(f"{nom} : aucune mission, la partie reprend",
+                   (etat_mission(jeu), jeu.etat()["ecran"]),
+                   ({"en_cours": AUCUNE, "etape": 0, "notes": 0, "points": POINTS, "table": 0}, E_BOURG_01))
+        jeu.fin()
+    # des notes qui n'existent pas (bits 4 a 7) sont ecartees
+    ram = deux_copies(copie_attendue(E_BOURG_01, *DEPART, DIR_BAS, POINTS, DRAPEAUX, mission_reserve=(MISSION + 1, 2, 0xF3, 0, 0, 0, 0)))
+    jeu = Console(ram=ram)
+    jeu.demarrer()
+    v.verifier("notes hors limites : seuls les 4 bits des notes sont gardes", etat_mission(jeu)["notes"], 0b0011)
+    jeu.fin()

@@ -14,13 +14,12 @@ import shutil
 import sys
 from collections import deque
 
-# Les etats de la boucle (src/materiel.inc). Le dialogue (T15) a pris le numero 1.
-ETAT_EXPLORATION = 0
-ETAT_TRANSITION = 2
-
-
-from outils import Jeu, RACINE, SORTIE
+from outils import Jeu, RACINE, SORTIE, lire_constantes
 from test_ecran import appeler, lire, lire_oam, verifier_ecran
+
+# Les etats de la boucle sont LUS dans src/materiel.inc (jamais ecrits ici).
+_ETATS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
+ETAT_EXPLORATION, ETAT_TRANSITION = _ETATS["ETAT_EXPLORATION"], _ETATS["ETAT_TRANSITION"]
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import cartes  # noqa: E402

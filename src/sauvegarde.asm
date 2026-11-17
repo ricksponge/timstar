@@ -18,7 +18,7 @@
 ;      7      hJoueurY
 ;      8      hDirection
 ;      9-16   mission (8 octets) : octet 9 = points de la mission en cours (wPointsMission) ;
-;             octets 10 a 16 = places gardees pour T19 (mission en cours, etape, appreciations...)
+;             octets 10 a 12 = mission en cours + 1, etape, notes (T19) ; 13 a 16 libres (voir EmpaqueterMission)
 ;      17-48  wDrapeaux (32 octets, un drapeau = un bit, rang = numero de donnees/drapeaux.txt)
 ;      49-50  somme de controle : somme de tous les octets 0 a 48, sur 16 bits, octet bas puis octet haut
 ;
@@ -36,9 +36,9 @@
 ;      EssayerSauver       point de sauvegarde PROVISOIRE : la touche SELECT en exploration lance
 ;                          Script_Sauver (« Sauvegarder ? Oui / Non »). Retenue 1 = script lance.
 ;
-;  POUR BRANCHER T19 : les missions mettent leurs variables dans les 7 octets libres. Il suffit de
-;  completer EmpaqueterMission (variables -> octets 10-16 du tampon) et DepaqueterMission (l'inverse),
-;  plus bas, sans changer la taille ni la version (les octets valaient 0 : la version 1 reste valable).
+;  T19 (branche) : EmpaqueterMission / DepaqueterMission rangent la mission en cours, son etape et ses notes dans les
+;  octets 10 a 12, sans changer la taille ni la version (les octets valaient 0 : la version 1 reste valable). Les tables
+;  de toutes les missions (etapes, appreciations) ne tiennent pas : voir EmpaqueterMission.
 ; ============================================================
 
 DEF SAUVE_VERSION   EQU 1
@@ -113,8 +113,21 @@ SommeTampon:
 
 ; ------------------------------------------------------------
 ; EmpaqueterMission : ecrit les variables de la mission dans les octets SV_MISSION a +7 du tampon.
-; DepaqueterMission : l'inverse. T19 y ajoutera la mission en cours, l'etape et les appreciations,
-; dans les octets SV_MISSION + 1 a + 7 (ils valent 0 tant que rien n'y est range).
+; DepaqueterMission : l'inverse. Le contenu des 8 octets (T19) :
+;     SV_MISSION + 0   points de la mission en cours (wPointsMission)
+;     SV_MISSION + 1   mission en cours + 1 ; 0 = aucune (wMissionEnCours est MISSION_AUCUNE). Le « + 1 » garde
+;                      valables les sauvegardes d'avant T19, ou ces octets valent 0 : elles disent « aucune mission »
+;     SV_MISSION + 2   etape en cours, 1 a 8 (wMissionEtape) ; 0 s'il n'y a pas de mission
+;     SV_MISSION + 3   les notes recues (wMissionNotes) : bit 0 = note 1 ... bit 3 = note 4
+;     SV_MISSION + 4..7  libres (zero)
+; CE QUI NE TIENT PAS : les tables wMissionEtapes (etape de chacune des 25 missions, ou « finie ») et wMissionNiveaux
+; (meilleure appreciation de chacune, 2 bits x 25 = 50 bits) font 50 octets, ou 7 octets au mieux une fois tassees ;
+; avec la mission en cours, il en faudrait 9 pour les 7 octets libres. On ne les range donc PAS : apres une reprise,
+; aucune mission n'est « finie » ni « notee », et seule la mission en cours (avec son etape) est retrouvee. Pour les
+; ranger : agrandir SV_MISSION_NB de 50 (SAUVE_TAILLE 51 -> 101, toujours sous les 128 octets qui separent les copies)
+; et monter SAUVE_VERSION a 2 (voir le rapport de T19).
+; Au chargement, une mission en cours incoherente (numero hors limites, case vide de TableMissions, etape hors de
+; 1 a 8) est ignoree : aucune mission, comme au debut. Modifient tout.
 ; ------------------------------------------------------------
 EmpaqueterMission:
     ld hl, wSauveTampon + SV_MISSION
@@ -126,13 +139,55 @@ EmpaqueterMission:
     jr nz, .vider
     ld a, [wPointsMission]
     ld [wSauveTampon + SV_MISSION], a
-    ; T19 : ld a, [wTaMission] / ld [wSauveTampon + SV_MISSION + 1], a ... (voir l'en-tete)
+    ld a, [wMissionEnCours]
+    cp MISSION_AUCUNE
+    ret z                       ; pas de mission : le reste vaut 0
+    inc a
+    ld [wSauveTampon + SV_MISSION + 1], a
+    ld a, [wMissionEtape]
+    ld [wSauveTampon + SV_MISSION + 2], a
+    ld a, [wMissionNotes]
+    ld [wSauveTampon + SV_MISSION + 3], a
     ret
 
 DepaqueterMission:
     ld a, [wSauveTampon + SV_MISSION]
     ld [wPointsMission], a
-    ; T19 : ld a, [wSauveTampon + SV_MISSION + 1] / ld [wTaMission], a ...
+    ld a, [wSauveTampon + SV_MISSION + 1]
+    and a
+    jr z, .aucune
+    dec a                       ; le numero de la mission
+    cp NB_MISSIONS
+    jr nc, .aucune
+    ld c, a
+    call MissionEntree          ; (missions.asm) hl = son entree dans TableMissions
+    ld a, [hl]                  ; MI_POINTS : 0 = pas de mission a ce numero
+    and a
+    jr z, .aucune
+    ld de, MI_NB_ETAPES
+    add hl, de
+    ld b, [hl]                  ; B = son nombre d'etapes
+    ld a, [wSauveTampon + SV_MISSION + 2]
+    and a
+    jr z, .aucune               ; l'etape 0 n'existe pas
+    cp b
+    jr z, .bonneEtape
+    jr nc, .aucune              ; plus d'etapes que la mission n'en a
+.bonneEtape
+    ld [wMissionEtape], a
+    ld a, c
+    ld [wMissionEnCours], a
+    ld a, [wSauveTampon + SV_MISSION + 3]
+    and (1 << MISSION_NOTES_MAX) - 1
+    ld [wMissionNotes], a
+    ld a, [wMissionEtape]
+    jp MissionPoserEtape        ; range aussi l'etape dans wMissionEtapes (et revient)
+.aucune
+    ld a, MISSION_AUCUNE
+    ld [wMissionEnCours], a
+    xor a
+    ld [wMissionEtape], a
+    ld [wMissionNotes], a
     ret
 
 ; ------------------------------------------------------------

@@ -354,20 +354,40 @@ EtatScript:
 .appeler
     jp hl
 
-; Une entree par commande, dans l'ordre des SC_... de script.inc.
+; Une entree par commande, dans l'ordre des SC_... de script.inc (un ASSERT avant chaque ligne controle sa place).
 TableCommandes:
+    ASSERT @ - TableCommandes == SC_FIN * 2
     dw CmdFin
+    ASSERT @ - TableCommandes == SC_DIRE * 2
     dw CmdDire
+    ASSERT @ - TableCommandes == SC_TOURNER * 2
     dw CmdTourner
+    ASSERT @ - TableCommandes == SC_CHOIX * 2
     dw CmdChoix                 ; T18 (script_choix.asm)
+    ASSERT @ - TableCommandes == SC_SELON * 2
     dw CmdSelon
+    ASSERT @ - TableCommandes == SC_POINTS * 2
     dw CmdPoints
+    ASSERT @ - TableCommandes == SC_POSER * 2
     dw CmdPoser
+    ASSERT @ - TableCommandes == SC_OTER * 2
     dw CmdOter
+    ASSERT @ - TableCommandes == SC_SI * 2
     dw CmdSi
+    ASSERT @ - TableCommandes == SC_SINON * 2
     dw CmdSinon
+    ASSERT @ - TableCommandes == SC_ALLER * 2
     dw CmdAller
+    ASSERT @ - TableCommandes == SC_SAUVER * 2
     dw CmdSauver                ; T21 (sauvegarde.asm)
+    ASSERT @ - TableCommandes == SC_MISSION * 2
+    dw CmdMission               ; T19 (missions.asm)
+    ASSERT @ - TableCommandes == SC_ETAPE * 2
+    dw CmdEtape
+    ASSERT @ - TableCommandes == SC_NOTE * 2
+    dw CmdNote
+    ASSERT @ - TableCommandes == SC_FINMISSION * 2
+    dw CmdFinMission
 TableCommandesFin:
 ASSERT (TableCommandesFin - TableCommandes) == SC_NB * 2
 

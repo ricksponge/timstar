@@ -48,6 +48,7 @@ Demarrage:
     call InitDialogue
     call InitCarnet             ; T20 : carnet ferme
     call InitPoints             ; T18 : zero point pour la mission en cours
+    call InitMissions           ; T19 : aucune mission en cours
 
     ; la file d'ecritures video est vide ; aucune demande de palettes en attente
     xor a

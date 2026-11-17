@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 
-from outils import Jeu, RACINE, ROM, lire_symboles
+from outils import Jeu, RACINE, ROM, lire_constantes, lire_symboles
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import police as police_mod  # noqa: E402
@@ -24,7 +24,9 @@ DONNEES = os.path.join(RACINE, "donnees")
 POLICE = police_mod.charger_police(DONNEES)
 CODE_VERS_CAR = {c: ch for ch, c in POLICE.codes.items()}
 # constantes du moteur (src/materiel.inc et src/dialogue.asm : DEF ... EQU, pas dans le fichier .sym)
-ETAT_EXPLORATION, ETAT_DIALOGUE = 0, 1
+# les numeros d'etat sont LUS dans src/materiel.inc (jamais ecrits ici)
+_ETATS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
+ETAT_EXPLORATION, ETAT_DIALOGUE = _ETATS["ETAT_EXPLORATION"], _ETATS["ETAT_DIALOGUE"]
 DLG_NETTOIE, DLG_ECRIT, DLG_ATTENTE = 0, 1, 2
 DLG_EN_COURS, DLG_FINI, DLG_FINI_CHOIX = 0, 1, 2
 TUILE_FLECHE = POLICE.noms["cadre_b_suite"]

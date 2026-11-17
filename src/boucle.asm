@@ -33,13 +33,22 @@ EtatCourant:
     jp hl               ; la routine de l'etat rend la main avec ret
 
 ; Un etat = une routine. L'ordre doit suivre les ETAT_... de materiel.inc.
-; Ajouter ici, plus tard : TITRE, CARNET, TRANSITION, FIN_MISSION.
+; Un ASSERT avant chaque ligne controle que sa place est bien le numero de l'etat (un oubli ou une inversion ne s'assemble pas).
+; Ajouter ici, plus tard : TITRE.
 TableEtats:
+    ASSERT @ - TableEtats == ETAT_EXPLORATION * 2
     dw EtatExploration      ; ETAT_EXPLORATION
+    ASSERT @ - TableEtats == ETAT_DIALOGUE * 2
     dw EtatDialogue         ; ETAT_DIALOGUE (dialogue.asm)
+    ASSERT @ - TableEtats == ETAT_TRANSITION * 2
     dw EtatTransition       ; ETAT_TRANSITION (transition.asm)
+    ASSERT @ - TableEtats == ETAT_SCRIPT * 2
     dw EtatScript           ; ETAT_SCRIPT (script.asm)
+    ASSERT @ - TableEtats == ETAT_CARNET * 2
     dw EtatCarnet           ; ETAT_CARNET (carnet.asm, T20)
+    ASSERT @ - TableEtats == ETAT_FIN_MISSION * 2
+    dw EtatFinMission       ; ETAT_FIN_MISSION (fin_mission.asm, T19)
+    ASSERT @ - TableEtats == ETAT_NB * 2
 
 ; Etat « exploration » : le gendarme marche.
 EtatExploration:

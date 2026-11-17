@@ -28,10 +28,14 @@
 ;      selon e0, e1 [, e2]       SC_SELON    db n, puis n dw : saute a l'etiquette de la reponse choisie
 ;                                            (dans la meme banque) ; sans etiquette pour cette reponse : on continue
 ;      points N                  SC_POINTS   db n : ajoute n (0 a 255) a wPointsMission (points d'attention)
-;  PREVUES, pas encore ecrites (voir doc 07, 4.4) :
-;      T19 : etape, indice, fin_mission          (missions)
+;      mission M_xxx             SC_MISSION  db numero de mission (T19) : commence la mission (points a zero, etape 1)
+;      etape N                   SC_ETAPE    db n : la mission en cours passe a l'etape n (le texte du carnet change)
+;      note N                    SC_NOTE     db n : la note n de la mission est ecrite dans le carnet
+;      fin_mission               SC_FINMISSION calcule l'appreciation (1 a 3) d'apres les points, lance l'ecran de fin ;
+;                                           le script reprend derriere (en general `fin`) quand le joueur l'a ferme
 ;      sauver                    SC_SAUVER   (T21) sauve la partie, puis « Partie gardee. » ; a mettre a la fin d'une mission
-;      plus tard : attendre, marcher, montrer, cacher, musique, son
+;  PREVUES, pas encore ecrites (voir doc 07, 4.4) :
+;      plus tard : indice, attendre, marcher, montrer, cacher, musique, son
 ;  Pour en ajouter une : un SC_xxx de plus (avant SC_NB), une macro ici, une entree de TableCommandes
 ;  et sa routine dans script.asm. Une routine rend : retenue 0 = enchainer avec la commande suivante,
 ;  retenue 1 = rendre la main jusqu'a l'image suivante.
@@ -53,7 +57,11 @@ DEF SC_SI      EQU 8        ; T17 : saute si le drapeau est leve
 DEF SC_SINON   EQU 9        ; T17 : saute si le drapeau est baisse
 DEF SC_ALLER   EQU 10       ; T17 : saut simple
 DEF SC_SAUVER  EQU 11       ; T21 : sauve la partie et dit « Partie gardee. »
-DEF SC_NB      EQU 12       ; nombre de commandes connues (une commande inconnue arrete le script)
+DEF SC_MISSION     EQU 12   ; T19 : commence une mission
+DEF SC_ETAPE       EQU 13   ; T19 : change l'etape de la mission en cours
+DEF SC_NOTE        EQU 14   ; T19 : ecrit une note dans le carnet
+DEF SC_FINMISSION EQU 15   ; T19 : finit la mission, ecran de fin (pas de _ dans le nom : tools/tests/test_drapeaux.py lit les SC_[A-Z]+)
+DEF SC_NB      EQU 16       ; nombre de commandes connues (une commande inconnue arrete le script)
 
 ; --- parametres de `tourner QUI, DIRECTION` ---
 ; QUI : QUI_PARLEUR = celui dont on execute le script ; 0 a 8 = la place dans la liste des presents
@@ -131,4 +139,45 @@ MACRO aller             ; aller .etiquette : saute toujours
     ASSERT BANK(\1) == BANK(@), "aller : l'etiquette doit etre dans la meme banque que le script"
     db SC_ALLER
     dw \1
+ENDM
+
+; --- T19 : les missions ---
+; Les donnees d'une mission sont dans donnees/missions/*.txt (tools/missions.py) : M_xxx, NB_MISSIONS, TableMissions.
+DEF MISSIONS_MAX     EQU 25     ; numeros de mission 0 a 24 (la taille des tables de la sauvegarde)
+DEF MISSION_AUCUNE   EQU $FF    ; wMissionEnCours : pas de mission en cours
+DEF MISSION_FINIE    EQU $FF    ; wMissionEtapes : la mission est finie (0 = pas encore ouverte, 1 a 8 = etape en cours)
+DEF MISSION_ETAPES_MAX EQU 8
+DEF MISSION_NOTES_MAX  EQU 4
+; une entree de TableMissions (banque 0) : 9 octets
+DEF MI_POINTS      EQU 0        ; points d'attention de la mission (0 = pas de mission a ce numero)
+DEF MI_SEUIL2      EQU 1        ; points qu'il faut pour le niveau 2 (« Bon travail »)
+DEF MI_SEUIL3      EQU 2        ; ... pour le niveau 3 (« Excellent travail »)
+DEF MI_NB_ETAPES   EQU 3
+DEF MI_NB_NOTES    EQU 4
+DEF MI_SCRIPT      EQU 5        ; dw : adresse du script qui prend la mission (banque BANQUE_SCRIPTS)
+DEF MI_TEXTES      EQU 7        ; dw : adresse des textes (banque MISSIONS_BANQUE)
+DEF MISSION_TAILLE EQU 9
+; les textes d'une mission (banque MISSIONS_BANQUE) : une table de pointeurs (dw), chaque texte fini par 0
+DEF MT_TITRE       EQU 0        ; dw : le titre
+DEF MT_BILAN       EQU 2        ; 3 dw : la phrase de bilan de Marchand pour le niveau 1, 2, 3 (lignes separees par TXT_LIGNE)
+DEF MT_ETAPES      EQU 8        ; 8 dw : le texte du carnet de chaque etape (etape 1 en premier ; 0 = pas d'etape)
+DEF MT_NOTES       EQU 24       ; 4 dw : les notes (0 = pas de note)
+
+MACRO mission           ; mission M_xxx : commence la mission (les points repartent de zero, etape 1)
+    ASSERT (\1) >= 0 && (\1) < MISSIONS_MAX, "mission : numero de mission de 0 a 24 (M_xxx de donnees/missions)"
+    db SC_MISSION, \1
+ENDM
+
+MACRO etape             ; etape N : la mission en cours passe a l'etape N (1 a 8)
+    ASSERT (\1) >= 1 && (\1) <= MISSION_ETAPES_MAX, "etape : numero de 1 a 8"
+    db SC_ETAPE, \1
+ENDM
+
+MACRO note              ; note N : la note N (1 a 4) de la mission en cours est ecrite dans le carnet
+    ASSERT (\1) >= 1 && (\1) <= MISSION_NOTES_MAX, "note : numero de 1 a 4"
+    db SC_NOTE, \1
+ENDM
+
+MACRO fin_mission       ; fin_mission : appreciation, ecran de fin (voir src/fin_mission.asm)
+    db SC_FINMISSION
 ENDM

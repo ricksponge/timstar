@@ -4,7 +4,8 @@ On verifie : Start ouvre le carnet depuis l'exploration (et pas pendant un dialo
 B ou Start le ferme ; le gendarme ne bouge pas carnet ouvert ; l'image redevient identique pixel pour
 pixel a la fermeture ; le texte affiche suit la mission (sans mission, avec 2 notes, avec 4 notes) ;
 les personnages sont caches carnet ouvert ; captures dans docs/captures/.
-La mission est celle d'ESSAI de carnet.asm (choisie par wEssaiMission) : a rebrancher sur T19.
+Le carnet lit la VRAIE mission en cours (T19 : wMissionEnCours, wMissionEtape, wMissionNotes) : les tests posent ces
+variables en memoire puis ouvrent le carnet ; la mission est « Le panneau tombe » de donnees/missions/essai.txt.
 """
 import os
 import shutil
@@ -12,7 +13,8 @@ import sys
 
 import numpy as np
 
-from outils import Jeu, RACINE
+from outils import Jeu, RACINE, lire_constantes
+from test_ecran import appeler
 import test_scripts as ts
 import test_transition as tt
 
@@ -20,7 +22,12 @@ sys.path.insert(0, os.path.join(RACINE, "tools"))
 import police  # noqa: E402
 
 CAPTURES = os.path.join(RACINE, "docs", "captures")
-ETAT_EXPLORATION, ETAT_TRANSITION, ETAT_SCRIPT, ETAT_CARNET = 0, 2, 3, 4
+# les numeros d'etat et de mission viennent des sources (src/materiel.inc, build/donnees/missions.inc), pas d'ici
+_ETATS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
+ETAT_EXPLORATION, ETAT_TRANSITION, ETAT_SCRIPT, ETAT_CARNET = (
+    _ETATS[n] for n in ("ETAT_EXPLORATION", "ETAT_TRANSITION", "ETAT_SCRIPT", "ETAT_CARNET"))
+MISSION = lire_constantes(os.path.join(RACINE, "build", "donnees", "missions.inc"), r"M_[A-Z_]+")["M_PANNEAU_ECOLE"]
+AUCUNE = 0xFF       # MISSION_AUCUNE (src/script.inc)
 FENETRE = 0x9C00
 CODES = police.charger_police(os.path.join(RACINE, "donnees")).codes
 DECODE = {c: ch for ch, c in CODES.items()}
@@ -61,8 +68,12 @@ def texte(jeu, r, col=3):
     return rangee(jeu, r)[col:19].rstrip()
 
 
-def choisir(jeu, n):
-    jeu.pb.memory[jeu.adresse("wEssaiMission")] = n
+def poser_mission(jeu, mission, etape=0, notes=0):
+    """La mission en cours, comme si le script l'avait prise : mission (ou AUCUNE), etape, notes (bit 0 = note 1)."""
+    m = jeu.pb.memory
+    m[jeu.adresse("wMissionEnCours")] = mission
+    m[jeu.adresse("wMissionEtape")] = etape
+    m[jeu.adresse("wMissionNotes")] = notes
 
 
 def copier_capture(jeu, nom):
@@ -176,8 +187,8 @@ def test_start_ne_marche_pas_pendant_une_transition(v):
 
 def test_le_texte_suit_la_mission(v):
     jeu = demarrer()
-    # --- sans mission
-    choisir(jeu, 0)
+    # --- sans mission (le jeu vient de demarrer : aucune en cours)
+    v.verifier("au demarrage : aucune mission en cours", jeu.lire("wMissionEnCours"), AUCUNE)
     ouvrir(jeu)
     v.verifier("sans mission : onglet", rangee(jeu, 0)[1:11], " Missions ")
     v.verifier("sans mission : message", (texte(jeu, 4), texte(jeu, 5)), ("Aucune mission", "en cours."))
@@ -185,36 +196,105 @@ def test_le_texte_suit_la_mission(v):
     copier_capture(jeu, "T20-carnet-sans-mission")
     jeu.tenir("b", 3)
     jeu.attendre(5)
-    # --- mission d'essai A : 2 notes
-    choisir(jeu, 1)
+    # --- etape 1, aucune note : titre sur une ligne, etape sur une ligne
+    poser_mission(jeu, MISSION, 1, 0)
     ouvrir(jeu)
-    v.verifier("A : onglet", rangee(jeu, 0)[1:11], " Missions ")
-    v.verifier("A : titre", texte(jeu, 3), "Le tour du bourg")
-    v.verifier("A : etape", texte(jeu, 6), "Aller à la place")
-    v.verifier("A : note 1", (texte(jeu, 9, 2), texte(jeu, 10)), ("-Le boulanger a", "vu un livreur."))
-    v.verifier("A : note 2", (texte(jeu, 11, 2), texte(jeu, 12)), ("-Rendez-vous", "devant l'école."))
-    v.verifier("A : pas de 3e note", (texte(jeu, 13), texte(jeu, 14), texte(jeu, 15), texte(jeu, 16)), ("", "", "", ""))
+    v.verifier("etape 1 : onglet", rangee(jeu, 0)[1:11], " Missions ")
+    v.verifier("etape 1 : titre", (texte(jeu, 3), texte(jeu, 4)), ("Le panneau tombé", ""))
+    v.verifier("etape 1 : etape", (texte(jeu, 6), texte(jeu, 7)), ("Écouter Nadia", ""))
+    v.verifier("etape 1 : aucune note", texte(jeu, 9), "Rien encore.")
+    jeu.tenir("b", 3)
+    jeu.attendre(5)
+    # --- etape 2 (17 caracteres : coupee sur deux lignes), deux notes dont une de 18 caracteres (coupee)
+    poser_mission(jeu, MISSION, 2, 0b11)
+    ouvrir(jeu)
+    v.verifier("etape 2 : coupee au dernier espace", (texte(jeu, 6), texte(jeu, 7)), ("Aller voir", "Sophie"))
+    v.verifier("note 1 (18 caracteres) : coupee", (texte(jeu, 9, 2), texte(jeu, 10)), ("-Panneau à terre", "8h"))
+    v.verifier("note 2 : une ligne", (texte(jeu, 11, 2), texte(jeu, 12)), ("-Vent cette nuit", ""))
+    v.verifier("pas de 3e note", [texte(jeu, r) for r in range(13, 17)], ["", "", "", ""])
     copier_capture(jeu, "T20-carnet-avec-mission")
     jeu.tenir("b", 3)
     jeu.attendre(5)
-    # --- mission d'essai B : 4 notes (plein)
-    choisir(jeu, 2)
+    # --- seule la note 2 recue : elle passe en premier (les notes se suivent dans l'ordre des numeros, sans trou)
+    poser_mission(jeu, MISSION, 4, 0b10)
     ouvrir(jeu)
-    v.verifier("B : titre", texte(jeu, 3), "La porte forcée")
-    v.verifier("B : etape", texte(jeu, 6), "Examine la porte")
-    v.verifier("B : 4 notes, 8 lignes", [texte(jeu, r, 2 if r % 2 else 3) for r in range(9, 17)],
-               ["-Vers 18 h, un", "bruit de verre.", "-Le voisin n'a", "rien entendu.",
-                "-Une trace de", "boue au sol.", "-Le livreur est", "passé hier."])
-    copier_capture(jeu, "T20-carnet-quatre-notes")
+    v.verifier("etape 4", texte(jeu, 6), "Rendre compte")
+    v.verifier("note 2 seule : en premiere place", (texte(jeu, 9, 2), texte(jeu, 11)), ("-Vent cette nuit", ""))
+    jeu.tenir("b", 3)
+    jeu.attendre(5)
+    # --- numeros absurdes : le carnet n'affiche rien de faux
+    poser_mission(jeu, 3, 1, 0)     # une case vide de TableMissions
+    ouvrir(jeu)
+    v.verifier("mission sans donnees : comme aucune mission", texte(jeu, 4), "Aucune mission")
+    jeu.tenir("b", 3)
+    jeu.attendre(5)
+    poser_mission(jeu, MISSION, 9, 0xF0)    # etape hors limites, notes qui n'existent pas
+    ouvrir(jeu)
+    v.verifier("etape et notes hors limites : titre seul, rien d'invente",
+               (texte(jeu, 3), texte(jeu, 6), texte(jeu, 9)), ("Le panneau tombé", "", "Rien encore."))
+    jeu.tenir("b", 3)
+    jeu.attendre(5)
+    # --- retour a une mission : plus de trace de la precedente
+    poser_mission(jeu, MISSION, 1, 0)
+    ouvrir(jeu)
+    v.verifier("retour a l'etape 1 : plus de trace de la note 1", (texte(jeu, 7), texte(jeu, 10)), ("", ""))
     # le cadre : les 4 coins
     m = jeu.pb.memory
     coins = [m[FENETRE + 0], m[FENETRE + 19], m[FENETRE + 17 * 32], m[FENETRE + 17 * 32 + 19]]
     v.verifier("les 4 coins du cadre", coins, [0x10, 0x12, 0x15, 0x17])
-    jeu.tenir("b", 3)
-    jeu.attendre(5)
-    # --- le carnet suit un changement de mission entre deux ouvertures
-    choisir(jeu, 1)
+    jeu.fin()
+
+
+def test_quatre_notes_remplissent_la_page(v):
+    """La page sait afficher 4 notes de 2 lignes (la vraie mission d'essai n'en a que 2) : au moment de dessiner la
+    page, on remplace les donnees lues par 4 notes pleines."""
+    jeu = demarrer()
+    poser_mission(jeu, MISSION, 1, 0)
+    notes = ["Vers 18 h, un", "bruit de verre.", "Le voisin n'a", "rien entendu.",
+             "Une trace de", "boue au sol.", "Le livreur est", "passé hier."]
+
+    def remplir(_):
+        base = jeu.adresse("wCarnetNotes")
+        for k, ligne in enumerate(notes):
+            octets = [CODES[c] for c in ligne] + [0] * (17 - len(ligne))
+            for i, o in enumerate(octets):
+                jeu.pb.memory[base + 17 * k + i] = o
+        jeu.pb.memory[jeu.adresse("wCarnetNbNotes")] = 4
+
+    jeu.pb.hook_register(*jeu.symboles["CarnetPageMissions"], remplir, None)
     ouvrir(jeu)
-    v.verifier("retour a A : titre", texte(jeu, 3), "Le tour du bourg")
-    v.verifier("retour a A : plus de trace des notes de B", texte(jeu, 13), "")
+    v.verifier("4 notes, 8 lignes", [texte(jeu, r, 2 if r % 2 else 3) for r in range(9, 17)],
+               ["-" + notes[0], notes[1], "-" + notes[2], notes[3], "-" + notes[4], notes[5], "-" + notes[6], notes[7]])
+    copier_capture(jeu, "T20-carnet-quatre-notes")
+    jeu.fin()
+
+
+def test_la_coupure_des_textes(v):
+    """CarnetCopierCoupe seule, sur des textes de toutes les longueurs (jusqu'a la limite de l'outil : 18)."""
+    jeu = demarrer()
+    m = jeu.pb.memory
+    source = jeu.adresse("wCarnetImage") + 100
+    dest = jeu.adresse("wCarnetNotes")
+
+    def couper(texte_):
+        for i in range(17 * 2):
+            m[dest + i] = 0x7F          # du reste : la routine doit tout remettre a zero
+        for i, c in enumerate(texte_):
+            m[source + i] = CODES[c]
+        m[source + len(texte_)] = 0
+        appeler(jeu, "CarnetCopierCoupe", HL=source, D=dest >> 8, E=dest & 255)
+        lignes = []
+        for k in (0, 17):
+            ligne = [m[dest + k + i] for i in range(17)]
+            assert ligne[16] == 0, "la ligne ne finit pas par 0"
+            lignes.append("".join(DECODE[o] for o in ligne if o))
+        return tuple(lignes)
+
+    v.verifier("vide", couper(""), ("", ""))
+    v.verifier("16 caracteres : une ligne", couper("Le panneau tombé"), ("Le panneau tombé", ""))
+    v.verifier("17 caracteres : coupe", couper("Aller voir Sophie"), ("Aller voir", "Sophie"))
+    v.verifier("18 caracteres : coupe", couper("Panneau à terre 8h"), ("Panneau à terre", "8h"))
+    v.verifier("18 caracteres, dernier espace tout au bout de la ligne 1", couper("Seize caracteres x"), ("Seize caracteres", "x"))
+    v.verifier("17 caracteres sans espace : coupe a 16", couper("Anticonstitution!"), ("Anticonstitution", "!"))
+    v.verifier("plusieurs espaces : le dernier qui tient", couper("a b c d e f g h i j"), ("a b c d e f g h", "i j"))
     jeu.fin()

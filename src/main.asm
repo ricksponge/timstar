@@ -34,4 +34,8 @@ INCLUDE "script.asm"         ; interpreteur de scripts : etat script, touche A, 
 INCLUDE "script_choix.asm"   ; commandes choix, selon, points et points de la mission (T18)
 INCLUDE "sauvegarde.asm"      ; sauvegarde en deux copies, commande `sauver`, point de sauvegarde provisoire (T21)
 INCLUDE "carnet.asm"          ; carnet : Start, page Missions (T20)
+INCLUDE "missions.inc"       ; donnees des missions : TableMissions, M_xxx, textes en banque 1 (fabrique par tools/missions.py, T19)
+INCLUDE "missions.asm"       ; mission en cours, etapes, notes, commandes mission / etape / note / fin_mission (T19)
+INCLUDE "fin_mission.asm"    ; ecran de fin de mission avec appreciation (T19)
 INCLUDE "scripts_bourg.asm"  ; scripts des habitants du bourg (T16), banque BANQUE_SCRIPTS
+INCLUDE "scripts_mission_essai.asm"  ; scripts de la mission d'essai « Le panneau tombe » (T19), banque BANQUE_SCRIPTS

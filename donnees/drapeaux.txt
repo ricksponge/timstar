@@ -13,3 +13,8 @@
 bourg01_habitant_vu    On a deja parle a l'habitant devant la brigade (il dit autre chose la fois suivante).
 bourg04_lea_vue        On a deja parle a Lea sur la place de la Mairie.
 bourg04_girard_venu    Le boulanger Rene Girard est venu sur la place : il apparait apres la premiere parole de Lea.
+
+; Mission d'essai « Le panneau tombé » (T19)
+panneau_pris           Nadia a donne la mission d'essai « Le panneau tombé » (donnees/missions/essai.txt).
+panneau_sophie_vue     On a interroge Sophie Garnier pour la mission d'essai : il reste a rendre compte a Nadia.
+panneau_rendu          Le compte rendu a Nadia est fait : la mission d'essai est finie.

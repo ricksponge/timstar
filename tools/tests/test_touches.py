@@ -1,5 +1,7 @@
 """Test de la manette : les 8 touches, tenues et nouvellement enfoncees."""
-from outils import Jeu
+import os
+
+from outils import RACINE, Jeu, lire_constantes
 
 # touche PyBoy -> bit dans hTouches (voir TOUCHE_... de src/materiel.inc)
 BITS = {
@@ -18,7 +20,7 @@ def test_touches(v):
     # T20 : Start ouvre le carnet en exploration (et le dessin dure ~12 images, sans lire la manette).
     # Pour ne mesurer que la lecture des touches, on essaie Start dans l'etat « carnet » (hCarnet = 0 :
     # rien n'est dessine), qui lit la manette a chaque image et revient a l'exploration.
-    ETAT_CARNET = 4
+    ETAT_CARNET = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_CARNET")["ETAT_CARNET"]
     for touche, bit in BITS.items():
         attendu = 1 << bit
         if touche == "start":

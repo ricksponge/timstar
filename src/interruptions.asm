@@ -12,9 +12,23 @@ SECTION "InterruptionVBlank", ROM0
 ;   1. copier les personnages de wOAM vers $FE00 (transfert rapide)
 ;   2. soit envoyer les palettes (si hPalettes = 1), soit vider la file
 ;      d'ecritures video (32 cases au plus) : jamais les deux dans la meme image
-;   2b. regler la fenetre (boite de dialogue) d'apres hBoite
+;   2b. regler la fenetre d'apres hCarnet (carnet, plein ecran) puis hBoite (boite de dialogue)
 ;   3. lever le drapeau « image finie »
 ; Registres : tous rendus tels quels. Banque de ROM : jamais touchee.
+;
+; QUI TOUCHE A LCDC (a lire avant d'ecrire dans rLCDC)
+;   Cette routine ne fait qu'une LECTURE-MODIFICATION des bits 5 (fenetre) et 6 (carte de la fenetre) : tous les
+;   autres bits (7 ecran allume, 4 et 3 tuiles et carte du decor, 1 personnages, 0 decor) sont rendus tels quels.
+;   Elle ne peut donc PAS defaire ce qu'un ecran plein cadre ecrit pour eteindre l'ecran ou cacher les personnages.
+;   Les trois ecrans qui prennent tout le cadre ne se genent pas, parce que chacun a SA place :
+;     - boite de dialogue (T14)      : hBoite = 1  -> fenetre en bas (WY = BOITE_WY)
+;     - carnet (T20)                 : hCarnet = 1 -> fenetre plein ecran (WY = 0) ; l'etat est ETAT_CARNET
+;     - fin de mission (T19)         : n'utilise PAS la fenetre : elle dessine le decor, ecran eteint (fin_mission.asm).
+;                                      hBoite et hCarnet y valent 0 (LancerFinMission ferme la boite ; le carnet ne
+;                                      s'ouvre que depuis l'exploration), donc les bits 5 et 6 restent a 0.
+;   REGLE : un ticket qui ecrit rLCDC en dehors d'ici (ecran eteint, avec `di`) y met la fenetre eteinte (bits 5 et 6 a 0)
+;   ET laisse hBoite et hCarnet a 0 ; s'il veut une fenetre allumee, il passe par hBoite ou hCarnet, jamais par rLCDC.
+;   Le test tools/tests/test_missions.py (test_les_trois_ecrans_s_enchainent) controle tout cela image par image.
 InterruptionVBlank:
     push af
     call hCopieOAM
