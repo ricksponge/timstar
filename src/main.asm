@@ -18,6 +18,12 @@ DEF rOCPS EQU $FF6A   ; palettes des personnages : position
 DEF rOCPD EQU $FF6B   ; palettes des personnages : donnee
 DEF rIE   EQU $FFFF   ; interruptions autorisees
 
+; --- la puce MBC5 de la cartouche : on lui parle en ecrivant dans la ROM ---
+DEF rRAMG   EQU $0000   ; $0A ouvre la memoire de sauvegarde, $00 la ferme
+DEF rROMB0  EQU $2000   ; numero de la banque de ROM visible en $4000-$7FFF
+DEF rROMB1  EQU $3000   ; 9e bit du numero (toujours 0 : on reste sous 4 Mo)
+DEF rRAMB   EQU $4000   ; banque de la memoire de sauvegarde (une seule : 8 Ko)
+
 DEF TABLE_OAM EQU $FE00   ; table des personnages affiches
 
 ; --- limites de deplacement du gendarme (coin haut-gauche, en pixels) ---
@@ -36,6 +42,8 @@ hVBlank:  ds 1        ; passe a 1 a chaque nouvelle image
 hJoueurX: ds 1        ; position du gendarme
 hJoueurY: ds 1
 hTouches: ds 1        ; touches enfoncees
+hBanque:  ds 1        ; numero de la banque de ROM visible en $4000-$7FFF
+hDemo:    ds 1        ; rempli par la routine de demonstration de la banque 1
 
 ; --- 60 fois par seconde, l'ecran previent qu'il a fini une image ---
 SECTION "VBlank", ROM0[$0040]
@@ -55,6 +63,18 @@ SECTION "Programme", ROM0[$0150]
 Demarrage:
     di
     ld sp, $FFFE
+
+    ; la puce MBC5 : memoire de sauvegarde fermee, 9e bit a 0, banque 1 visible
+    xor a
+    ld [rRAMG], a
+    ld [rROMB1], a
+    ld a, 1
+    call ChangerBanque
+
+    ; essai d'un appel vers la banque 1 : la routine y ecrit $A5 dans hDemo
+    ld hl, DemoBanque1
+    ld a, BANK(DemoBanque1)
+    call AppelLointain
 
     ; attendre la fin de l'image avant d'eteindre l'ecran
 .attendre
@@ -389,3 +409,47 @@ CaseSolide:
     ret
 
 INCLUDE "gfx.inc"
+
+; ============================================================
+;  Changement de banque de ROM (doc 07, section 2)
+;  Ces routines vivent en banque 0, toujours visible.
+; ============================================================
+
+; ChangerBanque : rend visible la banque numero a en $4000-$7FFF
+; et la retient dans hBanque. Ne change aucun registre.
+ChangerBanque:
+    ldh [hBanque], a
+    ld [rROMB0], a
+    ret
+
+; AppelLointain : appelle la routine hl qui se trouve en banque a,
+; puis remet la banque qui etait visible avant l'appel.
+; Entree : a = banque, hl = adresse. Les registres rendus sont ceux de la routine.
+AppelLointain:
+    ld b, a
+    ldh a, [hBanque]
+    push af             ; la banque d'origine, pour la remettre au retour
+    ld a, b
+    call ChangerBanque
+    call .appeler
+    pop af
+    jr ChangerBanque    ; remet la banque d'origine, puis revient a l'appelant
+.appeler
+    jp hl
+
+; ============================================================
+;  Banque 1 : demonstration (sera remplacee par du vrai code)
+; ============================================================
+SECTION "Banque1", ROMX, BANK[1]
+
+; ecrit une valeur connue dans hDemo, pour prouver que l'appel est passe
+DemoBanque1:
+    ld a, $A5
+    ldh [hDemo], a
+    ret
+
+; ============================================================
+;  Derniere banque : un octet pour que la cartouche fasse 512 Ko
+; ============================================================
+SECTION "FinDeCartouche", ROMX[$7FFF], BANK[31]
+    db $FF
