@@ -12,6 +12,12 @@ hTouches:          ds 1  ; touches tenues (bits TOUCHE_...)
 hTouchesNouvelles: ds 1  ; touches enfoncees a cette image seulement
 hBanque:          ds 1   ; numero de la banque de ROM visible en $4000-$7FFF
 hDemo:            ds 1   ; rempli par la routine de demonstration de la banque 1
+; --- file d'ecritures video et palettes (voir video.asm) ---
+hFileLec:         ds 1   ; file : place de la prochaine case a ecrire (en octets, 0-252, multiple de 4)
+hFileEcr:         ds 1   ; file : place libre ou le jeu depose la prochaine demande
+hFileNb:          ds 1   ; nombre de cases videes a cette image (travail de la fin d'image)
+hPalettes:        ds 1   ; 1 = « envoyer les palettes a la prochaine fin d'image »
+hSauvePile:       ds 2   ; pile du processeur, mise de cote pendant le vidage de la file
 
 ; --- memoire de travail (WRAM, $C000-) ---
 ; Copie de travail de la table des personnages : on la remplit pendant le
@@ -20,3 +26,19 @@ hDemo:            ds 1   ; rempli par la routine de demonstration de la banque 1
 SECTION "TableFantome", WRAM0, ALIGN[8]
 wOAM: ds OAM_TAILLE
 wOAMFin:
+
+; La file d'ecritures video : un anneau de 64 places de 4 octets (256 octets),
+; pose sur une page entiere pour que les places reviennent a 0 toutes seules.
+; Une place = adresse basse, adresse haute, numero de tuile, attribut.
+; Juste derriere : un MIROIR des 32 premieres places (128 octets). Il permet
+; a la fin d'image de lire 32 places d'affilee meme si elles passent la fin
+; de l'anneau, sans test (voir video.asm).
+SECTION "FileVideo", WRAM0, ALIGN[8]
+wFile:        ds 256
+wFileMiroir:  ds 128
+
+; Copie de travail des palettes : 8 palettes x 4 couleurs x 2 octets = 64 octets
+; chacune. Le jeu les change ici, puis demande l'envoi (DemanderPalettes).
+SECTION "Palettes", WRAM0
+wPalDecor:    ds 64
+wPalPersos:   ds 64

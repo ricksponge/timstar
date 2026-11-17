@@ -25,6 +25,10 @@ DEF rROMB0  EQU $2000   ; numero de la banque de ROM visible en $4000-$7FFF
 DEF rROMB1  EQU $3000   ; 9e bit du numero (toujours 0 : on reste sous 4 Mo)
 DEF rRAMB   EQU $4000   ; banque de la memoire de sauvegarde (une seule : 8 Ko)
 
+; --- file d'ecritures video ---
+DEF FILE_PAR_IMAGE EQU 32   ; cases ecrites au plus a chaque fin d'image
+DEF CARTE_FOND     EQU $9800 ; carte de fond : 32 x 32 cases
+
 DEF TABLE_OAM EQU $FE00   ; table des personnages affichee par la console
 DEF OAM_TAILLE EQU 160    ; 40 personnages (objets) de 4 octets
 

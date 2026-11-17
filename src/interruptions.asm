@@ -8,14 +8,27 @@ SECTION "VBlank", ROM0[$0040]
     jp InterruptionVBlank
 
 SECTION "InterruptionVBlank", ROM0
-; Le strict necessaire, toujours dans le meme ordre :
+; Toujours dans le meme ordre (le temps de chaque etape est compte dans video.asm) :
 ;   1. copier les personnages de wOAM vers $FE00 (transfert rapide)
-;   2. lever le drapeau « image finie »
-; Registres : seul AF est utilise, et il est sauve puis rendu.
-; Banque de ROM : jamais touchee, donc hBanque reste vrai.
+;   2. soit envoyer les palettes (si hPalettes = 1), soit vider la file
+;      d'ecritures video (32 cases au plus) : jamais les deux dans la meme image
+;   3. lever le drapeau « image finie »
+; Registres : tous rendus tels quels. Banque de ROM : jamais touchee.
 InterruptionVBlank:
     push af
     call hCopieOAM
+    ldh a, [hPalettes]
+    and a
+    jr nz, .palettes
+    call VideoVider         ; sauve et rend lui-meme ses registres
+    jr .fini
+.palettes
+    push hl
+    call EnvoyerPalettes
+    xor a
+    ldh [hPalettes], a      ; fait ; les cases en attente passeront a l'image suivante
+    pop hl
+.fini
     ld a, 1
     ldh [hVBlank], a
     pop af

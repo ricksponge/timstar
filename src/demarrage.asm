@@ -53,26 +53,23 @@ Demarrage:
     xor a
     ldh [rVBK], a
 
-    ; les couleurs
-    ld a, $80
-    ldh [rBCPS], a
-    ld hl, BGPalettes
-    ld b, 64
-.couleursDecor
-    ld a, [hli]
-    ldh [rBCPD], a
-    dec b
-    jr nz, .couleursDecor
+    ; la file d'ecritures video est vide ; aucune demande de palettes en attente
+    xor a
+    ldh [hFileLec], a
+    ldh [hFileEcr], a
+    ldh [hPalettes], a
 
-    ld a, $80
-    ldh [rOCPS], a
+    ; les couleurs : d'abord dans les copies de travail, puis envoyees par la
+    ; meme routine que celle de la fin d'image (ici l'ecran est eteint : permis)
+    ld hl, BGPalettes
+    ld de, wPalDecor
+    ld bc, 64
+    call Copier
     ld hl, OBJPalettes
-    ld b, 64
-.couleursPersos
-    ld a, [hli]
-    ldh [rOCPD], a
-    dec b
-    jr nz, .couleursPersos
+    ld de, wPalPersos
+    ld bc, 64
+    call Copier
+    call EnvoyerPalettes
 
     ; vider la table fantome des personnages, puis y poser l'habitant et la voiture
     ld hl, wOAM
