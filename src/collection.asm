@@ -35,9 +35,8 @@
 ;
 ;  SAUVEGARDE. Ces quatre variables sont la memoire vive de ce que src/sauvegarde.inc appelle SVC_COLLECTION
 ;  (32 octets), SVC_JETONS (1) et SVP_COFFRES (2 par personnage : nombre de coffres, compteur du rare).
-;  PROVISOIRE T27 et T28 : le jeu lit et ecrit encore l'ANCIEN format de sauvegarde (src/sauvegarde.asm), donc
-;  rien de tout cela n'est garde pour l'instant. Quand le nouveau format sera en service, T28 copiera ces octets
-;  dans les deux sens, sans rien changer ici.
+;  Depuis T28, ces octets sont lus et ecrits par src/sauvegarde.asm, dans les deux sens, sans rien changer ici.
+;  SVP_COFFRES n'est en memoire vive que pour le personnage joue : T38 rechargera les autres au changement.
 ;
 ;  Ce fichier est deja inclus par main.asm. Ses variables sont dans sa propre SECTION, a la fin.
 ;  Ses sections ROM s'appellent Collection_xxx (tools/budget.py les reconnait ainsi).

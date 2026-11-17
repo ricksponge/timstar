@@ -56,6 +56,12 @@ POINTS = 3
 
 # ---------- le format, refait ici ----------
 
+def _graine_depart():
+    import re
+    src = open(os.path.join(RACINE, "src", "hasard.asm"), encoding="utf-8").read()
+    return int(re.search(r"DEF GRAINE_DEPART\s+EQU \$([0-9A-Fa-f]+)", src).group(1), 16)
+
+
 def _somme(bloc, place):
     """La somme de controle (16 bits) des octets qui precedent `place`, rangee en `place`."""
     s = sum(bloc[:place]) & 0xFFFF
@@ -66,7 +72,9 @@ def _somme(bloc, place):
 def bloc_commun(dernier=0, drapeaux=(0,) * 32, version=VERSION, motif=None):
     """Le bloc commun attendu. `motif` : {place: octets} pour les champs des autres chantiers."""
     b = bytearray(T_COMMUN)
-    for place, octets in (motif or {}).items():
+    motif = dict(motif or {})
+    motif.setdefault(SV["SVC_GRAINE"], [_graine_depart() & 0xFF, _graine_depart() >> 8])   # T28 : la graine est sauvee
+    for place, octets in motif.items():
         b[place:place + len(octets)] = bytes(octets)
     b[SV["SVC_SIGNATURE"]:SV["SVC_SIGNATURE"] + 4] = b"BRIG"
     b[SV["SVC_VERSION"]] = version
@@ -434,7 +442,12 @@ def test_une_copie_abimee_la_seconde_est_prise(v):
     r[COPIE_B:COPIE_B + TAILLE] = ancienne
     jeu = Console(ram=bytes(r))
     jeu.demarrer()
-    v.verifier("coupure pendant l'ecriture de A : on garde l'ancienne partie (B)", partie_neuve(jeu.etat()), True)
+    # T28 : le bloc commun de A est bon (il garde les drapeaux), le personnage de A ne l'est pas : on le prend dans B
+    v.verifier("coupure pendant l'ecriture de A : le personnage est celui de B (l'ancien)",
+               (jeu.etat()["ecran"], jeu.etat()["pos"], jeu.etat()["dir"], jeu.etat()["points"]),
+               (E_BOURG_01, DEPART, DIR_BAS, 0))
+    v.verifier("coupure pendant l'ecriture de A : le bloc commun est celui de A (bloc par bloc)",
+               jeu.etat()["drapeaux"], DRAPEAUX)
     jeu.fin()
 
 
@@ -443,10 +456,8 @@ def test_deux_copies_abimees_partie_neuve_sans_planter(v):
     cas = [("signature des deux", abimer(abimer(ram, COPIE_A, 0), COPIE_B, 3)),
            ("drapeaux des deux", abimer(abimer(ram, COPIE_A, place_commun("DRAPEAUX")),
                                         COPIE_B, place_commun("DRAPEAUX") + 9)),
-           ("sommes des deux blocs de personnage", abimer(abimer(ram, COPIE_A, place_perso(0, "SOMME")),
-                                                          COPIE_B, place_perso(0, "SOMME") + 1)),
-           ("A abimee, B effacee ($00)", abimer(ram[:COPIE_B] + bytes(8192 - COPIE_B), COPIE_A,
-                                                place_perso(0, "ECRAN")))]
+           ("A abimee (commun), B effacee ($00)", abimer(ram[:COPIE_B] + bytes(8192 - COPIE_B), COPIE_A,
+                                                place_commun("DRAPEAUX")))]
     # des copies dont les sommes sont JUSTES mais dont le contenu est absurde (une autre version du jeu)
     absurdes = [("ecran inexistant", copie_simple(0x77, 72, 78, DIR_BAS)),
                 ("ecran 255", copie_simple(0xFF, 72, 78, DIR_BAS)),
@@ -598,4 +609,184 @@ def test_une_mission_incoherente_est_ignoree(v):
     jeu = Console(ram=ram)
     jeu.demarrer()
     v.verifier("notes hors limites : seuls les 4 bits des notes sont gardes", etat_mission(jeu)["notes"], 0b0011)
+    jeu.fin()
+
+
+# ---------- T28 : bloc par bloc, bloc abime, collection ----------
+
+COLLECTION = [(7 * i + 1) & 0xFF for i in range(32)]
+MOTIF_C = {place_commun("COLLECTION"): COLLECTION, place_commun("JETONS"): [11], place_commun("GRAINE"): [0x12, 0x34]}
+PLACES = [(E_BOURG_01, 72, 78, DIR_BAS), (E_BOURG_02, 80, 78, DIR_DROITE),
+          (E_BOURG_01, 88, 86, DIR_DROITE), (E_BOURG_02, 96, 94, DIR_BAS)]
+
+
+def persos_du_test(coffres=True):
+    """Les quatre aventures, chacune avec ses coffres : (n + 3, n + 1) = nombre, compteur du rare."""
+    return [bloc_perso(*PLACES[n], points=n + 1,
+                       motif={SV["SVP_COFFRES"]: [n + 3, n + 1]} if coffres else None) for n in range(NB_PERSOS)]
+
+
+def memoire(communA, persosA, communB=None, persosB=None):
+    ram = bytearray([0xFF] * 8192)
+    ram[COPIE_A:COPIE_A + TAILLE] = copie(communA, persosA)
+    ram[COPIE_B:COPIE_B + TAILLE] = copie(communB or communA, persosB or persosA)
+    return bytes(ram)
+
+
+def etat_collection(jeu, num):
+    m = jeu.pb.memory
+    return {"collection": lire(jeu, "wCollObtenus", 32), "jetons": jeu.lire("wCollJetons"),
+            "graine": (jeu.lire("wGraine"), m[jeu.adresse("wGraine") + 1]),
+            "coffres": (m[jeu.adresse("wCollCoffres") + num], m[jeu.adresse("wCollRetard") + num])}
+
+
+def test_la_collection_est_gardee_et_reprise(v):
+    """T28 : la collection, les jetons, la graine du hasard et les coffres du personnage joue sont dans la
+    sauvegarde. On les pose dans la memoire du jeu, on sauve, on eteint, on rallume : tout revient."""
+    jeu = Console()
+    jeu.demarrer()
+    m = jeu.pb.memory
+    for i, o in enumerate(COLLECTION):
+        m[jeu.adresse("wCollObtenus") + i] = o
+    m[jeu.adresse("wCollJetons")] = 11
+    m[jeu.adresse("wGraine")], m[jeu.adresse("wGraine") + 1] = 0x12, 0x34
+    jeu.poser_etat(heros=2)
+    m[jeu.adresse("wCollCoffres") + 2], m[jeu.adresse("wCollRetard") + 2] = 9, 4
+    m[jeu.adresse("wCollCoffres") + 1] = 77            # un autre personnage : pas dans le bloc du personnage 2
+    jeu.attendre(10)
+    jeu.sauver_avec_select()
+    ram = jeu.eteindre()
+    for c, cote in ((COPIE_A, "A"), (COPIE_B, "B")):
+        v.verifier(f"copie {cote} : la collection", list(ram[c + place_commun("COLLECTION"):c + place_commun("COLLECTION") + 32]), COLLECTION)
+        v.verifier(f"copie {cote} : jetons et graine", list(ram[c + place_commun("JETONS"):c + place_commun("JETONS") + 1])
+                   + list(ram[c + place_commun("GRAINE"):c + place_commun("GRAINE") + 2]), [11, 0x12, 0x34])
+        v.verifier(f"copie {cote} : les coffres du personnage joue (dans SON bloc)",
+                   list(ram[c + place_perso(2, "COFFRES"):c + place_perso(2, "COFFRES") + 2]), [9, 4])
+    jeu2 = Console(ram=ram)
+    jeu2.demarrer()
+    v.verifier("reprise : la collection, les jetons, la graine et les coffres du personnage", etat_collection(jeu2, 2),
+               {"collection": COLLECTION, "jetons": 11, "graine": (0x12, 0x34), "coffres": (9, 4)})
+    jeu2.fin()
+
+
+def test_une_graine_a_zero_est_resemee(v):
+    """Une graine a zero ne sortirait plus jamais de zero : la reprise remet celle du depart."""
+    ram = deux_copies(copie(bloc_commun(motif={place_commun("GRAINE"): [0, 0]}), [bloc_vide()] * 3 + [bloc_vide()]))
+    jeu = Console(ram=ram)
+    jeu.demarrer()
+    graine = jeu.lire("wGraine") | (jeu.pb.memory[jeu.adresse("wGraine") + 1] << 8)
+    v.verifier("graine a zero : la graine du depart est remise", graine, _graine_depart())
+    jeu.fin()
+
+
+def test_chaque_bloc_est_pris_dans_la_copie_ou_il_est_bon(v):
+    """T28 : le bloc commun de A est bon mais le personnage de A est abime ; en B c'est l'inverse. On prend
+    le commun de A et le personnage de B, et on le montre par des octets qui different entre les deux copies."""
+    persosA = persos_du_test()
+    persosB = [bloc_perso(*PLACES[n], points=n + 5) for n in range(NB_PERSOS)]
+    ram = memoire(bloc_commun(dernier=1, drapeaux=DRAPEAUX, motif=MOTIF_C), persosA,
+                  bloc_commun(dernier=1, drapeaux=[9] * 32, motif={place_commun("JETONS"): [3]}), persosB)
+    ram = abimer(ram, COPIE_A, place_perso(1, "X"))                  # le personnage 1 de A
+    ram = abimer(ram, COPIE_B, place_commun("DRAPEAUX") + 2)         # le bloc commun de B
+    jeu = Console(ram=ram)
+    jeu.demarrer()
+    e = jeu.etat()
+    v.verifier("le commun vient de A (drapeaux), le personnage de B (position, points)",
+               (e["drapeaux"], e["pos"], e["ecran"], e["points"]), (DRAPEAUX, PLACES[1][1:3], PLACES[1][0], 6))
+    v.verifier("la collection vient de A", etat_collection(jeu, 1)["jetons"], 11)
+    jeu.fin()
+    # le contraire : le commun de A est abime, le personnage de A est bon, celui de B est abime
+    ram = memoire(bloc_commun(dernier=1, drapeaux=DRAPEAUX, motif=MOTIF_C), persosA,
+                  bloc_commun(dernier=1, drapeaux=[9] * 32), persosB)
+    ram = abimer(ram, COPIE_A, place_commun("DRAPEAUX"))
+    ram = abimer(ram, COPIE_B, place_perso(1, "Y"))
+    jeu = Console(ram=ram)
+    jeu.demarrer()
+    e = jeu.etat()
+    v.verifier("commun de B (A abime), personnage de A (celui de B est abime)",
+               (e["drapeaux"], e["pos"], e["points"]), ([9] * 32, PLACES[1][1:3], 2))
+    v.verifier("trois lectures : commun A, commun B, personnage A", (jeu.ouvertures, jeu.fermetures), (3, 3))
+    v.verifier("memoire refermee", jeu.fermee(), True)
+    jeu.fin()
+
+
+def test_un_personnage_abime_des_deux_cotes_repasse_a_jamais_joue(v):
+    """T28 : le personnage 2 est abime dans A et dans B. Il repart du debut ; la collection, les drapeaux
+    communs et les trois autres aventures ne bougent pas, meme apres une sauvegarde."""
+    persos = persos_du_test()
+    commun = bloc_commun(dernier=2, drapeaux=DRAPEAUX, motif=MOTIF_C)
+    ram = memoire(commun, persos)
+    ram = abimer(abimer(ram, COPIE_A, place_perso(2, "SOMME")), COPIE_B, place_perso(2, "ECRAN"))
+    jeu = Console(ram=ram)
+    jeu.demarrer()
+    e = jeu.etat()
+    v.verifier("le personnage abime repart du debut (ecran, position, regard, points)",
+               (e["ecran"], e["pos"], e["dir"], e["points"]), (E_BOURG_01, DEPART, DIR_BAS, 0))
+    v.verifier("mais les drapeaux communs sont gardes", e["drapeaux"], DRAPEAUX)
+    v.verifier("la collection, les jetons et la graine sont gardes",
+               {k: x for k, x in etat_collection(jeu, 2).items() if k != "coffres"},
+               {"collection": COLLECTION, "jetons": 11, "graine": (0x12, 0x34)})
+    v.verifier("ses coffres repartent de zero", etat_collection(jeu, 2)["coffres"], (0, 0))
+    v.verifier("c'est toujours le personnage 2 qui est joue", jeu.lire("wHerosJoue"), 2)
+    v.verifier("aucune mission en cours", jeu.lire("wMissionEnCours"), AUCUNE)
+    jeu.sauver_avec_select()
+    apres = jeu.eteindre()
+    for c, cote in ((COPIE_A, "A"), (COPIE_B, "B")):
+        v.verifier(f"copie {cote} : les trois autres personnages n'ont pas bouge d'un octet",
+                   [bloc_lu(apres, c, k) for k in (0, 1, 3)], [persos[k] for k in (0, 1, 3)])
+        v.verifier(f"copie {cote} : le personnage 2 est un debut d'aventure",
+                   bloc_lu(apres, c, 2), bloc_perso(E_BOURG_01, *DEPART, DIR_BAS, motif={SV["SVP_COFFRES"]: [0, 0]}))
+        v.verifier(f"copie {cote} : le bloc commun garde sa collection",
+                   list(apres[c + place_commun("COLLECTION"):c + place_commun("COLLECTION") + 32]), COLLECTION)
+    # et au rallumage suivant, tout est bon
+    jeu2 = Console(ram=apres)
+    jeu2.demarrer()
+    v.verifier("rallume : le personnage 2 reprend a son nouveau debut", jeu2.etat()["pos"], DEPART)
+    jeu2.fin()
+
+
+def test_les_quatre_personnages_abimes_un_par_un(v):
+    """Pour chaque personnage : abime des deux cotes, il repart a zero ; les trois autres, joues ensuite avec
+    le meme fichier, sont retrouves tels quels."""
+    persos = persos_du_test()
+    for n in range(NB_PERSOS):
+        ram = memoire(bloc_commun(dernier=n, drapeaux=DRAPEAUX, motif=MOTIF_C), persos)
+        ram = abimer(abimer(ram, COPIE_A, place_perso(n, "X")), COPIE_B, place_perso(n, "Y"))
+        jeu = Console(ram=ram)
+        jeu.demarrer()
+        v.verifier(f"personnage {n} abime des deux cotes : repart du debut", jeu.etat()["pos"], DEPART)
+        jeu.fin()
+        autre = (n + 1) % NB_PERSOS
+        ram2 = memoire(bloc_commun(dernier=autre, drapeaux=DRAPEAUX, motif=MOTIF_C), persos)
+        ram2 = abimer(abimer(ram2, COPIE_A, place_perso(n, "X")), COPIE_B, place_perso(n, "Y"))
+        jeu = Console(ram=ram2)
+        jeu.demarrer()
+        v.verifier(f"personnage {n} abime : le personnage {autre}, lui, est retrouve",
+                   (jeu.etat()["ecran"], jeu.etat()["pos"], jeu.etat()["points"], etat_collection(jeu, autre)["coffres"]),
+                   (PLACES[autre][0], PLACES[autre][1:3], autre + 1, (autre + 3, autre + 1)))
+        jeu.fin()
+
+
+def test_un_bloc_jamais_joue_dont_la_somme_est_juste_n_est_pas_remplace(v):
+    """Un personnage « jamais joue » en A (somme juste) n'est pas remplace par une vieille aventure de B :
+    la somme juste dit que le bloc est bon."""
+    persosA = [bloc_vide()] * NB_PERSOS
+    persosB = persos_du_test()
+    ram = memoire(bloc_commun(dernier=1, drapeaux=DRAPEAUX), persosA, bloc_commun(dernier=1, drapeaux=DRAPEAUX), persosB)
+    jeu = Console(ram=ram)
+    jeu.demarrer()
+    v.verifier("jamais joue (somme juste) : on repart du debut", jeu.etat()["pos"], DEPART)
+    v.verifier("jamais joue : une seule lecture (on ne va pas chercher dans B)", (jeu.ouvertures, jeu.fermetures), (1, 1))
+    v.verifier("jamais joue : les drapeaux communs sont gardes", jeu.etat()["drapeaux"], DRAPEAUX)
+    jeu.fin()
+
+
+def test_le_bloc_commun_abime_des_deux_cotes_partie_neuve(v):
+    """Sans bloc commun on ne sait pas qui jouait : partie neuve, meme si les blocs de personnage sont bons."""
+    ram = memoire(bloc_commun(dernier=1, drapeaux=DRAPEAUX, motif=MOTIF_C), persos_du_test())
+    ram = abimer(abimer(ram, COPIE_A, place_commun("JOUR")), COPIE_B, place_commun("OPTIONS"))
+    jeu = Console(ram=ram)
+    jeu.demarrer()
+    v.verifier("commun abime des deux cotes : partie neuve", partie_neuve(jeu.etat()), True)
+    v.verifier("commun abime des deux cotes : collection vide", etat_collection(jeu, 0)["collection"], [0] * 32)
     jeu.fin()

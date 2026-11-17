@@ -4,8 +4,8 @@
 ;
 ;  UNE SEULE GRAINE pour tout le jeu : `wGraine`, deux octets, jamais 0. Elle avance a chaque tirage
 ;  (HasardProchain) : un registre a decalage, sans division ni multiplication, que la Game Boy ne sait pas faire.
-;  La graine est rangee dans la sauvegarde (SVC_GRAINE, src/sauvegarde.inc) : PROVISOIRE T27 et T28 la liront et
-;  l'ecriront quand le nouveau format sera en service. Aujourd'hui elle repart de GRAINE_DEPART a chaque allumage.
+;  La graine est rangee dans la sauvegarde (SVC_GRAINE, src/sauvegarde.inc) : depuis T28, elle est lue et ecrite
+;  avec le bloc commun. Une graine relue a zero repart de GRAINE_DEPART.
 ;
 ;  D'OU VIENT L'IMPREVU. Un registre a decalage, tout seul, donne toujours la meme suite. Le vrai imprevu vient du
 ;  JOUEUR : HasardMelanger melange la ligne d'ecran en cours (rLY, qui change toutes les 109 microsecondes) dans la

@@ -11,12 +11,15 @@
 ;  somme de controle sur 16 bits, a la fin (octet bas puis octet haut). Les quatre blocs de personnage sont
 ;  INDEPENDANTS : sauver n'ecrit que le bloc commun et le bloc du personnage joue, jamais les trois autres.
 ;
-;  DEUX COPIES : copie A en SAUVE_COPIE_A, copie B en SAUVE_COPIE_B. On ecrit A puis B. A la lecture on prend
-;  la PREMIERE copie valable (A, sinon B). Si l'on coupe le courant pendant l'ecriture de A, sa somme est
-;  fausse et B (l'ancienne sauvegarde) reste bonne ; si on le coupe pendant B, A est deja bonne. Aucune copie
-;  valable = partie neuve, sans bruit. PROVISOIRE T28 : aujourd'hui une copie est prise ou refusee EN ENTIER
-;  (bloc commun + bloc du personnage) ; T28 choisira la bonne copie BLOC PAR BLOC et remettra un personnage
-;  abime des deux cotes a SVP_JAMAIS sans toucher aux trois autres ni a la collection.
+;  DEUX COPIES : copie A en SAUVE_COPIE_A, copie B en SAUVE_COPIE_B. On ecrit A puis B. A la lecture on prend,
+;  pour chaque bloc, la PREMIERE copie ou il est valable (A, sinon B). Si l'on coupe le courant pendant
+;  l'ecriture de A, sa somme est fausse et B (l'ancienne sauvegarde) reste bonne ; si on le coupe pendant B, A est deja bonne. Aucune copie
+;  valable = partie neuve, sans bruit. BLOC PAR BLOC (T28) : a la lecture, chaque
+;  bloc est pris dans la copie ou il est bon. Le bloc commun : A, sinon B, sinon partie neuve. Le bloc du
+;  personnage que designe ce bloc commun : A, sinon B, sinon il repasse a SVP_JAMAIS (tout a zero) SANS toucher
+;  au bloc commun (collection, jetons, drapeaux communs) ni aux trois autres personnages (on ne les lit meme
+;  pas, et on ne les ecrit pas). Un bloc « jamais joue » dont la somme est juste est un bloc BON : on ne va pas
+;  chercher une vieille aventure dans l'autre copie.
 ;
 ;  EN MEMOIRE VIVE : les deux blocs du moment, wSauveCommun et wSauvePerso (SVC_TAILLE + SVP_TAILLE octets).
 ;  C'est la boite aux lettres des autres chantiers : chacun ECRIT son champ dedans quand il veut et le RELIT
@@ -44,9 +47,13 @@
 ;  CE QUE T27 RANGE AUJOURD'HUI, et ce qu'il laisse aux autres
 ;      bloc commun   : SVC_SIGNATURE (+ SVC_VERSION), SVC_DERNIER, SVC_DRAPEAUX (les 256 drapeaux communs,
 ;                      c'est-a-dire tout wDrapeaux tant que T29 n'a pas coupe les drapeaux en deux moities),
-;                      SVC_SOMME. Les autres champs restent a zero jusqu'au ticket qui les ecrit.
+;                      et depuis T28 la collection : SVC_COLLECTION (wCollObtenus), SVC_JETONS (wCollJetons),
+;                      SVC_GRAINE (wGraine), puis SVC_SOMME. Les autres champs restent a zero jusqu'au ticket
+;                      qui les ecrit.
 ;      bloc personnage : SVP_ETAT, SVP_POSITION (ecran, X, Y, regard), la mission en cours (SVP_MISSION,
-;                      SVP_ETAPE, SVP_POINTS, SVP_NOTES : voir EmpaqueterMission), SVP_SOMME.
+;                      SVP_ETAPE, SVP_POINTS, SVP_NOTES : voir EmpaqueterMission), et depuis T28 SVP_COFFRES
+;                      (wCollCoffres et wCollRetard DU PERSONNAGE JOUE seulement : un seul bloc est en memoire
+;                      vive a la fois, T38 rechargera ceux des autres), SVP_SOMME.
 ;      SVP_PRENOM (8 octets) ne sert plus a rien : les prenoms sont fixes (decision de l'auteur, ex-T34). Il
 ;                      reste la comme OCTETS GARDES, a zero, pour ne pas decaler le bloc.
 ;      SVP_ETAPES et SVP_APPRECIATIONS (les 64 missions) attendent T19/T37 : apres une reprise, aucune mission
@@ -283,6 +290,16 @@ EmpaqueterPartie:
     ld de, wSauveCommun + SVC_DRAPEAUX
     ld bc, SVC_DRAPEAUX_NB
     call Copier
+    ld hl, wCollObtenus         ; T28 : la collection (collection.asm), les jetons, la graine du hasard
+    ld de, wSauveCommun + SVC_COLLECTION
+    ld bc, 32
+    call Copier
+    ld a, [wCollJetons]
+    ld [wSauveCommun + SVC_JETONS], a
+    ld a, [wGraine]
+    ld [wSauveCommun + SVC_GRAINE], a
+    ld a, [wGraine + 1]
+    ld [wSauveCommun + SVC_GRAINE + 1], a
     ; ---- le bloc du personnage joue ----
     ld a, [wSauvePerso + SVP_ETAT]
     cp SVP_FINI
@@ -290,6 +307,17 @@ EmpaqueterPartie:
     ld a, SVP_EN_COURS
 .etat
     ld [wSauvePerso + SVP_ETAT], a
+    ld a, [wSauveNum]           ; T28 : les coffres de CE personnage (deux octets : le nombre, le compteur du rare)
+    ld e, a
+    ld d, 0
+    ld hl, wCollCoffres
+    add hl, de
+    ld a, [hl]
+    ld [wSauvePerso + SVP_COFFRES], a
+    ld hl, wCollRetard
+    add hl, de
+    ld a, [hl]
+    ld [wSauvePerso + SVP_COFFRES + 1], a
     ld a, [wEcranNum]
     ld [wSauvePerso + SVP_ECRAN], a
     ldh a, [hJoueurX]
@@ -372,15 +400,15 @@ CommunValable:
     ret
 
 ; ------------------------------------------------------------
-; PersoValable : le bloc de personnage de wSauvePerso est-il une aventure commencee et utilisable ?
-; Sortie : retenue 0 = oui, retenue 1 = non. Modifie tout.
+; PersoValable : le bloc de personnage de wSauvePerso est-il BON (T28) ?
+; Sortie : retenue 0 = bon, retenue 1 = abime. Modifie tout.
 ; Verifie : l'etat du bloc, la somme de controle, puis que l'ecran existe et que la position et le regard
 ; sont dans leurs limites (un bloc qui passe la somme sans ces conditions serait un accident).
+; Un bloc SVP_JAMAIS dont la somme est juste est BON (le personnage n'a jamais ete joue) : l'appelant regarde
+; SVP_ETAT pour savoir s'il y a une aventure a reprendre.
 ; ------------------------------------------------------------
 PersoValable:
     ld a, [wSauvePerso + SVP_ETAT]
-    and a
-    jr z, .refus                ; SVP_JAMAIS : ce personnage n'a jamais ete joue
     cp SVP_FINI + 1
     jr nc, .refus               ; un etat qui n'existe pas
     ld hl, wSauvePerso
@@ -392,6 +420,9 @@ PersoValable:
     ld a, [wSauvePerso + SVP_SOMME + 1]
     cp d
     jr nz, .refus
+    ld a, [wSauvePerso + SVP_ETAT]
+    and a
+    ret z                       ; SVP_JAMAIS, somme juste : bon (retenue 0), rien d'autre a verifier
     ld a, [wSauvePerso + SVP_ECRAN]
     call EcranExiste            ; retenue 1 = il existe
     jr nc, .refus
@@ -409,16 +440,6 @@ PersoValable:
 .refus
     scf
     ret
-
-; ------------------------------------------------------------
-; CopieValable : les deux blocs lus (commun et personnage) sont-ils utilisables ?
-; Sortie : retenue 0 = oui, retenue 1 = non. Modifie tout.
-; PROVISOIRE T28 : une copie est prise ou refusee en entier ; T28 choisira bloc par bloc.
-; ------------------------------------------------------------
-CopieValable:
-    call CommunValable
-    ret c
-    jp PersoValable
 
 ; ------------------------------------------------------------
 ; LireCopie : HL = le debut d'une copie dans la cartouche -> le bloc commun dans wSauveCommun, puis le bloc
@@ -447,18 +468,58 @@ LireCopie:
     jp FermerSauvegarde
 
 ; ------------------------------------------------------------
-; LireSauvegarde : la premiere copie valable (A puis B) dans les deux tampons.
-; Sortie : retenue 0 = trouvee ; retenue 1 = aucune (les tampons contiennent alors n'importe quoi :
-; ReprendreOuCommencer les revide). Modifie tout.
+; LirePerso : HL = le debut d'une copie dans la cartouche -> le bloc du personnage wSauveNum de CETTE copie dans
+; wSauvePerso (le bloc commun n'est pas relu). Modifie tout.
+; ------------------------------------------------------------
+LirePerso:
+    push hl
+    call OuvrirSauvegarde
+    pop hl
+    call AdressePerso
+    ld de, wSauvePerso
+    ld bc, SVP_TAILLE
+    call Copier
+    jp FermerSauvegarde
+
+; ------------------------------------------------------------
+; LireSauvegarde (T28) : chaque bloc est pris dans la copie ou il est bon.
+; Sortie : retenue 0 = un bloc commun valable est dans wSauveCommun, wSauveNum dit quel personnage il designe, et
+; wSauvePerso contient SON bloc (celui de A, sinon celui de B ; si les deux sont abimes : tout a zero, donc
+; SVP_JAMAIS, et le bloc commun reste intact). Retenue 1 = aucun bloc commun valable : partie neuve (les tampons
+; contiennent alors n'importe quoi : ReprendreOuCommencer les revide). Modifie tout.
+; Deux lectures au plus quand tout va bien ou quand seule une copie est abimee ; trois si le bloc commun de A et
+; le bloc du personnage de B sont abimes en meme temps.
 ; ------------------------------------------------------------
 LireSauvegarde:
     ld hl, SAUVE_COPIE_A
-    call LireCopie
-    call CopieValable
-    ret nc
+    call LireCopie              ; le bloc commun de A, et le bloc du personnage qu'il designe
+    call CommunValable
+    jr c, .communB
+    call PersoValable
+    ret nc                      ; A est bonne en entier
+    ld hl, SAUVE_COPIE_B        ; le commun de A est bon, son personnage non : le meme personnage, dans B
+    call LirePerso
+    call PersoValable
+    jr nc, .fini
+    jr .abime
+.communB
     ld hl, SAUVE_COPIE_B
     call LireCopie
-    jr CopieValable             ; et on revient avec sa retenue
+    call CommunValable
+    ret c                       ; aucun bloc commun valable : partie neuve
+    call PersoValable
+    ret nc                      ; le commun et le personnage de B
+    ld hl, SAUVE_COPIE_A        ; le personnage de B est abime : on essaie celui de A
+    call LirePerso
+    call PersoValable
+    jr nc, .fini
+.abime
+    ld hl, wSauvePerso          ; abime des deux cotes : ce personnage repasse a « jamais joue »
+    ld b, SVP_TAILLE
+    call ViderBloc
+.fini
+    and a                       ; retenue 0 : on a un bloc commun
+    ret
 
 ; ------------------------------------------------------------
 ; ReprendreOuCommencer : voir l'en-tete. Sortie : A = l'ecran a charger. Modifie tout.
@@ -467,12 +528,7 @@ ReprendreOuCommencer:
     call ViderTampons           ; une memoire vive qui n'est pas a zero au demarrage ne doit rien inventer
     call LireSauvegarde
     jr c, .neuve
-    ld a, [wSauvePerso + SVP_X]
-    ldh [hJoueurX], a
-    ld a, [wSauvePerso + SVP_Y]
-    ldh [hJoueurY], a
-    ld a, [wSauvePerso + SVP_REGARD]
-    ldh [hDirection], a
+    ; le bloc commun est bon : ce qui est a tout le monde revient, que le personnage ait une aventure ou non
     ld a, [wSauveCommun + SVC_DERNIER]
     ld [wHerosJoue], a          ; PROVISOIRE T30 : le contrat de heros.asm confie a T30 la pose de wHerosJoue
                                 ; a la reprise (SVC_DERNIER). T27 la fait ici pour que le bloc relu et le
@@ -481,13 +537,27 @@ ReprendreOuCommencer:
     ld de, wDrapeaux
     ld bc, SVC_DRAPEAUX_NB
     call Copier
+    call DepaqueterCollection   ; T28 : la collection, les jetons, la graine, les coffres de ce personnage
+    ld a, [wSauvePerso + SVP_ETAT]
+    and a
+    jr z, .debut                ; SVP_JAMAIS : ce personnage n'a pas d'aventure (jamais joue, ou bloc abime)
+    ld a, [wSauvePerso + SVP_X]
+    ldh [hJoueurX], a
+    ld a, [wSauvePerso + SVP_Y]
+    ldh [hJoueurY], a
+    ld a, [wSauvePerso + SVP_REGARD]
+    ldh [hDirection], a
     call DepaqueterMission
     ld a, [wSauvePerso + SVP_ECRAN]
     ret
+.debut
+    call DepaqueterMission      ; le bloc est a zero : aucune mission, aucun point. Le debut d'une aventure,
+    jr .depart                  ; mais les drapeaux communs et la collection sont ceux de la sauvegarde
 .neuve
     call ViderTampons           ; les blocs lus n'etaient pas valables : on repart de zero
     call InitDrapeaux
     call InitPoints
+.depart
     ld a, DEPART_X
     ldh [hJoueurX], a
     ld a, DEPART_Y
@@ -495,6 +565,38 @@ ReprendreOuCommencer:
     xor a
     ldh [hDirection], a         ; DIR_BAS
     ld a, E_BOURG_01
+    ret
+
+; ------------------------------------------------------------
+; DepaqueterCollection (T28) : l'inverse de ce que EmpaqueterPartie range pour T44 : la collection, les jetons, la
+; graine du hasard (jamais 0 : sinon on resème), et les deux octets de SVP_COFFRES, qui vont au personnage
+; wSauveNum seulement (un seul bloc de personnage est en memoire vive). Modifie tout.
+; ------------------------------------------------------------
+DepaqueterCollection:
+    ld hl, wSauveCommun + SVC_COLLECTION
+    ld de, wCollObtenus
+    ld bc, 32
+    call Copier
+    ld a, [wSauveCommun + SVC_JETONS]
+    ld [wCollJetons], a
+    ld a, [wSauveCommun + SVC_GRAINE]
+    ld [wGraine], a
+    ld b, a
+    ld a, [wSauveCommun + SVC_GRAINE + 1]
+    ld [wGraine + 1], a
+    or b
+    call z, HasardSemer         ; une graine a zero ne sort plus de zero : on remet celle du depart
+    ld a, [wSauveNum]
+    ld e, a
+    ld d, 0
+    ld hl, wCollCoffres
+    add hl, de
+    ld a, [wSauvePerso + SVP_COFFRES]
+    ld [hl], a
+    ld hl, wCollRetard
+    add hl, de
+    ld a, [wSauvePerso + SVP_COFFRES + 1]
+    ld [hl], a
     ret
 
 ; ------------------------------------------------------------
