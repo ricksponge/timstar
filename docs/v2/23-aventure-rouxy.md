@@ -1,0 +1,464 @@
+# 23 - L'aventure de Rouxy
+
+Version 2, jeu à quatre personnages. Document de pré-production.
+`00-cadre.md` fait foi. Les lieux et les habitants viennent de `03-bible-narrative.md` et de `04-level-design.md`.
+« (proposition) » : choix de ce document, à valider. « (à caler) » : dépend d'un autre document de `docs/v2/` écrit en parallèle (systèmes communs, monde commun, autres aventures).
+Tout est fictif. Aucune recherche en ligne n'a servi à ce document : pas de liste de sources.
+
+---
+
+## 1. L'aventure en dix lignes
+
+1. Rouxy est un cocker roux aux longues oreilles. Il vit à Saint-Aubin-sur-Vère avec « ses humains ».
+2. Chaque épisode est une sortie : il passe par la chatière et suit sa truffe.
+3. Il suit des odeurs, rapporte des objets, creuse, se faufile là où personne ne passe.
+4. Il se fait des amis : un chat, des canards, une poule, une vieille chienne, un écureuil.
+5. Les habitants le connaissent tous. Ils le caressent et lui glissent un petit quelque chose.
+6. Sans le savoir, il rend service au gendarme, à l'élève et à l'éducatrice.
+7. Il range ses trouvailles dans sa cachette : c'est sa collection.
+8. Une odeur revient partout, qu'il ne connaît pas. Elle est violette. C'est le fil rouge.
+9. Au fil des saisons, il en trouve six morceaux. Le soir de la fête du village, il la suit jusqu'au bout.
+10. Au vieux moulin, il trouve une loutre timide. Elle devient son amie secrète.
+
+**Le ton.** Tendre et drôle, jamais triste. C'est l'aventure qu'on lance quand lire fatigue.
+
+- Rouxy ne se perd jamais vraiment : la maison est toujours à une odeur de là.
+- Il ne risque rien : pas de voiture qui roule près de lui, pas de chute qui fait mal, pas d'animal méchant.
+- Il n'est jamais grondé durement. Au pire : un doigt levé, un sourire, et le paillasson.
+- Aucun chrono, aucune note, aucun échec. Chaque mission se termine et ouvre un coffre.
+- Aucun animal blessé ni chassé pour de vrai. Pas de fourrière, pas d'abandon, pas de feu d'artifice.
+
+---
+
+## 2. Jouer un chien
+
+Ce qui ne change pas : écrans fixes, 4 directions, collisions par case, sortie par un bord, scripts et drapeaux.
+
+### 2.1 Les touches
+
+| Touche | Humains (version 1) | Rouxy |
+|---|---|---|
+| Croix | Marcher | Trotter (même vitesse) |
+| B maintenu | Marcher vite | Courir, oreilles au vent |
+| A | Parler, examiner | Une action, selon ce qu'il y a devant (2.4) |
+| Start | Le carnet | La truffe (2.7) |
+
+Il n'y a pas de dialogue à choix. Rouxy ne parle pas : il aboie, remue la queue, penche la tête.
+
+### 2.2 L'odorat : la piste d'odeur
+
+**Le principe.** Rouxy renifle une source (un objet, une personne, un endroit). Une piste s'allume. Elle mène, écran après écran, jusqu'à l'arrivée.
+
+**Ce qu'on voit.** Des petites traces flottent au ras du sol : 6 au plus par écran, de la position de départ jusqu'à la bonne sortie. Elles ondulent sur 2 images. Chaque famille d'odeur a une couleur **et** une forme, pour qu'on la reconnaisse même sans les couleurs.
+
+| Famille | Couleur | Forme de la trace |
+|---|---|---|
+| À manger | Jaune | Petite volute ronde |
+| Les gens | Bleu | Semelle |
+| Les animaux | Vert | Patte |
+| L'odeur inconnue | Violet | Étoile |
+
+**Comment elle guide sans frustrer.**
+
+- La piste ne s'efface jamais. Pas de temps limité.
+- Sur le bon écran, les traces sont là dès l'arrivée. La dernière touche la sortie à prendre.
+- Sur un mauvais écran, pas de trace. Rouxy s'arrête, penche la tête (bulle « ? ») et se tourne vers le bon côté.
+- A dans le vide : Rouxy lève la truffe et la pointe vers la suite de la piste. C'est l'aide, toujours disponible.
+- À l'arrivée : la source clignote, petit air joyeux, la queue remue.
+- Une seule piste active à la fois. Elle se rallume toute seule si on reprend la partie.
+
+**Pour le programme.** Une piste est une petite table : pour chaque écran traversé, la liste des cases des traces et la direction de la sortie. Les écrans hors piste donnent seulement une direction. Les traces sont des objets 8×8 (pas des tuiles de fond) : rien à remettre en place quand la piste s'éteint. Elles ne sont jamais à plus de 2 sur la même ligne, pour respecter la limite de 10 objets par ligne.
+
+Variantes sans code nouveau : sous la pluie, la piste est coupée dehors et reprend sous les abris ; dans la neige, les traces sont des pas dessinés dans le blanc.
+
+### 2.3 Les passages bas
+
+Un nouveau type de bloc : `BAS`. Libre pour Rouxy, plein pour les humains. Un seul test en plus dans la routine de collision.
+
+- On le reconnaît toujours : une ouverture sombre et basse, avec une petite patte dessinée à côté.
+- Quatre dessins : chatière, trou dans la haie, dessous de barrière, buse sous le chemin.
+- Un passage bas relie deux écrans voisins, ou deux coins d'un même écran. Jamais de labyrinthe.
+- Les humains qui essaient reçoivent une boîte de texte amusante (« Trop bas pour toi. »).
+- La liste des passages est dans le document du monde commun (à caler).
+
+### 2.4 Le bouton A
+
+Une seule règle : A agit sur ce qui est juste devant. Une petite icône en haut à droite montre à l'avance ce que A va faire.
+
+| Devant Rouxy | A fait | Icône |
+|---|---|---|
+| Une personne, gueule vide | Se faire caresser (cœur, la queue remue) | Main |
+| Une personne ou un panier, objet en gueule | Donner, poser | Flèche vers le bas |
+| Un animal, une porte fermée | Aboyer doucement (« ouaf ») | Ondes |
+| Un objet à porter | Le prendre dans la gueule | Gueule |
+| Une source d'odeur | Renifler : la piste s'allume | Truffe |
+| De la terre meuble | Creuser (3 appuis) | Patte |
+| Rien, gueule pleine | Poser l'objet par terre | Flèche vers le bas |
+| Rien, gueule vide | Flairer : pointer vers la piste | Truffe |
+
+Ordre de priorité : personne, animal, objet, odeur, terre. C'est une table de 8 lignes, lue de haut en bas.
+
+### 2.5 Porter dans la gueule
+
+- Un seul objet à la fois. Un octet en mémoire : « rien » ou le numéro de l'objet.
+- L'objet se voit : un petit dessin 8×8 collé devant le museau.
+- Prendre un deuxième objet pose le premier à la place.
+- Un objet posé reste où il est (3 octets : écran, colonne, ligne). On ne peut pas le perdre.
+- Gag récurrent : si l'objet se mange (croûton, saucisse), Rouxy bave. Il ne le mange jamais avant la livraison.
+
+### 2.6 Les réactions des gens et des animaux
+
+| Qui | Réaction | Pour le programme |
+|---|---|---|
+| Habitants | Se tournent vers Rouxy, bulle cœur. Certains donnent une friandise la première fois de chaque épisode. | Script d'habitant ordinaire, sans texte |
+| Habitant pressé | Bulle « ! », puis sourire. Il ne gronde pas. | Idem |
+| Chats | Dos rond si on arrive en courant, puis saut sur un muret. Si on arrive au pas : ronron. | Test « B est-il tenu ? » à l'approche |
+| Canards | Un aboiement les fait avancer de 2 cases, tout droit, en file. | Commande `marcher` existante |
+| Poules | S'écartent d'une case en caquetant, puis reviennent. | Idem, aller et retour |
+| Vieille chienne, loutre | Ne bougent pas. Truffe contre truffe. | Mimique seule |
+
+Règle d'or : un animal ne fuit jamais loin et n'a jamais peur longtemps. Courir après quelqu'un ne rapporte rien.
+
+### 2.7 La truffe (Start)
+
+Elle remplace le carnet. Trois pages, sans un mot.
+
+| Page | Ce qu'on voit | Règle |
+|---|---|---|
+| Odeurs | Une grille de 16 pictogrammes, entourés de la couleur de leur famille. En haut : la mission en cours en trois dessins (objet, flèche, personne). | Une odeur inconnue est une silhouette grise. L'odeur violette se remplit par sixièmes. |
+| Cachettes | Le schéma de la commune du carnet, avec un os sur chaque cachette trouvée et une patte sur chaque passage bas connu. | La maison est toujours marquée. |
+| Amis | Les portraits des amis, avec 0 à 3 cœurs. | Un cœur par épisode partagé. Jamais de cœur perdu. |
+
+Les pages communes (collection, changer de personnage) viennent des systèmes communs (à caler).
+Le panier de Rouxy, à la maison, est son point de sauvegarde : il s'y couche, « zzz ».
+
+---
+
+## 3. Les personnages
+
+### Rouxy
+
+Cocker roux, longues oreilles qui traînent, queue toujours en mouvement. Joyeux, gourmand, curieux, très attaché aux gens. Il a peur d'une seule chose : l'aspirateur (gag, jamais montré de près).
+
+### Ses humains
+
+Le cadre ne dit pas à qui est le chien. Ce document ne le décide pas. À la maison, on voit « ses humains » à hauteur de chien : des jambes, des pantoufles, une main qui caresse, une voix courte. Deux dessins neutres suffisent. Si l'auteur décide un jour, il suffit de changer ces deux dessins dans les données.
+
+### Ses amis animaux (6)
+
+| Nom | Animal | Où | Caractère |
+|---|---|---|---|
+| Moustache | Chat gris | Boulangerie, ruelle | Digne, boudeur, câlin en secret |
+| Plume | Cane | Lavoir, bord de Vère | Cheffe de file, autoritaire, compte ses canetons |
+| Cocotte | Poule rousse | Ferme des Ormes | Étourdie, s'affole pour rien, oublie tout de suite |
+| Biscotte | Vieille chienne de ferme | Cour de la ferme | Calme, sage, dort beaucoup |
+| Noisette | Écureuil | Forêt | Farceur, chipe ce qui roule |
+| Gribouille | Loutre | La Vère, vieux moulin | Timide, joueuse, ne se montre qu'à Rouxy |
+
+### Les habitants, à hauteur de chien
+
+Ils gardent leur nom et leur rôle de la bible. Rouxy les connaît par leur odeur et par ce qu'ils ont dans les poches.
+
+| Habitant | Pour Rouxy, c'est... | Sa bulle habituelle |
+|---|---|---|
+| René Girard, boulanger | L'odeur du pain. Un croûton tombe toujours. | Pain |
+| Sophie Garnier, factrice | La sacoche aux biscuits. Il l'adore. | Lettre, cœur |
+| Odile Fournier | Les meilleures caresses, un gilet qui sent la lavande. | Main |
+| Léa | La balle. Toujours partante. | Balle |
+| Paul Mercier | Les bottes qui sentent la vache. Bougon, mais il gratte derrière l'oreille. | Os |
+| Claire Vincent, pharmacienne | L'odeur qui pique : Rouxy éternue. | « ! » |
+| Jean Dupuis, garagiste | L'odeur d'huile. Un vieux chiffon à tirer. | Jouet |
+| Alain Perrin, brocanteur | Mille vieilles odeurs. Il échange des trésors. | Os |
+| Marcel Blanc | Le lac, les bâtons. | Balle |
+| Henri Faure | Le promeneur de la forêt, la casquette. | Main |
+| Nadia Morel, Monique Lambert | Des jambes pressées et gentilles. | Cœur |
+| Thomas Leroy | Le scooter qui pétarade, puis une main douce. | Main |
+
+Rouxy croise aussi le gendarme, l'élève et l'éducatrice (section 5). Il ne croise pas le livreur : l'enquête reste dans l'aventure du gendarme.
+
+---
+
+## 4. Les épisodes (12)
+
+Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 missions en tout, donc 39 coffres.
+« Maison » : la maison de Rouxy est l'une des maisons A à C du monde commun (`04`, partie 2.3) : la pièce du panier, le jardin et la chatière. La lettre est une donnée, pas un écran neuf.
+
+### Épisode 1 - « La truffe au vent » (bourg, septembre)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| La chatière | Sort de la maison, trotte, court | Déplacement, passage bas |
+| La bonne odeur | Renifle l'air, suit le pain jusqu'à la boulangerie (BOURG-02) | Piste jaune |
+| La pantoufle | Rapporte la pantoufle laissée au jardin | Prendre, porter, donner |
+
+**Fin.** Caresse, panier, « zzz ». La page Odeurs s'ouvre avec deux dessins.
+
+### Épisode 2 - « Le gant de la factrice » (anneau du bourg, septembre)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Le gant tombé | Voit le gant tomber sur la place, le prend, le renifle | Prendre, renifler |
+| La tournée | Suit Sophie Garnier autour du bourg : B4, B6, B1, B2 | Piste bleue |
+| Le biscuit | Lui rend le gant devant la boulangerie | Donner |
+
+**Fin.** Elle le caresse. Première carte d'ami. On a fait le tour du bourg sans s'en rendre compte.
+
+### Épisode 3 - « Moustache » (boulangerie, ruelle, bord de Vère, octobre)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Le chat sur le muret | Approche au pas, sans courir | Réaction du chat |
+| Le cadeau | Va chercher un bouchon derrière la haie et le lui apporte | Passage bas, porter |
+| Les funambules | Suit Moustache sur le muret de la ruelle (BOURG-07) | Mini-jeu « muret » |
+| La cachette | Creuse au bord de Vère (BOURG-08) : sa cachette | Creuser |
+
+**Fin.** Sieste à deux sur le seuil de la boulangerie. Au lavoir, une étoile violette : première bouffée de l'odeur inconnue (1/6). **Fin de la version du 15 décembre.**
+
+### Épisode 4 - « Jour de pluie » (bourg, novembre)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Les flaques | Saute dans cinq flaques, pour le plaisir | Déplacement |
+| Le parapluie | Porte à Mme Fournier le parapluie oublié à la mairie, d'abri en abri | Piste coupée par la pluie |
+| Pattes propres | S'essuie sur le paillasson avant d'entrer | Bulle, tuile « paillasson » |
+
+**Fin.** Une serviette, un radiateur. Dans la boue du lavoir : une patte palmée (2/6).
+
+### Épisode 5 - « Tout blanc » (bourg, lotissement, janvier)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Les pas dans la neige | Suit des pas jusqu'à l'aire de jeux (COT-04) | Piste en traces de pas |
+| La moufle | Déterre une moufle et la pose sur le portail | Creuser, poser |
+| Le bonhomme | Apporte une carotte, puis un bâton, aux enfants | Livrer deux fois |
+
+**Fin.** Le bonhomme de neige porte le foulard de Rouxy. Pas de morceau d'odeur : la neige cache tout.
+
+### Épisode 6 - « La nuit du boulanger » (bourg, nuit d'hiver)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Sans bruit | Traverse le bourg au pas. S'il court, une fenêtre s'allume : « chut ». | Test de B, bulle |
+| Le torchon | Rapporte à René Girard le torchon tombé dans la rue | Porter, donner |
+| Le scooter | Suit le bruit de Thomas Leroy jusqu'à la ruelle | Piste bleue |
+
+**Fin.** Deux yeux brillent au lavoir, puis « plouf » (3/6). Croissant tiède, retour au panier avant le réveil de la maison.
+
+### Épisode 7 - « Le marché du samedi » (place de la Mairie, mars)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Mille odeurs | Renifle trois étals : trois dessins de plus dans la truffe | Renifler |
+| Le poireau | Rattrape le poireau tombé du panier de Mme Fournier | Piste, porter |
+| La balle de Léa | Rapporte la balle cinq fois | Mini-jeu « balle » |
+| Le troc | Échange un vieil os contre une médaille chez M. Perrin | Porter, donner |
+
+**Fin.** La médaille au collier. Un étal de poisson sent un peu le violet (4/6).
+
+### Épisode 8 - « Les canards du lavoir » (bord de Vère, avril)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Combien sont-ils ? | Compte les canetons de Plume | Mini-jeu « canards » |
+| Le petit dernier | Ramène un caneton vers la file, par petits aboiements | Réaction des canards |
+| Sous la berge | Passe sous la passerelle, trouve un coquillage ouvert | Passage bas, renifler |
+
+**Fin.** Toute la file défile devant Rouxy. Le coquillage sent le violet (5/6).
+
+### Épisode 9 - « La ferme des Ormes » (hameau des Ormes, mai)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Cocotte | Ramène trois poules dans l'enclos, sans courir | Réaction des poules |
+| Le casse-croûte | Porte la musette de M. Mercier jusqu'au champ (ORM-04), en bavant | Livrer |
+| Biscotte | Déterre un os dans la cour et l'offre à la vieille chienne | Creuser, donner |
+
+**Fin.** Sieste dans le foin avec Biscotte.
+
+### Épisode 10 - « L'été au lac » (lac de Vère, juillet)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Le bâton | Rapporte le bâton lancé par M. Blanc | Mini-jeu « balle » |
+| Le chapeau envolé | Suit le chapeau le long de la rive, de L4 à L6 | Piste bleue |
+| Les roseaux | Se faufile dans les roseaux : un nid d'herbes, vide et tiède | Passage bas, renifler |
+
+**Fin.** Rouxy se secoue : tout le monde est mouillé, tout le monde rit. Le nid sent le violet (6/6) : l'étoile est complète.
+
+### Épisode 11 - « La forêt qui sent bon » (forêt, fin d'été)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Au voleur ! | Noisette a chipé la balle : suivre sa piste | Piste verte |
+| Les noisettes | Retrouve trois noisettes enterrées | Mini-jeu « creuser » |
+| La casquette | Trouve une casquette, la porte, la pose sur le sentier (FOR-06) | Porter, poser |
+
+**Fin.** Noisette rend la balle et garde une noisette. Retour au crépuscule.
+
+### Épisode 12 - « La fête du village » (place, bord de Vère, vieux moulin, septembre)
+
+| Mission | Le joueur fait | Mécanique |
+|---|---|---|
+| Les lampions | Tire la guirlande de la mairie à la fontaine | Porter |
+| Le buffet | Raccompagne les canards venus au buffet | Réaction des canards |
+| La grande piste | Suit enfin l'étoile violette : place, lavoir, berge, moulin (MOU-03) | Piste violette, passages bas |
+| Gribouille | Offre un trésor de sa cachette à la loutre | Porter, donner |
+
+**Fin.** Truffe contre truffe. Retour sur la place : tous les amis sont là, musique. Rouxy s'endort sous la table. Dans la truffe, l'étoile devient le portrait de Gribouille.
+
+---
+
+## 5. Les croisements avec les trois autres aventures
+
+Règle : chaque côté se joue seul et se termine seul. Si l'autre côté a déjà été joué, un petit détail en plus apparaît (des traces de pattes, un peu de bave). Rien n'est jamais bloqué. Côté Rouxy, ce sont de petites scènes en plus dans l'épisode, sans coffre. Tous ces moments sont à caler avec les trois autres documents.
+
+| N° | Épisode | Côté Rouxy | Côté de l'autre personnage |
+|---|---|---|---|
+| 1 | 1 | Il trouve un doudou près de la fontaine, le promène, le pose à la grille de l'école contre un croûton. | **Gendarme**, « Le doudou perdu » : un témoin a vu « le chien roux ». Le doudou est à la grille. |
+| 2 | 4 | Il trouve un carnet sous la pluie et le pose sur le paillasson de la brigade. | **Gendarme** : le carnet de notes égaré l'attend à l'accueil, un peu mâchouillé. |
+| 3 | 11 | Il pose une casquette au milieu du sentier boueux. | **Gendarme**, « Où est M. Faure ? » : la casquette est la première trace. |
+| 4 | 2 | Il ramasse une carte tombée d'un cartable et la donne à l'adulte de la grille du collège. | **Élève**, scène « objet perdu » : la carte est à l'accueil. On apprend à qui demander. |
+| 5 | 5 | Il déterre une moufle et la pose sur le portail. | **Élève** : la moufle perdue la veille est sur le portail, sur le chemin du collège. |
+| 6 | Tous | Il attend, assis au coin de la rue, à l'heure de la sortie. | **Élève** : on peut le caresser en rentrant. Un moment calme, sans enjeu. |
+| 7 | 7 | Il rapporte un trousseau de clés tombé au marché, jusqu'à une porte qu'il ne connaît pas. | **Éducatrice** : ses clés sont sur le seuil de son lieu de travail. |
+| 8 | 10 | Il pose sa balle aux pieds d'un jeune assis à l'écart, et attend. | **Éducatrice** : pendant une sortie au lac, le jeune lance la balle, puis invite les autres à jouer. |
+
+Rouxy ne comprend rien de tout cela. Il voulait une caresse ou un croûton. C'est ce qui est drôle.
+
+---
+
+## 6. Les coffres et la collection
+
+Un coffre par mission (règle commune). Pour Rouxy, le coffre est une vieille boîte qu'il ouvre du museau.
+
+| Famille | Nombre | Exemples | À quoi ça sert |
+|---|---|---|---|
+| Os | 10 | Petit os, os à moelle, os en corde, os géant | Trésor : se range dans la cachette |
+| Jouets | 10 | Balle, canard qui couine, corde à nœuds, vieux chiffon | Trésor. Certains s'essaient à la maison (2 images, un bruit). |
+| Colliers | 6 | Rouge, bleu, vert, à pois, à médaille, de fête | Change la couleur du collier (une couleur de palette) |
+| Foulards | 6 | Carreaux, pois, rayures, de neige, de fête, de pluie | Un petit dessin 8×8 au cou |
+| Cartes d'amis | 12 | Les 6 animaux et 6 habitants | Remplit la page Amis |
+| **Total** | **44** | | |
+
+- 39 coffres de mission, plus 5 trésors enterrés (les cachettes), donnent les 44 objets. On peut tout avoir.
+- **Coffres rares** (4) : chacun rend un mini-jeu rejouable depuis la maison.
+- **Le badge de chaque épisode** (12) va dans la page Badges et s'ajoute aux 44 objets (`02`, partie 7).
+- **La cachette** : un écran à part (ARC-04, atteint par un passage bas depuis le lavoir BOURG-08). Les trésors y sont posés un à un, bien visibles. C'est la collection, sans liste ni texte.
+
+---
+
+## 7. Les mini-jeux (4)
+
+Aucun chrono, aucune défaite. On peut arrêter avec B.
+
+| Mini-jeu | Règle | Pour le programme |
+|---|---|---|
+| Rapporter la balle | La balle tombe sur un point parmi trois. Courir, la prendre, la ramener. Cinq lancers. | Objet porté, un tirage parmi 3 |
+| Creuser | Six carrés de terre. On renifle : 1, 2 ou 3 volutes disent si c'est loin ou près. Trois trésors. | Une table de 6 cases, un compteur |
+| Le muret | Rouxy avance sur le muret. Il penche à gauche ou à droite : appuyer de l'autre côté. S'il tombe, c'est dans l'herbe, et il repart du dernier poteau. | Un compteur d'équilibre de -3 à +3 |
+| Compter les canards | Des canetons passent derrière les roseaux. Puis trois cartes à points : choisir la bonne. Mauvaise carte : ils repassent, plus lentement. | Un compteur, un choix à 3 |
+
+---
+
+## 8. Tout dire sans texte
+
+### Les bulles
+
+- Une bulle = un pictogramme de 16×16 au-dessus de la tête, pendant 1 seconde ou jusqu'à A.
+- Deux bulles de suite au plus. Exemple : « gant » puis « ? » = « As-tu vu mon gant ? ».
+- Les humains ont droit à une phrase courte, dans la boîte habituelle : une seule boîte, une ligne ou deux (« Bon chien ! »). Elle double toujours une bulle. On peut finir tout le jeu sans la lire.
+
+### Les pictogrammes (30)
+
+| Groupe | Pictogrammes |
+|---|---|
+| Actions (6) | Truffe, gueule, patte, ondes d'aboiement, main, flèche vers le bas |
+| Humeurs (6) | Cœur, « ? », « ! », note de musique, « zzz », goutte de bave |
+| Objets et odeurs (10) | Pain, os, balle, pantoufle, lettre, poisson, gant, clé, doudou, étoile violette |
+| Lieux et sens (5) | Maison au panier, flèche de direction, cartable, eau, cachette |
+| Divers (3) | « Chut », paillasson, carte à points (1 à 5) |
+
+Un épisode charge 12 pictogrammes au plus (48 tuiles).
+
+### Les mimiques de Rouxy (26 images de 16×16)
+
+| Mimique | Images | Mimique | Images |
+|---|---|---|---|
+| Trot (bas, haut, côté) | 6 | Queue qui remue, assis | 2 |
+| Course, oreilles en arrière | 6 | Tête penchée | 1 |
+| Renifler | 2 | Dormir | 2 |
+| Creuser | 2 | Se secouer | 2 |
+| Aboyer | 2 | Sauter de joie | 1 |
+
+La gauche est le miroir de la droite. L'objet en gueule et le foulard sont des petits dessins posés par-dessus : aucune image en plus.
+
+### Les bruitages (12)
+
+Aboiement joyeux, « ouaf » doux, reniflement, grattement, « plouf », jouet qui couine, ronron, coin-coin, cot-cot, petit air « odeur trouvée », petit air « ami », tintement de médaille. Le bruit du coffre est commun. Deux musiques propres : le thème de Rouxy (léger, sautillant) et la berceuse du panier.
+
+---
+
+## 9. Ce que cela demande
+
+### Au moteur, en plus du jalon 1
+
+| N° | Travail | Tickets |
+|---|---|---|
+| 1 | Héros « chien » : planche de dessins, type de bloc `BAS` | 1 |
+| 2 | Action du bouton A selon ce qu'il y a devant, icône d'action | 1 |
+| 3 | Objet en gueule : prendre, poser, donner, objets au sol | 2 |
+| 4 | Pistes d'odeur : format de données, affichage, flairer | 2 |
+| 5 | Bulles à pictogramme, mimiques (commandes de script `bulle`, `mimique`, `piste`, `si_porte`) | 1 |
+| 6 | Animaux : trois comportements (s'écarte et revient, avance en file, saute sur le muret) | 2 |
+| 7 | La truffe : trois pages | 2 |
+| 8 | Mini-jeux | 4 |
+| 9 | Pluie et neige (palettes, quelques tuiles, piste coupée) | 1 |
+| | **Total moteur** | **16** |
+
+Contenu : environ 3 tickets par épisode (écrans et pistes, scripts, dessins). Soit 9 tickets pour les trois premiers, 36 pour les douze.
+
+Points à surveiller :
+- Le budget d'objets : Rouxy (4), 3 autres personnages (12), l'objet en gueule (1), une bulle (4), l'icône (4), 6 traces (6) = 31 sur 40. Cela tient, de peu.
+- Les 26 images de Rouxy font une centaine de tuiles : à vérifier avec la place prévue pour les personnages en mémoire vidéo.
+- Les traces d'odeur demandent une palette d'objets à elles (jaune, bleu, vert). Le violet prend la place du vert pendant les scènes du mystère (à voir avec la direction artistique).
+- Sauvegarde de Rouxy : épisode, mission, étape, odeurs connues (2 octets), amis (3), collection (6), morceaux violets (1), objet posé (3), piste active (1). Environ 24 octets.
+
+### Aux dessins
+
+| Quoi | Détail |
+|---|---|
+| Rouxy | 26 images, plus un portrait pour le choix du personnage |
+| Animaux | Moustache, Plume, Cocotte, Biscotte, Noisette, Gribouille : 2 à 4 images chacun. Canetons en 8×8. |
+| Ses humains | Deux dessins neutres vus d'en bas (jambes, pantoufles) |
+| Objets 8×8 | Une vingtaine : pantoufle, gant, bouchon, parapluie, moufle, carotte, torchon, poireau, musette, bâton, casquette, clés... |
+| Pictogrammes | 30 |
+| Tuiles | 4 passages bas, terre meuble (2 états), flaque, paillasson, panier, gamelle, muret, roseaux ouverts, pas dans la neige, boîte-coffre |
+| Écrans propres | La maison (dedans, jardin : écrans de `04`, partie 2.3), la cachette (ARC-04, hors grille). Le reste réutilise la carte commune. |
+
+---
+
+## 10. Le découpage
+
+| Lot | Contenu | Zones |
+|---|---|---|
+| **15 décembre 2026** | Épisodes 1 à 3 : début (la chatière), fin (la cachette, la sieste, l'étoile violette). Moteur : lignes 1 à 5, la truffe à une page (Odeurs), le mini-jeu « muret ». | Le bourg seulement |
+| Mise à jour 1 | Épisodes 4 à 6 : pluie, neige, nuit. Truffe complète. | Bourg, lotissement |
+| Mise à jour 2 | Épisodes 7 à 9 : marché, canards, ferme. Mini-jeux « balle » et « canards ». | Bourg, Ormes |
+| Mise à jour 3 | Épisodes 10 à 12 : lac, forêt, fête et fin du mystère. Mini-jeu « creuser ». | Lac, forêt, Moulin-Neuf |
+
+L'aventure de l'élève passe en premier dans la fabrication (cadre). Si le temps manque en décembre, on garde les épisodes 1 et 2, et la cachette passe dans l'épisode 2.
+
+## Questions ouvertes pour l'auteur
+
+1. **Le nom.** *Réglée.* La gendarme de la version 1 s'appelait Roux, trop proche de « Rouxy ». Elle devient **Hélène Lacroix** dans les documents de la version 2. Rouxy garde son nom.
+2. **Ses humains.** Qui sont-ils, et où est la maison ? Ce document ne décide rien. Deux dessins neutres suffisent-ils en attendant ?
+3. **Le fil rouge.** L'odeur inconnue mène à une loutre amie. Cela convient-il, ou préférez-vous un trésor à déterrer ?
+4. **Zéro texte ou presque ?** Ici, les humains ont une phrase courte, jamais nécessaire. Faut-il aller jusqu'à aucun mot du tout ?
+5. **Pas de note.** *Réglée.* L'appréciation disparaît pour Rouxy (comme pour l'élève) : seul le coffre récompense.
+6. **Les saisons.** *Réglée.* Chaque aventure garde son calendrier ; seuls les événements communs sont datés pour tous (la fête du village, la rentrée : septembre).
+7. **Les intérieurs.** Rouxy entre-t-il dans les commerces (boulangerie, mairie), ou reste-t-il sur le seuil ? Ici : sur le seuil, sauf à la maison.
+8. **Les croisements.** Les huit moments de la section 5 sont proposés des deux côtés. Les trois autres aventures les acceptent-elles ?
+9. **Le doudou.** Dans le croisement 1, c'est Rouxy qui a déplacé le doudou de Léa. Drôle, ou gênant pour la mission du gendarme ?
+10. **L'eau.** Rouxy ne nage pas dans ce document (plus simple). Un cocker qui ne va pas à l'eau, est-ce acceptable ?
+11. **La collection.** 44 objets, tous obtenables. Assez, trop ?
+12. **Le passage du bourg au moulin par la berge** (épisode 12) : *réglée.* C'est l'écran BRG-01 de `04` (hors grille, passage bas). Il est construit à la mise à jour 3, pas avant.
