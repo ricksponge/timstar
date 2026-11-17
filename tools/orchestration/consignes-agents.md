@@ -23,7 +23,7 @@ Dépôt local : `/home/claude/game_gend` (GitHub : ricksponge/game_gend).
 ## Règles de code
 - Le jeu est en assembleur écrit à la main, commenté en français simple (sans accents dans les commentaires et noms de symboles assembleur, comme le code existant). Les outils sont en Python, sans dépendance nouvelle.
 - Dans la cartouche, tout est donnée assembleur : aucune image n'est embarquée telle quelle. Les PNG de `donnees/` servent de source à l'outil.
-- Respecte les limites de la console et les décisions du README (écrans fixes 20×18, 4 personnages + 1 véhicule par écran, boîte de dialogue 3 lignes de 18 caractères, textes neutres, deux copies de sauvegarde, en-tête `BRIGADE`, fichier `gendarme.gbc`).
+- Respecte les limites de la console et les décisions du README (écrans fixes 20×18, 4 personnages + 1 véhicule par écran, boîte de dialogue 3 lignes de 18 caractères, textes neutres, deux copies de sauvegarde, en-tête `TIMSTAR`, cartouche de 1 Mo, fichier `gendarme.gbc`).
 - N'écris à la mémoire vidéo que quand c'est permis (fin d'image ou écran éteint).
 - Reste dans le périmètre du ticket. Si tu dois ajouter quelque chose de non demandé pour que ça marche, fais-le petit et signale-le.
 

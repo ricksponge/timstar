@@ -110,8 +110,8 @@ def test_les_commandes_reservees_lisent_leur_parametre_et_passent_a_la_suite(v):
 
 
 def test_les_banques_reservees_sont_dans_la_cartouche(v):
-    """Les numeros de banque des chantiers sont ceux de materiel.inc, distincts, et tiennent dans la cartouche de
-    512 Ko d'aujourd'hui (banques 0 a 31 ; la banque 31 est la fin de cartouche)."""
+    """Les numeros de banque des chantiers sont ceux de materiel.inc, distincts, et tiennent dans
+    la cartouche de 1 Mo (banques 0 a 63 ; la banque 63 est la fin de cartouche, la 31 est libre)."""
     singles = {n: b for n, b in BANQUES.items() if not n.endswith(("_PREMIERE", "_DERNIERE"))}
     v.verifier("12 banques de chantier reservees (une par chantier de code)", len(singles), 12)
     v.verifier("distinctes", len(set(singles.values())), len(singles))

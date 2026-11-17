@@ -41,7 +41,7 @@ Les décisions plus anciennes, toujours valables :
 - Textes neutres : pas de « monsieur » ni de « madame » selon le héros. La règle ne coûte plus rien, les quatre personnages ayant un genre fixe.
 - L'écran de la brigade est retouché : haies sur les bords, sentier au nord vers l'école.
 - Deux copies internes de la sauvegarde.
-- En-tête de cartouche `TIMSTAR` ; le fichier garde le nom `gendarme.gbc` jusqu'à la fin du jalon 1, pour ne pas casser les tests en cours de route, puis il est renommé en même temps que l'en-tête.
+- En-tête de cartouche `TIMSTAR` (15 caractères au plus, mesuré en T26). Le fichier garde le nom `gendarme.gbc` : le renommer fera l'objet d'un petit ticket à part. Cartouche de 1 Mo.
 
 ## Décisions de travail, à confirmer par l'auteur
 

@@ -37,7 +37,10 @@ DemoBanque1:
     ret
 
 ; ============================================================
-;  Derniere banque : un octet pour que la cartouche fasse 512 Ko
+;  Derniere banque de la cartouche de 1 Mo (T26) : un octet pour que le fichier fasse 1 Mo
 ; ============================================================
-SECTION "FinDeCartouche", ROMX[$7FFF], BANK[31]
+; Le fichier s'arrete a la derniere banque qui contient quelque chose : sans cet octet, il ferait 192 Ko et rgbfix
+; ecrirait un autre code de taille. Banque 63 = la derniere d'une cartouche de 1 Mo (64 banques de 16 Ko).
+; La banque 31, qui servait de bourrage a 512 Ko, est libre : elle est a demander comme les banques 32 a 62.
+SECTION "FinDeCartouche", ROMX[$7FFF], BANK[63]
     db $FF

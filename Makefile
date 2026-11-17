@@ -1,6 +1,10 @@
 RGBDS ?=
 ROM = gendarme.gbc
 
+# T26 : le titre de l'en-tete ($0134). Avec -C (couleur seulement), l'en-tete garde 15 caracteres au plus ;
+# rgbfix coupe au-dela (avertissement) et le test_cartouche le refuse. TIMSTAR = 7 caracteres.
+TITRE = TIMSTAR
+
 # Les donnees fabriquees (tuiles, blocs, personnages, ecrans) vont dans
 # build/donnees/ : jamais suivies par git. Le tampon .fabrique dit « c'est a jour ».
 DONNEES = $(shell find donnees -type f)
@@ -12,7 +16,7 @@ $(ROM): $(SOURCES)
 	mkdir -p build
 	$(RGBDS)rgbasm -I src -I build/donnees -o build/main.o src/main.asm
 	$(RGBDS)rgblink -m build/gendarme.map -n build/gendarme.sym -o $(ROM) build/main.o
-	$(RGBDS)rgbfix -v -p 0xFF -C -m MBC5+RAM+BATTERY -r 2 -t BRIGADE $(ROM)
+	$(RGBDS)rgbfix -v -p 0xFF -C -m MBC5+RAM+BATTERY -r 2 -t $(TITRE) $(ROM)
 
 $(TAMPON): $(DONNEES) tools/dessins.py tools/cartes.py tools/textes.py
 	mkdir -p build/donnees

@@ -44,7 +44,7 @@ Ouvrir `gendarme.gbc` dans un émulateur Game Boy Color.
   dessin, sans émulateur), `test_cartes.py` (les refus du module cartes et la
   collision de la brigade identique à celle d'avant, sans émulateur), `lancer.py` (lance tous les tests, joués dans
   l'émulateur PyBoy pour la plupart).
-- `gendarme.gbc` : la cartouche prête à jouer.
+- `gendarme.gbc` : la cartouche prête à jouer (TIMSTAR, 1 Mo ; le titre est posé dans l'en-tête par le `Makefile`).
 
 ## Écrire un écran
 
