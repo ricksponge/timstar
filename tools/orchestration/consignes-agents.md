@@ -1,0 +1,49 @@
+# Consignes communes pour exécuter un ticket du jalon 1
+
+Projet : « Brigade », jeu Game Boy Color écrit à la main en assembleur (RGBDS).
+Dépôt local : `/home/claude/game_gend` (GitHub : ricksponge/game_gend).
+
+## Avant de coder
+1. Lis `docs/README.md` : les décisions de l'auteur font foi sur tout le reste.
+2. Lis dans `docs/08-plan-de-production.md` la section 3 (tickets du jalon 1) pour situer ton ticket et NE PAS faire le travail des tickets suivants.
+3. Lis les parties utiles de `docs/07-technique.md` (architecture, formats) et de `docs/09-plan-de-tests.md` (comment écrire un test, définition de « terminé »). Pour un ticket de dessin ou d'écran, lis aussi les parties utiles de `docs/05-direction-artistique.md` et `docs/04-level-design.md` ; pour les textes et la mission, `docs/02-game-design.md` et `docs/03-bible-narrative.md`.
+4. Lis le code existant concerné (`src/`, `tools/`, `Makefile`, `donnees/` s'il existe) : prolonge ce qui existe, garde le même style.
+
+## Environnement
+- `rgbasm`, `rgblink`, `rgbfix`, `rgbgfx` sont dans le PATH. Python 3 avec `pyboy` et `pillow` installés.
+- `make` fabrique `gendarme.gbc` (fichier suivi par git, à garder à jour). `make test` lance tous les tests (à partir du ticket T01).
+- Aucun second émulateur n'est disponible ici : ce qui demande un essai sur un autre émulateur ou sur une vraie console va dans « Non vérifié ».
+- Pas d'accès réseau utile : ne télécharge rien, n'installe rien de nouveau sans nécessité.
+
+## Git
+- Pars de `main` à jour et crée la branche indiquée dans ta mission (`git checkout -b ...`).
+- Laisse tes changements dans l'arbre de travail de cette branche. NE fais PAS de commit, de push, de demande de fusion ni de fusion : la session principale s'en charge après avoir relancé `make` et `make test`.
+- Ne touche pas aux fichiers de `docs/` sauf si ton ticket le demande, à l'exception de `docs/captures/`.
+
+## Règles de code
+- Le jeu est en assembleur écrit à la main, commenté en français simple (sans accents dans les commentaires et noms de symboles assembleur, comme le code existant). Les outils sont en Python, sans dépendance nouvelle.
+- Dans la cartouche, tout est donnée assembleur : aucune image n'est embarquée telle quelle. Les PNG de `donnees/` servent de source à l'outil.
+- Respecte les limites de la console et les décisions du README (écrans fixes 20×18, 4 personnages + 1 véhicule par écran, boîte de dialogue 3 lignes de 18 caractères, textes neutres, deux copies de sauvegarde, en-tête `BRIGADE`, fichier `gendarme.gbc`).
+- N'écris à la mémoire vidéo que quand c'est permis (fin d'image ou écran éteint).
+- Reste dans le périmètre du ticket. Si tu dois ajouter quelque chose de non demandé pour que ça marche, fais-le petit et signale-le.
+
+## Tests
+- Chaque ticket apporte son test dans l'émulateur PyBoy (sauf mention contraire), et tous les anciens tests doivent encore passer.
+- Un test lit les variables par leur nom dans le fichier de symboles, pas par adresse en dur (à partir de T01).
+- Vérifie que ton test échoue bien quand on retire ton changement, si c'est faisable simplement.
+- Termine toujours par `make clean && make && make test` et lis le résultat.
+
+## Changement visible à l'écran
+L'auteur a renoncé à valider les maquettes pour ce jalon. À la place : enregistre une ou plusieurs captures d'écran de l'émulateur (agrandies ×3, PNG) dans `docs/captures/` avec un nom du type `T08-bourg-b2.png`, et REGARDE-les toi-même (outil de lecture d'image) pour vérifier que le rendu est propre, lisible et conforme à la direction artistique. Corrige ce qui est laid ou illisible avant de rendre.
+
+## À rendre
+1. Écris les notes de la demande de fusion dans `/home/claude/gb-tools/pr/<TICKET>.md` (par exemple `T01.md`), en français simple, avec exactement ces rubriques :
+   - `## Ce que ça apporte` (une ou deux phrases)
+   - `## Ce qui a changé` (liste courte des fichiers et de leur rôle)
+   - `## Vérifié` (ce que tu as réellement contrôlé, et comment)
+   - `## Non vérifié` (ce que tu n'as pas pu contrôler)
+   - `## Ajouté sans que ce soit demandé`
+   Pas de secret, pas de donnée personnelle.
+2. Renvoie-moi un rapport de 12 lignes au plus : ce qui est fait, résultat de `make test`, ce qui n'est pas vérifié, ajouts non demandés, et tout ce que le ticket suivant doit savoir (noms de symboles, formats, pièges).
+
+Si tu es bloqué ou si le ticket se révèle impossible tel qu'écrit, arrête-toi, laisse l'arbre de travail dans un état qui s'assemble, et explique précisément le blocage.
