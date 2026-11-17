@@ -1,6 +1,7 @@
 # V2 - 02 - Systèmes communs
 
 Règles partagées par les quatre aventures. Le cadre (`00-cadre.md`) fait foi. Ce document ne raconte aucune aventure.
+**Mis à jour le 17 novembre 2026 :** titre (TIMSTAR), lieu (Le Plessis-Robinson, et le village du gendarme à part), héros fixes (aucun prénom à saisir, un seul dessin par personnage).
 « (proposition) » : choix de ce document, à valider par l'auteur. Tous les textes d'exemple tiennent en 18 caractères par ligne.
 Aucune recherche en ligne n'a été utilisée : tout vient des documents du dépôt.
 
@@ -8,21 +9,21 @@ Aucune recherche en ligne n'a été utilisée : tout vient des documents du dép
 
 ## 1. Le jeu en dix lignes
 
-1. Une commune, Saint-Aubin-sur-Vère, et quatre personnages jouables : gendarme, élève, éducatrice ou éducateur, Rouxy.
+1. Une ville, Le Plessis-Robinson, et quatre personnages jouables : Timothée (élève de 6e), l'éducatrice, le gendarme, Rouxy. Le gendarme travaille dans un village voisin, inventé (`04`).
 2. Chaque personnage a sa propre aventure, découpée en épisodes de 15 à 30 minutes.
 3. On choisit son personnage au départ. On en change quand on veut, hors mission, depuis le carnet.
 4. Les quatre aventures avancent chacune de leur côté. Aucune n'attend une autre.
 5. On ne peut pas perdre. Chaque mission se termine, et un coffre surprise s'ouvre.
 6. Les coffres remplissent une collection, visible dans le carnet par les quatre personnages.
-7. Quand on joue un personnage, on croise les trois autres dans la commune.
+7. Quand on joue un personnage, on croise les trois autres dans la ville. Le gendarme, lui, ne se croise en ville qu'en civil, hors service.
 8. Certains événements sont vécus par plusieurs personnages, chacun de son point de vue.
 9. Entre deux épisodes, on se promène : mini-jeux, coffres cachés, secrets, jours et saisons.
 10. Une seule sauvegarde contient les quatre progressions et ce qui est commun.
 
 | Commun aux quatre | Propre à chaque personnage |
 |---|---|
-| La commune, ses habitants, la carte découverte | L'aventure : épisodes, missions, appréciations |
-| La collection, les jetons, les mini-jeux ouverts | Le prénom, l'apparence, les accessoires portés |
+| La ville, ses habitants, la carte découverte | L'aventure : épisodes, missions, appréciations |
+| La collection, les jetons, les mini-jeux ouverts | Les accessoires portés |
 | Les coffres cachés, les événements communs | La position, la saison et le moment de la journée |
 | Les règles : dialogues, carnet, coffres, sauvegarde | Deux pages du carnet, les capacités (Rouxy se faufile) |
 
@@ -32,25 +33,25 @@ Aucune recherche en ligne n'a été utilisée : tout vient des documents du dép
 
 | N° | Écran | Ce qu'on voit | Touches |
 |---|---|---|---|
-| 1 | Titre | Le titre, la mention de fiction, « Appuie sur Start ». | Start ou A |
-| 2 | « Qui veux-tu être ? » | Quatre vignettes, 2 × 2. Chacune : un portrait, le rôle (« ÉLÈVE »), puis l'état. | Croix : choisir. A : valider. B : titre. |
-| 3 | Apparence | Deux dessins côte à côte. Pour Rouxy : la couleur du collier. | Gauche/droite, A |
-| 4 | Prénom | La grille de lettres de la version 1 (1 à 8 lettres). Pas pour Rouxy. | Comme en version 1 |
-| 5 | Confirmation | Le personnage, son prénom, « C'est parti ? Oui / Non ». | A |
-| 6 | Carton d'épisode | « Épisode 1 », le titre, la saison. | A |
+| 1 | Titre | `TIMSTAR`, la mention de fiction, « Appuie sur Start ». | Start ou A |
+| 2 | « Qui veux-tu être ? » | Quatre vignettes, 2 × 2. Chacune : un portrait, le nom ou le rôle (« TIMOTHÉE », « L'ÉDUCATRICE », « LE GENDARME », « ROUXY »), puis l'état. | Croix : choisir. A : valider. B : titre. |
+| 3 | Confirmation | Le personnage, son nom, « C'est parti ? Oui / Non ». | A |
+| 4 | Carton d'épisode | « Épisode 1 », le titre, la saison. | A |
 
-Les écrans 3 à 5 ne s'affichent que la première fois qu'on lance un personnage.
+L'écran 3 ne s'affiche que la première fois qu'on lance un personnage.
+
+**Ce que la décision de l'auteur supprime ici.** Les quatre personnages ont un nom et une apparence fixes. Il n'y a donc **plus d'écran d'apparence ni d'écran de saisie du prénom** : deux écrans de moins, la grille de lettres de la version 1 en moins, le code de saisie en moins, et un dessin au lieu de deux par humain. Les textes n'ont plus besoin de code « prénom » : ils écrivent « Timothée » comme n'importe quel autre nom.
 
 **État d'une vignette.**
 
 | État | Affichage |
 |---|---|
-| Jamais joué | Portrait par défaut, « Nouveau ». |
-| Commencé | Portrait choisi, prénom, « Épisode 3 », un petit coffre et le nombre de coffres ouverts. |
+| Jamais joué | Portrait, « Nouveau ». |
+| Commencé | Portrait, nom, « Épisode 3 », un petit coffre et le nombre de coffres ouverts. |
 | Aventure finie | La même chose, avec une étoile. |
 
 - En bas de l'écran 2 : le total de la collection (« Collection 37/256 »).
-- Le curseur démarre sur le dernier personnage joué. Au tout premier lancement : sur l'élève (proposition).
+- Le curseur démarre sur le dernier personnage joué. Au tout premier lancement : sur Timothée (proposition).
 - **Reprendre** : A sur un personnage commencé relance le jeu tout de suite. Il n'y a plus de « Continuer » ni de « Nouvelle partie ».
 - On reprend là où la partie a été gardée. Si une mission était en cours, elle reprend au début de son étape, à l'endroit où cette étape commence.
 - **Effacer un personnage** : dans la page Personnages du carnet, jamais sur l'écran 2. « Effacer ? Non / Oui », curseur sur Non, puis une seconde confirmation. La collection n'est jamais effacée.
@@ -66,10 +67,10 @@ Les écrans 3 à 5 ne s'affichent que la première fois qu'on lance un personnag
 1. Page Personnages : les quatre vignettes de l'écran 2, en plus petit.
 2. A sur un autre personnage : « Jouer avec » / « Rouxy ? Oui / Non ».
 3. Le jeu garde la partie (« Partie gardée. »).
-4. Fondu. Carton : le portrait, le prénom, « Épisode 2 ».
+4. Fondu. Carton : le portrait, le nom, « Épisode 2 ».
 5. Fondu inverse. On joue l'autre personnage.
 
-**Où on le retrouve.** Sur l'écran et la case où on l'avait laissé. Chaque personnage a aussi un **point de retour** (son bureau, sa chambre, son panier... à fixer par le document du monde). Le jeu y replace le personnage si l'endroit gardé n'est plus accessible.
+**Où on le retrouve.** Sur l'écran et la case où on l'avait laissé. Chaque personnage a aussi un **point de retour** (son bureau, sa chambre, son panier... fixé par `04`, partie 4). Le jeu y replace le personnage si l'endroit gardé n'est plus accessible.
 
 | Partagé | Pas partagé |
 |---|---|
@@ -81,7 +82,7 @@ Les écrans 3 à 5 ne s'affichent que la première fois qu'on lance un personnag
 
 - **Pas d'argent, pas d'inventaire** (proposition). Un objet de mission reste un drapeau, comme en version 1. La seule « monnaie » est le jeton, et il est commun.
 - **Changement refusé** : pendant une mission. Le carnet affiche « Finis d'abord » / « ta mission. » et rappelle l'étape en cours. Pendant un dialogue ou un mini-jeu, le carnet ne s'ouvre pas : la question ne se pose pas.
-- **Premier lancement d'un personnage** : on passe par les écrans 3 à 6 de la section 2, puis par son premier épisode.
+- **Premier lancement d'un personnage** : on passe par les écrans 3 et 4 de la section 2, puis par son premier épisode.
 - **Aventure finie** : le personnage reste jouable en promenade libre.
 - **Pile faible ou sauvegarde refusée** : le changement se fait quand même ; le jeu prévient en une boîte.
 
@@ -89,7 +90,7 @@ Les écrans 3 à 5 ne s'affichent que la première fois qu'on lance un personnag
 
 ## 4. Les personnages qui se croisent
 
-### 4.1 Les trois autres dans la commune
+### 4.1 Les trois autres dans la ville
 
 Quand on joue un personnage, les trois autres sont des **habitants ordinaires** : une ligne dans les données de l'écran, avec un drapeau de présence. Le moteur du jalon 1 sait déjà faire cela (ticket T12).
 
@@ -97,21 +98,22 @@ Quand on joue un personnage, les trois autres sont des **habitants ordinaires** 
 - **Où ils sont** : une petite table par personnage joué. Elle dit, pour chaque **moment** (matin, après-midi, soir), où se trouve chacun des trois autres. Un épisode peut remplacer cette table.
 - **Pas d'horloge** (décision de la version 1). Le moment est posé par le script de l'épisode. En promenade libre, il change quand on se repose à son point de retour (proposition, voir 9).
 - **Ce qu'ils disent** : une réplique par défaut, plus une réplique par épisode où ils comptent. Deux boîtes au plus. Rouxy ne parle pas : il remue la queue, renifle, aboie (un bruitage et une petite animation).
-- **Leur apparence et leur prénom** sont ceux choisis par le joueur. Si le personnage n'a jamais été lancé : dessin et prénom par défaut.
+- **Leur apparence et leur nom sont fixes** (décision de l'auteur) : un seul dessin chacun, le même qu'on les ait lancés ou non. Rien à charger depuis la sauvegarde, rien à écrire dans un texte à la volée.
 - **Simplification assumée** : l'autre héros n'est pas affiché là où on l'a laissé en changeant. Il suit sa table. C'est plus simple, et jamais bloquant.
+- **Le gendarme est un cas à part** : en ville, il n'est jamais en service. On le croise en civil, à la boulangerie, au marché, devant chez lui. Son uniforme ne se voit qu'au village, où les trois autres ne vont presque jamais (`04`, partie 4).
 - Aucun lien de famille n'est écrit dans ces répliques : les quatre se connaissent, c'est tout (cadre).
 
 ### 4.2 Les événements communs
 
-Un événement commun est un moment de la vie de la commune. Chaque aventure concernée en a **sa propre version** : une mission ou une scène normale, écrite dans cette aventure.
+Un événement commun est un moment de la vie de la ville. Chaque aventure concernée en a **sa propre version** : une mission ou une scène normale, écrite dans cette aventure.
 
 Exemples (à choisir avec les documents des aventures) :
 
 | Événement | Ce qui change d'un personnage à l'autre |
 |---|---|
-| La séance de prévention au collège | Le gendarme l'anime (mécanique de la version 1). L'élève est dans la salle et pose une question. |
+| La séance de prévention à l'école | Le gendarme l'anime dans son village (mécanique de la version 1). À revoir : le collège de Timothée n'est pas dans sa zone (`21`). |
 | L'objet égaré | Rouxy trouve un objet et le dépose quelque part. Le gendarme le cherche ensuite : l'objet est là où Rouxy l'a laissé. |
-| La fête du village | Chacun y a un rôle. On y croise les trois autres en même temps, sur deux écrans. |
+| La fête de la ville | Chacun y a un rôle. On y croise les trois autres en même temps, sur la place du Marché. Le gendarme y est en civil. |
 
 **Règle technique : les drapeaux partagés.**
 
@@ -155,7 +157,7 @@ Exemples (à choisir avec les documents des aventures) :
 |---|---|---|---|
 | Coffre de mission (bois) | À chaque mission terminée | 1 objet tiré au sort dans la pioche du personnage | Propre |
 | Coffre d'épisode (doré) | À chaque fin d'épisode | Le badge de l'épisode + 1 objet rare **choisi par l'auteur** | Propre |
-| Coffre caché (bleu) | Posé dans la commune, à trouver | 1 objet commun, fixé à l'avance | Commun : ouvert une fois pour les quatre |
+| Coffre caché (bleu) | Posé dans la ville, à trouver | 1 objet commun, fixé à l'avance | Commun : ouvert une fois pour les quatre |
 
 Certains coffres cachés ne sont accessibles qu'à un personnage (un passage bas pour Rouxy, par exemple). Tous les voient.
 
@@ -174,7 +176,7 @@ Une option « Éclairs : non » remplace l'éclat par un simple changement d'ima
 
 | Type | Exemple | Rareté habituelle |
 |---|---|---|
-| Autocollant | Un lieu, un animal, un objet de la commune | Courant |
+| Autocollant | Un lieu, un animal, un objet de la ville | Courant |
 | Carte d'habitant | Portrait et trois lignes sur un habitant déjà rencontré | Courant ou rare |
 | Accessoire | À porter : casquette, foulard, collier | Rare |
 | Clé | Ouvre un mini-jeu ou un lieu secret | Trésor (coffres d'épisode et cachés seulement) |
@@ -215,7 +217,7 @@ Elle est commune : les quatre personnages remplissent le même carnet.
 | Réserve | Ajouts après décembre | - | 16 | 0 |
 | **Total** | | | **256** | **55** |
 
-Les chiffres du 15 décembre supposent 11 épisodes : élève 1 à 6, gendarme 1, éducatrice 1 et 2, Rouxy 1 et 2 (hypothèse de `01`, à confirmer).
+Les chiffres du 15 décembre supposent **14 épisodes** : Timothée 1 à 6, gendarme 1 et 2, éducatrice 1 à 3, Rouxy 1 à 3 (décision de l'auteur).
 
 - **Un badge par épisode**, jamais un badge pour deux épisodes : chaque épisode a sa récompense, ce qui respecte « on ne peut pas perdre ». La page Badges a 80 cases : 74 badges d'épisode, plus de la place pour les épisodes ajoutés ensuite.
 - **Les badges de club** de l'élève et les **badges de sortie** de l'éducatrice sont des **Autocollants**, pas des badges d'épisode.
@@ -260,7 +262,7 @@ Six pages. Gauche/droite pour tourner, comme en version 1. Les deux premières s
 
 | Page commune | Contenu |
 |---|---|
-| 3. Carte | Le schéma de la commune. Lieu du personnage, « ! » de la mission, coffres cachés déjà trouvés. |
+| 3. Carte | Le schéma de la ville, et celui du village pour le gendarme. Lieu du personnage, « ! » de la mission, coffres cachés déjà trouvés. |
 | 4. Collection | Les cinq pages de la section 7. |
 | 5. Épisodes | Épisodes finis, épisode en cours, rejouer. |
 | 6. Personnages | Changer, garder la partie, options, effacer. |
@@ -298,7 +300,7 @@ Chaque mini-jeu a un lieu. Il s'ouvre par une clé, une page complète ou un ép
 - **Les jours** (proposition). Un compteur commun, de lundi à dimanche. **Pendant un épisode, c'est l'épisode qui impose le jour.** Le compteur n'avance qu'en promenade libre, à chaque repos au point de retour. Aucune horloge réelle : la cartouche n'en a pas.
 - **Le marché du samedi** : des étals sur la place, des habitants en plus, l'échange des jetons.
 - **Les saisons** : la saison est celle de l'épisode en cours du personnage joué. Changer de personnage peut donc faire passer de l'automne à l'hiver. Les palettes changent, pas les règles.
-- **Les événements du calendrier** : la fête du village (septembre), la neige (hiver), la rentrée (septembre). Ils sont liés à un épisode, puis rejouables.
+- **Les événements du calendrier** : la fête de la ville (septembre), la neige (hiver), la rentrée (septembre). Ils sont liés à un épisode, puis rejouables.
 - **Les secrets** : coffres cachés ; passages réservés à Rouxy ; un habitant qui n'apparaît qu'un certain jour, à un certain moment ; des phrases qui changent quand la collection grandit ; des lieux ouverts par une clé.
 - **Le potager** (après le 15 décembre) : on plante, on revient quelques jours plus tard, cela a poussé.
 
@@ -327,7 +329,7 @@ Un bloc commun et un bloc par personnage. Chaque bloc a sa propre somme de contr
 | Bloc d'un personnage | Octets |
 |---|---|
 | État (jamais joué, en cours, fini) | 1 |
-| Prénom (8), apparence (1) | 9 |
+| Réserve (ancien emplacement du prénom et de l'apparence) | 9 |
 | Épisode, mission, étape en cours | 3 |
 | Saison, moment | 2 |
 | Écran, position, regard | 4 |
@@ -363,10 +365,10 @@ P = petit, M = moyen, G = gros. **[M]** = maquette à valider avant de coder.
 |---|---|---|---|
 | A. Sauvegarde par blocs | Format de la section 10, sommes par bloc, deux copies, tests de bloc abîmé | 2 (M, M) | Oui |
 | B. Drapeaux en deux moitiés | Communs et propres, contrôle par l'outil | 1 (M) | Oui |
-| C. [M] Titre et choix du personnage | Écrans 1 à 6. Remplace T24 et T25 de la version 1. | 3 (M, M, P) | Oui |
+| C. [M] Titre et choix du personnage | Écrans 1 à 4 (plus d'apparence, plus de saisie du prénom). Remplace T24 et T25 de la version 1. | 2 (M, P) | Oui |
 | D. [M] Changer de personnage | Page Personnages, garde, rechargement, point de retour | 2 (M, M) | Oui |
-| E. Héros variable | Quatre jeux de dessins, action A propre à chacun, passages bas de Rouxy | 2 (M, M) | Oui |
-| F. Autres héros croisés | Table de présence par moment, prénom d'un autre héros dans un texte (nouveau code) | 2 (M, P) | Version simple |
+| E. Héros variable | Quatre jeux de dessins (un par personnage, et non deux par humain), action A propre à chacun, passages bas de Rouxy | 2 (M, M) | Oui |
+| F. Autres héros croisés | Table de présence par moment. Plus de code « prénom du joueur » à écrire : les noms sont fixes | 1 (M) | Version simple |
 | G. [M] Épisodes | Table des épisodes, carton, écran de fin, promenade libre | 2 (M, M) | Oui |
 | H. Rejouer | Plage de drapeaux par mission, remise à zéro, meilleure appréciation | 1 (G) | Oui, pour l'élève |
 | I. [M] Coffres | Scène, hasard, tirage sans doublon, compteur du rare, jetons | 3 (M, M, P) | Oui |
@@ -377,7 +379,7 @@ P = petit, M = moyen, G = gros. **[M]** = maquette à valider avant de coder.
 | N. [M] Mini-jeux | Cadre commun (M), puis un ticket par mini-jeu (13 × M) | 14 | Un ou deux |
 | O. Événements communs | Convention de drapeaux et contrôle par l'outil ; aucun code moteur | 1 (P) | Non |
 
-**Total : environ 47 tickets, dont environ 25 pour une première version.** Ils s'ajoutent aux 23 tickets du jalon 1 et au contenu des quatre aventures.
+**Total : environ 44 tickets, dont environ 23 pour une première version** (3 de moins qu'avant : la saisie du prénom et le choix d'apparence disparaissent, et le code « prénom » des textes avec eux)**.** Ils s'ajoutent aux 23 tickets du jalon 1 et au contenu des quatre aventures.
 
 - **Cartouche** : avec quatre aventures, le texte et les dessins dépasseront 512 Ko. **La cartouche passe à 1 Mo** (décision de `01`) : aucun changement de code, un octet d'en-tête et une option de l'assembleur (document technique, section 7).
 - **Mémoire vive** : environ 270 octets de plus (22 de plus que le format précédent pour le personnage joué). Aucun souci.
@@ -391,9 +393,9 @@ P = petit, M = moyen, G = gros. **[M]** = maquette à valider avant de coder.
 
 **Questions ouvertes pour l'auteur**
 
-1. **Date.** Les systèmes de ce document font environ 25 tickets, en plus des 23 du jalon 1. Que doit contenir, au minimum, la version du 15 décembre ?
-2. **Titre.** « Brigade » ne convient plus à un jeu à quatre personnages. Quel titre, et quel nom dans l'en-tête de la cartouche ?
-3. **Prénoms par défaut** des trois humains, quand on les croise sans les avoir lancés. Rouxy garde-t-il toujours son nom ?
+1. **Date.** *Réglée.* La version du 15 décembre contient 14 épisodes (voir partie 7). Les systèmes de ce document font environ 23 tickets, en plus des 23 du jalon 1.
+2. **Titre.** *Réglée.* Le jeu s'appelle **TIMSTAR**. L'en-tête de la cartouche porte `TIMSTAR` (7 caractères sur 11). À poser en même temps que l'écran titre, jamais après.
+3. **Noms et apparences.** *Réglée.* Timothée, l'éducatrice, le gendarme et Rouxy ont un nom et une apparence fixes. Aucune saisie, aucun choix, un seul dessin chacun. Reste au goût de l'auteur : comment le jeu nomme l'éducatrice et le gendarme dans les textes (« l'éducatrice », « le gendarme », ou un prénom écrit d'avance).
 4. **Jetons** : d'accord pour cette petite monnaie commune, ou aucun échange du tout ?
 5. **Collection commune** aux quatre (proposé), ou une collection par personnage ?
 6. **Appréciation et coffre** : le bonus du niveau 3 (rare plus vite) convient-il, ou le coffre doit-il ignorer l'appréciation pour tout le monde ? (L'appréciation est en paroles seulement pour le gendarme et l'éducatrice, absente pour l'élève et Rouxy : réglé.)
@@ -403,5 +405,5 @@ P = petit, M = moyen, G = gros. **[M]** = maquette à valider avant de coder.
 10. **Les jours de la semaine** : *réglée.* L'épisode impose le jour pendant qu'il se joue ; le compteur commun n'avance qu'en promenade libre.
 11. **Changer pendant une mission** : refusé (cadre). Faut-il plus tard une « pause de mission » pour un enfant qui veut changer tout de suite ?
 12. **Premier lancement** : le curseur sur l'élève, d'accord ?
-13. **Apparence** : deux dessins par humain, soit six planches, plus Rouxy. Est-ce tenable, ou un seul dessin par rôle pour commencer ?
+13. **Apparence** : *réglée.* Un seul dessin par personnage, soit 3 planches d'humain au lieu de 6, plus Rouxy.
 14. **Mini-jeux** : lesquels en premier ? Proposé : « Mon sac » et « le muret » (la liste des 13 est réglée : « La piste du jour » est retirée).

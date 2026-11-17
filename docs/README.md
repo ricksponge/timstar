@@ -1,6 +1,7 @@
 # Documents de pré-production
 
-Titre de travail : « Brigade ». Jeu Game Boy Color en assembleur, la vie d'un gendarme.
+**TIMSTAR.** Jeu Game Boy Color en assembleur, à quatre personnages : Timothée (élève de 6e), une éducatrice spécialisée, un gendarme, et Rouxy le cocker.
+Les documents de la version 2 (`docs/v2/`) font foi sur ceux-ci, qui ont été écrits pour un jeu de gendarme seul. Commencer par `docs/v2/00-cadre.md`.
 
 | N° | Document | Ce qu'il contient |
 |---|---|---|
@@ -17,6 +18,16 @@ Titre de travail : « Brigade ». Jeu Game Boy Color en assembleur, la vie d'un 
 
 ## Décisions prises par l'auteur
 
+**Les cinq décisions du 17 novembre 2026** (appliquées dans `docs/v2/`) :
+
+- **Titre : TIMSTAR.** L'en-tête de cartouche porte `TIMSTAR` (7 caractères sur 11). Reste à poser : l'octet d'en-tête et le renommage du fichier.
+- **Lieu : Le Plessis-Robinson**, vraie ville des Hauts-de-Seine, environ 30 000 habitants (à vérifier). Une ville de banlieue, pas un village : centre commerçant, collège, quartiers, parc et étang, tramway. Tous les lieux précis du jeu sont inventés ; le collège est fictif et sans nom ; aucune adresse, aucun établissement réel.
+- **Héros élève : Timothée.** Prénom fixe, un seul dessin, aucun choix garçon ou fille, aucun écran de saisie. Même règle pour le gendarme (un homme) et l'éducatrice (une femme).
+- **Le gendarme habite la ville et travaille ailleurs.** La ville est en zone de police nationale : son aventure se passe dans **Saint-Aubin-sur-Vère**, village inventé qui garde la carte de la version 1 (les quatre écrans du bourg et les deux intérieurs de la brigade déjà codés sont les siens). Il rentre chez lui le soir ; le trajet est une transition, sans écran de route.
+- **Version du 15 décembre 2026 : 14 épisodes** (Timothée 1 à 6, gendarme 1 et 2, éducatrice 1 à 3, Rouxy 1 à 3), 40 missions, 41 écrans.
+
+Les décisions plus anciennes, toujours valables :
+
 - Tout public, ton réaliste, jeu ambitieux (4 à 6 heures).
 - Game Boy Color, assembleur, vue de dessus.
 - Le coupable des cambriolages reste le livreur de colis.
@@ -27,19 +38,18 @@ Titre de travail : « Brigade ». Jeu Game Boy Color en assembleur, la vie d'un 
 - Dialogues : 18 caractères par ligne, 3 lignes.
 - Dessins : des images PNG converties en données assembleur par l'outil (rien que des chiffres dans la cartouche).
 - Cartes : des grilles en texte.
-- Textes neutres : pas de « monsieur » ni de « madame » selon le héros, pour l'instant.
+- Textes neutres : pas de « monsieur » ni de « madame » selon le héros. La règle ne coûte plus rien, les quatre personnages ayant un genre fixe.
 - L'écran de la brigade est retouché : haies sur les bords, sentier au nord vers l'école.
 - Deux copies internes de la sauvegarde.
-- En-tête de cartouche `BRIGADE` ; le fichier garde le nom `gendarme.gbc` tant que le titre n'est pas choisi.
+- En-tête de cartouche `TIMSTAR` ; le fichier garde le nom `gendarme.gbc` jusqu'à la fin du jalon 1, pour ne pas casser les tests en cours de route, puis il est renommé en même temps que l'en-tête.
 
 ## Décisions de travail, à confirmer par l'auteur
 
-- Héros : prénom au choix, deux dessins (homme ou femme).
-- Pas de « game over » : appréciation sur trois niveaux.
-- Pas d'horloge ; saisons par chapitre.
-- La voiture sert de voyage rapide, elle ne se conduit pas.
-- Sauvegarde au bureau de la brigade et en fin de mission.
-- Nom du village : Saint-Aubin-sur-Vère.
+- Pas de « game over » : appréciation sur trois niveaux. En version 2, elle est en paroles seulement pour le gendarme et l'éducatrice, et absente pour Timothée et Rouxy (`v2/01`).
+- Pas d'horloge ; saisons par épisode.
+- La voiture sert de voyage rapide, elle ne se conduit pas. Elle sert aussi au trajet du gendarme entre la ville et son village.
+- Sauvegarde automatique (carton d'épisode, coffre, fin de mission) et à la main depuis le carnet. Le bureau, la chambre et le panier ne sont plus que des points de retour (`v2/01`, écart 3.7-2).
+- Nom du village du gendarme : Saint-Aubin-sur-Vère (inventé). Ce n'est plus le lieu du jeu, seulement sa brigade.
 
 ## Écarts connus entre les documents
 
@@ -47,9 +57,9 @@ Les deux premiers sont tranchés (voir plus haut) ; les documents d'origine n'on
 
 1. **Ouverture de la route D12.** Le concept et le game design disent autre chose que le level design. Le level design fait foi.
 2. **Nombre de personnages par écran.** La direction artistique autorise 6 personnages. La règle retenue est 4.
-3. **Nombre d'écrans.** Le document technique raisonne sur 80 écrans, le level design en compte 56 (41 extérieurs, 15 intérieurs). Le budget mémoire est donc plutôt large.
+3. **Nombre d'écrans.** Le document technique raisonne sur 80 écrans, le level design en compte 56 (41 extérieurs, 15 intérieurs) : ce sont ceux du village. La version 2 en compte **127 en tout** (`v2/04`, partie 3.3), dont 71 pour la ville, soit environ 53 Ko : la cartouche passe à 1 Mo.
 4. **Outil de dessin.** `tools/dessins.py` doit évoluer (jeu de tuiles par zone, palettes à rôle fixe) : c'est un chantier à part entière.
 
 ## Réalisme
 
-Les points marqués « (à vérifier) » dans les documents n'ont pas été confirmés par une source. Les principaux sont listés en section 7 de la bible narrative et en fin du game design.
+Les points marqués « (à vérifier) » dans les documents n'ont pas été confirmés par une source. Les principaux sont listés en section 7 de la bible narrative, en fin du game design, et — pour la ville, qui est réelle — en fin de `v2/04`, avec ses sources.

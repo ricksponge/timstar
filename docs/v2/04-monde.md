@@ -2,48 +2,68 @@
 
 Ce document donne la carte que les quatre aventures utilisent. Le cadre (`00-cadre.md`) fait foi. La carte de la version 1 (`docs/04-level-design.md`) reste la base : ses règles de construction d'un écran s'appliquent ici sans changement.
 
-Aucune recherche en ligne n'a été faite pour ce document. Ce qui touche au fonctionnement réel d'un collège ou d'un service est marqué « (à vérifier) » et relève des documents de recherche. Tous les noms sont inventés.
+**Mis à jour le 17 novembre 2026 : le jeu se passe au Plessis-Robinson.** La commune rurale n'est plus le lieu du jeu ; elle reste le village où le gendarme est affecté. Il y a donc **deux endroits**, reliés par un trajet.
+
+Le nom de la ville est réel. Quelques recherches en ligne ont servi à rendre son allure crédible (sources en fin de document) ; elles sont reformulées, et ce qui n'a pas pu être confirmé est marqué « (à vérifier) ». **Tous les lieux précis du jeu sont inventés** : rues, places, parc, service, commerces. Le collège est fictif et n'a pas de nom. Ce qui touche au fonctionnement réel d'un collège ou d'un service est marqué « (à vérifier) » et relève des documents de recherche.
 
 ---
 
-## 1. La commune en dix lignes
+## 1. Les deux endroits en dix lignes
 
-1. Saint-Aubin-sur-Vère reste la même commune : un bourg, deux hameaux, une rivière, une forêt, un lac.
-2. Les 41 écrans extérieurs et les 15 intérieurs de la version 1 sont gardés. Leurs identifiants ne changent pas.
-3. Huit écrans de la version 1 gagnent une sortie de plus, pour raccorder les nouvelles zones (liste en section 3). Un seul écran est construit aujourd'hui (BOURG-01) : il n'est pas touché.
-4. Au nord du bourg, derrière l'école : **le collège**, avec sa rue, son arrêt de car et ses deux bâtiments.
-5. Entre le collège et le lotissement : **le quartier des Écoles**, des rues de maisons.
-6. À l'est du bourg, derrière la pharmacie : **le service d'accompagnement**, lieu de travail de l'éducatrice.
-7. Au sud, le long de la Vère : **le parc**, puis **la rive sud** avec son terrain vague.
-8. Derrière les façades du bourg : **les arrière-cours** et **la cachette de Rouxy**, que seul Rouxy connaît.
-9. Partout : des **passages bas** (trous de haie, dessous de bancs, fossés) que seul un chien emprunte.
-10. Total visé : 60 écrans extérieurs et 57 intérieurs. Pour le 15 décembre : 18 et 20.
+1. **La ville : Le Plessis-Robinson** (Hauts-de-Seine, Île-de-France), au sud de Paris, environ 30 000 habitants (à vérifier). C'est le lieu principal : Timothée, l'éducatrice et Rouxy y vivent.
+2. Son allure : une ville-jardin. Des maisons mitoyennes à façades colorées et des jardinets, des immeubles de quelques étages, beaucoup d'arbres, un étang, des bois juste à côté, un tramway récent et des bus.
+3. Dans la ville : un **centre commerçant** autour d'une grande rue et d'une place de marché, un **collège**, un **quartier de maisons**, le **service** de l'éducatrice, un **parc avec son étang**, des **jardins partagés**, et les lieux de Rouxy.
+4. **Le village : Saint-Aubin-sur-Vère**, commune rurale inventée, à une vingtaine de minutes en voiture (à vérifier : la distance n'est pas fixée, et ne doit pas l'être). C'est la brigade du gendarme.
+5. Le village **ne change pas** : les 41 écrans extérieurs et les 15 intérieurs de la version 1 sont gardés tels quels, identifiants compris. **Aucune sortie ne leur est ajoutée.** Les quatre écrans du bourg et les deux intérieurs de la brigade déjà codés sont les siens.
+6. Le gendarme habite la ville et travaille au village. Il fait le **trajet** matin et soir : une transition jouée toute seule, en voiture, sans écran de route.
+7. Les trois autres personnages ne vont au village que par exception : une sortie scolaire, une sortie du service, une visite de la brigade.
+8. Dans la ville, derrière les façades du centre : les **arrière-cours** et la **cachette de Rouxy**, que seul Rouxy connaît.
+9. Partout dans la ville : des **passages bas** (trous de haie, dessous de bancs, buses, grillages soulevés) que seul un chien emprunte. Le village, lui, n'en a aucun : Rouxy n'y va pas.
+10. Total visé : **127 écrans** (65 extérieurs, 62 intérieurs), dont 71 pour la ville. Pour le 15 décembre : 41 écrans.
 
 Deux nouveautés de règle, seulement :
 - un **bâtiment à plusieurs écrans** (le collège) : ses couloirs se touchent par les bords, comme des écrans extérieurs ;
 - des **écrans hors grille** : des extérieurs qu'on atteint par une porte ou un passage, pas par un bord (jardin du service, arrière-cours, cachette de Rouxy, berge).
 
+**Ce que la ville a de plus qu'un village, et qui sert au jeu** (reformulé de recherches, voir les sources) : une ville-jardin récompensée pour son centre reconstruit, aux façades colorées et aux styles mêlés ; un étang d'environ 3 hectares et une promenade au bord de l'eau ; de grands parcs et des bois à la lisière de la commune ; une maison des arts sur une place ; une grande rue commerçante avec une horloge et une brasserie ; un tramway mis en service en 2023, qui relie quatre communes et donne des correspondances vers un RER et un autre tramway. Il n'y a pas de gare dans la commune (à vérifier). Les équipements habituels d'une ville de cette taille (médiathèque, piscine, gymnases, marché couvert, salle de spectacle) sont supposés présents : le jeu n'en montre que ce qu'il lui faut, et sous des noms inventés (à vérifier).
+
 ---
 
-## 2. Les nouvelles zones et leurs écrans
+## 2. Les zones de la ville et leurs écrans
 
 Sorties : N, S, E, O. **P** = point de stationnement. **bas** = passage bas (chien seulement).
 
-### 2.1 Le collège (COL, lettre K sur la grille) : 5 extérieurs, 29 intérieurs
+### 2.1 Le centre-ville (CEN, lettre V) : 3 extérieurs, 3 intérieurs
 
-Nom de travail : « le collège ». Un nom fictif est à choisir (question 1).
+Le cœur commerçant. C'est le carrefour des quatre personnages, comme la place du bourg l'était en version 1.
+
+| Id | Nom | On y voit | Sorties | Intérieur |
+|---|---|---|---|---|
+| CEN-01 | La Grande Rue | Façades colorées, boulangerie, brasserie, horloge, bancs, logement au-dessus d'un commerce | E CEN-02, O CEN-03 ; bas vers ARC-01 | INT-30 boulangerie, INT-26 (maison D) |
+| CEN-02 | Place du Marché | Mairie, fontaine, halle du marché, kiosque, arbres taillés | O CEN-01, S SRV-01, E CEN-03 (par le mail) ; bas vers ARC-02 et ARC-03 | INT-31 accueil de la mairie, INT-32 médiathèque. **P** |
+| CEN-03 | Station du tramway | Quai, abri, poteau d'arrêt, passage piéton, rame à l'arrêt | O CEN-01, N COL-01, E QUA-03 | **P** (tramway) |
+
+- La **place du Marché** remplace la place de la Mairie du bourg comme lieu commun des quatre. Marché le samedi matin.
+- La **médiathèque** est un second lieu calme, en ville, ouvert à tous les personnages.
+- Le logement du personnage D est au-dessus d'un commerce de la Grande Rue, sans jardin.
+
+### 2.2 Le collège (COL, lettre K) : 5 extérieurs, 29 intérieurs
+
+Nom de travail : « le collège ». **Il n'a pas de nom dans les textes** (question 1), et il est entièrement fictif, même si la ville est réelle.
 
 **Extérieurs**
 
 | Id | Nom | On y voit | Sorties | Intérieur |
 |---|---|---|---|---|
-| COL-01 | Parvis et arrêt de car | Abri, poteau d'arrêt, car scolaire, passage piéton, panneau du collège | S B6, N COL-02, E QUA-01 | **P** (car) |
+| COL-01 | Parvis et arrêt de bus | Abri, poteau d'arrêt, bus de ville, passage piéton, panneau du collège, garage à vélos | S CEN-03, N COL-02, E QUA-03 | **P** (bus) |
 | COL-02 | Portail et cour | Grille, portail, garage à vélos, bancs, façade du self | S COL-01, O COL-03 | COL-SELF |
 | COL-03 | Préau et cour du haut | Bâtiment A (bandeau bleu) à gauche, bâtiment B (bandeau orange) à droite, préau, horloge | E COL-02, O COL-05, S COL-04 | COL-A0H, COL-B0C |
 | COL-04 | Plateau sportif | Terrain tracé, paniers, façade du gymnase | N COL-03 | COL-GYM |
 | COL-05 | Le coin calme | Petit jardin, un arbre, deux bancs, pas de ballon | E COL-03 | - |
 
-Le coin calme est l'endroit où l'élève peut toujours aller dehors. Dedans, c'est le CDI.
+Le coin calme est l'endroit où Timothée peut toujours aller dehors. Dedans, c'est le CDI.
+
+**En ville, on vient au collège à pied, à vélo, en bus ou en tramway.** Il n'y a plus de car scolaire de ramassage : la station du tramway est à un écran du parvis, et l'arrêt de bus est sur le parvis. C'est un changement de décor à reporter dans `20` (le « car » devient le « bus ») et dans `21` (la mission du car scolaire reste au village).
 
 **Intérieurs : la circulation (8 écrans)**
 
@@ -86,20 +106,20 @@ Le coin calme est l'endroit où l'élève peut toujours aller dehors. Dedans, c'
 - **Les portes des salles sont toujours sur le mur du haut** (règle 11 de la version 1). Le mur du bas d'un couloir a des fenêtres : elles donnent toujours sur la cour. C'est un repère d'orientation constant.
 - Un couloir = 3 portes au plus, aux mêmes colonnes partout (3-4, 9-10, 15-16).
 
-### 2.2 Le service d'accompagnement (SRV, lettre S) : 2 extérieurs, 4 intérieurs
+### 2.3 Le service d'accompagnement (SRV, lettre S) : 2 extérieurs, 4 intérieurs
 
-Nom de travail : « le Service ». Un service qui accompagne des enfants et des jeunes, dans ses locaux et là où ils vivent.
+Nom de travail : « le Service ». Un service qui accompagne des enfants et des jeunes, dans ses locaux et là où ils vivent. Nom proposé par `22` : **« Service de l'Étang »**, surnom **« la Maison bleue »** (volets bleus). Le nom de « Service de la Vère » est abandonné : la Vère est la rivière du village, pas de la ville.
 
 | Id | Nom | On y voit | Sorties | Intérieur |
 |---|---|---|---|---|
-| SRV-01 | Devant le Service | Maison de bourg rénovée, plaque, rampe d'accès, voiture de service | O B7, S D4 | INT-16. **P** |
-| SRV-02 | Le jardin (hors grille) | Bacs de potager, cabane à outils, table dehors, haie | porte INT-17 ; bas vers B7 | - |
+| SRV-01 | Devant le Service | Maison de ville rénovée aux volets bleus, plaque, rampe d'accès, voiture de service | N CEN-02 | INT-16. **P** |
+| SRV-02 | Le jardin (hors grille) | Bacs de potager, cabane à outils, table dehors, haie | porte INT-17 ; bas vers CEN-02 | - |
 | INT-16 | Accueil | Comptoir, coin d'attente, jeux, tableau des rendez-vous | S SRV-01, portes INT-17, 18, 19 | |
 | INT-17 | Salle d'activités | Grande table, tapis, étagères de jeux | INT-16, jardin | |
 | INT-18 | Atelier | Établi, outils rangés, cuisine d'apprentissage | INT-16 | |
 | INT-19 | Bureau | Bureau, téléphone, classeurs. **Point de retour** de l'éducatrice | INT-16 | |
 
-**Les lieux où elle se rend** (aucun écran nouveau) : les maisons (2.3), l'école des Tilleuls (INT-06), le collège (voir ci-dessous), la boulangerie et le marché (apprendre à acheter seul), l'arrêt de car COL-01 (apprendre un trajet), le parc, la mairie, la base de loisirs (sortie).
+**Les lieux où elle se rend** (aucun écran nouveau) : les maisons (2.4), l'école élémentaire du quartier (INT-33), le collège (voir ci-dessous), la boulangerie et le marché (apprendre à acheter seul), la station du tramway et l'arrêt de bus (apprendre un trajet), le parc, la médiathèque, la mairie, les jardins partagés. Pour une sortie à la campagne ou une visite de la brigade, le minibus du service va au village (voir 2.8).
 
 **Les lieux du collège dont elle a besoin** (aucun écran nouveau, seulement l'accès : voir la section 4) :
 
@@ -114,140 +134,168 @@ Nom de travail : « le Service ». Un service qui accompagne des enfants et des 
 
 Toujours sur rendez-vous et accompagnée du jeune. Elle n'entre jamais dans une salle pendant un cours.
 
-**Variantes d'écran demandées par `22`** (aucun écran nouveau) : le mur des dessins et le tableau du projet sur INT-16 ; le stand de la fête sur BOURG-04. L'intérieur du car dépend de la question 11.
+**Variantes d'écran demandées par `22`** (aucun écran nouveau) : le mur des dessins et le tableau du projet sur INT-16 ; le stand de la fête sur CEN-02.
 
-### 2.3 Maisons et lieux de vie : 2 extérieurs, 9 intérieurs
+### 2.4 Quartier et lieux de vie : 3 extérieurs, 11 intérieurs
 
 Qui habite où n'est pas décidé. Les maisons portent une lettre. Les données disent seulement « maison de départ de tel personnage = telle lettre ».
 
-**Quartier des Écoles (QUA, lettre Q)**
+**Quartier des Jardins (QUA, lettre Q)** : la ville-jardin. Maisons mitoyennes, jardinets, haies, quelques immeubles de trois étages.
 
 | Id | Nom | On y voit | Sorties | Intérieur |
 |---|---|---|---|---|
-| QUA-01 | Rue des Écoles | Maisons mitoyennes, jardinets, boîte à livres | O COL-01, E C1, N QUA-02 | Maison A |
-| QUA-02 | Impasse du Verger | Maison avec jardin, pommier, haie trouée | S QUA-01, E C3 | Maison C |
+| QUA-01 | Rue des Jardins | Maisons mitoyennes à façades colorées, jardinets, boîte à livres | O QUA-03, N QUA-02 | Maison A |
+| QUA-02 | Impasse du Verger | Maison avec jardin, pommier, haie trouée | S QUA-01 | Maison C |
+| QUA-03 | Rue de l'École | Grille et façade de l'école élémentaire, panneau, immeubles de trois étages, places de stationnement | N COL-01, O CEN-03, E QUA-01 | INT-33 (salle de réunion de l'école), maisons B, E et G. **P** |
 
 **Les maisons**
 
 | Maison | Où | Écrans | Rôle |
 |---|---|---|---|
 | A | QUA-01 | INT-20 pièce de vie, INT-21 chambre | Lieu de vie possible. À pied du collège |
-| B | COT-02 (lotissement) | INT-22 pièce de vie, INT-23 chambre | Lieu de vie possible. Trajet en car ou à pied |
+| B | QUA-03, immeuble | INT-22 pièce de vie, INT-23 chambre | Lieu de vie possible. À pied ou deux arrêts de tramway |
 | C | QUA-02 | INT-24 pièce de vie, INT-25 chambre. Jardin sur l'écran extérieur | Lieu de vie possible. Jardin avec passage bas |
-| D | BOURG-02, au-dessus d'un commerce | INT-26 appartement | Lieu de vie possible. Sans jardin |
-| E | COT-04 (l'impasse) | INT-27 pièce de vie | Domicile visité par l'éducatrice |
-| F | MOU-02 (Moulin-Neuf) | INT-28 pièce de vie | Domicile visité, loin du bourg |
+| D | CEN-01, au-dessus d'un commerce | INT-26 appartement | Lieu de vie possible. Sans jardin |
+| E | QUA-03, immeuble | INT-27 pièce de vie | Domicile visité par l'éducatrice |
+| F | PRC-01, résidence au bord du parc | INT-28 pièce de vie | Domicile visité, à l'autre bout de la ville |
+| G | QUA-03, immeuble | INT-29 pièce de vie | **Logement du gendarme**, en ville. Il y rentre le soir |
 
 Toutes les chambres partagent un plan. Toutes les pièces de vie en partagent deux. Seuls les meubles et les couleurs changent.
 
-**La maison de Rouxy** est l'une des maisons A à C, avec une lettre dans les données (la maison D n'a pas de jardin, or la chatière donne sur le jardin). Elle n'a aucun écran nouveau :
+**La maison de Rouxy** est l'une des maisons A ou C, avec une lettre dans les données (il faut un jardin pour la chatière, donc ni B, ni D, ni un immeuble). Elle n'a aucun écran nouveau :
 
 | Id | Nom | On y voit | Sorties |
 |---|---|---|---|
-| Pièce de vie de sa maison (INT-20, 22 ou 24 selon la lettre) | La maison de Rouxy | Le panier dans un coin, la gamelle, un paillasson, des pantoufles. Une chatière dans la porte du jardin | Porte de la rue ; chatière (bas) vers le jardin |
+| Pièce de vie de sa maison (INT-20 ou INT-24) | La maison de Rouxy | Le panier dans un coin, la gamelle, un paillasson, des pantoufles. Une chatière dans la porte du jardin | Porte de la rue ; chatière (bas) vers le jardin |
 | (même pièce, dans le coin) | Le panier | Un panier et un coussin. Rouxy s'y couche : « zzz ». C'est son **point de retour** et le début et la fin de chaque épisode | - |
-| Écran extérieur de la maison (QUA-01, COT-02 ou QUA-02) | Le jardin | Pelouse, un trou dans la haie, une pantoufle oubliée | Chatière (bas) vers la maison ; trou dans la haie (bas) vers la rue |
+| Écran extérieur de la maison (QUA-01 ou QUA-02) | Le jardin | Pelouse, un trou dans la haie, une pantoufle oubliée | Chatière (bas) vers la maison ; trou dans la haie (bas) vers la rue |
 
-### 2.4 Les lieux de Rouxy : 10 extérieurs (hors la maison, voir 2.3)
+### 2.5 Les lieux de Rouxy : 11 extérieurs (hors la maison, voir 2.4)
 
-**Parc de la Vère (PRC, lettre P)**
-
-| Id | Nom | On y voit | Sorties |
-|---|---|---|---|
-| PRC-01 | Entrée du parc | Grille ouverte, kiosque, allée, bancs | N B3, O B8, E PRC-02 |
-| PRC-02 | Grande pelouse | Aire de jeux, bassin, saule, la Vère au sud | O PRC-01 ; bas S RIV-03 (gué) ; E L1 (plus tard) |
-
-**Rive sud (RIV, lettre R)**
+**Parc de l'Étang (PRC, lettre P)**
 
 | Id | Nom | On y voit | Sorties |
 |---|---|---|---|
-| RIV-01 | La passerelle | Passerelle sur la Vère, sentier de berge, roseaux | N B8, E RIV-02 |
-| RIV-02 | Le terrain vague | Grillage soulevé, palettes, herbes hautes, vieille remorque | O RIV-01, E RIV-03 |
-| RIV-03 | Le vieux verger | Pommiers, cabane effondrée, gué | O RIV-02 ; bas N PRC-02 |
+| PRC-01 | Entrée du parc | Grille ouverte, kiosque, allée, bancs, façade d'une résidence (maison F) | N CEN-01, E PRC-02, S RIV-01 | 
+| PRC-02 | La pelouse et l'étang | Aire de jeux, pontons, roseaux, un grand saule, canards | O PRC-01, E PRC-03 ; bas S RIV-02 (portillon) ; bas vers ARC-04 ; bas vers BRG-01 (plus tard) |
+| PRC-03 | La lisière du bois | Grands arbres, souches, sentier, écureuil | O PRC-02 ; bas S RIV-03 |
+
+L'étang et sa promenade sont la touche la plus reconnaissable de la vraie ville. Le bois est à la lisière de la commune (à vérifier : la limite exacte n'est pas reproduite).
+
+**Coulée verte et jardins partagés (RIV, lettre R)**
+
+| Id | Nom | On y voit | Sorties |
+|---|---|---|---|
+| RIV-01 | Le petit pont | Passerelle au-dessus d'une tranchée verte, haies, bancs | N PRC-01, E RIV-02 |
+| RIV-02 | Le terrain en friche | Grillage soulevé, palettes, herbes hautes, vieille remorque | O RIV-01, E RIV-03 ; bas N PRC-02 |
+| RIV-03 | Les jardins partagés | Parcelles, cabanes à outils, poules dans un enclos, vieille chienne qui dort, tuyau d'arrosage | O RIV-02 ; bas N PRC-03 |
 
 **Arrière-cours (ARC, hors grille)**
 
 | Id | Nom | On y voit | On y entre par |
 |---|---|---|---|
-| ARC-01 | Cour de la boulangerie | Sacs de farine, caisses, chat sur le mur | bas en B2 ; bas vers ARC-02 |
-| ARC-02 | Cour aux fils à linge | Linge, bacs à fleurs, vélo | bas en B7 ; bas vers ARC-01 |
-| ARC-03 | Derrière la mairie | Remise du marché, étals rangés | bas en B4 |
-| ARC-04 | La cachette de Rouxy | Terre meuble sous un vieux saule, trous de creusage, une vieille boîte cabossée. Les trésors sont posés un à un, bien visibles | bas en B8 (lavoir) |
+| ARC-01 | Cour de la boulangerie | Sacs de farine, caisses, chat sur le mur | bas en CEN-01 ; bas vers ARC-02 |
+| ARC-02 | Cour aux fils à linge | Linge, bacs à fleurs, vélo | bas en CEN-02 ; bas vers ARC-01 |
+| ARC-03 | Derrière la mairie | Remise du marché, étals rangés | bas en CEN-02 |
+| ARC-04 | La cachette de Rouxy | Terre meuble sous le grand saule de l'étang, trous de creusage, une vieille boîte cabossée. Les trésors sont posés un à un, bien visibles | bas en PRC-02 |
 
-Les arrière-cours forment « l'envers du bourg » : Rouxy va de B2 à B7 sans passer par la rue. La cachette (ARC-04) est un écran à part : c'est la collection de Rouxy, sans liste ni texte. Elle compte pour décembre (épisode 2 ou 3 de `23`).
+Les arrière-cours forment « l'envers du centre » : Rouxy va de la Grande Rue à la place sans passer par la rue. La cachette (ARC-04) est un écran à part : c'est la collection de Rouxy, sans liste ni texte. Elle compte pour décembre (épisode 2 ou 3 de `23`).
 
-**Le passage de la berge (BRG, hors grille).** Réservé au chien, il relie le lavoir au vieux moulin le long de la Vère (épisode 12 de `23`). **Mise à jour 3 de Rouxy : rien à construire pour décembre.**
+**Le passage de la berge (BRG, hors grille).** Réservé au chien, il longe l'étang sous les saules jusqu'à une vieille écluse oubliée (épisode 12 de `23`). **Mise à jour 3 de Rouxy : rien à construire pour décembre.**
 
 | Id | Nom | On y voit | On y entre par |
 |---|---|---|---|
-| BRG-01 | La berge basse | Berge sous les saules, roseaux, une buse, une planche sur un fossé, la Vère à droite | bas en B8 (lavoir) ; bas en MOU-03 (vieux moulin) |
+| BRG-01 | La berge basse | Berge sous les saules, roseaux, une buse, une planche sur un fossé, l'étang à droite, la vieille écluse au bout | bas en PRC-02 ; bas en RIV-01 (le petit pont) |
 
 **La règle technique du passage bas.**
 - Un cinquième type de case s'ajoute à `libre`, `solide`, `porte`, `eau` : **`bas`**.
 - Pour le chien, une case `bas` est libre. Pour les trois autres, elle est solide. C'est un seul test de plus dans la routine de collision.
 - Une porte ou une sortie de bord posée sur des cases `bas` devient donc, sans rien ajouter, un passage réservé au chien.
-- Le passage se voit toujours : un trou sombre au pied de la haie, un dessous de banc, une buse sous la route, un grillage soulevé, une chatière. Cinq dessins, les mêmes partout.
+- Le passage se voit toujours : un trou sombre au pied d'une haie, un dessous de banc, une buse sous une allée, un grillage soulevé, une chatière. Cinq dessins, les mêmes partout.
 - Largeur : 2 cases, comme tout passage (règle 6). Deux cases libres derrière (règle 8).
 - Si un humain pousse contre un passage bas, une seule boîte : « Trop bas pour toi. »
-- Des passages bas sont aussi posés dans les écrans de la version 1 : fossés de la D12 (D12-03, D12-06), haies du lotissement, lavoir de BOURG-08. Les sorties de ces écrans ne changent pas.
+- **Les écrans du village n'ont aucun passage bas** : Rouxy n'y va pas. C'est un allègement par rapport à la version précédente de ce document, qui en posait dans la D12, le lotissement et le lavoir.
 
-### 2.5 Les lieux communs
+### 2.6 Les lieux communs de la ville
 
 | Lieu | Écran | Ce qui s'y passe pour les quatre |
 |---|---|---|
-| Place de la Mairie | BOURG-04 | Le carrefour de tous. Fontaine au centre |
-| Marché du samedi | BOURG-04 | Étals le samedi matin (section 7) |
-| Boulangerie | BOURG-02, INT-05 | Humains à l'intérieur. Rouxy attend dehors, près d'un anneau |
+| Place du Marché | CEN-02 | Le carrefour de tous. Fontaine au centre |
+| Marché | CEN-02 | Étals sous la halle le samedi matin (section 7) |
+| Boulangerie | CEN-01, INT-30 | Humains à l'intérieur. Rouxy attend dehors, près d'un anneau |
+| Médiathèque | CEN-02, INT-32 | Lieu calme en ville. Rouxy attend dehors |
 | Parc | PRC-01, PRC-02 | Mercredi, soir, week-end |
-| Arrêt de car | COL-01 | Matin et fin d'après-midi |
+| Station du tramway et arrêt de bus | CEN-03, COL-01 | Matin et fin d'après-midi |
 
-Sur chaque lieu commun, **une des 4 places de personnage est réservée à un autre héros** qui passe. C'est ainsi que les quatre se croisent.
+Sur chaque lieu commun, **une des 4 places de personnage est réservée à un autre héros** qui passe. C'est ainsi que les quatre se croisent. **Le gendarme n'y passe qu'en civil, hors service** (voir 2.8).
+
+### 2.7 Le village du gendarme : rien de neuf
+
+Le village **Saint-Aubin-sur-Vère** garde exactement la carte de la version 1 : bourg (8 extérieurs, dont les 4 déjà codés), lotissement, route D12, hameaux des Ormes et de Moulin-Neuf, lac, forêt, et ses 15 intérieurs (dont l'accueil et le bureau de la brigade, déjà codés). **Aucun écran n'est ajouté, aucune sortie n'est ajoutée, aucun passage bas n'est posé.** C'est le lieu de l'aventure du gendarme, et de lui seul.
+
+Les trois autres n'y viennent que par exception, et toujours amenés par un adulte : la sortie scolaire au lac (`20`, lot 5), la sortie du service et la visite de la brigade (`22`, épisodes 13 et 15). Rouxy n'y va jamais.
+
+### 2.8 Le trajet entre la ville et le village
+
+- Le gendarme part de son logement (maison G, QUA-03) ou de la place du Marché, et arrive devant la brigade (BOURG-01). Le soir, l'inverse.
+- **Aucun écran de route.** C'est la mécanique du voyage rapide de la version 1 : un carton, un bruit de moteur, un fondu. Une vingtaine de minutes dans l'histoire, deux secondes à l'écran.
+- Les deux points de stationnement du trajet (QUA-03 en ville, BOURG-01 au village) sont découverts dès son épisode 1.
+- La voiture de service du service d'accompagnement fait le même trajet pour une sortie (`22`).
+- Le trajet est aussi un moment d'histoire : **le gendarme change de tenue**. En ville, il est en civil ; au village, en uniforme. C'est la règle qui dit ce qu'il peut faire où (section 4).
 
 ---
 
-## 3. La grille du monde mise à jour
+## 3. Les deux grilles
 
-Nord en haut. Nouveaux écrans : `K` collège, `Q` quartier, `S` service, `P` parc, `R` rive sud. `-` et `|` : passage. `~` : ouvert plus tard. `:` : passage bas. `.` : pas d'écran.
+Nord en haut. `-` et `|` : passage. `~` : ouvert plus tard. `:` : passage bas. `.` : pas d'écran.
+
+### 3.1 La ville
+
+Lettres : `V` centre-ville, `K` collège, `Q` quartier, `S` service, `P` parc, `R` coulée verte et jardins.
 
 ```
-     A    B    C    D    E    F    G    H    I    J    K
-1    .    .    K5 - K3 - K2   Q2 - C3 - C4   F5 - F6 - F8
-                    |    |    |    |    |    |    |    |
-2    O3 - O4   .    K4   K1 - Q1 - C1 - C2 ~ F3 - F4 ~ F7
-     |    |              |         |         |    |
-3    O1 - O2   .    .    B6 - B4 - B7 - S1   F1 - F2   .
-     |                   |    |    |    |    |
-4    D1 - D2 - D3 - B5 - B1 - B2 - B3 - D4 - D5 - D6 - D7
-     |                        |    |         |
-5    M1 - M2   .    .    .    B8 - P1 - P2 ~ L1 - L2 - L3
-     |    |                   |         :    |         |
-6    M3 - M4   .    .    .    R1 - R2 - R3   L4 - L5 - L6
+     A    B    C    D    E    F
+1    .    K5 - K3 - K2   .    .
+                    |    |
+2    .    .    K4   K1 - Q1 - Q2
+                    |    |
+3    V1 - V2 - V3 - Q3   .    .
+     |    |    |
+4    S1   P1 - P2 - P3   .    .
+          |    :    :
+5    R1 - R2 - R3   .    .    .
 ```
 
-Hors grille : le jardin du Service (SRV-02), les quatre arrière-cours (dont la cachette ARC-04), la berge (BRG-01, plus tard), tous les intérieurs.
+- `K3` est au-dessus de `K4` ; `K2` est au-dessus de `K1`, le parvis.
+- `V3` (station du tramway) est la porte d'entrée de la ville : le collège au nord, le quartier à l'est, le centre à l'ouest.
+- `P1` et `R1` se touchent par le bord (le petit pont). Les deux `:` sont des passages bas : `P2`→`R2` (portillon des jardins) et `P3`→`R3` (grillage soulevé).
+- Hors grille : le jardin du Service (SRV-02), les quatre arrière-cours (dont la cachette ARC-04), la berge (BRG-01, plus tard), tous les intérieurs.
+- **Trois boucles** : centre, collège, quartier ; centre, parc, coulée verte ; l'envers du centre par les arrière-cours (chien seulement).
 
-**Sorties ajoutées à des écrans de la version 1** (8) : B6 nord (collège), C1 ouest et C3 ouest (quartier), B7 est et D4 nord (Service), B3 sud et B8 est (parc), B8 sud (passerelle). Plus tard : L1 ouest.
+### 3.2 Le village
 
-**Trois nouvelles boucles** : bourg, collège, quartier, lotissement, ruelle ; bourg, parc, bord de Vère ; ruelle, Service, D12, sortie est.
+Inchangé : voir `docs/04-level-design.md`. La grille de la version 1 n'est pas recopiée ici, et **rien ne lui est ajouté**.
 
-**Totaux**
+### 3.3 Totaux
 
 | Zone | Jeu complet : ext. | int. | 15 décembre : ext. | int. |
 |---|---|---|---|---|
-| Bourg | 8 | 8 | 8 | 4 |
-| Lotissement, D12, Ormes, Moulin-Neuf, lac, forêt | 33 | 7 | 0 | 0 |
+| **Ville** | | | | |
+| Centre-ville | 3 | 3 | 3 | 0 |
 | Collège | 5 | 29 | 3 | 10 |
-| Quartier des Écoles et maisons | 2 | 9 | 1 | 3 |
+| Quartier et maisons (dont l'école et le logement du gendarme) | 3 | 11 | 2 | 3 |
 | Service | 2 | 4 | 2 | 3 |
-| Parc | 2 | 0 | 2 | 0 |
-| Rive sud | 3 | 0 | 0 | 0 |
-| Arrière-cours, cachette et berge | 5 | 0 | 2 | 0 |
-| **Total** | **60** | **57** | **18** | **20** |
+| Parc | 3 | 0 | 2 | 0 |
+| Coulée verte et jardins partagés | 3 | 0 | 0 | 0 |
+| Arrière-cours, cachette et berge | 5 | 0 | 4 | 0 |
+| *Total ville* | *24* | *47* | *16* | *16* |
+| **Village (version 1, inchangé)** | 41 | 15 | 6 | 3 |
+| **Total** | **65** | **62** | **22** | **19** |
 
-- **Jeu complet : 117 écrans.** À 420 octets l'écran, environ 49 Ko. La cartouche de 1 Mo le permet (décision de `01` : le texte et les dessins dépassent 512 Ko).
-- **15 décembre : 38 écrans** (37 avant l'ajout de la cachette de Rouxy). Collège : COL-01, 02, 03, puis A0H, A0E, A1H, A1O, VS, A04, A11, A12, SELF, WC. Le bâtiment B et le gymnase sont visibles mais fermés (« Pas de cours ici cette semaine. »). Maisons : **un seul écran par maison utilisée** : la chambre pour l'élève, la pièce du panier pour Rouxy. La pièce de vie attend. Service : accueil, salle d'activités, bureau, jardin. Rouxy : la cachette. Bourg : les intérieurs dont l'aventure du gendarme a besoin.
-- **Si le temps manque**, on retire dans cet ordre : l'arrière-cour ARC-01 (la cachette reste), le jardin du Service, une maison, le CDI, BOURG-05. **BOURG-08 reste dans le lot de décembre** : l'épisode 3 de Rouxy y place le passage vers la cachette et la première odeur violette. Plancher : environ 30 écrans (28 avant le maintien de BOURG-08 et l'ajout de la cachette).
-- Avertissement : au 17 novembre, un seul écran existe et le format des cartes (ticket T06) est à refaire. 38 écrans en quatre semaines est une cible haute.
+- **Jeu complet : 127 écrans.** À 420 octets l'écran, environ 53 Ko. La cartouche de 1 Mo le permet (décision de `01` : le texte et les dessins dépassent 512 Ko).
+- **15 décembre : 41 écrans**, pour les 14 épisodes décidés par l'auteur. Collège : COL-01, 02, 03, puis A0H, A0E, A1H, A1O, VS, A04, A11, A12, SELF, WC. Le bâtiment B et le gymnase sont visibles mais fermés (« Pas de cours ici cette semaine. »). Centre : les trois extérieurs. Maisons : **un seul écran par maison utilisée** : la chambre pour Timothée, la pièce du panier pour Rouxy, la pièce de vie pour le gendarme. Les pièces de vie des autres attendent. Service : accueil, salle d'activités, bureau, jardin. Rouxy : les quatre arrière-cours avec la cachette, et les deux écrans du parc. Village : les 6 extérieurs et les 3 intérieurs des épisodes 1 et 2 du gendarme (brigade, rue principale, place, école, arrivée au lac, maison Fournier).
+- **Si le temps manque**, on retire dans cet ordre : l'arrière-cour ARC-01 (la cachette reste), le jardin du Service, le CDI, la maison Fournier et l'arrivée au lac (l'épisode 2 du gendarme se replie sur l'épisode 1). **PRC-02 reste** : l'épisode 3 de Rouxy y place le passage vers la cachette et la première odeur violette. Plancher : environ **34 écrans**.
+- Avertissement : au 17 novembre, un seul écran existe et le format des cartes (ticket T06) est à refaire. 41 écrans en quatre semaines est une cible haute. C'est le chiffre le plus ambitieux des deux proposés, et c'est celui que l'auteur a choisi.
 
 ---
 
@@ -255,23 +303,32 @@ Hors grille : le jardin du Service (SRV-02), les quatre arrière-cours (dont la 
 
 `oui` : libre. `rdv` : seulement quand une mission ou un rendez-vous y mène. `tard` : dans une mise à jour. `non` : fermé, avec une raison visible.
 
-| Zone | Gendarme | Élève | Éducatrice | Rouxy |
+### 4.1 Dans la ville
+
+| Zone | Timothée | Éducatrice | Gendarme (hors service) | Rouxy |
 |---|---|---|---|---|
-| Bourg (dehors) | oui | oui | oui | oui |
-| Commerces, mairie | oui | oui | oui | non (1) |
-| Brigade | oui | accueil seul (2) | accueil seul (2) | non (1) |
-| École des Tilleuls | rdv | non (3) | rdv | non (1) |
-| Collège, dehors | rdv (4) | oui, aux heures (5) | rdv (4) | parvis seul (6) |
-| Collège, dedans | rdv (4) | oui | rdv, accompagnée : bâtiment A du bas, CDI, self, gymnase, plateau (4 bis) | non (6) |
-| Quartier, lotissement | oui | oui | oui | oui |
-| Maisons | rdv | sa maison de départ | rdv | sa maison de départ |
-| Service | accueil seul | accueil seul (7) | oui | jardin, par le passage bas |
+| Centre-ville | oui | oui | oui | oui |
+| Commerces, mairie, médiathèque | oui | oui | oui | non (1) |
+| Collège, dehors | oui, aux heures (5) | rdv (4) | non (11) | parvis seul (6) |
+| Collège, dedans | oui | rdv, accompagnée : bâtiment A du bas, CDI, self, gymnase, plateau (4 bis) | non (11) | non (6) |
+| École élémentaire | non (3) | rdv | non (11) | non (1) |
+| Quartier des Jardins | oui | oui | oui | oui |
+| Maisons | sa maison de départ | rdv | son logement | sa maison de départ |
+| Service | accueil seul (7) | oui | accueil seul (7) | jardin, par le passage bas |
 | Parc | oui | oui | oui | oui |
-| Rive sud | tard | tard | tard | oui |
+| Coulée verte, jardins partagés | tard | rdv (atelier jardin) | tard | oui |
 | Arrière-cours et cachette | non (8) | non (8) | non (8) | oui |
 | Berge (passage bas) | non (8) | non (8) | non (8) | tard (mise à jour 3) |
-| D12, hameaux | oui, en voiture | tard, en car (9) | tard, voiture de service | fossés, tard (10) |
-| Lac, forêt | oui, par chapitre | tard, sortie scolaire | tard, sortie | tard |
+
+### 4.2 Au village
+
+| Zone | Timothée | Éducatrice | Gendarme (en service) | Rouxy |
+|---|---|---|---|---|
+| Bourg, commerces, mairie | tard, sortie (9) | rdv, sortie du service | oui | non (12) |
+| Brigade | non (2) | accueil seul, sur rendez-vous (épisode 13 de `22`) | oui | non (12) |
+| École des Tilleuls | non (3) | non | rdv | non (12) |
+| Lotissement, D12, hameaux | non | tard, voiture de service | oui, en voiture | non (12) |
+| Lac, forêt | tard, sortie scolaire | tard, sortie | oui, par épisode | non (12) |
 
 Les raisons, telles que le jeu les donne (une seule boîte, ou un pictogramme pour Rouxy) :
 1. Panneau « chien barré » sur la porte. Rouxy s'assoit et attend. Aucun texte.
@@ -283,22 +340,23 @@ Les raisons, telles que le jeu les donne (une seule boîte, ou un pictogramme po
 6. Un adulte au portail fait non de la tête. Un passage bas vers le plateau sportif peut devenir un lieu secret de coffre rare.
 7. « C'est sur rendez-vous. »
 8. « Trop bas pour toi. »
-9. « C'est trop loin à pied. » Le car part de COL-01 et s'arrête à COT-01 et à l'abribus de D12-01. Le trajet se joue tout seul.
-10. Hors du bourg, la route n'a pas de trottoir : Rouxy s'arrête au panneau et fait demi-tour.
+9. Le village est à vingt minutes de route : Timothée n'y va qu'avec sa classe.
+10. Hors de la ville, Rouxy s'arrête au panneau et fait demi-tour.
+11. **Le gendarme n'est pas en service dans sa ville.** En ville, il est en civil : il fait ses courses, il rentre chez lui, il salue. Il n'y mène aucune mission, il n'entre ni au collège ni à l'école pour son travail, et il ne porte pas l'uniforme. C'est la conséquence directe du lieu (`00-cadre.md`) : la ville est en zone de police nationale.
+12. Rouxy ne va jamais au village : c'est trop loin pour un chien, et aucune de ses missions ne l'y mène.
 
 **Points de départ**
 
 | Personnage | Départ | Point de retour |
 |---|---|---|
-| Gendarme | BOURG-01, devant la brigade (inchangé) | Bureau INT-02 |
-| Élève | La chambre de sa maison de départ. Puis à pied ou en car jusqu'à COL-01 | Sa chambre, et l'agenda en fin de journée |
+| Timothée | La chambre de sa maison de départ. Puis à pied, en bus ou en tramway jusqu'à COL-01 | Sa chambre, et l'agenda en fin de journée |
 | Éducatrice | SRV-01, devant le Service | Bureau INT-19 |
+| Gendarme | BOURG-01, devant la brigade (inchangé) | Bureau INT-02 au village ; son logement INT-29 en ville, le soir |
 | Rouxy | Son panier, dans sa maison de départ. Sortie par une chatière (passage bas) | Son panier |
 
 La partie se garde automatiquement (carton d'épisode, coffre, fin de mission) et à la main depuis le carnet (`02`, partie 8) : ces lieux ne sont que des **points de retour**. La maison de départ de chacun est une simple lettre dans les données. Proposition par défaut, sans rien dire des liens : à décider (question 3).
 
 ---
-
 ## 5. Le collège en détail
 
 ### Légende (en plus de celle du level design)
@@ -485,16 +543,16 @@ Entre deux cours : **2 à 4 écrans le plus souvent, jamais plus de 7** (environ
 - **Pas d'horloge qui tourne.** Le temps avance par « moments », quand l'histoire ou l'agenda le dit. Personne n'est jamais en retard parce qu'il a marché lentement.
 - **Saison** : une par épisode, déclarée dans les données de l'épisode. Mêmes cartes, autres palettes (règle 5 de la version 1).
 - **Jour de la semaine** : déclaré par l'épisode, qui l'impose pendant qu'il se joue. Le compteur commun (`02`, partie 9) n'avance qu'en promenade libre. Il sert au marché (samedi) et au mercredi après-midi libre.
-- **Jour, soir, nuit** : trois jeux de palettes, comme en version 1. Le collège ne se joue que de jour. En hiver, l'arrêt de car du matin est en palette « soir » : il fait encore sombre.
+- **Jour, soir, nuit** : trois jeux de palettes, comme en version 1. Le collège ne se joue que de jour. En hiver, l'arrêt de bus du matin est en palette « soir » : il fait encore sombre.
 
 | Lieu | Ce qui change | Quand |
 |---|---|---|
-| Place (BOURG-04) | Quatre étals, un marchand, des paniers | Samedi matin |
+| Place du Marché (CEN-02) | Quatre étals sous la halle, un marchand, des paniers | Samedi matin |
 | Cour (COL-02, COL-03) | Vide ; pleine ; rangs sous le préau | Cours ; récréation et midi ; sonnerie |
 | Couloirs | Vides ; sacs le long du mur et portes ouvertes | Cours ; intercours |
 | Self | Fermé (rideau baissé) ; ouvert et plein | Hors midi ; midi |
 | Portail | Fermé ; ouvert avec un surveillant | Cours ; entrées et sorties |
-| Arrêt de car | Le car est là ; l'abri est vide | Matin et fin d'après-midi ; le reste du temps |
+| Arrêt de bus et station du tramway | Le bus ou la rame est là ; l'abri est vide | Matin et fin d'après-midi ; le reste du temps |
 | Parc | Enfants à l'aire de jeux ; promeneurs ; vide | Mercredi et week-end ; soir ; nuit |
 | Service | Jardin utilisé ; volets fermés | Beau temps ; soir et week-end |
 
@@ -512,26 +570,26 @@ La même méthode sert au marché, au self et à l'aire de jeux.
 
 ## 8. Budget de dessin
 
-Limite : 192 tuiles par jeu. Les 10 tuiles de passages bas entrent dans l'« extérieur commun », qui passe de 48 à 58 tuiles. Le pire cas de la version 1 (le bourg) passe de 168 à 178.
+Limite : 192 tuiles par jeu. Les 10 tuiles de passages bas entrent dans l'« extérieur commun » de la ville, qui passe de 48 à 58 tuiles. **Le pire cas de la version 1 (le bourg, 168 tuiles) ne bouge pas** : le village n'a aucun passage bas, donc ses jeux de tuiles restent tels quels. C'est un allègement par rapport à la version précédente de ce document.
 
 | Nouveau jeu de tuiles | Sert à | Repris | À dessiner | Total |
 |---|---|---|---|---|
-| Collège, dehors | COL-01 à 05 | 58 (commun) | 116 : façades 40, grille 8, préau 8, sols et tracés 12, vélos 6, abri 8, car 12, bancs et paniers 6, foule 16 | 174 |
+| Ville, dehors | CEN-01 à 03, QUA-01 à 03, SRV-01, SRV-02 | 58 (commun) | 120 : façades de ville 44, trottoirs et bordures 8, vitrines et enseignes 12, mobilier et lampadaires 6, rame et rails 12, bus 10, haies et jardinets 12, halle et étals 12, fontaine 4 | 178 |
+| Collège, dehors | COL-01 à 05 | 58 (commun) | 114 : façades 40, grille 8, préau 8, sols et tracés 12, vélos 6, abri 8, bus 10, bancs et paniers 6, foule 16 | 172 |
 | Collège, bâtiment A | Hall, couloirs A, salles A, vie scolaire | 64 (intérieur commun) | 106 : sols 8, murs 8, portes 6, casiers 8, escalier 8, pictogrammes 32, plan 6, classe 18, CDI 8, infirmerie 4 | 170 |
 | Collège, bâtiment B et vie collective | Couloirs B, salles spécialisées, self, gymnase, vestiaires, toilettes | 64 + 46 du bâtiment A | 70 : sciences 8, technologie 8, arts 8, musique 8, self 16, gymnase 16, vestiaires et toilettes 6 | 180 |
-| Quartier et Service, dehors | QUA, SRV | 58 + 40 (lotissement) | 56 : façade du Service 24, jardin 16, maisons 16 | 154 |
-| Parc, rive, arrière-cours | PRC, RIV, ARC | 58 + 16 (rivière) | 104 : parc 40, berge 8, terrain vague 32, arrière-cours 24 | 178 |
-| Service et maisons, dedans | INT-16 à 28 | 64 | 88 : Service 40, maisons 48 | 152 |
-| Passages bas | Tous les extérieurs | - | 10 | - |
+| Parc, étang, jardins, arrière-cours | PRC, RIV, ARC, BRG | 58 (commun) | 118 : parc 36, étang et pontons 16, bois et souches 12, friche et grillage 14, jardins partagés 18, arrière-cours 22 | 176 |
+| Ville, dedans | INT-16 à 33 (Service, maisons, boulangerie, mairie, médiathèque, école) | 64 | 100 : Service 40, maisons 48, commerces et médiathèque 12 | 164 |
+| Passages bas | Tous les extérieurs de la ville | - | 10 | - |
 
-- **6 jeux de tuiles nouveaux**, soit 14 avec ceux de la version 1. **Environ 550 tuiles à dessiner** pour le décor.
-- **Pour le 15 décembre** : 4 jeux (collège dehors, bâtiment A avec le self, parc, Service et maisons dedans), environ 300 tuiles. Le Service et le quartier, dehors, empruntent le jeu du bourg.
+- **6 jeux de tuiles nouveaux**, soit 14 avec les 8 de la version 1 (qui ne changent pas). **Environ 620 tuiles à dessiner** pour le décor de la ville.
+- **Pour le 15 décembre** : 5 jeux (ville dehors, collège dehors, bâtiment A avec le self, parc et arrière-cours, ville dedans). Dessinés entièrement, cela fait environ **550 tuiles**. En ne dessinant que ce que montrent les 41 écrans de décembre, on tombe plutôt vers **300**. Ce compte écran par écran n'a **jamais été mesuré** : c'est le plus gros risque du calendrier (voir `01`, partie 2.3).
 - **Les numéros de salle ne coûtent rien** : les plaques sont écrites avec la police, qui reste toujours chargée.
 - **Les couleurs de bâtiment ne coûtent aucune tuile** : c'est la palette d'accent. Mais l'outil n'en permet qu'une par zone. Il faut pouvoir la choisir par écran (question 8).
+- **Ce que le prénom et l'apparence fixes font gagner** : un seul dessin par humain au lieu de deux, donc **3 planches de héros au lieu de 6**. Pas d'écran de saisie du prénom, pas d'écran de choix d'apparence, pas de grille de lettres à dessiner.
 - Les personnages nouveaux (élèves, professeurs, jeunes du Service, Rouxy) ne sont pas comptés ici.
 
 ---
-
 ## 9. Un collège adaptable à un vrai établissement
 
 **Les fichiers à remplacer**, dans un dossier `donnees/college/` :
@@ -559,21 +617,35 @@ Limite : 192 tuiles par jeu. Les 10 tuiles de passages bas entrent dans l'« ext
 
 ## 10. Questions ouvertes pour l'auteur
 
-1. **Noms.** *Réglée.* Le Service s'appelle « Service de la Vère », surnom « la Maison bleue » (proposition de `22`). Le collège n'a pas de nom dans les textes : le nom vit dans `textes.txt`. Il reste à vérifier qu'aucun établissement réel ne porte ces noms.
+1. **Noms.** *Réglée en partie.* Le Service s'appelle « Service de l'Étang », surnom « la Maison bleue ». Le collège n'a pas de nom dans les textes : le nom vit dans `textes.txt`. Le village garde son nom inventé, Saint-Aubin-sur-Vère. **Reste à vérifier** qu'aucun lieu réel du Plessis-Robinson ne porte les noms inventés du jeu (Service de l'Étang, Maison bleue, rue des Jardins, impasse du Verger, rue de l'École, parc de l'Étang). La ville est réelle : cette vérification compte plus qu'avant.
 2. **Taille du collège.** 5 écrans dehors et 29 dedans, sur deux bâtiments et deux niveaux : est-ce la bonne taille pour « s'y perdre un peu » sans décourager ?
-3. **Maisons de départ.** Quelle lettre pour l'élève, l'éducatrice et Rouxy ? Ce choix dit qui prend le car, et il touche aux liens entre les personnages.
-4. **Cible du 15 décembre.** 38 écrans, ou le plancher d'environ 30 ? Le bâtiment B et le gymnase fermés au début, est-ce acceptable ?
-5. **Sorties ajoutées** à huit écrans de la version 1 : d'accord ? L'école (B6) devient le passage vers le collège.
+3. **Maisons de départ.** Quelle lettre pour Timothée, l'éducatrice et Rouxy ? Par défaut, et sans rien dire des liens : Timothée **B** (immeuble, à pied du collège), l'éducatrice **D** (au-dessus d'un commerce), Rouxy **C** (jardin et haie trouée). Le gendarme a son logement, **G**.
+4. **Cible du 15 décembre.** *Réglée.* 41 écrans, pour 14 épisodes. Le plancher reste d'environ 34 si le temps manque. Le bâtiment B et le gymnase sont fermés au début.
+5. **Sorties ajoutées au village** : *réglée, et annulée.* La ville est un endroit à part : le village de la version 1 ne reçoit **aucune sortie nouvelle** et **aucun passage bas**. C'est du travail en moins.
 6. **Rouxy au collège.** Interdit, sauf un passage secret vers le plateau sportif plus tard : oui ou non ?
 7. **La cour pleine** peut inquiéter. Faut-il une option « cour calme » (moins de groupes, moins de bruit), ou le coin calme suffit-il ?
 8. **Couleur par bâtiment** : *réglée.* L'outil de dessin évolue : une palette d'accent par écran (ticket moyen, nécessaire au collège de décembre).
 9. **Numéros de salle.** Le modèle « A12 » convient-il, ou préfère-t-on des numéros à trois chiffres (« 102 ») comme dans beaucoup de collèges (à vérifier) ?
 10. **Flèches au sol** vers le prochain cours : aide utile, ou trop de guidage ?
-11. **Le car scolaire** : un trajet joué tout seul, comme la voiture de la brigade. Veut-on un écran « dans le car » pour s'y préparer aussi ?
+11. **Le tramway et le bus.** Un trajet joué tout seul, comme la voiture. Veut-on un écran « dans le tramway » ou « dans le bus » pour s'y préparer aussi ? C'est une situation très utile dans une ville, et elle remplace le car scolaire de la version précédente.
 12. **Le Service.** Un jardin et un atelier lui donnent du caractère, mais est-ce fidèle au métier ? À confronter au document de recherche.
 13. **Règle des 4 personnages** : *réglée.* Le héros est compris dans les 4 : le héros, plus trois autres, dont au plus un autre personnage jouable.
 14. **Écrans hors grille et bâtiment à plusieurs écrans** : deux exceptions aux règles de la version 1. Acceptées ?
+15. **Nouveau : combien de ville montrer ?** Une vraie ville de 30 000 habitants a bien plus que 24 écrans extérieurs. Le jeu en montre un morceau : le centre, un quartier, le collège, le parc. Est-ce assez pour qu'elle paraisse une ville, ou faut-il un deuxième quartier (immeubles, centre commercial, gymnase) dans une mise à jour ?
+16. **Nouveau : le gendarme hors service en ville.** Il n'y a aucune mission : il y fait ses courses, il rentre chez lui, il salue. Cela convient-il, ou veut-on lui donner un rôle en ville (par exemple la prévention au collège, en partenariat) ? Dans la réalité, le collège de cette ville ne relève pas d'une brigade de gendarmerie (à vérifier).
+17. **Nouveau : quelle fête finale ?** Les quatre se retrouvent à la **fête de la ville**, sur la place du Marché, en septembre. Le gendarme y est en civil. Sa propre mission « fête du village » reste au village, en service, un autre week-end. Deux fêtes : d'accord, ou une seule ?
 
 ## Sources
 
-Aucune source en ligne. Documents du dépôt utilisés : `docs/v2/00-cadre.md`, `docs/README.md`, `docs/04-level-design.md`, `docs/03-bible-narrative.md`, `docs/05-direction-artistique.md`, `docs/07-technique.md`, `docs/reprise-jalon-1.md`.
+**Sur la ville.** Trois recherches et quatre pages consultées le 17 novembre 2026. Tout est reformulé. Aucune adresse, aucun établissement, aucune personne n'est reprise.
+
+| Source | Ce qu'elle a servi à écrire |
+|---|---|
+| « À 30 min de Paris, se trouve cette splendide cité-jardin perchée sur l'eau et pleine de trésors », Paris ZigZag, https://www.pariszigzag.fr/sortir-paris/balade-paris/plessis-robinson/ | L'allure de la ville : cité-jardin, façades colorées, styles mêlés, étang d'environ 3 hectares, promenade au bord de l'eau, grande rue avec horloge et brasserie, maison des arts sur une place, parcs voisins. C'est un article de promenade, au ton enthousiaste : l'allure générale en vient, pas les chiffres |
+| « Île-de-France : mise en service du tramway T10 entre Antony et Clamart », Transbus, https://www.transbus.org/actualite/actu-2023-06-mise-en-service-tramway-t10.html | Le tramway : mis en service en juin 2023, 13 stations, quatre communes dont Le Plessis-Robinson, correspondances avec un autre tramway, un RER et un bus en site propre |
+| Site de la ville, page des zones d'activités, https://www.plessis-robinson.com/decouvrir-la-ville/vie-economique/le-plessis-robinson-business-center.html | Confirme l'accès par autoroute et des parcs d'activités avec jardins. Ne donne ni population, ni transports, ni quartiers |
+| Pages de recherche (listes de résultats) sur les quartiers et les espaces verts de la ville | Ont servi à choisir les pages ci-dessus. Les documents de la ville et du département n'ont pas été lus en détail |
+
+**Marqué « (à vérifier) », faute de source lue :** les 30 000 habitants (chiffre donné par l'auteur) ; l'absence de gare dans la commune ; la liste des équipements publics (médiathèque, piscine, gymnases, marché couvert, salle de spectacle) ; les noms et les limites exacts des quartiers, des parcs et du bois ; la distance et la durée du trajet jusqu'au village ; le fait que la ville soit en zone de police nationale (décision de l'auteur, non vérifiée ici) ; tout ce qui touche au fonctionnement d'un collège ou d'un service, qui relève de `10` et de `11`.
+
+**Documents du dépôt utilisés :** `docs/v2/00-cadre.md`, `docs/README.md`, `docs/04-level-design.md`, `docs/03-bible-narrative.md`, `docs/05-direction-artistique.md`, `docs/07-technique.md`, `docs/reprise-jalon-1.md`.

@@ -4,6 +4,8 @@ Ce document donne la liste numérotée des tickets du jalon 2, leurs dépendance
 
 Il prolonge `docs/08-plan-de-production.md` : même méthode, mêmes colonnes, même façon de compter. Il remplace la section « Jalon 2 - Chapitre 1 complet » de ce document, qui était écrite pour un jeu à un seul personnage.
 
+**Mis à jour le 17 novembre 2026 :** titre `TIMSTAR`, et plus de saisie de prénom ni de choix d'apparence (décisions de l'auteur). Le ticket T34 disparaît, T33 rétrécit.
+
 Font foi, dans cet ordre : `docs/v2/00-cadre.md`, puis `docs/README.md`. La source principale du jalon 2 est `docs/v2/02-systemes-communs.md` (et sa partie 11). Les écarts tranchés sont dans `docs/v2/01-synthese-et-decisions.md`.
 
 L'effort se compte en tickets, jamais en jours. Le dépôt est public : aucune donnée personnelle nulle part.
@@ -13,17 +15,17 @@ L'effort se compte en tickets, jamais en jours. Le dépôt est public : aucune d
 ## 1. L'objectif du jalon 2, en dix lignes
 
 1. À la fin du jalon 2, le jeu s'ouvre sur un écran titre et le joueur choisit lequel des quatre personnages il veut être.
-2. Il choisit son apparence, tape son prénom, et les dialogues l'appellent par ce prénom.
+2. Chaque personnage a un nom et une apparence fixes : il n'y a rien à saisir, rien à choisir. Les dialogues appellent l'élève « Timothée ».
 3. Il joue des épisodes : un carton d'ouverture, 2 à 4 missions, une scène de fin, un écran de fin d'épisode.
 4. À chaque mission terminée, il ouvre lui-même un coffre et gagne un objet qu'il n'a pas encore.
 5. Il consulte son carnet : ce qu'il doit faire, la carte, la collection, ses épisodes, ses personnages.
 6. Il garde sa partie, éteint, rallume, et retrouve son personnage là où il l'avait laissé.
 7. Il change de personnage depuis le carnet, hors mission, et retrouve l'autre aventure où elle en était.
 8. Il peut refaire une mission ou un épisode déjà fini, sans perdre sa progression.
-9. Il croise les trois autres personnages dans la commune, et il entend les premiers bruitages.
+9. Il croise les trois autres personnages dans la ville, et il entend les premiers bruitages.
 10. **Le jalon 2 ne contient aucun contenu d'aventure** : pas d'épisode écrit, pas d'écran nouveau, pas de mission. Seulement le moteur qui les accueillera, et de quoi l'essayer avec un épisode d'essai.
 
-**Ce qui n'est pas dans ce jalon** : les épisodes et les textes des quatre aventures, les écrans du collège et du Service, les mini-jeux eux-mêmes (seulement leur cadre), les accessoires dessinés par-dessus le personnage, le marché et l'échange des jetons, le potager.
+**Ce qui n'est pas dans ce jalon** : les épisodes et les textes des quatre aventures, les écrans de la ville (collège, centre, Service), les mini-jeux eux-mêmes (seulement leur cadre), les accessoires dessinés par-dessus le personnage, le marché et l'échange des jetons, le potager.
 
 ---
 
@@ -69,13 +71,13 @@ La numérotation continue celle du jalon 1 (dernier ticket utilisé : T24).
 | T30 | [M] Rendre le héros variable : quatre jeux de dessins | On peut jouer le gendarme, l'élève, l'éducatrice ou Rouxy, et on les reconnaît. | T27, T29, T11, T13, question 9 | Test : chaque personnage marche dans les 4 directions ; les tuiles chargées correspondent au personnage de la sauvegarde. Capture des quatre. | M |
 | T31 | Ajouter le type de case `bas` et l'action A propre à chaque héros | Rouxy se faufile là où personne ne passe, et A ne fait pas la même chose pour les quatre. | T30 | Test : Rouxy traverse une case `bas`, les trois autres sont arrêtés ; A devant le même objet donne quatre résultats différents. | M |
 
-### 3.3 Chantier « Accueil » : titre, choix du personnage, prénom
+### 3.3 Chantier « Accueil » : titre et choix du personnage
 
 | N° | Titre | Ce que ça apporte | Dépend de | Vérifié par | Taille |
 |---|---|---|---|---|---|
-| T32 | [M] Créer l'écran titre : le titre, la mention de fiction, « Appuie sur Start » | Le jeu commence comme un vrai jeu. | T25, T26, question 2 | Test : Start et A mènent à l'écran de choix ; l'état revient au titre après une remise à zéro. Capture. | M |
-| T33 | [M] Créer l'écran « Qui veux-tu être ? » : quatre vignettes, apparence, confirmation | Le joueur choisit son personnage, et voit d'un coup d'œil où en sont les quatre. | T32, T28, T30 | Test : une vignette jamais jouée affiche « Nouveau » ; une vignette commencée affiche son prénom, son épisode et son nombre de coffres ; les écrans d'apparence et de confirmation ne reviennent pas au second lancement. Captures des trois états. | G |
-| T34 | [M] Saisir le prénom, et l'afficher dans les dialogues | Le joueur est appelé par son prénom. | T33, T15 | Test : prénom de 1 à 8 lettres gardé et relu, prénom vide refusé, le code « prénom » d'un texte affiche bien le prénom gardé. | M |
+| T32 | [M] Créer l'écran titre : `TIMSTAR`, la mention de fiction, « Appuie sur Start » | Le jeu commence comme un vrai jeu, et il a enfin son nom. | T25, T26 | Test : Start et A mènent à l'écran de choix ; l'état revient au titre après une remise à zéro ; l'en-tête de la cartouche (`$0134`) porte bien `TIMSTAR`. Capture. | M |
+| T33 | [M] Créer l'écran « Qui veux-tu être ? » : quatre vignettes et la confirmation | Le joueur choisit son personnage, et voit d'un coup d'œil où en sont les quatre. | T32, T28, T30 | Test : une vignette jamais jouée affiche « Nouveau » ; une vignette commencée affiche son nom, son épisode et son nombre de coffres ; l'écran de confirmation ne revient pas au second lancement. Captures des trois états. | M |
+| ~~T34~~ | ~~Saisir le prénom~~ | **Ticket supprimé.** Les noms sont fixes (décision de l'auteur) : plus de grille de lettres, plus de code « prénom » dans les textes, plus d'octets de prénom dans la sauvegarde. Un ticket et une maquette de moins | - | - | - |
 
 ### 3.4 Chantier « Épisodes » : structure et rejouer
 
@@ -121,7 +123,7 @@ La numérotation continue celle du jalon 1 (dernier ticket utilisé : T24).
 
 | N° | Titre | Ce que ça apporte | Dépend de | Vérifié par | Taille |
 |---|---|---|---|---|---|
-| T50 | Afficher les trois autres héros dans la commune | Quand on joue l'un, on voit les autres vivre leur journée. | T30, T34, T12, question 13 | Test : un seul autre héros par écran ; son apparence et son prénom sont ceux choisis par le joueur, et ceux par défaut s'il n'a jamais été lancé ; changer de moment le déplace selon sa table. | M |
+| T50 | Afficher les trois autres héros dans la ville | Quand on joue l'un, on voit les autres vivre leur journée. | T30, T12 | Test : un seul autre héros par écran ; son apparence et son nom sont les mêmes qu'on l'ait lancé ou non ; changer de moment le déplace selon sa table ; le gendarme n'apparaît en ville qu'en civil. | P |
 | T51 | Poser la convention des drapeaux d'événement commun et la faire vérifier par l'outil | Un même moment peut être vécu par plusieurs personnages, chacun de son côté. | T29 | Test : l'outil refuse un événement sans octet commun réservé, et un script qui exige qu'un événement ait déjà été vécu ; la version par défaut se joue quand personne ne l'a vécu. Aucun code moteur nouveau. | P |
 
 ### 3.10 Chantier « Temps et déplacement »
@@ -130,7 +132,7 @@ La numérotation continue celle du jalon 1 (dernier ticket utilisé : T24).
 |---|---|---|---|---|---|
 | T52 | [M] Ajouter les palettes de saison et de nuit, et les trois moments | Le même écran devient automne, hiver, soir ou nuit, sans un dessin de plus. | T25, T04 | Test : le même écran rendu dans chaque saison et chaque moment donne des couleurs différentes et des collisions identiques ; le changement passe par la porte d'entrée des palettes. Captures : un écran en été, en hiver, de nuit. | M |
 | T53 | Faire avancer le moment et le jour de la semaine | Revenir se reposer fait passer un moment, et le samedi n'est pas un mardi. | T52, T38 | Test : l'épisode impose son jour pendant qu'il se joue ; en promenade libre, le repos au point de retour fait avancer le compteur commun, qui boucle sur sept jours et est relu après extinction. | P |
-| T54 | [M] Ajouter le voyage rapide | On traverse la commune sans refaire dix écrans à pied. | T35, T41 | Test : seuls les points de stationnement découverts sont proposés ; le voyage est propre à chaque personnage ; le trajet arrive à la bonne case ; B annule. Capture de la liste. | M |
+| T54 | [M] Ajouter le voyage rapide | On traverse la ville sans refaire dix écrans à pied, et le gendarme fait le trajet jusqu'à son village. | T35, T41 | Test : seuls les points de stationnement découverts sont proposés ; le voyage est propre à chaque personnage ; le trajet arrive à la bonne case ; B annule. Capture de la liste. | M |
 
 ### 3.11 Chantier « Mini-jeux » (le cadre seulement)
 
@@ -159,7 +161,7 @@ Le contenu sonore et le choix technique sont décrits dans `docs/06-audio.md` (v
 |---|---|---|---|---|---|
 | T59 | Mesurer la place prise et corriger la suite du plan | On sait ce que pèsent les systèmes communs avant d'écrire les aventures. | tous | Rapport ajouté à `docs/07-technique.md` et à ce document : taille des banques, mémoire vive, place de la sauvegarde, nombre de tickets réels contre prévus. Aucun test. | P |
 
-**Total : 35 tickets** (T25 à T59). Dont 15 marqués **[M]**.
+**Total : 34 tickets** (T25 à T59, sans T34). Dont 14 marqués **[M]**. T33 passe de gros à moyen et T50 de moyen à petit : la décision de l'auteur sur les noms et les apparences retire un ticket, une maquette à valider, et allège deux autres tickets.
 
 | Taille | Nombre |
 |---|---|
@@ -181,7 +183,7 @@ Un chantier = un groupe de tickets qui touchent les mêmes fichiers. Deux chanti
 | **A. Sauvegarde** | T27, T28 | `src/sauvegarde.asm`, `src/sauvegarde.inc`, `tools/tests/test_sauvegarde.py` |
 | **B. Drapeaux** | T29, T51 | `src/drapeaux.asm`, `tools/drapeaux.py`, `donnees/drapeaux/` |
 | **E. Héros** | T30, T31 | `src/heros.asm`, `src/joueur.asm`, `donnees/persos/` |
-| **C. Accueil** | T32, T33, T34 | `src/titre.asm`, `src/choix.asm`, `src/prenom.asm`, `donnees/interface/titre/` |
+| **C. Accueil** | T32, T33 | `src/titre.asm`, `src/choix.asm`, `donnees/interface/titre/` (plus de `src/prenom.asm`) |
 | **G. Épisodes** | T35, T36, T37 | `src/episode.asm`, `donnees/episodes/`, `tools/episodes.py` |
 | **D. Changement** | T38 | `src/changement.asm` |
 | **K. Carnet** | T39 à T43 | `src/carnet.asm`, puis **un fichier par page** : `src/carnet/page1.asm` ... `src/carnet/page6.asm` |
@@ -201,7 +203,7 @@ Un chantier = un groupe de tickets qui touchent les mêmes fichiers. Deux chanti
 | 2 | **A**, puis **Z**, **S** | A doit passer avant tout ce qui garde quelque chose. Z et S ne dépendent de rien d'autre que du socle : ils peuvent démarrer tout de suite et finir quand ils veulent. |
 | 3 | **B**, **E** | Les deux attendent le format de sauvegarde. |
 | 4 | **C**, **G**, **I**, **J**, **N**, **M** | Tous attendent la sauvegarde, les drapeaux et le héros variable. Ils ne se croisent plus. |
-| 5 | **D**, **F** | D attend les épisodes et le héros. F attend le prénom. |
+| 5 | **D**, **F** | D attend les épisodes et le héros. F n'attend plus que le héros variable : le prénom a disparu. |
 | 6 | **K** | Le carnet range le travail des autres : il arrive en dernier pour ne pas être réécrit trois fois. |
 | 7 | T59 | Quand tout est fusionné. |
 
@@ -232,7 +234,7 @@ Sept règles. Elles tiennent dans les consignes communes données à chaque agen
 
 **Règle 1 : T25 réserve tout d'avance, et ensuite trois fichiers sont gelés.**
 T25 est le **seul** ticket du jalon 2 qui écrit dans `src/materiel.inc`, `src/boucle.asm` et `src/main.asm`. Il y pose, d'un coup :
-- les **douze numéros d'état** de la boucle, avec leurs trous : exploration, dialogue, carnet, transition, fin de mission (les 5 du jalon 1), puis titre, choix du personnage, prénom, coffre, carton, fin d'épisode, mini-jeu ;
+- les **douze numéros d'état** de la boucle, avec leurs trous : exploration, dialogue, carnet, transition, fin de mission (les 5 du jalon 1), puis titre, choix du personnage, coffre, carton, fin d'épisode, mini-jeu (l'état « prénom » n'existe plus, mais son trou reste réservé) ;
 - la **table des états complète**, chaque ligne pointant vers la routine attendue ;
 - les **numéros de banque** de chaque chantier (son, collection, carnet, épisodes, textes) ;
 - les **plages de drapeaux** : qui a droit à quels numéros, communs et propres ;
@@ -276,10 +278,10 @@ Du premier à couper au dernier. Chaque ligne laisse un jeu qui tourne et se jou
 | 6 | **La page « Carte »** (T41). La page 1 du carnet dit déjà quoi faire. | 1 ticket et une maquette |
 | 7 | **Les récompenses de page complète** dans T48, et la page Collection réduite aux deux pages les plus pleines. | Du dessin et du texte, pas un ticket entier |
 | 8 | **Les événements communs** (T51). Les quatre aventures se jouent côte à côte sans se répondre. | 1 ticket |
-| 9 | **Les trois autres héros croisés** (T50). La commune paraît vide : c'est la coupe qui se voit le plus. | 1 ticket |
+| 9 | **Les trois autres héros croisés** (T50). La ville paraît vide : c'est la coupe qui se voit le plus. | 1 ticket |
 | 10 | Dans T37, **rejouer un épisode entier**. On garde seulement « rejouer une mission ». | La moitié d'un gros ticket |
 
-**Jamais coupé** : T25 à T29 (socle, sauvegarde, drapeaux), T30 (héros variable), T32 à T34 (titre, choix, prénom), T35 et T36 (épisodes), T38 (changement de personnage), T39 (carnet à six pages), T40 (page Personnages), T43 (pages propres), T44 à T46 (coffres), et « rejouer une mission », que le cadre rend obligatoire pour l'élève.
+**Jamais coupé** : T25 à T29 (socle, sauvegarde, drapeaux), T30 (héros variable), T32 et T33 (titre, choix), T35 et T36 (épisodes), T38 (changement de personnage), T39 (carnet à six pages), T40 (page Personnages), T43 (pages propres), T44 à T46 (coffres), et « rejouer une mission », que le cadre rend obligatoire pour l'élève.
 
 Ordre inverse, pour mémoire : si on ne garde que six tickets, ce sont T25, T27, T28, T30, T33 et T35. Avec eux, le jeu choisit un personnage, joue, garde et reprend.
 
@@ -292,11 +294,11 @@ Treize questions. Les six premières bloquent le premier ticket de leur chantier
 | N° | La question | Bloque | Venue de | Ma recommandation |
 |---|---|---|---|---|
 | 1 | **Élargit-on le format de sauvegarde maintenant** : 64 étapes de mission, 16 octets d'appréciations, 32 bits d'épisodes, bloc de personnage à 158 octets ? | T27, et donc presque tout | `01` q. 1, `20` q. 8, `22` q. 11 | **Oui.** Deux copies prennent 18 % des 8 Ko au lieu de 16 %. Le refaire plus tard coûterait un ticket de migration et les sauvegardes des essais |
-| 2 | **Quel titre, et quel nom dans l'en-tête de la cartouche ?** « Brigade » ne va plus à un jeu à quatre personnages. | T26, T32 | `02` q. 2, `01` q. 2 | **« SAINT-AUBIN »**, 11 caractères. À poser en même temps que l'écran titre, jamais après |
-| 3 | **Que doit contenir, au minimum, la première version complète ?** Le jalon 2 ne fait que le moteur, mais la table des épisodes (T35) a besoin de savoir combien d'épisodes attendre par aventure. | T35 | `02` q. 1, `01` q. 3 | **11 épisodes : élève 1 à 6, gendarme 1, éducatrice 1 et 2, Rouxy 1 et 2.** La table est dimensionnée pour 16 épisodes par aventure |
+| 2 | **Quel titre, et quel nom dans l'en-tête de la cartouche ?** | T26, T32 | `02` q. 2, `01` q. 2 | **Réglée : `TIMSTAR`**, 7 caractères sur les 11 de l'en-tête. À poser en même temps que l'écran titre, jamais après. Le fichier `gendarme.gbc` est renommé au même moment |
+| 3 | **Que doit contenir, au minimum, la première version complète ?** Le jalon 2 ne fait que le moteur, mais la table des épisodes (T35) a besoin de savoir combien d'épisodes attendre par aventure. | T35 | `02` q. 1, `01` q. 3 | **Réglée : 14 épisodes — Timothée 1 à 6, gendarme 1 et 2, éducatrice 1 à 3, Rouxy 1 à 3.** La table est dimensionnée pour 32 épisodes par aventure (sauvegarde élargie) |
 | 4 | **La collection est-elle commune aux quatre, ou une par personnage ?** Tout le chantier J en dépend, et la sauvegarde aussi. | T44, T47 | `02` q. 5 | **Commune.** C'est ce qui relie les quatre aventures |
 | 5 | **Garde-t-on les jetons** comme petite monnaie commune, ou aucun échange du tout ? Sans eux, un coffre à pioche vide ne contient rien. | T44 | `02` q. 4 | **On garde le jeton**, mais le marché et l'échange attendent après la première version |
-| 6 | **Deux apparences par humain (six planches) ou une seule pour commencer ?** | T30, T33 | `02` q. 13 | **Deux pour l'élève** (son aventure est la prioritaire), **une seule** pour le gendarme et l'éducatrice dans ce jalon |
+| 6 | **Deux apparences par humain (six planches) ou une seule ?** | T30, T33 | `02` q. 13 | **Réglée : une seule par personnage.** Décision de l'auteur. 3 planches d'humain au lieu de 6, et aucun écran de choix |
 
 Les suivantes ne bloquent qu'un ticket chacune, et peuvent être tranchées à sa maquette.
 
@@ -306,7 +308,7 @@ Les suivantes ne bloquent qu'un ticket chacune, et peuvent être tranchées à s
 | 8 | **Appréciation et coffre** : le bonus du niveau 3 (le rare arrive deux fois plus vite) convient-il, ou le coffre ignore-t-il l'appréciation pour tout le monde ? | T44 | `02` q. 6 | **On garde le bonus**, et le coffre ne retire jamais rien. Pour l'élève et Rouxy, qui n'ont pas d'appréciation, le compteur avance toujours de 2 |
 | 9 | **Garder la partie depuis le carnet**, hors mission : d'accord ? Cela remplace le bureau de la brigade de la version 1. | T40 | `02` q. 8, `01` écart 3.7-2 | **Oui**, plus une sauvegarde automatique au carton, à chaque coffre et en fin de mission. Les lieux de la version 1 deviennent des points de retour |
 | 10 | **Combien d'objets de collection, et comment les pages se partagent les 256 cases** (80 badges proposés, un par épisode) ? | T47, T48 | `01` écart 3.3, `20` q. 9 | **Un badge par épisode, page de 80 cases**, et la récompense passe aux badges d'un seul personnage |
-| 11 | **Quels prénoms par défaut** pour les trois humains, quand on les croise sans les avoir lancés ? Rouxy garde-t-il toujours son nom ? | T50 | `02` q. 3 | À choisir par l'auteur, dans les prénoms déjà écrits dans les documents. **Rouxy garde son nom** : c'est un nom de chien, pas un prénom de joueur |
+| 11 | **Quels noms dans les textes** pour les trois humains ? | T50 | `02` q. 3 | **Réglée en partie : l'élève s'appelle Timothée.** Les deux autres sont « le gendarme » et « l'éducatrice », sauf si l'auteur veut leur écrire un prénom d'avance. **Rouxy garde son nom** |
 | 12 | **Quel moteur de musique** : hUGEDriver plus un petit moteur de bruitages maison, ou tout écrire soi-même ? | T57 | `06` q. 2 | **hUGEDriver pour la musique, maison pour les bruitages** (`06` partie 6). C'est le seul chemin qui donne une musique dans ce jalon |
 | 13 | **Les trois autres héros suivent une table de présence**, et non l'endroit où on les a laissés : acceptable ? | T50 | `02` q. 9 | **Oui.** Plus simple, jamais bloquant, et on verra en jouant si cela se remarque |
 

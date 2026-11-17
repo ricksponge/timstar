@@ -3,21 +3,21 @@
 Version 2, jeu à quatre personnages. Document de pré-production.
 `00-cadre.md` fait foi. Tout ce qui touche au métier vient de `11-recherches-educatrice.md` (« les recherches »). Les règles communes viennent de `02-systemes-communs.md`.
 « (proposition) » : choix de ce document, à valider. « (à caler) » : dépend d'un autre document. « (à vérifier) » : dépasse ce que disent les recherches.
-On écrit « l'éducatrice » pour alléger : le héros peut être un éducateur (deux dessins, prénom libre, textes neutres).
+**Mis à jour le 17 novembre 2026.** Le héros est **une éducatrice**, avec une apparence fixe et **aucun prénom à saisir** (décision de l'auteur) : un seul dessin, et les textes disent « l'éducatrice ». Le service est en ville, au **Plessis-Robinson** ; le village de la version 1 n'est plus que la brigade du gendarme, où elle se rend en sortie.
 Tout est fictif. Aucune recherche en ligne n'a été faite pour ce document : il n'y a pas de liste de sources. Les lieux sont calés sur `04-monde.md` (« le monde commun ») : ses identifiants d'écran sont entre parenthèses.
 
 ---
 
 ## 1. L'aventure en dix lignes
 
-1. On joue une éducatrice spécialisée qui arrive en septembre dans un petit service de Saint-Aubin-sur-Vère.
-2. Le service se déplace : école, collège, maisons, club, marché. Il a aussi un atelier et un jardin.
+1. On joue une éducatrice spécialisée qui arrive en septembre dans un petit service du Plessis-Robinson.
+2. Le service se déplace dans la ville : école, collège, immeubles, club, marché, médiathèque, parc. Il a aussi un atelier et un jardin.
 3. Elle accompagne huit enfants et adolescents. On les voit grandir pendant un an.
 4. Elle ne soigne pas, elle ne fait pas la classe. Elle aide chacun à faire de plus en plus de choses seul.
 5. Elle regarde d'abord, elle écoute, elle prépare, puis elle agit. Souvent, le bon geste est d'attendre.
 6. Elle ne travaille jamais seule : une équipe, les familles, l'école, le collège, la mairie, le club.
 7. Chaque mission finit par un progrès que l'on fête, puis par un coffre.
-8. Le fil rouge : « la Grande Table », le stand des jeunes à la fête du village. Chacun y a un rôle qu'il a choisi.
+8. Le fil rouge : « la Grande Table », le stand des jeunes à la fête de la ville. Chacun y a un rôle qu'il a choisi.
 9. Tout y mène : les graines d'octobre deviennent la soupe de septembre, l'atelier du bois devient le stand.
 10. À la fin, les jeunes tiennent le stand sans elle. Elle regarde de loin. C'est cela, réussir.
 
@@ -33,11 +33,11 @@ Tout est fictif. Aucune recherche en ligne n'a été faite pour ce document : il
 
 ## 2. Le cadre de travail
 
-**Le service.** Le monde commun l'appelle « le Service » (nom de travail) : une maison de bourg rénovée, à l'est du bourg, derrière la pharmacie. Je propose **Service de la Vère**, et pour la maison le surnom **la Maison bleue** (volets bleus : une couleur de palette, aucun dessin en plus). C'est le choix recommandé par les recherches : un service qui se déplace, avec une salle d'atelier. Dans les dialogues, on dit « le service » ou « la Maison bleue ». Aucun sigle.
+**Le service.** Le monde commun l'appelle « le Service » (nom de travail) : une maison de ville rénovée, aux volets bleus, à un angle de la place du Marché (SRV-01). Son nom est **Service de l'Étang** — « Service de la Vère » est abandonné, la Vère étant la rivière du village et non de la ville. Pour la maison, le surnom **la Maison bleue** (une couleur de palette, aucun dessin en plus). C'est le choix recommandé par les recherches : un service qui se déplace, avec une salle d'atelier. Dans les dialogues, on dit « le service » ou « la Maison bleue ». Aucun sigle. **À vérifier** : qu'aucun service réel de cette ville ne porte ce nom.
 
 | Lieu (monde commun) | Ce qu'on y trouve | Sert à |
 |---|---|---|
-| Devant le Service (SRV-01) | Façade, plaque, rampe d'accès, voiture de service | Point de départ, voyage rapide, « ! » des épisodes |
+| Devant le Service (SRV-01) | Façade de ville aux volets bleus, plaque, rampe d'accès, voiture de service | Point de départ, voyage rapide, « ! » des épisodes |
 | Accueil (INT-16) | Comptoir, coin d'attente, tableau des rendez-vous. J'y ajoute le mur des dessins et le tableau du projet | Prise de mission, fêter un progrès |
 | Salle d'activités (INT-17) | Grande table, tapis, étagères de jeux. Porte vers le jardin | Jeux, goûter, réunion d'équipe |
 | Atelier (INT-18) | Établi, outils rangés, cuisine d'apprentissage | Bois et cuisine |
@@ -50,12 +50,12 @@ Tout est fictif. Aucune recherche en ligne n'a été faite pour ce document : il
 |---|---|
 | Le collège | Parvis et arrêt de car (COL-01), hall et vie scolaire (COL-A0H, COL-VS), direction pour les réunions (COL-A02), CDI (COL-A04), casiers (COL-A0E), self |
 | Le sport | Gymnase et plateau sportif du collège (COL-GYM, COL-04), prêtés au club hors des cours (à vérifier) |
-| Le car | Départ de COL-01, arrêts à l'entrée du lotissement (COT-01) et à l'abribus de la D12 |
-| Les familles | Maison E, au lotissement (INT-27), et maison F, au Moulin-Neuf (INT-28) |
-| Le bourg | École des Tilleuls (BOURG-06), place et mairie (BOURG-04), boulangerie (BOURG-02), lavoir (BOURG-08), parc (PRC-01), accueil de la brigade |
-| Les sorties | Vieux moulin (MOU-03), ferme des Ormes (ORM-02), base de loisirs et plage du lac (LAC-05, LAC-06) |
+| Les transports | Arrêt de bus du collège (COL-01), station du tramway (CEN-03). Plus de car de ramassage : on est en ville |
+| Les familles | Maison E, dans un immeuble de la rue de l'École (INT-27), et maison F, dans une résidence au bord du parc (INT-28) |
+| Le centre et le quartier | École élémentaire (QUA-03 et INT-33), place du Marché et mairie (CEN-02, INT-31), boulangerie (CEN-01, INT-30), médiathèque (INT-32), parc et étang (PRC-01, PRC-02), jardins partagés (RIV-03) |
+| Les sorties hors de la ville, en minibus | Au village : la brigade (accueil), le vieux moulin (MOU-03), la ferme des Ormes (ORM-02), la base de loisirs et la plage du lac (LAC-05, LAC-06) |
 
-**Deux écarts avec le monde commun.** Premier écart, *réglé* : `04` ouvre maintenant à l'éducatrice le bâtiment A du bas, le CDI, le self, le gymnase et le plateau, sur rendez-vous et accompagnée du jeune (jamais dans une salle pendant un cours). Il ouvre aux visiteurs l'accueil de la brigade seulement : la visite de l'épisode 13 s'y tient donc.
+**Deux écarts avec le monde commun.** Premier écart, *réglé* : `04` ouvre maintenant à l'éducatrice le bâtiment A du bas, le CDI, le self, le gymnase et le plateau, sur rendez-vous et accompagnée du jeune (jamais dans une salle pendant un cours). Il ouvre aux visiteurs l'accueil de la brigade seulement : la visite de l'épisode 13 s'y tient donc, **au village, en minibus**.
 
 **L'équipe.**
 
@@ -71,7 +71,7 @@ Le monde commun demande si un jardin et un atelier sont fidèles au métier : ou
 
 Partenaires déjà connus : Monique Lambert (maire), Nadia Morel (directrice de l'école), René Girard (boulanger), Paul Mercier (agriculteur). Les adultes du collège et l'entraîneur du club sont à nommer avec l'aventure de l'élève.
 
-**Le véhicule.** La **voiture du service**, garée devant le Service : petite, blanche, avec une hirondelle bleue sur la portière (dessin inventé, aucun logo réel). Elle sert de voyage rapide, comme la voiture du gendarme : elle ne se conduit pas. On choisit sur la carte un point de stationnement déjà visité (collège, lotissement, hameaux, lac). Pour les sorties en groupe, le même dessin en plus long : le minibus, conduit par Mehdi. Pas de voyage rapide quand le trajet est la mission (épisodes 5 et 11).
+**Le véhicule.** La **voiture du service**, garée devant le Service : petite, blanche, avec une hirondelle bleue sur la portière (dessin inventé, aucun logo réel). Elle sert de voyage rapide, comme la voiture du gendarme : elle ne se conduit pas. On choisit sur la carte un point de stationnement déjà visité (collège, station du tramway, rue de l'École, place du Marché ; et au village, la brigade et le lac). Pour les sorties en groupe, le même dessin en plus long : le minibus, conduit par Mehdi. Pas de voyage rapide quand le trajet est la mission (épisodes 5 et 11).
 
 ---
 
@@ -150,7 +150,7 @@ Un compteur de **tension** de 0 à 3, jamais affiché en chiffres. On le lit sur
 - **les paroles** : parler bas, dire ce qu'on voit (« Il y a du bruit. »), proposer le coin calme, ne rien dire, ou insister ;
 - **la distance** : s'approcher d'une case, rester, reculer d'une case.
 
-Parler bas, se taire, reculer et proposer le coin calme font baisser la tension. Insister ou s'approcher trop tôt la fait monter d'un cran, jamais au-delà de 3. À 0, le jeune choisit lui-même la suite : c'est toujours une bonne fin. Le coin calme est un lieu vrai : le banc du jardin, le lavoir, un banc de la place. « Ne rien dire et rester là » est souvent la meilleure réponse.
+Parler bas, se taire, reculer et proposer le coin calme font baisser la tension. Insister ou s'approcher trop tôt la fait monter d'un cran, jamais au-delà de 3. À 0, le jeune choisit lui-même la suite : c'est toujours une bonne fin. Le coin calme est un lieu vrai : le banc du jardin, un ponton de l'étang, un banc de la place. « Ne rien dire et rester là » est souvent la meilleure réponse.
 
 ### 4.5 Le cahier de l'éducatrice
 
@@ -197,7 +197,7 @@ Mécaniques : **A** aider à faire seul, **O** observer, **P** préparer, **C** 
 | 4 | **Le jardin d'automne** - octobre, jardin | 10. À chacun sa tâche | Répartit trois tâches entre Eliott, Sacha et Jade | O, R | Une activité se choisit pour la personne |
 | | | 11. Le potiron de M. Mercier | Aide Eliott à garder les graines pour le printemps | A | Un projet prend du temps |
 | | | 12. Rouxy au jardin | Rouxy entre par la haie. Reste en retrait pendant que Jade s'approche | C | Un animal aide à entrer en contact. On ne presse pas |
-| 5 | **Le pain tout seul** - novembre, bourg, maison E | 13. Les mots pour le dire | Jade choisit ses images : bonjour, une baguette, merci | P | On s'entraîne avant |
+| 5 | **Le pain tout seul** - novembre, Grande Rue, maison E | 13. Les mots pour le dire | Jade choisit ses images : bonjour, une baguette, merci | P | On s'entraîne avant |
 | | | 14. Dix pas derrière | Suit Jade jusqu'à la boulangerie, de plus en plus loin | D, A | L'autonomie se gagne pas à pas |
 | | | 15. Chez Jade | Écoute ses parents d'abord, puis raconte le progrès | É | La famille est le premier partenaire |
 | 6 | **Le plan d'Inès** - novembre, collège | 16. Les repères | Avec Inès : casier, self, CDI, vie scolaire. C'est elle qui choisit ses repères | O, R | L'éducatrice travaille aussi au collège, avec son accord |
@@ -216,7 +216,7 @@ Mécaniques : **A** aider à faire seul, **O** observer, **P** préparer, **C** 
 | 8 | **Les recettes de l'hiver** - janvier, atelier | 22. La recette en images | Malo remet la recette de la soupe dans l'ordre | R | Une étape à la fois |
 | | | 23. La soupe d'essai | Aide Malo. Le four et le grand couteau restent à l'adulte | A | Le moins d'aide possible, pas zéro quand il y a un risque |
 | | | 24. Un jour sans | Eliott ne veut pas venir. N'insiste pas, propose le banc, revient plus tard | C | Respecter un « non » construit la confiance |
-| 9 | **La réunion à l'école** - février, école des Tilleuls | 25. Autour de la table | Écoute les parents et l'enseignante, puis propose une idée simple | É, R | L'école, la famille et le service s'accordent |
+| 9 | **La réunion à l'école** - février, école élémentaire du quartier | 25. Autour de la table | Écoute les parents et l'enseignante, puis propose une idée simple | É, R | L'école, la famille et le service s'accordent |
 | | | 26. La récré | Regarde Noé jouer avec deux camarades. N'intervient pas | O | Parfois, le métier est de ne rien faire |
 
 **Fins.** 7 : les boîtes sont alignées. Sacha : « On fait le stand ? » 8 : tout le monde goûte, Eliott aussi, un peu plus tard, dans le jardin. 9 : la réunion se termine sur une date pour refaire le point. Tout le monde est d'accord.
@@ -225,18 +225,18 @@ Mécaniques : **A** aider à faire seul, **O** observer, **P** préparer, **C** 
 
 | Ép. | Titre, période, lieu | Mission | Ce que fait le joueur | Méc. | Ce qu'on comprend |
 |---|---|---|---|---|---|
-| 10 | **Le marché du samedi** - mars, place de la Mairie | 27. La liste de courses | Prépare la sortie : liste, sac, trajet, plan B | P | Une sortie réussie est une sortie préparée |
+| 10 | **Le marché du samedi** - mars, place du Marché | 27. La liste de courses | Prépare la sortie : liste, sac, trajet, plan B | P | Une sortie réussie est une sortie préparée |
 | | | 28. Trois étals | Malo et Yasmine achètent. Le joueur reste à deux cases | A, D | Aller dans les lieux de tous |
 | | | 29. Les clés | Ses clés ont disparu. Reste calme devant le groupe, refait le chemin | C, D | Garder son calme se transmet |
-| 11 | **Le car de 9 h 12** - avril, arrêt de car (COL-01), jusqu'au lotissement | 30. L'horaire | Avec Yasmine : l'arrêt, l'heure, le billet, le plan B | P | Un trajet se répète avant de se faire |
-| | | 31. Deux rangs derrière | Monte dans le car après elle. Ne dit rien tant qu'elle ne demande rien. Au retour, le car a du retard : on attend ensemble | A, C | Être là sans faire à la place |
+| 11 | **Le tramway de 9 h 12** - avril, station (CEN-03), deux arrêts plus loin | 30. L'horaire | Avec Yasmine : la station, l'heure, le titre de transport, le plan B | P | Un trajet se répète avant de se faire |
+| | | 31. Deux rangs derrière | Monte dans la rame après elle. Ne dit rien tant qu'elle ne demande rien. Au retour, la rame a du retard : on attend ensemble | A, C | Être là sans faire à la place |
 | 12 | **Au club** - mai, gymnase du collège, jardin | 32. L'entraîneur | Présente Sacha. Le laisse dire lui-même ce qui l'aide | É | On parle avec le jeune, pas de lui devant lui |
 | | | 33. Le premier entraînement | Regarde du banc. Trois indices, aucune intervention | O | On aide aussi le club à bien accueillir |
 | | | 34. Les semis | Eliott montre aux petits comment semer les graines d'octobre | A | Celui qui a appris peut apprendre aux autres |
-| 13 | **Le banc du lavoir** - mai, bord de Vère, brigade | 35. Avant la rencontre | Écoute les ados du village qui se retrouvent le soir au lavoir (Lina en fait partie). Les aide à dire ce qu'ils veulent | É | On prépare une rencontre avec ceux qu'elle concerne |
+| 13 | **Le banc de l'étang** - mai, parc, puis la brigade (sortie) | 35. Avant la rencontre | Écoute les ados du quartier qui se retrouvent le soir au bord de l'étang (Lina en fait partie). Les aide à dire ce qu'ils veulent | É | On prépare une rencontre avec ceux qu'elle concerne. **Changé** : c'était le lavoir du village, avec le gendarme. En ville, la rencontre se prépare avec un médiateur de la ville (question 13) |
 | | | 36. Le banc | Avec le gendarme et le riverain : reformule, propose un horaire et un lieu | C, É | Chacun parle, on cherche un accord |
 | | | 37. La visite de la brigade | Prépare les questions du groupe. Jade pose la sienne | P, A | Prévenir ensemble, chacun dans son rôle |
-| 14 | **La promenade du moulin** - juin, bord de Vère, Moulin-Neuf | 38. Prêts à partir | Prépare la marche. Lina choisit ce qu'elle veut photographier | P | Le groupe a son mot à dire |
+| 14 | **La promenade du moulin** - juin, sortie au village, bord de Vère, Moulin-Neuf | 38. Prêts à partir | Prépare la marche. Lina choisit ce qu'elle veut photographier | P | Le groupe a son mot à dire |
 | | | 39. Le compte n'y est pas | Au retour, Eliott n'est pas là. Prévient Catherine, qui appelle la brigade. On le retrouve vite au vieux moulin, tranquille. L'éducatrice lui parle la première. Aucun reproche | É, C | En cas d'inquiétude, on alerte et on ne reste pas seule |
 
 **Fins.** 10 : les clés sont sur le seuil de la Maison bleue, un peu mouillées. Personne ne sait pourquoi. 11 : Yasmine garde l'horaire dans sa poche. 12 : Sacha a son maillot ; les potirons sont semés. 13 : le banc est libre jusqu'à une heure convenue ; les ados proposent de porter les tables de la fête. 14 : le lendemain, au calme, Eliott dit de lui-même : « La prochaine fois, je préviens. »
@@ -245,13 +245,13 @@ Mécaniques : **A** aider à faire seul, **O** observer, **P** préparer, **C** 
 
 | Ép. | Titre, période, lieu | Mission | Ce que fait le joueur | Méc. | Ce qu'on comprend |
 |---|---|---|---|---|---|
-| 15 | **Bientôt le collège** - fin juin, bourg, collège | 40. Le trajet sûr | Avec le gendarme : la marche du bourg au collège, passages piétons, arrêt de car | D, É | La prévention se fait à plusieurs |
+| 15 | **Bientôt le collège** - fin juin, quartier, collège | 40. Le trajet sûr | La marche de la maison au collège : passages piétons, arrêt de bus, station du tramway. Elle le fait seule avec le groupe | D, É | Un trajet s'apprend sur le trajet. **Changé** : le gendarme n'est pas en service en ville |
 | | | 41. La visite | Inès guide Sacha et les CM2. Le joueur reste au fond du groupe | A | Le progrès de l'une sert aux autres |
-| 16 | **Une journée au lac** - juillet, lac de Vère | 42. La grande liste | Trajet, heure, autorisations, matériel, plan B | P | Plus on est nombreux, plus on prépare |
+| 16 | **Une journée au lac** - juillet, sortie au village, lac de Vère | 42. La grande liste | Trajet, heure, autorisations, matériel, plan B | P | Plus on est nombreux, plus on prépare |
 | | | 43. La balle | Eliott est assis à l'écart. Rouxy pose sa balle. Le joueur attend | C, A | Laisser venir |
 | 17 | **Tout est prêt ?** - fin août, Maison bleue, jardin | 44. La récolte | Cueille les potirons avec Eliott et Jade | A | Ce qu'on a semé en groupe se récolte en groupe |
 | | | 45. Le stand | Sacha monte le stand. Yasmine part seule en car chercher les lampions | A, P | Laisser partir, c'est le but |
-| 18 | **La Grande Table** - septembre, place de la Mairie | 46. L'installation | Chacun prend son poste. Le joueur vérifie la liste, puis recule | P, D | Les jeunes ont leur place dans la vie du village |
+| 18 | **La Grande Table** - septembre, place du Marché | 46. L'installation | Chacun prend son poste. Le joueur vérifie la liste, puis recule | P, D | Les jeunes ont leur place dans la vie de la ville |
 | | | 47. Un peu trop de bruit | La fanfare passe. Noé et Eliott ont besoin de calme : le coin calme était prévu | C | Prévoir le calme fait partie de la fête |
 | | | 48. De loin | Regarde le stand tourner sans elle : cinq petites scènes à repérer | O | Réussir, c'est devenir un peu inutile |
 
@@ -270,22 +270,22 @@ Aucun lien de famille n'est supposé. Chaque côté se joue seul et ne bloque ja
 | **Élève** | Dans le hall du collège (ép. 6) - nouveau | Elle attend dans le hall. L'élève jouable passe : elle dit bonjour | Il voit une adulte du village dans le hall. Elle dit bonjour. Rien ne dit pour qui elle vient |
 | **Élève** | La visite des CM2 (ép. 15) - nouveau | Inès guide le groupe. L'élève jouable est dans le couloir | Scène annoncée dans l'agenda : des CM2 visitent. Il peut leur montrer une salle, ou non |
 | **Élève** | Les matins de collège - nouveau | Elle entre par la grille, signe à l'accueil | Il la croise à la grille certains matins. Une phrase, sans enjeu |
-| **Gendarme** | Le banc du lavoir (21, n° 5) | Prépare les jeunes, reformule, propose un accord | Écoute les jeunes et le riverain |
-| **Gendarme** | Parti sans prévenir (21, n° 6) | Signale l'absence par sa cheffe de service. Dit seulement où Eliott aime aller. Lui parle la première | Recueille les témoignages, suit les traces jusqu'au vieux moulin |
-| **Gendarme** | L'atelier deux-roues (21, n° 7), mission libre | Organise l'atelier à la Maison bleue, aide un jeune timide à poser sa question | Vérifie les vélos, répond aux questions |
-| **Gendarme** | La visite de la brigade (ép. 13) - nouveau | Prépare les questions avec le groupe | Reçoit le groupe à l'accueil, montre la voiture devant la brigade, répond |
-| **Gendarme** | Le trajet sûr (ép. 15) - nouveau | Mène le groupe, laisse les enfants repérer | Montre les passages piétons et l'arrêt de car |
+| *(supprimé)* | Le banc du lavoir | **Ce croisement tombe** : le lavoir est au village, les ados sont en ville. Elle garde sa scène au bord de l'étang, avec un médiateur de la ville | Le gendarme garde sa médiation au village, avec des jeunes du village |
+| **Gendarme** | Parti sans prévenir (21, n° 5) | Signale l'absence par sa cheffe de service. Dit seulement où Eliott aime aller : au vieux moulin, à la campagne. Lui parle la première | En service, recueille les témoignages et suit les traces jusqu'au vieux moulin. Le lieu explique pourquoi c'est bien sa brigade qui cherche |
+| **Gendarme** | L'atelier deux-roues (21, n° 6), mission libre | Organise une sortie au village et l'atelier sur place, aide un jeune timide à poser sa question | En service, vérifie les vélos, répond aux questions |
+| **Gendarme** | La visite de la brigade (21, n° 4), ép. 13 | Prépare les questions avec le groupe, et conduit le minibus au village | En service, reçoit le groupe à l'accueil, montre la voiture devant la brigade, répond. **C'est le croisement le plus fort des deux aventures** |
+| *(supprimé)* | Le trajet sûr (ép. 15) | **Ce croisement tombe** : le trajet s'apprend en ville, où il n'est pas en service. Elle mène le groupe seule | Le gendarme garde sa prévention au village |
 | **Rouxy** | Les clés (23, n° 7) | Les clés perdues au marché sont sur le seuil de la Maison bleue | Rapporte un trousseau jusqu'à une porte qu'il ne connaît pas |
-| **Rouxy** | La balle au lac (23, n° 8) | Attend. C'est Eliott qui décide de jouer | Pose sa balle aux pieds d'un jeune assis à l'écart, et attend |
+| **Rouxy** | La balle au bord de l'étang (23, n° 8) | Attend. C'est Eliott qui décide de jouer | Pose sa balle aux pieds d'un jeune assis à l'écart, et attend |
 | **Rouxy** | Rouxy au jardin (ép. 4) - nouveau | Reste en retrait pendant que Jade s'approche | Entre au jardin par le passage bas, s'assoit, reçoit une caresse |
-| **Les trois** | La fête du village (21, n° 10 ; 23, ép. 12) | Tient le stand, puis regarde de loin | Le gendarme patrouille, l'élève visite le stand, Rouxy passe sous la table |
+| **Les trois** | La fête de la ville (21, n° 10 ; 23, ép. 12) | Tient le stand, puis regarde de loin | Le gendarme est là en civil, Timothée visite le stand, Rouxy passe sous la table |
 
 **Règles de ces croisements.**
 
 - **Avec l'élève.** Le jeu ne dit jamais si l'élève jouable est accompagné par le service. L'éducatrice lui parle comme à n'importe quel élève. Elle ne nomme jamais devant lui le jeune qu'elle vient voir.
-- **Avec le gendarme.** Ils préparent ensemble des actions de prévention et se parlent en général. Jamais un mot sur la vie d'un jeune. Dans « Parti sans prévenir », elle donne le strict utile pour le retrouver, par la voie prévue. Cet épisode se place en juin de mon côté, en mai ou juin côté gendarme : cela s'accorde.
+- **Avec le gendarme.** Il travaille au village, pas en ville : ils ne se croisent donc que lors d'une **sortie du groupe au village** (visite de la brigade, atelier vélo) ou **à distance** (un jeune parti à la campagne). Ils se parlent en général, jamais un mot sur la vie d'un jeune. Dans « Parti sans prévenir », elle donne le strict utile pour le retrouver, par la voie prévue. Cet épisode se place en juin de mon côté, en mai ou juin côté gendarme : cela s'accorde. **Deux croisements de la version précédente tombent** : le banc du lavoir et le trajet sûr (voir le tableau, et `21` partie 4 bis).
 - **Avec Rouxy.** Il sert de médiation, sans jamais être un outil : c'est lui qui vient, c'est le jeune qui décide. Le jeu ne dit pas à qui il appartient. Le document 23 a été corrigé : le jeune « lance la balle, puis invite les autres » (pas de pitié).
-- **La date de la fête** : septembre, comme dans les documents 21 et 23 (date commune décidée dans `01`).
+- **La date de la fête** : septembre, comme dans les documents 21 et 23 (date commune décidée dans `01`). C'est la **fête de la ville**, sur la place du Marché.
 
 ---
 
@@ -295,13 +295,13 @@ Elle suit une table de présence (règle commune 4.1). Sa place dépend de la p�
 
 | Période | Matin | Après-midi | Soir |
 |---|---|---|---|
-| Septembre, octobre | Devant l'école des Tilleuls | Jardin de la Maison bleue | Bureau (fenêtre allumée) |
+| Septembre, octobre | Devant l'école élémentaire | Jardin de la Maison bleue | Bureau (fenêtre allumée) |
 | Novembre, décembre | Grille ou hall du collège | Rue principale, vers la boulangerie | Maison bleue |
 | Janvier, février | Maison bleue | Devant l'école | Maison bleue |
-| Mars, avril | Place, un jour de marché | Arrêt de car | Jardin |
-| Mai, juin | Gymnase | Bord de Vère | Bord de Vère, avec le gendarme |
+| Mars, avril | Place, un jour de marché | Station du tramway | Jardin |
+| Mai, juin | Gymnase | Bord de l'étang | Bord de l'étang, avec les ados |
 | Juillet, août | Lac, près de la base | Jardin : les potirons | Maison bleue |
-| Septembre (fête) | Place : elle monte le stand | Place : au stand | Place : elle regarde de loin |
+| Septembre (fête de la ville) | Place : elle monte le stand | Place : au stand | Place : elle regarde de loin |
 
 Quelques phrases (lignes de 18 caractères au plus) :
 
@@ -399,12 +399,12 @@ Points à surveiller :
 
 | Quoi | Détail |
 |---|---|
-| L'éducatrice ou l'éducateur | Deux dessins, 4 directions, un sac sur l'épaule, plus un portrait |
+| L'éducatrice | **Un seul dessin**, 4 directions, un sac sur l'épaule, plus un portrait. C'est une planche de moins qu'avant |
 | L'équipe | 5 personnages (face, dos, profil) |
 | Les jeunes | 8 personnages. Pour chacun : la marche et 3 postures (fier, bras croisés, assis) |
 | Autres | L'entraîneur, deux adultes du collège, deux parents |
-| Véhicule | La voiture du service et sa version minibus |
-| Lieux | Tous sont comptés dans le monde commun (Service : 2 extérieurs, 4 intérieurs). En plus : le mur des dessins et le tableau du projet (accueil), l'intérieur du car, le stand de la fête |
+| Véhicule | La voiture du service et sa version minibus (le minibus sert aux sorties au village) |
+| Lieux | Tous sont comptés dans le monde commun (Service : 2 extérieurs, 4 intérieurs). En plus : le mur des dessins et le tableau du projet (accueil), le stand de la fête. L'intérieur du bus ou du tramway dépend de la question 11 de `04` |
 | Objets 8×8 | Une trentaine : tartine, potiron, graines, marteau, boîte, baguette, horaire, ballon, lampion, appareil photo... |
 | Pictogrammes | Une quinzaine pour les fiches et les images du jour (à partager avec ceux de l'élève) |
 
@@ -416,7 +416,7 @@ Points à surveiller :
 
 - **Le début** : le premier matin, la visite, l'équipe.
 - **La fin provisoire** : le projet est décidé. Le tableau de la Grande Table est accroché au mur, avec huit cases vides. Catherine : « On a un an. » Carton « À suivre : Le jardin d'automne ». C'est une vraie fin : l'éducatrice a trouvé sa place, et on sait où l'on va.
-- **Écrans** : ceux que le monde commun prévoit pour décembre : devant le Service, accueil, salle d'activités, bureau, jardin, et la place de la Mairie. L'atelier (INT-18) n'y est pas : le goûter se fait dans la salle d'activités. L'intérieur de la mairie n'est pas sûr : la mission 9 peut se jouer sur la place, devant la mairie.
+- **Écrans** : ceux que le monde commun prévoit pour décembre : devant le Service, accueil, salle d'activités, bureau, jardin, et la place du Marché. L'atelier (INT-18) n'y est pas : le goûter se fait dans la salle d'activités. L'intérieur de la mairie n'est pas sûr : la mission 9 peut se jouer sur la place, devant la mairie.
 - **Personnages** : l'éducatrice, 5 collègues, 5 jeunes (Noé, Malo, Jade, Sacha, Lina), la maire.
 - **Moteur** : lignes 1, 2, 3 et 6 du tableau, et le mur.
 - **Repli** si le temps manque (l'aventure de l'élève passe en premier) : épisodes 1 et 2. L'idée de la fête est annoncée par Catherine à la fin du goûter. Aucun écran hors du Service.
@@ -426,7 +426,7 @@ Points à surveiller :
 | 2 | 4 à 6 | Jardin, boulangerie, collège. Apaiser, suivre de loin | Le collège (fait pour l'élève), Rouxy croisé |
 | 3 | 7 à 9 | Bois, cuisine, réunion à l'école | L'atelier (INT-18), palettes d'hiver |
 | 4 | 10 à 12 | Marché, car, club | Gymnase ouvert, trajet en car, voyage rapide |
-| 5 | 13 à 16 | Lavoir, brigade, moulin, collège, lac | Lot 5 du gendarme, mise à jour 3 de Rouxy |
+| 5 | 13 à 16 | Étang, sortie au village (brigade, moulin, lac), collège | Lot 5 du gendarme, mise à jour 3 de Rouxy |
 | 6 | 17 et 18 | La récolte et la fête | Les quatre aventures présentes |
 
 ---
@@ -461,14 +461,16 @@ Points à surveiller :
 ### Questions ouvertes pour l'auteur
 
 1. **« Le compte n'y est pas »** : on garde la scène telle quelle, on prend la version douce, ou on la retire ?
-2. **Le nom** : *réglée.* « Service de la Vère » et « Maison bleue » sont acceptés (`04`). Il reste à vérifier qu'aucun lieu réel ne porte ces noms.
+2. **Le nom** : *changé.* « Service de la Vère » ne va plus : la Vère est la rivière du village. Le service s'appelle **« Service de l'Étang »**, surnom « la Maison bleue » (`04`). La ville étant réelle, il faut vérifier qu'aucun service réel n'y porte ce nom.
 3. **Huit jeunes fixes** : est-ce le bon nombre, ou faut-il en garder cinq pour alléger les dessins ?
 4. **Les âges** vont de 7 à 16 ans. Faut-il rester plus près de l'âge de l'élève (9 à 13 ans) ?
 5. **Inès est en 6e** dans le même collège que l'élève jouable. Sont-ils dans la même classe, ou ne le dit-on pas ? Ici : on ne le dit pas.
 6. **Au collège**, l'éducatrice peut-elle aller jusqu'aux casiers, au self et au CDI avec Inès (épisode 6) ? *Réglée.* Oui, sur rendez-vous et accompagnée (`04`, partie 4).
-7. **Le fil rouge** : un stand à la fête du village (soupe, jeu de l'oie, expo photo, un air de musique). Cela convient, ou préférez-vous un spectacle ?
+7. **Le fil rouge** : un stand à la fête de la ville (soupe, jeu de l'oie, expo photo, un air de musique). Cela convient, ou préférez-vous un spectacle ?
 8. **La fête** : *réglée.* Septembre, pour les quatre aventures.
 9. **Le mot du soir** demande de lire trois phrases. On le garde une fois par épisode, ou on le rend facultatif ?
-10. **Les trois croisements nouveaux** avec l'élève et les deux avec le gendarme sont-ils acceptés par ces deux aventures ?
+10. **Les trois croisements avec Timothée** (hall, visite des CM2, matins de collège) sont-ils acceptés par son document ?
+13. **Nouveau : qui prépare la rencontre du banc de l'étang ?** Le gendarme n'est pas en service en ville. Je propose un **médiateur de la ville** (un personnage de plus, deux dialogues) ou un **agent de la police municipale** (à vérifier : ce métier fait-il cela ?). Troisième possibilité : personne, et la rencontre se prépare entre les ados, un riverain et elle.
+14. **Nouveau : combien de sorties au village ?** Trois sont prévues (brigade, moulin, lac), plus l'atelier vélo. Chacune demande le minibus et un trajet. Est-ce trop, pour un service qui travaille d'abord dans sa ville ?
 11. **Dix-huit épisodes et 48 missions** : *réglée.* La sauvegarde grandit (64 étapes, 32 bits d'épisodes : `02`, partie 10).
 12. **Une relecture par une éducatrice ou un éducateur en exercice** est-elle possible avant d'écrire les dialogues ?
