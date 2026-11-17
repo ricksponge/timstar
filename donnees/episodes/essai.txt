@@ -1,0 +1,15 @@
+; Episode d'essai du moteur (ticket T35), comme la mission d'essai « Le panneau tombe » l'est pour T19.
+; Il sert a montrer et a verifier toute la chaine : entrer dans l'episode, ses missions dans l'ordre impose,
+; l'episode marque termine. Il prend les deux seules missions qui existent aujourd'hui, et dans un ordre qui
+; n'est PAS celui de leurs numeros (24 puis 2) : l'ordre vient donc bien de cette liste.
+;
+; Il est au gendarme, au RANG 32 (le dernier de l'aventure) : il ne prendra jamais la place d'un vrai episode.
+; Quand les vrais episodes auront leurs missions, on retirera ce fichier (et « Le doudou perdu » retournera
+; dans l'episode 1 du gendarme, ou docs/v2/21 le place).
+
+[essai_moteur]
+heros gendarme
+rang 32
+titre Épisode d'essai
+saison essai
+missions panneau_ecole, doudou_perdu

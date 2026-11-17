@@ -55,3 +55,13 @@ $(COLLECTION_INC): $(shell find donnees/collection -type f) tools/collection.py 
 	mkdir -p build/donnees
 	python3 tools/collection.py donnees build/donnees
 $(ROM): $(COLLECTION_INC)
+
+# T35 : les episodes (donnees/episodes/*.txt) sont controles et transformes par tools/episodes.py en
+# build/donnees/episodes.inc et episodes_donnees.inc, inclus par src/episode.asm. Il lit les numeros partages
+# dans src/ (les HEROS_ de heros.asm, les limites d'episode.asm) et les missions de donnees/missions/.
+EPISODES_INC = build/donnees/episodes.inc
+$(EPISODES_INC): $(shell find donnees/episodes donnees/missions -type f) tools/episodes.py tools/missions.py \
+                 tools/police.py tools/dessins.py src/heros.asm src/episode.asm
+	mkdir -p build/donnees
+	python3 tools/episodes.py donnees build/donnees src
+$(ROM): $(EPISODES_INC)

@@ -1,0 +1,96 @@
+; Les episodes des quatre aventures (ticket T35). Format complet : en tete de tools/episodes.py.
+; Titres, ordre et moments de l'annee : docs/v2/20 (eleve), 21 (gendarme), 22 (educatrice), 23 (Rouxy).
+; La premiere version complete en contient 14 (decision de l'auteur, docs/v2/08 question 3) :
+; Timothee 1 a 6, gendarme 1 et 2, educatrice 1 a 3, Rouxy 1 a 3.
+;
+; Aucune ligne « missions » ici : les missions de ces episodes ne sont pas encore ecrites (un ticket de contenu
+; par episode les ajoutera, dans l'ordre). Un episode sans mission a quand meme son rang, son titre et sa saison :
+; le carton (T36) peut l'afficher. L'episode d'essai du moteur est a part : donnees/episodes/essai.txt.
+
+; ---------------------------------------------------------------- le gendarme (docs/v2/21, partie 2)
+[gendarme_01_premier_jour]
+heros gendarme
+rang 1
+titre Premier jour
+saison début septembre
+
+[gendarme_02_la_porte_forcee]
+heros gendarme
+rang 2
+titre La porte forcée
+saison fin septembre
+
+; ---------------------------------------------------------------- l'eleve (docs/v2/20, partie 5)
+[eleve_01_la_visite]
+heros eleve
+rang 1
+titre La visite
+saison juin, en CM2
+
+[eleve_02_la_veille]
+heros eleve
+rang 2
+titre La veille
+saison fin août
+
+[eleve_03_le_jour_de_la_rentree]
+heros eleve
+rang 3
+titre Le jour de | la rentrée
+saison mardi 1er sept.
+
+[eleve_04_mercredi_matin]
+heros eleve
+rang 4
+titre Mercredi matin
+saison septembre
+
+[eleve_05_jeudi]
+heros eleve
+rang 5
+titre Jeudi
+saison septembre
+
+[eleve_06_vendredi]
+heros eleve
+rang 6
+titre Vendredi
+saison septembre
+
+; ---------------------------------------------------------------- l'educatrice (docs/v2/22, partie 5)
+[educatrice_01_premier_matin]
+heros educatrice
+rang 1
+titre Premier matin
+saison début septembre
+
+[educatrice_02_le_gouter_du_mercredi]
+heros educatrice
+rang 2
+titre Le goûter du | mercredi
+saison septembre
+
+[educatrice_03_une_idee_pour_la_fete]
+heros educatrice
+rang 3
+titre Une idée pour | la fête
+saison octobre
+
+; ---------------------------------------------------------------- Rouxy (docs/v2/23, partie 4)
+[rouxy_01_la_truffe_au_vent]
+heros rouxy
+rang 1
+titre La truffe au vent
+saison septembre
+
+[rouxy_02_le_gant_de_la_factrice]
+heros rouxy
+rang 2
+titre Le gant de | la factrice
+saison septembre
+
+[rouxy_03_moustache]
+heros rouxy
+rang 3
+titre Moustache
+saison octobre
