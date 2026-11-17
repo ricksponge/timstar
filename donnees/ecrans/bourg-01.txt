@@ -1,0 +1,51 @@
+; BOURG-01 : la brigade (doc 04, section 5). Un fichier = un ecran.
+; Les commentaires commencent par « ; ». Les lignes vides sont ignorees.
+;
+; Ce qu'on peut ecrire (une ligne chacun) :
+;   ecran <ID>                   identifiant, comme dans le doc 04 (BOURG-01, COT-02, INT-05...)
+;   zone <nom>                   la zone dont on prend les blocs (donnees/tuiles/<nom>.txt)
+;   musique <numero>             facultatif (0 = aucune)
+;   nord / est / sud / ouest     l'ecran voisin de ce cote, ou « aucun » (les 4 lignes sont obligatoires)
+;   grille ... fin               18 lignes de 20 lettres : la lettre de chaque bloc de la zone
+;   perso <nom> <col> <ligne> [regard=bas] [attitude=immobile] [presence=toujours] [script=Nom]
+;                                un personnage ou un vehicule, pose par sa case (colonne 0-19, ligne 0-17)
+;   porte <col> <ligne> vers <ID> <col> <ligne>
+;                                la case-porte et la case d'arrivee dans l'autre ecran
+;   declencheur <col> <ligne> <largeur> <hauteur> [mode=marche|a] [drapeau=nom] [script=Nom]
+;                                une zone qui declenche un script (moteur : plus tard)
+
+ecran BOURG-01
+zone bourg
+
+; Pour l'instant aucun voisin n'existe (ils arrivent avec le ticket T08).
+; A terme : nord = BOURG-06, est = BOURG-02, ouest = BOURG-05.
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+.......a....b.......
+.c................d.
+.....TTTTTTTTTT.....
+.eAf.UUUUUUUUUUIF...
+.gAh.iMEjklmnMoI....
+.pqr.iMstuvwxMoI....
+..R..iyWMzzMCDoI....
+.....iGHMPJMKLoI..b.
+...b.iMMMPPMMMoI....
+.........::.........
+.N....b..::..c...O..
+.........::.........
+QQQQQQQQQQQQQQQQQQQQ
+SV=SV=SV=SV=SV=SV=SV
+XY=XY=XY=XY=XY=XY=XY
+ZZZZZZZZZZZZZZZZZZZZ
+..a..............0B.
+............1....23.
+fin
+
+; Personnages : leur case occupe la place de tous leurs morceaux (l'habitant 2x2, la voiture 4x3),
+; et ces cases-la bloquent le gendarme.
+perso habitant 3 10
+perso voiture 13 13

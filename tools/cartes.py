@@ -1,0 +1,640 @@
+#!/usr/bin/env python3
+"""Module « cartes » : un fichier texte par ecran (donnees/ecrans/*.txt) devient
+des donnees assembleur (doc 07, section 4.2).
+
+Il ecrit dans le dossier de sortie :
+  ecrans.inc       constantes, les ecrans (banques de ROM 6 a 8, jamais la banque 0) et la table
+                   des ecrans TableEcrans (banque 0 : 3 octets par ecran, pour que le chargeur la lise
+                   sans changer de banque)
+  ecran_depart.inc les tables que le demarrage utilise encore (TileMap, AttrMap, CollisionMap...),
+                   fabriquees a partir de l'ecran BOURG-01. Transitoire : T07 chargera l'ecran
+                   depuis ecrans.inc et ce fichier disparaitra.
+
+Format d'un fichier d'ecran (« ; » = commentaire, lignes vides ignorees) :
+  ecran BOURG-01                 identifiant ; le fichier s'appelle bourg-01.txt
+  zone bourg                     zone dont on prend les blocs
+  musique 0                      facultatif
+  nord aucun                     voisins : un identifiant d'ecran ou « aucun » (4 lignes obligatoires)
+  est aucun
+  sud aucun
+  ouest aucun
+  grille                         18 lignes de 20 lettres (une lettre = un bloc de la zone)
+  ....................
+  fin
+  perso habitant 3 10 regard=bas attitude=immobile presence=toujours script=Nom
+  porte 9 8 vers INT-01 10 16    case de la porte, ecran d'arrivee, case d'arrivee
+  declencheur 4 10 2 1 mode=marche drapeau=nom script=Nom
+"""
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dessins  # noqa: E402
+from dessins import ErreurDessin, Source  # noqa: E402
+
+LARGEUR, HAUTEUR = 20, 18
+ECRAN_DEPART = "BOURG-01"          # l'ecran affiche au demarrage (jusqu'a T07)
+
+# Numero d'un ecran = base de son prefixe + (son numero dans l'identifiant - 1).
+# Stable : ajouter un ecran ne change jamais le numero des autres (il est dans la sauvegarde).
+PREFIXES = {"BOURG": 0, "COT": 16, "D12": 32, "ORM": 48, "MOU": 64, "LAC": 80, "FOR": 96, "INT": 112}
+ECRANS_PAR_PREFIXE = 16
+E_AUCUN = 0xFF
+FIN = 0xFF                          # fin d'une liste (portes, personnages, declencheurs)
+
+# Les ecrans vont dans les banques 6 a 8 (doc 07, section 2).
+BANQUE_PREMIERE, BANQUE_DERNIERE, BANQUE_TAILLE = 6, 8, 0x4000
+
+COTES = ("nord", "est", "sud", "ouest")          # ordre des octets dans l'en-tete (doc 07)
+OPPOSE = {"nord": "sud", "sud": "nord", "est": "ouest", "ouest": "est"}
+REGARDS = {"haut": 0, "bas": 1, "gauche": 2, "droite": 3}
+ATTITUDES = {"immobile": 0}
+MODES = {"marche": 0, "a": 1}                    # EN_MARCHANT, AVEC_A
+MAX_PERSONNAGES, MAX_VEHICULES = 4, 1
+# Quels fichiers de donnees/persos/ sont un vehicule, ou le heros ? (Les autres sont des personnages.)
+# Ecrit ici et non dans les fichiers de persos, que d'autres tickets modifient en meme temps.
+VEHICULES = ("voiture",)
+HEROS = ("gendarme",)
+
+
+def genre(perso):
+    """« heros », « vehicule » ou « personnage »."""
+    if perso.nom in HEROS:
+        return "heros"
+    return "vehicule" if perso.nom in VEHICULES else "personnage"
+
+NOM_DRAPEAU = re.compile(r"^[a-z][a-z0-9_]*$")
+NOM_SCRIPT = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+ID_ECRAN = re.compile(r"^([A-Z][A-Z0-9]*)-(\d\d)$")
+
+# taille en octets : en-tete 12, grille 360, puis les listes (chacune finie par FIN)
+TAILLE_ENTETE = 12
+TAILLE_PORTE, TAILLE_PERSO, TAILLE_DECLENCHEUR = 5, 8, 8
+
+
+# ------------------------------------------------------------- identifiants
+def numero_ecran(ident):
+    """Numero d'un ecran d'apres son identifiant, ou None si l'identifiant est faux."""
+    m = ID_ECRAN.match(ident)
+    if not m or m.group(1) not in PREFIXES:
+        return None
+    k = int(m.group(2))
+    if not 1 <= k <= ECRANS_PAR_PREFIXE:
+        return None
+    return PREFIXES[m.group(1)] + k - 1
+
+
+def explique_identifiants():
+    return (f"un identifiant s'écrit PREFIXE-NN, avec NN de 01 à {ECRANS_PAR_PREFIXE:02d} et PREFIXE parmi "
+            + ", ".join(PREFIXES))
+
+
+def symbole(ident):
+    return ident.replace("-", "_")
+
+
+# ------------------------------------------------------------------ lecture
+class Ecran:
+    def __init__(self, src):
+        self.src = src
+        self.ident = None
+        self.ligne_ident = 0
+        self.numero = None
+        self.zone = None
+        self.musique = 0
+        self.voisins = {}          # cote -> (ligne du fichier, identifiant ou None)
+        self.ligne_grille = 0
+        self.grille = []           # [(ligne du fichier, texte)]
+        self.persos = []           # dict : n, nom, col, ligne, regard, attitude, presence, script
+        self.portes = []           # dict : n, col, ligne, vers, vcol, vligne
+        self.declencheurs = []     # dict : n, col, ligne, larg, haut, mode, drapeau, script
+        # remplis par valider_ecran
+        self.cases = []            # 18 lignes de 20 numeros de bloc
+        self.blocs = []            # 18 lignes de 20 objets Bloc
+        self.taille = 0
+
+
+def options(mots, permises, src, n):
+    """Lit des « cle=valeur » ; rend un dict."""
+    out = {}
+    for m in mots:
+        if "=" not in m:
+            raise src.erreur(n, f"« {m} » : une option s'écrit cle=valeur (options permises : {', '.join(permises)})")
+        k, v = m.split("=", 1)
+        if k not in permises:
+            raise src.erreur(n, f"option « {k} » inconnue (options permises : {', '.join(permises)})")
+        if k in out:
+            raise src.erreur(n, f"l'option « {k} » est écrite deux fois")
+        if not v:
+            raise src.erreur(n, f"l'option « {k} » n'a pas de valeur")
+        out[k] = v
+    return out
+
+
+def nom_script(v, src, n):
+    if not NOM_SCRIPT.match(v):
+        raise src.erreur(n, f"script « {v} » : lettres sans accent, chiffres et _ seulement, en commençant par une lettre")
+    return v
+
+
+def nom_drapeau(v, src, n):
+    if not NOM_DRAPEAU.match(v):
+        raise src.erreur(n, f"drapeau « {v} » : lettres minuscules sans accent, chiffres et _ seulement, "
+                            "en commençant par une lettre")
+    return v
+
+
+def lire_ecran(chemin, racine=None):
+    src = Source(chemin, racine)
+    e = Ecran(src)
+    dans_grille = grille_lue = False
+    for n, ligne in dessins.lignes_utiles(chemin):
+        if dans_grille:
+            if ligne == "fin":
+                dans_grille, grille_lue = False, True
+            else:
+                e.grille.append((n, ligne))
+            continue
+        mots = ligne.split()
+        mot = mots[0]
+        if mot == "ecran":
+            if len(mots) != 2:
+                raise src.erreur(n, "« ecran » s'écrit : ecran <IDENTIFIANT>, par exemple ecran BOURG-01")
+            if e.ident is not None:
+                raise src.erreur(n, f"« ecran » est écrit deux fois (déjà ligne {e.ligne_ident})")
+            e.ident, e.ligne_ident = mots[1], n
+            e.numero = numero_ecran(e.ident)
+            if e.numero is None:
+                raise src.erreur(n, f"identifiant d'écran « {e.ident} » faux : {explique_identifiants()}")
+        elif mot == "zone":
+            if len(mots) != 2:
+                raise src.erreur(n, "« zone » attend un seul mot")
+            if e.zone is not None:
+                raise src.erreur(n, "« zone » est écrite deux fois")
+            e.zone = mots[1]
+        elif mot == "musique":
+            if len(mots) != 2:
+                raise src.erreur(n, "« musique » attend un seul nombre")
+            e.musique = dessins.lire_entier(mots[1], src, n, "numéro de musique", 0, 254)
+        elif mot in COTES:
+            if len(mots) != 2:
+                raise src.erreur(n, f"« {mot} » s'écrit : {mot} <IDENTIFIANT D'ÉCRAN> ou {mot} aucun")
+            if mot in e.voisins:
+                raise src.erreur(n, f"« {mot} » est écrit deux fois (déjà ligne {e.voisins[mot][0]})")
+            if mots[1] == "aucun":
+                e.voisins[mot] = (n, None)
+            else:
+                if numero_ecran(mots[1]) is None:
+                    raise src.erreur(n, f"voisin « {mots[1]} » : {explique_identifiants()} (ou « aucun »)")
+                e.voisins[mot] = (n, mots[1])
+        elif mot == "grille":
+            if len(mots) != 1:
+                raise src.erreur(n, "« grille » s'écrit seul sur sa ligne")
+            if grille_lue:
+                raise src.erreur(n, "la grille est écrite deux fois")
+            dans_grille = True
+            e.ligne_grille = n
+        elif mot == "perso":
+            if len(mots) < 4:
+                raise src.erreur(n, "un personnage s'écrit : perso <nom> <colonne> <ligne> "
+                                    "[regard=bas] [attitude=immobile] [presence=toujours] [script=Nom]")
+            o = options(mots[4:], ("regard", "attitude", "presence", "script"), src, n)
+            regard = o.get("regard", "bas")
+            if regard not in REGARDS:
+                raise src.erreur(n, f"regard « {regard} » inconnu ({', '.join(REGARDS)})")
+            attitude = o.get("attitude", "immobile")
+            if attitude not in ATTITUDES:
+                raise src.erreur(n, f"attitude « {attitude} » inconnue ({', '.join(ATTITUDES)})")
+            presence = o.get("presence", "toujours")
+            if presence != "toujours":
+                nom_drapeau(presence, src, n)
+            script = nom_script(o["script"], src, n) if "script" in o else None
+            e.persos.append({
+                "n": n, "nom": mots[1],
+                "col": dessins.lire_entier(mots[2], src, n, "colonne"),
+                "ligne": dessins.lire_entier(mots[3], src, n, "ligne"),
+                "regard": regard, "attitude": attitude, "presence": presence, "script": script})
+        elif mot == "porte":
+            if len(mots) != 7 or mots[3] != "vers":
+                raise src.erreur(n, "une porte s'écrit : porte <colonne> <ligne> vers <ÉCRAN D'ARRIVÉE> "
+                                    "<colonne d'arrivée> <ligne d'arrivée>")
+            if numero_ecran(mots[4]) is None:
+                raise src.erreur(n, f"écran d'arrivée « {mots[4]} » : {explique_identifiants()}")
+            e.portes.append({
+                "n": n,
+                "col": dessins.lire_entier(mots[1], src, n, "colonne de la porte"),
+                "ligne": dessins.lire_entier(mots[2], src, n, "ligne de la porte"),
+                "vers": mots[4],
+                "vcol": dessins.lire_entier(mots[5], src, n, "colonne d'arrivée"),
+                "vligne": dessins.lire_entier(mots[6], src, n, "ligne d'arrivée")})
+        elif mot == "declencheur":
+            if len(mots) < 5:
+                raise src.erreur(n, "un déclencheur s'écrit : declencheur <colonne> <ligne> <largeur> <hauteur> "
+                                    "[mode=marche|a] [drapeau=nom] [script=Nom]")
+            o = options(mots[5:], ("mode", "drapeau", "script"), src, n)
+            mode = o.get("mode", "marche")
+            if mode not in MODES:
+                raise src.erreur(n, f"mode « {mode} » inconnu (marche = en marchant dessus, a = avec la touche A)")
+            e.declencheurs.append({
+                "n": n,
+                "col": dessins.lire_entier(mots[1], src, n, "colonne"),
+                "ligne": dessins.lire_entier(mots[2], src, n, "ligne"),
+                "larg": dessins.lire_entier(mots[3], src, n, "largeur", 1),
+                "haut": dessins.lire_entier(mots[4], src, n, "hauteur", 1),
+                "mode": mode,
+                "drapeau": nom_drapeau(o["drapeau"], src, n) if "drapeau" in o else None,
+                "script": nom_script(o["script"], src, n) if "script" in o else None})
+        else:
+            raise src.erreur(n, f"ligne incomprise : « {ligne} » (mots connus : ecran, zone, musique, nord, est, "
+                                "sud, ouest, grille, fin, perso, porte, declencheur)")
+    if dans_grille:
+        raise ErreurDessin(f"{src.court} : la grille n'est pas fermée : il manque la ligne « fin » après les "
+                           f"{len(e.grille)} lignes de grille")
+    if e.ident is None:
+        raise ErreurDessin(f"{src.court} : il manque la ligne « ecran <IDENTIFIANT> »")
+    nom_attendu = e.ident.lower() + ".txt"
+    if os.path.basename(chemin) != nom_attendu:
+        raise src.erreur(e.ligne_ident, f"l'écran s'appelle {e.ident} : le fichier doit s'appeler {nom_attendu} "
+                                        f"(il s'appelle {os.path.basename(chemin)})")
+    if e.zone is None:
+        raise ErreurDessin(f"{src.court} : il manque la ligne « zone <nom> »")
+    for c in COTES:
+        if c not in e.voisins:
+            raise ErreurDessin(f"{src.court} : il manque la ligne « {c} » (un identifiant d'écran ou « aucun »)")
+    if not grille_lue:
+        raise ErreurDessin(f"{src.court} : il manque la grille (ligne « grille », 18 lignes de 20 lettres, ligne « fin »)")
+    return e
+
+
+# ---------------------------------------------------------------- controles
+def emprise(perso):
+    """Les cases (colonne relative, ligne relative) que couvrent les morceaux d'un personnage."""
+    return [(c, r) for (r, c) in sorted(perso.morceaux)]
+
+
+def valider_ecran(e, zones, persos):
+    """Controles d'un seul ecran (grille, blocs, personnages). Remplit e.cases, e.blocs, e.taille."""
+    src = e.src
+    if e.zone not in zones:
+        raise src.erreur(0, f"zone « {e.zone} » inconnue (zones connues : {', '.join(sorted(zones)) or 'aucune'})")
+    z = zones[e.zone]
+    par_lettre = {b.lettre: b for b in z.blocs}
+    numero_bloc = {b.lettre: i for i, b in enumerate(z.blocs)}
+
+    if len(e.grille) != HAUTEUR:
+        raise src.erreur(e.ligne_grille,
+                         f"la grille a {len(e.grille)} lignes, il en faut {HAUTEUR}")
+    for y, (n, ligne) in enumerate(e.grille):
+        if len(ligne) != LARGEUR:
+            raise src.erreur(n, f"la ligne de grille {y} a {len(ligne)} lettres, il en faut {LARGEUR}")
+        lc, lb = [], []
+        for x, ch in enumerate(ligne):
+            b = par_lettre.get(ch)
+            if b is None:
+                raise src.erreur(n, f"colonne {x} : la lettre « {ch} » n'est le bloc d'aucune ligne de la zone "
+                                    f"« {z.nom} » (donnees/tuiles/{z.nom}.txt)")
+            lc.append(numero_bloc[ch])
+            lb.append(b)
+        e.cases.append(lc)
+        e.blocs.append(lb)
+
+    par_nom = {p.nom: p for p in persos.liste}
+    pris = {}                                   # case -> nom du personnage qui l'occupe
+    nb = {"personnage": 0, "vehicule": 0}
+    for p in e.persos:
+        n = p["n"]
+        if p["nom"] not in par_nom:
+            raise src.erreur(n, f"personnage « {p['nom']} » inconnu (connus : "
+                                f"{', '.join(sorted(q.nom for q in persos.liste))})")
+        perso = par_nom[p["nom"]]
+        g = genre(perso)
+        if g == "heros":
+            raise src.erreur(n, f"« {perso.nom} » est le héros : il ne se pose pas dans un écran "
+                                "(le jeu le place à l'arrivée)")
+        nb[g] += 1
+        if g == "personnage" and nb["personnage"] > MAX_PERSONNAGES:
+            raise src.erreur(n, f"{nb['personnage']}e personnage : un écran en a {MAX_PERSONNAGES} au plus "
+                                f"(plus {MAX_VEHICULES} véhicule)")
+        if g == "vehicule" and nb["vehicule"] > MAX_VEHICULES:
+            raise src.erreur(n, f"{nb['vehicule']}e véhicule : un écran en a {MAX_VEHICULES} au plus "
+                                f"(en plus des {MAX_PERSONNAGES} personnages)")
+        for dc, dl in emprise(perso):
+            x, y = p["col"] + dc, p["ligne"] + dl
+            if not (0 <= x < LARGEUR and 0 <= y < HAUTEUR):
+                raise src.erreur(n, f"« {perso.nom} » posé en colonne {p['col']}, ligne {p['ligne']} sort de l'écran "
+                                    f"({LARGEUR} × {HAUTEUR} cases)")
+            b = e.blocs[y][x]
+            if b.collision in dessins.TYPES_BLOQUANTS or b.collision == "porte":
+                raise src.erreur(n, f"« {perso.nom} » est posé sur une case {b.collision} : colonne {x}, ligne {y} "
+                                    f"(bloc « {b.nom} », lettre « {b.lettre} »)")
+            if (x, y) in pris:
+                raise src.erreur(n, f"« {perso.nom} » chevauche « {pris[(x, y)]} » : colonne {x}, ligne {y}")
+            pris[(x, y)] = perso.nom
+
+    for q in e.portes:
+        n = q["n"]
+        if not (0 <= q["col"] < LARGEUR and 0 <= q["ligne"] < HAUTEUR):
+            raise src.erreur(n, f"la porte (colonne {q['col']}, ligne {q['ligne']}) sort de l'écran")
+        if not (0 <= q["vcol"] < LARGEUR and 0 <= q["vligne"] < HAUTEUR):
+            raise src.erreur(n, f"la case d'arrivée (colonne {q['vcol']}, ligne {q['vligne']}) sort de l'écran")
+    cases_portes = {}
+    for q in e.portes:
+        k = (q["col"], q["ligne"])
+        if k in cases_portes:
+            raise src.erreur(q["n"], f"deux portes sur la même case (colonne {k[0]}, ligne {k[1]}) : "
+                                     f"voir la ligne {cases_portes[k]}")
+        cases_portes[k] = q["n"]
+    for d in e.declencheurs:
+        n = d["n"]
+        if d["col"] + d["larg"] > LARGEUR or d["ligne"] + d["haut"] > HAUTEUR:
+            raise src.erreur(n, f"le déclencheur sort de l'écran ({LARGEUR} × {HAUTEUR} cases)")
+
+    e.taille = (TAILLE_ENTETE + LARGEUR * HAUTEUR + len(e.portes) * TAILLE_PORTE + 1
+                + len(e.persos) * TAILLE_PERSO + 1 + len(e.declencheurs) * TAILLE_DECLENCHEUR + 1)
+
+
+def libre(bloc):
+    return bloc.collision not in dessins.TYPES_BLOQUANTS
+
+
+def valider_ensemble(ecrans):
+    """Controles entre ecrans : voisins, bords, portes. Rend la liste des problemes (vide si tout va bien)."""
+    pb = []
+    nums = {}
+    for e in ecrans.values():
+        if e.numero in nums:
+            pb.append(f"{e.src.court} : l'identifiant {e.ident} est déjà celui de {nums[e.numero]}")
+        nums[e.numero] = e.src.court
+    for e in ecrans.values():
+        for c in COTES:
+            n, v = e.voisins[c]
+            if v is None:
+                continue
+            if v == e.ident:
+                pb.append(str(e.src.erreur(n, f"{c} = {v} : un écran ne peut pas être son propre voisin")))
+                continue
+            if v not in ecrans:
+                pb.append(str(e.src.erreur(n, f"{c} = {v} : cet écran n'existe pas "
+                                              f"(il faudrait un fichier donnees/ecrans/{v.lower()}.txt)")))
+                continue
+            retour = ecrans[v].voisins[OPPOSE[c]][1]
+            if retour != e.ident:
+                autre = ecrans[v]
+                dit = f"{OPPOSE[c]} = {retour}" if retour else f"{OPPOSE[c]} = aucun"
+                pb.append(str(e.src.erreur(
+                    n, f"{e.ident} dit « {c} = {v} », mais {v} dit « {dit} » (ligne {autre.voisins[OPPOSE[c]][0]} "
+                       f"de {autre.src.court}) : il devrait dire « {OPPOSE[c]} = {e.ident} »")))
+    if pb:
+        return pb
+    # les bords : une case libre d'un cote doit tomber sur une case libre de l'autre
+    for e in ecrans.values():
+        for c in ("est", "sud"):
+            v = e.voisins[c][1]
+            if v is None:
+                continue
+            f = ecrans[v]
+            if c == "est":
+                paires = [(e.blocs[y][LARGEUR - 1], f.blocs[y][0], y) for y in range(HAUTEUR)]
+                quoi, unite = "colonne", "ligne"
+            else:
+                paires = [(e.blocs[HAUTEUR - 1][x], f.blocs[0][x], x) for x in range(LARGEUR)]
+                quoi, unite = "ligne", "colonne"
+            ouvert_chez_e = [k for a, b, k in paires if libre(a) and not libre(b)]
+            ouvert_chez_f = [k for a, b, k in paires if libre(b) and not libre(a)]
+            bord_e = "dernière colonne" if c == "est" else "dernière ligne"
+            bord_f = "première colonne" if c == "est" else "première ligne"
+            if ouvert_chez_e:
+                pb.append(f"passage {c} de {e.ident} vers {v} : {unite} {', '.join(map(str, ouvert_chez_e))} : "
+                          f"la case est libre dans {e.ident} ({bord_e}) mais bloquée dans {v} ({bord_f})")
+            if ouvert_chez_f:
+                pb.append(f"passage {c} de {e.ident} vers {v} : {unite} {', '.join(map(str, ouvert_chez_f))} : "
+                          f"la case est libre dans {v} ({bord_f}) mais bloquée dans {e.ident} ({bord_e})")
+    # les portes : l'ecran d'arrivee existe et la case d'arrivee est libre
+    for e in ecrans.values():
+        for q in e.portes:
+            v = q["vers"]
+            if v not in ecrans:
+                pb.append(str(e.src.erreur(q["n"], f"porte vers {v} : cet écran n'existe pas "
+                                                   f"(il faudrait un fichier donnees/ecrans/{v.lower()}.txt)")))
+                continue
+            b = ecrans[v].blocs[q["vligne"]][q["vcol"]]
+            if not libre(b):
+                pb.append(str(e.src.erreur(q["n"], f"porte vers {v} : la case d'arrivée (colonne {q['vcol']}, "
+                                                   f"ligne {q['vligne']}) est bloquée dans {v} (bloc « {b.nom} »)")))
+    return pb
+
+
+def collision(e, persos):
+    """Carte de collision d'un ecran : 18 lignes de 20 valeurs, 1 = infranchissable.
+    Un bloc solide ou d'eau bloque ; un personnage ou un vehicule pose bloque toutes ses cases."""
+    coll = [[0 if libre(b) else 1 for b in ligne] for ligne in e.blocs]
+    par_nom = {p.nom: p for p in persos.liste}
+    for p in e.persos:
+        for dc, dl in emprise(par_nom[p["nom"]]):
+            coll[p["ligne"] + dl][p["col"] + dc] = 1
+    return coll
+
+
+# ----------------------------------------------------------------- chargement
+def charger_ecrans(donnees):
+    """Lit donnees/ecrans/*.txt, controle tout. Rend (ecrans par identifiant, palettes, zones, persos).
+    Leve ErreurDessin au premier fichier faux, ou avec la liste des problemes entre ecrans."""
+    racine = os.path.dirname(os.path.abspath(donnees))
+    palettes, zones, persos = dessins.charger_tout(donnees)
+    dossier = os.path.join(donnees, "ecrans")
+    fichiers = sorted(f for f in os.listdir(dossier) if f.endswith(".txt")) if os.path.isdir(dossier) else []
+    ecrans = {}
+    for f in fichiers:
+        e = lire_ecran(os.path.join(dossier, f), racine)
+        if e.ident in ecrans:
+            raise ErreurDessin(f"{e.src.court} : l'écran {e.ident} est déjà décrit dans {ecrans[e.ident].src.court}")
+        valider_ecran(e, zones, persos)
+        ecrans[e.ident] = e
+    if ECRAN_DEPART not in ecrans:
+        raise ErreurDessin(f"l'écran de départ {ECRAN_DEPART} est absent (donnees/ecrans/{ECRAN_DEPART.lower()}.txt)")
+    pb = valider_ensemble(ecrans)
+    if pb:
+        raise ErreurDessin("écrans qui ne vont pas ensemble :\n  - " + "\n  - ".join(pb))
+    return ecrans, palettes, zones, persos
+
+
+# ---------------------------------------------------------------- assembleur
+ENTETE = ("; Fichier fabrique par tools/cartes.py - ne pas modifier a la main.\n")
+
+
+def repartir_en_banques(ecrans):
+    """Range les ecrans (dans l'ordre de leur numero) dans les banques 6 a 8. Rend {identifiant: banque}."""
+    banque, reste, out = BANQUE_PREMIERE, BANQUE_TAILLE, {}
+    for e in sorted(ecrans.values(), key=lambda e: e.numero):
+        if e.taille > reste:
+            banque += 1
+            reste = BANQUE_TAILLE
+        if banque > BANQUE_DERNIERE:
+            total = sum(x.taille for x in ecrans.values())
+            raise ErreurDessin(f"les écrans ne tiennent pas dans les banques {BANQUE_PREMIERE} à {BANQUE_DERNIERE} "
+                               f"({len(ecrans)} écrans, {total} octets, {BANQUE_TAILLE} octets par banque)")
+        out[e.ident] = banque
+        reste -= e.taille
+    return out
+
+
+def asm_ecran(e, zones, persos, banque):
+    sym = "Ecran_" + symbole(e.ident)
+    zone = e.zone.upper()
+    par_nom = {p.nom: p for p in persos.liste}
+    o = [f'SECTION "{sym}", ROMX, BANK[{banque}]', "", f"EXPORT {sym}",
+         f"; {e.ident} (zone {e.zone}) : {e.taille} octets, fichier {os.path.basename(e.src.chemin)}",
+         f"{sym}:",
+         f"    db ZONE_{zone}, {e.musique}             ; zone, musique"]
+    voisins = ", ".join("E_AUCUN" if e.voisins[c][1] is None else "E_" + symbole(e.voisins[c][1]) for c in COTES)
+    o.append(f"    db {voisins}   ; voisins : nord, est, sud, ouest")
+    o.append("    dw .portes, .persos, .declencheurs")
+    o.append(f"    ; {LARGEUR * HAUTEUR} octets : {HAUTEUR} lignes de {LARGEUR} numeros de bloc "
+             "(la lettre de chaque ligne en commentaire)")
+    for y in range(HAUTEUR):
+        o.append("    db " + ",".join(f"{v:3d}" for v in e.cases[y]) + f"   ; {e.grille[y][1]}")
+    o += [".portes          ; colonne, ligne, ecran d'arrivee, colonne d'arrivee, ligne d'arrivee"]
+    for q in e.portes:
+        o.append(f"    db {q['col']}, {q['ligne']}, E_{symbole(q['vers'])}, {q['vcol']}, {q['vligne']}")
+    o += ["    db FIN", ".persos          ; qui, colonne, ligne, regard, attitude, drapeau de presence, script"]
+    for p in e.persos:
+        dr = "DR_TOUJOURS" if p["presence"] == "toujours" else "DR_" + p["presence"].upper()
+        sc = "0" if p["script"] is None else "Script_" + p["script"]
+        o.append(f"    db P_{p['nom'].upper()}, {p['col']}, {p['ligne']}, REGARD_{p['regard'].upper()}, "
+                 f"ATT_{p['attitude'].upper()}, {dr}")
+        o.append(f"    dw {sc}")
+    o += ["    db FIN", ".declencheurs    ; colonne, ligne, largeur, hauteur, mode, drapeau, script"]
+    for d in e.declencheurs:
+        dr = "DR_AUCUN" if d["drapeau"] is None else "DR_" + d["drapeau"].upper()
+        sc = "0" if d["script"] is None else "Script_" + d["script"]
+        mode = "EN_MARCHANT" if d["mode"] == "marche" else "AVEC_A"
+        o.append(f"    db {d['col']}, {d['ligne']}, {d['larg']}, {d['haut']}, {mode}, {dr}")
+        o.append(f"    dw {sc}")
+    o += ["    db FIN", ""]
+    return o
+
+
+def asm_ecrans(ecrans, zones, persos):
+    banques = repartir_en_banques(ecrans)
+    o = [ENTETE, "; Les ecrans, la table des ecrans et leurs constantes (doc 07, section 4.2).",
+         "; En-tete d'un ecran (12 octets) : zone, musique, voisins N E S O, adresse des portes,",
+         "; des personnages, des declencheurs (dans la meme banque), puis la grille de 360 octets,",
+         "; puis les trois listes, chacune finie par FIN.", ""]
+    o += ["DEF FIN EQU $FF                 ; fin d'une liste", f"DEF E_AUCUN EQU ${E_AUCUN:02X}              ; pas de voisin : bord ferme",
+          f"DEF BANQUE_ECRANS_PREMIERE EQU {BANQUE_PREMIERE}", f"DEF BANQUE_ECRANS_DERNIERE EQU {BANQUE_DERNIERE}",
+          f"DEF ECRAN_LARGEUR EQU {LARGEUR}", f"DEF ECRAN_HAUTEUR EQU {HAUTEUR}", "",
+          "; decalages dans l'en-tete d'un ecran",
+          "DEF ECRAN_ZONE EQU 0", "DEF ECRAN_MUSIQUE EQU 1", "DEF ECRAN_NORD EQU 2", "DEF ECRAN_EST EQU 3",
+          "DEF ECRAN_SUD EQU 4", "DEF ECRAN_OUEST EQU 5", "DEF ECRAN_PORTES EQU 6", "DEF ECRAN_PERSOS EQU 8",
+          "DEF ECRAN_DECLENCHEURS EQU 10", f"DEF ECRAN_GRILLE EQU {TAILLE_ENTETE}", "",
+          "; tailles d'un element des listes",
+          f"DEF PORTE_TAILLE EQU {TAILLE_PORTE}", f"DEF PERSO_TAILLE EQU {TAILLE_PERSO}",
+          f"DEF DECLENCHEUR_TAILLE EQU {TAILLE_DECLENCHEUR}", "",
+          "; regards, attitudes, modes de declencheur, drapeaux speciaux",
+          "DEF REGARD_HAUT EQU 0", "DEF REGARD_BAS EQU 1", "DEF REGARD_GAUCHE EQU 2", "DEF REGARD_DROITE EQU 3",
+          "DEF ATT_IMMOBILE EQU 0", "DEF EN_MARCHANT EQU 0", "DEF AVEC_A EQU 1",
+          "DEF DR_TOUJOURS EQU $FF           ; present sans condition", "DEF DR_AUCUN EQU $FF               ; pas de drapeau", ""]
+    o.append("; numero de zone")
+    for i, nom in enumerate(sorted(zones)):
+        o.append(f"DEF ZONE_{nom.upper()} EQU {i}")
+    o += ["", "; numero de personnage (ordre des fichiers de donnees/persos)"]
+    for i, p in enumerate(persos.liste):
+        o.append(f"DEF P_{p.nom.upper()} EQU {i}")
+    o += ["", "; numero de chaque ecran (stable : prefixe + numero de l'identifiant)"]
+    for e in sorted(ecrans.values(), key=lambda e: e.numero):
+        o.append(f"DEF E_{symbole(e.ident)} EQU {e.numero}")
+    haut = max(e.numero for e in ecrans.values()) + 1
+    o += [f"DEF NB_ECRANS_TABLE EQU {haut}      ; nombre d'entrees de TableEcrans", ""]
+
+    o += ['SECTION "TableEcrans", ROM0', "",
+          "; Table des ecrans : 3 octets par numero d'ecran (banque, adresse basse, adresse haute).",
+          "; Banque 0 = cet ecran n'existe pas (encore). Entree de l'ecran n : TableEcrans + 3 * n.",
+          "EXPORT TableEcrans, TableEcransFin   ; visibles dans le fichier .sym (tests, T07)",
+          "TableEcrans:"]
+    par_num = {e.numero: e for e in ecrans.values()}
+    for k in range(haut):
+        e = par_num.get(k)
+        if e is None:
+            o.append(f"    db 0, 0, 0                  ; {k} : pas d'ecran")
+        else:
+            sym = "Ecran_" + symbole(e.ident)
+            o.append(f"    db BANK({sym})\n    dw {sym}                 ; {k} : {e.ident}")
+    o += ["TableEcransFin:", ""]
+    for e in sorted(ecrans.values(), key=lambda e: e.numero):
+        o += asm_ecran(e, zones, persos, banques[e.ident])
+    return "\n".join(o), banques
+
+
+def asm_depart(e, palettes, zones, persos):
+    """Les tables que le demarrage lit encore (TileMap, AttrMap, CollisionMap a 32 colonnes, ...)."""
+    z = zones[e.zone]
+    carte = [[b.tuile_video for b in ligne] for ligne in e.blocs]
+    attrs = [[b.palette for b in ligne] for ligne in e.blocs]
+    coll = collision(e, persos)
+    par_nom = {p.nom: p for p in persos.liste}
+    oam = []
+    for p in e.persos:
+        perso = par_nom[p["nom"]]
+        x, y = p["col"] * 8, p["ligne"] * 8
+        for (r, c) in sorted(perso.morceaux):
+            tuile, slot = persos.numeros[(perso.nom, r, c)]
+            oam.append((y + r * 8 + 16, x + c * 8 + 8, tuile, slot))
+    o = [f"; Fichier fabrique par tools/cartes.py d'apres {e.ident} - TRANSITOIRE : le ticket T07 chargera",
+         "; l'ecran depuis ecrans.inc et ce fichier disparaitra.",
+         "", 'SECTION "EcranDepart", ROM0', "",
+         "; quelle tuile dans chaque case de l'ecran (20 x 18)", "TileMap:"]
+    o += ["    db " + ",".join(f"{v:3d}" for v in l) for l in carte]
+    o += ["", "; quelle palette dans chaque case", "AttrMap:"]
+    o += ["    db " + ",".join(str(v) for v in l) for l in attrs]
+    o.append("")
+    o += dessins.asm_palettes("BGPalettes", dessins.couleurs_bg(palettes, z), False)
+    o.append("")
+    o += dessins.asm_palettes("OBJPalettes", persos.palettes, True)
+    o += ["", "; personnages immobiles : Y, X, tuile, palette", "StaticOAM:"]
+    o += [f"    db {y},{x},{t},{p}" for y, x, t, p in oam]
+    o += ["StaticOAMEnd:", "", "; 1 = infranchissable (32 cases par ligne)", "CollisionMap:"]
+    o += ["    db " + ",".join(str(v) for v in (l + [0] * 12)) for l in coll]
+    o.append("")
+    return "\n".join(o), len(oam)
+
+
+# ---------------------------------------------------------------- fabrication
+def fabriquer(donnees, sortie):
+    ecrans, palettes, zones, persos = charger_ecrans(donnees)
+    texte, banques = asm_ecrans(ecrans, zones, persos)
+    depart, nb_oam = asm_depart(ecrans[ECRAN_DEPART], palettes, zones, persos)
+    os.makedirs(sortie, exist_ok=True)
+    with open(os.path.join(sortie, "ecrans.inc"), "w") as f:
+        f.write(texte)
+    with open(os.path.join(sortie, "ecran_depart.inc"), "w") as f:
+        f.write(depart)
+    # le moteur ne lit pas encore les portes, personnages et declencheurs : les noms de scripts et de
+    # drapeaux ecrits dans un ecran doivent exister (DEF DR_<NOM>, label Script_<Nom>) le jour ou on s'en sert
+    noms = sorted({"DR_" + x.upper() for e in ecrans.values()
+                   for x in [p["presence"] for p in e.persos if p["presence"] != "toujours"]
+                   + [d["drapeau"] for d in e.declencheurs if d["drapeau"]]}
+                  | {"Script_" + x for e in ecrans.values()
+                     for x in [p["script"] for p in e.persos if p["script"]]
+                     + [d["script"] for d in e.declencheurs if d["script"]]})
+    if noms:
+        print("cartes : ATTENTION, ces symboles doivent etre definis ailleurs : " + ", ".join(noms))
+    ou = ", ".join(f"{i} en banque {b}" for i, b in sorted(banques.items()))
+    print(f"cartes : {len(ecrans)} écran(s) ({ou}) ; écran de départ {ECRAN_DEPART} : {nb_oam} morceaux de personnages")
+    return ecrans
+
+
+def main(argv):
+    if len(argv) != 3:
+        print("usage : cartes.py <dossier donnees> <dossier de sortie>", file=sys.stderr)
+        return 2
+    try:
+        fabriquer(argv[1], argv[2])
+    except ErreurDessin as e:
+        print(f"ERREUR (cartes) : {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

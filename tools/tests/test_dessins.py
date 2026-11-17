@@ -15,7 +15,6 @@ from outils import RACINE
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import dessins  # noqa: E402
-import ecran_provisoire  # noqa: E402
 from dessins import ErreurDessin  # noqa: E402
 
 DONNEES = os.path.join(RACINE, "donnees")
@@ -91,9 +90,8 @@ def test_les_vraies_donnees_passent(v):
     with Copie() as c:
         sortie = os.path.join(c.tmp, "sortie")
         dessins.fabriquer(c.donnees, sortie)
-        ecran_provisoire.fabriquer(c.donnees, sortie)
         v.verifier("fichiers écrits", sorted(os.listdir(sortie)),
-                   ["constantes.inc", "ecran_provisoire.inc", "persos.inc", "planche_bourg.png", "zone_bourg.inc"])
+                   ["constantes.inc", "persos.inc", "planche_bourg.png", "zone_bourg.inc"])
 
 
 # ---------- les refus de tuiles et de couleurs ----------
@@ -157,7 +155,6 @@ def faire_zone_de(c, nb_tuiles):
     texte = ["zone bourg", "planche bourg.png", "accent drapeau", "blocs"]
     texte += [f"{chr(0x100 + k)} b{k} {k} 0 libre" for k in range(nb_tuiles)]
     c.ecrire("\n".join(texte) + "\n", "tuiles", "bourg.txt")
-    # l'ecran provisoire n'est pas concerne : on ne charge que les donnees de dessin
 
 
 def test_refuse_une_zone_de_193_tuiles(v):
@@ -214,16 +211,6 @@ def test_refuse_les_erreurs_de_blocs(v):
     with Copie() as c:
         c.remplacer("herbe        0   0  libre", "herbe        0   0  mou", "tuiles", "bourg.txt")
         refus(v, "type inconnu", c, ["mou", "collision"])
-
-
-def test_refuse_un_ecran_avec_une_lettre_inconnue(v):
-    with Copie() as c:
-        c.remplacer(".......a....b.......", ".......@....b.......", "provisoire", "brigade.txt")
-        try:
-            ecran_provisoire.fabriquer(c.donnees, os.path.join(c.tmp, "sortie"))
-            v.verifier("lettre inconnue refusée", False, True)
-        except ErreurDessin as e:
-            v.verifier("lettre inconnue refusée : le message dit « @ »", "@" in str(e), True)
 
 
 def test_la_ligne_de_commande_rend_un_code_d_erreur(v):
