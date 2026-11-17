@@ -856,6 +856,12 @@ CofLever:
     ld a, [wCoffreEtape]
     inc a
     ld [wCoffreEtape], a
+    dec a
+    jr nz, .pasPremier
+    ld a, BRUIT_COFFRE              ; T61 : le couvercle commence a se lever
+    call DemanderBruitage
+.pasPremier
+    ld a, [wCoffreEtape]
     cp COF_ETATS_NB
     jr nc, .fini
     ld [wCoffreEtat], a

@@ -661,6 +661,8 @@ DlgAttente:
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_A, a
     ret z
+    ld a, BRUIT_VALIDER         ; T61 : on valide la boite
+    call DemanderBruitage
     ld a, [wDlgSortie]
     and a                       ; DLG_SORTIE_SUITE ?
     jp z, DlgLireEntete         ; oui : boite suivante
@@ -852,6 +854,8 @@ DlgChoix:
     ld d, SYMBOLE_CHOIX
     jp DlgCaseCurseur           ; le nouveau s'ecrit
 .valide
+    ld a, BRUIT_VALIDER         ; T61 : on valide la reponse
+    call DemanderBruitage
     ld a, [wChoixCurseur]
     ld [wDlgReponse], a
     ld a, DLG_FINI_CHOIX

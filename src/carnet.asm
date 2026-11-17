@@ -116,6 +116,8 @@ EssayerCarnet:
 ; Modifie tout.
 ; ------------------------------------------------------------
 OuvrirCarnet:
+    ld a, BRUIT_CARNET              ; T61 : froissement de page
+    call DemanderBruitage
     xor a
     ld [wCarnetPage], a             ; on ouvre toujours sur la premiere page
     call CarnetComposer

@@ -45,7 +45,7 @@ def lire_constantes(chemin, motif):
 class Jeu:
     """Une cartouche lancee dans PyBoy, sans fenetre."""
 
-    def __init__(self, rom=ROM, sym=SYM, ram=None, depart="exploration"):
+    def __init__(self, rom=ROM, sym=SYM, ram=None, depart="exploration", son=False):
         """`ram` : contenu (8192 octets) de la memoire de sauvegarde de la cartouche au demarrage (T21).
         Par defaut elle est VIDE (que des zeros) : jamais de fichier .ram oublie a cote de la cartouche.
 
@@ -53,7 +53,9 @@ class Jeu:
         en exploration gardent `depart="exploration"` (valeur par defaut) : la premiere attente laisse
         le demarrage se faire, puis pose ETAT_EXPLORATION pendant que l'ecran titre est encore dans sa
         phase d'attente, avant tout dessin. Le jeu est alors exactement celui du jalon 1.
-        `depart="titre"` laisse l'ecran titre se derouler (tools/tests/test_titre.py)."""
+        `depart="titre"` laisse l'ecran titre se derouler (tools/tests/test_titre.py).
+        `son` (T61) : True = le son est emule (PyBoy(sound_emulated=True)) : seul mode ou les 4 bits bas de NR52
+        disent quelles voies sonnent vraiment. Sans lui, NR52 ne rend que ce que le jeu y a ecrit ($80)."""
         from pyboy import PyBoy
         for chemin in (rom, sym):
             assert os.path.exists(chemin), f"fichier absent : {chemin} (lancer make d'abord)"
@@ -62,7 +64,8 @@ class Jeu:
             ram = bytes(8192)
         assert len(ram) == 8192, "la memoire de sauvegarde fait 8192 octets"
         self.arrete = False
-        self.pb = PyBoy(rom, window="null", cgb=True, ram_file=io.BytesIO(bytes(ram)))
+        reglages = {"sound_emulated": True} if son else {}     # (sans `son`, on ne touche pas au reglage par defaut)
+        self.pb = PyBoy(rom, window="null", cgb=True, ram_file=io.BytesIO(bytes(ram)), **reglages)
         os.makedirs(SORTIE, exist_ok=True)
         self.depart = depart
         self.demarre = (depart != "exploration")

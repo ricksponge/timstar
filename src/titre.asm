@@ -135,6 +135,8 @@ TitreTour:
 
 ; TI_DEBUT fini : on passe au dessin.
 TiCommencer:
+    ld a, MUS_ESSAI             ; T61 : la musique d'essai part au titre et continue ensuite (choix, exploration)
+    call LancerMusique
     ld a, TI_CHARGE
     ld [wTitrePhase], a
     ret
