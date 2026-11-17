@@ -276,7 +276,12 @@ def lire_ecran(chemin, racine=None):
 
 # ---------------------------------------------------------------- controles
 def emprise(perso):
-    """Les cases (colonne relative, ligne relative) que couvrent les morceaux d'un personnage."""
+    """Les cases (colonne relative, ligne relative) que couvrent les morceaux d'un personnage.
+    T22 : un personnage a poses (le gendarme, Lea, Nadia...) occupe un carre de 2 x 2 cases dans le jeu
+    (src/ecran.asm, PoserPersonnages) ; sa planche, elle, est plus large (une pose par direction), ce qui
+    ne compte pas pour les cases bloquees."""
+    if getattr(perso, "nb_images", 0):
+        return [(0, 0), (1, 0), (0, 1), (1, 1)]
     return [(c, r) for (r, c) in sorted(perso.morceaux)]
 
 
@@ -309,6 +314,7 @@ def valider_ecran(e, zones, persos):
     par_nom = {p.nom: p for p in persos.liste}
     pris = {}                                   # case -> nom du personnage qui l'occupe
     nb = {"personnage": 0, "vehicule": 0}
+    jeu_ecran = {}                              # T22 : le jeu de tuiles de personnages de l'ecran -> le premier qui l'a demande
     for p in e.persos:
         n = p["n"]
         if p["nom"] not in par_nom:
@@ -319,6 +325,14 @@ def valider_ecran(e, zones, persos):
         if g == "heros":
             raise src.erreur(n, f"« {perso.nom} » est le héros : il ne se pose pas dans un écran "
                                 "(le jeu le place à l'arrivée)")
+        # T22 : deux jeux de tuiles de personnages se recouvrent en memoire video : un ecran n'en charge qu'un
+        # (les personnages du jeu « base » sont toujours la). Voir tools/dessins.py (ligne « jeu ») et src/jeux_persos.asm.
+        if getattr(perso, "jeu", "base") != "base":
+            jeu_ecran.setdefault(perso.jeu, perso.nom)
+            if len(jeu_ecran) > 1:
+                autres = ", ".join(f"« {nom} » (jeu « {j} »)" for j, nom in jeu_ecran.items())
+                raise src.erreur(n, f"cet écran mélange deux jeux de personnages, qui ne tiennent pas ensemble en mémoire "
+                                    f"vidéo : {autres}. Changez la ligne « jeu » d'un fichier de donnees/persos/")
         nb[g] += 1
         if g == "personnage" and nb["personnage"] > MAX_PERSONNAGES:
             raise src.erreur(n, f"{nb['personnage']}e personnage : un écran en a {MAX_PERSONNAGES} au plus "
@@ -477,10 +491,14 @@ def valider_portes(ecrans, persos):
 
 def collision(e, persos):
     """Carte de collision d'un ecran : 18 lignes de 20 valeurs, 1 = infranchissable.
-    Un bloc solide ou d'eau bloque ; un personnage ou un vehicule pose bloque toutes ses cases."""
+    Un bloc solide ou d'eau bloque ; un personnage ou un vehicule pose bloque toutes ses cases.
+    T22 : un personnage qui n'est present que quand un drapeau est leve (presence=...) n'est pas compte : c'est
+    la carte de l'ecran AU DEPART, comme le jeu la montre avant que l'histoire avance."""
     coll = [[0 if libre(b) else 1 for b in ligne] for ligne in e.blocs]
     par_nom = {p.nom: p for p in persos.liste}
     for p in e.persos:
+        if p["presence"] != "toujours":
+            continue                    # T22 : absent au depart (presence=un drapeau) : il ne bloque pas encore
         for dc, dl in emprise(par_nom[p["nom"]]):
             coll[p["ligne"] + dl][p["col"] + dc] = 1
     return coll

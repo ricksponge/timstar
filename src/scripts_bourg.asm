@@ -32,34 +32,22 @@ Script_Bourg02Habitant:
     fin
 .brigade
     dire TEXTE_BOURG02_PF_BRIGADE
+    ; T22 : pendant « Le doudou perdu » ce point n'irait pas a la mission (les points repartent de zero au debut
+    ; de la mission, mais ils s'ajoutent tant qu'elle dure) : on ne le donne qu'avant la mission ou apres.
+    sinon DR_DOUDOU_PRIS, .point
+    si DR_DOUDOU_FINI, .point
+    fin
+.point
     points 1
     fin
 
 ; BOURG-04, place de la Mairie
-; Lea : la premiere fois elle parle de son metier de reve, et le boulanger arrive sur la place (a la fin du
-; script, voir `fin`) ; ensuite elle le remarque (T17)
-Script_Bourg04Lea:
-    si DR_BOURG04_LEA_VUE, .revue
-    dire TEXTE_BOURG04_LEA
-    poser DR_BOURG04_LEA_VUE
-    poser DR_BOURG04_GIRARD_VENU
-    fin
-.revue
-    dire TEXTE_BOURG04_LEA_BIS
-    fin
+; T22 : Lea (Script_Bourg04Lea) et Sophie (Script_Bourg04Sophie) vivent maintenant dans src/scripts_doudou.asm :
+; Lea donne la mission « Le doudou perdu », Sophie est l'un des trois temoins (hors mission : son texte d'avant).
+; Le boulanger de la place (T17) n'apparait que si on leve a la main le drapeau bourg04_girard_venu : le vrai
+; boulanger de la mission est devant sa boulangerie (BOURG-02, Script_Bourg02Girard).
 
-; Le boulanger, qui n'est sur la place qu'apres avoir parle a Lea (presence=bourg04_girard_venu)
+; Le boulanger de la place (T17), present seulement si bourg04_girard_venu est leve (presence=bourg04_girard_venu)
 Script_Bourg04Girard:
     dire TEXTE_BOURG04_GIRARD
     fin
-
-Script_Bourg04Sophie:
-    si DR_PANNEAU_PRIS, Script_PanneauSophie    ; T19 : la mission d'essai (scripts_mission_essai.asm)
-    dire TEXTE_BOURG04_SOPHIE
-    fin
-
-; BOURG-06, ecole des Tilleuls
-; T19 : Nadia donne la mission d'essai « Le panneau tombe » (scripts_mission_essai.asm) ; son ancien texte
-; (TEXTE_BOURG06_NADIA) n'est plus dit.
-Script_Bourg06Nadia:
-    aller Script_PanneauNadia

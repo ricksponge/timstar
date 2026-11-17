@@ -1,0 +1,345 @@
+; Textes de la mission « Le doudou perdu » (ticket T22). Scripts : src/scripts_doudou.asm. Donnees : donnees/missions/doudou.txt.
+; Ton : calme, bienveillant, phrases courtes (doc 03, section 6). Les adultes vouvoient le gendarme, Lea (8 ans) le tutoie.
+; Textes neutres : ni « monsieur » ni « madame » pour le gendarme (decision 4 du README).
+; L'histoire : ce matin, Lea est passee a 8 h devant la boulangerie avec son ours rouge « Pompon », a pris du pain a
+; 8 h 10, puis a file vers l'ecole PAR LA BRIGADE (le sentier). A l'ecole, a 8 h 25, elle n'avait plus Pompon.
+; Il est tombe sur le sentier, a cote de la brigade. Chaque temoin donne un morceau : l'heure, le trajet, l'arrivee.
+
+; ============================================================
+;  BOURG-04 : Lea (la mission commence)
+; ============================================================
+[doudou_lea_a] Léa
+Snif... Tu es de
+la brigade ?
+---
+J'ai perdu Pompon,
+mon doudou. Un
+ours tout rouge.
+---
+Je l'avais ce
+matin. Et puis
+plus rien...
+---
+Tu peux m'aider ?
+{choix}
+> Il est comment ?
+> On va le trouver
+> Où, déjà ?
+
+; reponse 1 : on la rassure d'abord (point d'attention)
+[doudou_lea_rassuree] Léa
+Vrai ? Merci !
+Avec toi, j'ai
+moins peur.
+---
+Pompon est petit,
+tout rouge, avec
+une oreille usée.
+
+; reponse 0 : on pose tout de suite la question utile
+[doudou_lea_comment] Léa
+Il est petit, tout
+rouge, avec une
+oreille usée.
+---
+Je l'ai depuis
+que je suis bébé.
+
+; reponse 2
+[doudou_lea_ou] Léa
+Je ne sais plus !
+Je l'avais ce
+matin, c'est sûr.
+---
+Il est petit, tout
+rouge, avec une
+oreille usée.
+
+[doudou_lea_conseil] Léa
+Demande à la
+factrice. Elle
+voit les gens.
+---
+Et au boulanger,
+et à la directrice
+de l'école.
+---
+Je t'attends ici !
+
+; Lea pendant la mission
+[doudou_lea_rappel] Léa
+Des nouvelles de
+Pompon ?
+---
+La factrice, le
+boulanger et la
+directrice savent.
+
+[doudou_lea_cherche] Léa
+Tu as une idée ?
+Cherche bien !
+Je compte sur toi.
+
+; le doudou est rendu
+[doudou_lea_retrouve] Léa
+Pompon ! Pompon !
+Tu l'as retrouvé !
+---
+Merci, merci !
+Je ne le perdrai
+plus jamais.
+---
+Va le dire à la
+brigade : ils vont
+être contents !
+
+[doudou_lea_merci] Léa
+Merci encore !
+Dis à la brigade
+que Pompon est là.
+
+; apres la mission
+[doudou_lea_fini] Léa
+Pompon est avec
+moi. Merci,
+gendarme !
+
+; ============================================================
+;  BOURG-04 : Sophie Garnier, la factrice (temoin : l'heure)
+; ============================================================
+[doudou_sophie_a] Sophie Garnier
+Pompon ? L'ours de
+Léa ? Je l'ai vu
+ce matin !
+---
+C'était vers 8 h,
+devant la
+boulangerie.
+---
+Elle le serrait
+fort. Mais sur la
+place, rien vu.
+
+[doudou_sophie_deja] Sophie Garnier
+Je vous ai tout
+dit : 8 h, devant
+la boulangerie.
+
+; ============================================================
+;  BOURG-02 : René Girard, le boulanger (temoin : le trajet)
+; ============================================================
+[doudou_girard_a] René Girard
+Léa ? Elle est
+passée à 8 h 10
+pour du pain.
+---
+Elle tenait son
+ours sous le bras.
+---
+Puis elle a filé
+vers l'école, par
+la brigade.
+
+[doudou_girard_deja] René Girard
+Je vous ai tout
+dit : elle a filé
+vers l'école.
+
+; ============================================================
+;  BOURG-06 : Nadia Morel, la directrice (temoin : l'arrivee)
+; ============================================================
+[doudou_nadia_a] Nadia Morel
+Léa est arrivée à
+8 h 25, tout juste
+avant la cloche.
+---
+Mais plus d'ours !
+Elle pleurait. Je
+l'ai consolée.
+---
+Il est sûrement
+tombé en chemin,
+sur son trajet.
+
+[doudou_nadia_deja] Nadia Morel
+Je vous ai tout
+dit. Retrouvez
+vite Pompon !
+
+; ============================================================
+;  Le gendarme relit ses notes (apres le 3e temoin, quel qu'il soit)
+; ============================================================
+[doudou_reflexion]
+Vous relisez vos
+notes : 8 h devant
+la boulangerie.
+---
+Léa part vers
+l'école, par la
+brigade.
+---
+Elle arrive sans
+Pompon.
+---
+Où a-t-il pu
+tomber ?
+{choix}
+> Sur le sentier
+> À la boulangerie
+> Sur la place
+
+; reponse 0 : le bon lieu
+[doudou_ref_bon]
+Oui ! Sur le
+sentier, près de
+la brigade.
+---
+Allez voir : c'est
+sur le chemin de
+l'école.
+
+; reponse 1
+[doudou_ref_boulangerie]
+Non : Léa tenait
+encore son ours en
+quittant Girard.
+---
+Il est tombé plus
+loin. Pensez au
+chemin de l'école.
+---
+Il passe par le
+sentier de la
+brigade. Allez-y.
+
+; reponse 2
+[doudou_ref_place]
+Non : la factrice
+n'a rien vu sur la
+place.
+---
+Léa est passée par
+la brigade. Voyez
+sur le sentier.
+
+; ============================================================
+;  BOURG-01 : le doudou, sur l'herbe, pres du sentier
+; ============================================================
+[doudou_trouve]
+Un petit ours
+rouge, une oreille
+usée : Pompon !
+---
+Il est un peu
+sale, mais entier.
+
+[doudou_trouve_q]
+Que faites-vous
+de Pompon ?
+{choix}
+> À la mairie
+> À la brigade
+> Le rendre à Léa
+
+[doudou_trouve_oui]
+Oui. Léa pleure
+sur la place :
+rendez-le-lui.
+
+[doudou_trouve_non]
+Léa pleure encore
+sur la place. Elle
+attend Pompon.
+---
+Rendez-le-lui,
+c'est le plus
+simple.
+
+; ============================================================
+;  INT-02 : Marchand reçoit le compte rendu
+; ============================================================
+[bureau_marchand] Marchand
+Bonjour. Je suis
+Sylvie Marchand,
+votre tutrice.
+---
+Quand vous aurez
+une mission, venez
+me la raconter.
+
+[doudou_marchand_attend] Marchand
+Léa a perdu son
+doudou ? C'est une
+vraie mission.
+---
+Retrouvez-le, puis
+revenez me faire
+un compte rendu.
+
+[doudou_marchand_a] Marchand
+Alors, ce doudou ?
+J'ai trois
+questions.
+---
+Pensez à vos
+notes : on recoupe
+les témoignages.
+---
+D'abord : à quelle
+heure la factrice
+l'a-t-elle vu ?
+{choix}
+> Vers 10 h
+> Vers 8 h
+> Vers midi
+
+[doudou_marchand_q2] Marchand
+Ensuite : par où
+Léa est-elle allée
+à l'école ?
+{choix}
+> Par la brigade
+> Par la mairie
+> Par le lac
+
+[doudou_marchand_q3] Marchand
+Enfin : où avez-
+vous retrouvé
+Pompon ?
+{choix}
+> À l'école
+> Sur la place
+> Sur le sentier
+
+[doudou_marchand_ok] Marchand
+Bien vu.
+
+[doudou_marchand_non] Marchand
+Pas tout à fait.
+Relisez vos notes.
+
+[doudou_marchand_fin] Marchand
+Merci. Le compte
+rendu est noté.
+---
+Pompon est rentré.
+Beau travail de
+brigade.
+
+[doudou_marchand_fini] Marchand
+Pompon est rentré
+chez Léa. Un bon
+début, ici.
+
+[bureau_collin] Collin
+Bienvenue à la
+brigade. Ici, on
+écoute et on aide.
+
+[doudou_collin_fini] Collin
+Marchand m'a fait
+son rapport.
+---
+Une première
+mission réussie.
+Continuez ainsi.

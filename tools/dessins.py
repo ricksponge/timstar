@@ -734,6 +734,21 @@ def asm_persos(pe):
         for i, m in enumerate(motifs):
             o += motif_asm(i, m)
         o += [f"Tuiles_Jeu_{nom}Fin:", ""]
+    # T22 : de quoi charger le jeu d'un ecran (src/jeux_persos.asm). Les jeux sont numerotes a partir de 1 dans
+    # l'ordre ou ils sont declares ; 0 = personnage de la base (toujours en memoire video).
+    numero_jeu = {nom: i + 1 for i, nom in enumerate(pe.jeux)}
+    o += ["; T22 : les jeux de personnages, pour les charger ecran par ecran. Tous commencent a la meme tuile.",
+          f"DEF JEUX_TUILE EQU {PERSOS_PREMIERE_TUILE + len(pe.tuiles)}",
+          f"DEF NB_JEUX EQU {len(pe.jeux)}",
+          "; TableJeux : 4 octets par jeu (jeu 1 en premier) : adresse des tuiles (dw), taille en octets (dw).",
+          "EXPORT TableJeux, TablePersoJeu", "TableJeux:"]
+    for nom in pe.jeux:
+        o.append(f"    dw Tuiles_Jeu_{nom}, Tuiles_Jeu_{nom}Fin - Tuiles_Jeu_{nom}   ; jeu {numero_jeu[nom]} : {nom}")
+    o += ["", "; TablePersoJeu : un octet par personnage (ordre des numeros P_<NOM>) : son jeu (1, 2...) ou 0 = la base.",
+          "TablePersoJeu:"]
+    for p in pe.liste:
+        o.append(f"    db {0 if p.jeu == 'base' else numero_jeu[p.jeu]}   ; {p.nom}")
+    o.append("")
     for p in pe.liste:
         if not p.nb_images:
             continue

@@ -1,0 +1,25 @@
+; Chapitre 1 : « Le doudou perdu » (ticket T22). Format complet : en tete de tools/missions.py.
+; Scripts : src/scripts_doudou.asm ; textes : donnees/textes/doudou.txt ; drapeaux : doudou_... (donnees/drapeaux.txt).
+; Deroule : Lea (BOURG-04) -> les trois temoins dans l'ordre qu'on veut (Sophie BOURG-04, Girard BOURG-02,
+; Nadia BOURG-06) -> le doudou, pres du sentier (BOURG-01) -> Lea -> compte rendu a Marchand (INT-02).
+; Les 6 points d'attention : rassurer Lea d'abord (1), le bon lieu de recherche du premier coup (1),
+; rendre le doudou a Lea et non a la mairie ou a la brigade (1), puis 3 questions du compte rendu (3).
+; Seuils par defaut du doc 02 pour 6 points : 5 ou 6 = « Excellent travail », 3 ou 4 = « Bon travail ».
+
+[doudou_perdu]
+numero 2
+titre Le doudou perdu
+points 6
+script Bourg04Lea
+etape 1 Écouter Léa
+etape 2 Trouver 3 témoins
+etape 3 Chercher Pompon
+etape 4 Le rendre à Léa
+etape 5 Rendre compte
+note 1 Pompon vu à 8 h
+note 2 Léa : vers l'école
+note 3 Plus d'ours à 8h25
+note 4 Trouvé : sentier
+bilan 3 Bravo ! Pompon est | de retour, et vos | notes sont justes.
+bilan 2 Pompon est rentré. | Relisez vos notes, | elles aident.
+bilan 1 Notez l'heure, le | lieu et qui a vu : | on recoupe.

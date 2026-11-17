@@ -36,6 +36,11 @@ fin
 perso habitant 3 10 script=Bourg01Habitant
 perso voiture 12 9
 
+; Le doudou de Lea (T22), dans l'herbe a gauche du sentier (colonne 16, ligne 6), a cote du mat. Il n'apparait que
+; quand les trois temoins ont ete entendus (drapeau doudou_au_sol, leve par src/scripts_doudou.asm) ; A le ramasse.
+; Il ne bloque pas le sentier (colonnes 17 et 18).
+perso doudou 16 6 presence=doudou_au_sol script=Bourg01Doudou
+
 ; La porte (2 cases, ligne 8) donne dans l'accueil de la brigade ; INT-01 est cree par T10.
 porte 9 8 vers INT-01 9 15
 porte 10 8 vers INT-01 10 15

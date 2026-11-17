@@ -34,3 +34,9 @@ fin
 
 porte 9 16 vers INT-01 14 4
 porte 10 16 vers INT-01 15 4
+
+; Marchand (la tutrice) et Collin (le commandant de brigade), dans l'allee au-dessus des bureaux (jeu « brigade »).
+; Marchand recoit le compte rendu de « Le doudou perdu » (T22) ; Collin dit un mot. On leur parle depuis la
+; ligne 7 (les deux fauteuils sont en colonnes 9 et 13).
+perso marchand 6 5 regard=bas script=Int02Marchand
+perso collin 11 5 regard=bas script=Int02Collin

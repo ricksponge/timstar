@@ -18,3 +18,13 @@ bourg04_girard_venu    Le boulanger Rene Girard est venu sur la place : il appar
 panneau_pris           Nadia a donne la mission d'essai « Le panneau tombé » (donnees/missions/essai.txt).
 panneau_sophie_vue     On a interroge Sophie Garnier pour la mission d'essai : il reste a rendre compte a Nadia.
 panneau_rendu          Le compte rendu a Nadia est fait : la mission d'essai est finie.
+
+; Mission « Le doudou perdu » (T22) : donnees/missions/doudou.txt, scripts src/scripts_doudou.asm, textes donnees/textes/doudou.txt
+doudou_pris            Lea a confie la mission « Le doudou perdu » (la mission est commencee).
+doudou_sophie          On a interroge Sophie Garnier : l'heure (8 h, devant la boulangerie). Note 1.
+doudou_girard          On a interroge Rene Girard : le trajet de Lea (vers l'ecole par la brigade). Note 2.
+doudou_nadia           On a interroge Nadia Morel : Lea est arrivee sans son doudou. Note 3.
+doudou_au_sol          Les trois temoins sont entendus et le lieu est dit : le doudou est visible sur le sentier (BOURG-01).
+doudou_trouve          Le gendarme a ramasse le doudou : il doit le rendre a Lea.
+doudou_rendu           Le doudou est rendu a Lea : il reste a rendre compte a la brigade (Marchand, INT-02).
+doudou_fini            Le compte rendu est fait, l'ecran de fin est passe : la mission est finie.

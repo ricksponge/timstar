@@ -22,8 +22,9 @@ MISSION = ("marchand", "collin", "lea", "garnier", "girard", "nadia")
 PALETTES = {"marchand": ("tete_kepi", "uniforme"), "collin": ("tete_kepi", "uniforme"),
             "lea": ("tete_brune", "habit_vert_jaune"), "garnier": ("tete_brune", "habit_vert_jaune"),
             "girard": ("tete_claire", "habit_blanc_gris"), "nadia": ("tete_brune", "habit_vert_jaune")}
+# T22 : Lea est du jeu « place » (avec Sophie et Rene) : elle est sur la place de la Mairie ; seule Nadia est de « ecole »
 JEUX = {"marchand": "brigade", "collin": "brigade", "garnier": "place", "girard": "place",
-        "nadia": "ecole", "lea": "ecole"}
+        "nadia": "ecole", "lea": "place"}
 
 
 def charger():
@@ -66,7 +67,7 @@ def test_les_tuiles_sont_comptees(v):
     # le moteur charge la base, puis le jeu de l'ecran ; tout tient dans 64 tuiles
     v.verifier("la base tient dans 64 tuiles", len(pe.tuiles) <= 64, True)
     v.verifier("la base : gendarme (19) + habitant (4) + voiture (11) + doudou (1)", len(pe.tuiles), 35)
-    attendu = {"brigade": ("marchand", "collin"), "place": ("garnier", "girard"), "ecole": ("nadia", "lea")}
+    attendu = {"brigade": ("marchand", "collin"), "place": ("garnier", "girard", "lea"), "ecole": ("nadia",)}
     for jeu, noms in attendu.items():
         motifs = pe.jeux[jeu]
         v.verifier(f"jeu « {jeu} » + base : {len(pe.tuiles)} + {len(motifs)} tuiles, 64 au plus",
@@ -189,10 +190,10 @@ def test_refuse_un_jeu_de_personnages_trop_gros(v):
         for n in ("garnier", "girard", "nadia", "lea", "marchand", "collin"):
             c.remplacer(f"\njeu {JEUX[n]}\n", "\njeu base\n", "persos", f"{n}.txt")
         refus(v, "base trop grosse", c, ["jeu « base »", "64"])
-    # deux jeux fusionnes : « place » (18) + « ecole » (15) = 33 tuiles, 35 + 33 > 64
+    # deux jeux fusionnes : « place » (25, avec Lea) + « ecole » (8) = 33 tuiles, 35 + 33 > 64
     with Copie() as c:
-        c.remplacer("\njeu place\n", "\njeu ecole\n", "persos", "garnier.txt")
-        c.remplacer("\njeu place\n", "\njeu ecole\n", "persos", "girard.txt")
+        for n in ("garnier", "girard", "lea"):
+            c.remplacer("\njeu place\n", "\njeu ecole\n", "persos", f"{n}.txt")
         refus(v, "jeu ecole a 33 tuiles", c, ["jeu de personnages « ecole »"])
 
 

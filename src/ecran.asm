@@ -489,8 +489,9 @@ LireBlocCase:
 ;   - charge les tuiles de la zone si ce ne sont pas deja celles de la memoire video ;
 ;   - ecrit les 360 cases : tuile (banque video 0), palette (banque video 1) ;
 ;   - envoie les palettes (wPalDecor, wPalPersos) a la console.
-; Les tuiles des personnages (tuile 192 et suivantes) ne dependent pas de la zone : le demarrage
-; les copie une fois. Modifie : tout. Rend la banque video 0.
+; Les tuiles des personnages de la base (tuile 192 et suivantes) ne dependent pas de la zone : le demarrage
+; les copie une fois. Le jeu de personnages de l'ecran est charge ici (jeux_persos.asm, T22).
+; Modifie : tout. Rend la banque video 0.
 ; ------------------------------------------------------------
 AfficherEcranEteint:
     xor a
@@ -516,6 +517,7 @@ AfficherEcranEteint:
     ld de, $8000
     call Copier
 .tuilesDejaLa
+    call ChargerJeuPersos   ; T22 : le jeu de tuiles des personnages de cet ecran (banque video 0)
     xor a
     call DessinerPasse      ; numeros de tuile, banque video 0
     ld a, 1

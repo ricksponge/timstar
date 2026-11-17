@@ -54,6 +54,8 @@ def oam_attendue(e, persos):
     par_nom = {p.nom: p for p in persos.liste}
     pos = []
     for p in e.persos:
+        if p["presence"] != "toujours":
+            continue                    # T22 : le doudou n'est la que quand les temoins ont parle
         for dc, dl in cartes.emprise(par_nom[p["nom"]]):
             pos.append((8 * (p["ligne"] + dl) + 16, 8 * (p["col"] + dc) + 8))
     assert len(pos) == len(TUILES_PALETTES), "les persos de l'ecran ne sont plus l'habitant + la voiture"

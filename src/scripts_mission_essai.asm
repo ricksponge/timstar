@@ -17,7 +17,8 @@
 
 SECTION "ScriptsMissionEssai", ROMX, BANK[BANQUE_SCRIPTS]
 
-; Nadia (BOURG-06) : Script_Bourg06Nadia saute ici.
+; Nadia (BOURG-06) : jusqu'a T22, Script_Bourg06Nadia sautait ici. Depuis T22, Nadia est un temoin de « Le doudou perdu » :
+; seul le test de la mission d'essai (tools/tests/test_missions.py) rebranche ce script.
 Script_PanneauNadia:
     si DR_PANNEAU_RENDU, .fini
     si DR_PANNEAU_SOPHIE_VUE, .compteRendu
@@ -49,7 +50,10 @@ Script_PanneauNadia:
     dire TEXTE_PANNEAU_NADIA_FIN
     fin
 
-; Sophie (BOURG-04) : Script_Bourg04Sophie saute ici quand la mission a ete prise.
+; Sophie (BOURG-04) : jusqu'a T22, Script_Bourg04Sophie sautait ici quand la mission avait ete prise. Depuis T22 Sophie
+; est un temoin de « Le doudou perdu » : plus rien ne saute ici dans le jeu, seul le test de la mission d'essai
+; (tools/tests/test_missions.py) la rebranche. EXPORT : pour que le symbole figure dans le fichier .sym.
+EXPORT Script_PanneauSophie
 Script_PanneauSophie:
     si DR_PANNEAU_SOPHIE_VUE, .deja
     etape 3

@@ -31,8 +31,8 @@ grille
 77777777777777777::7
 fin
 
-; Nadia Morel (la directrice) : le dessin de l'habitant la remplace pour l'instant.
-perso habitant 12 11 regard=gauche script=Bourg06Nadia
+; Nadia Morel (la directrice), son vrai dessin (T13) : jeu de tuiles « ecole ». Troisieme temoin de « Le doudou perdu ».
+perso nadia 12 11 regard=gauche script=Bourg06Nadia
 
 ; La porte de l'ecole (ligne 7) donne dans la salle de classe INT-06 (creee plus tard).
 porte 9 7 vers INT-06 9 15

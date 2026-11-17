@@ -45,14 +45,23 @@ def image_ecran(e, palettes, zones, persos, echelle=ECHELLE, boite=False):
     # personnages : motif = chiffres 0 (transparent) a 3 ; couleurs = palette d'objets du morceau
     par_nom = {p.nom: p for p in persos.liste}
     for p in e.persos:
+        if p["presence"] != "toujours":
+            continue                    # T22 : absent au depart (il n'apparait que quand un drapeau est leve)
         perso = par_nom[p["nom"]]
-        for (r, c), (motif, slot) in sorted(perso.morceaux.items()):
-            cols = persos.palettes[slot]
+        if perso.nb_images:
+            # T22 : un personnage a poses (Lea, Nadia...) : sa planche a une pose par direction ; on dessine
+            # l'image immobile de son regard, comme le moteur (4 morceaux, miroir possible)
+            morceaux = [(i // 2, i % 2, persos.motif(perso, t), persos.palette_de(perso, a & 7), a & dessins.ATTR_MIROIR)
+                        for i, (t, a) in enumerate(perso.poses[(p["regard"], 0)])]
+        else:
+            morceaux = [(r, c, motif, persos.palettes[slot], 0) for (r, c), (motif, slot) in sorted(perso.morceaux.items())]
+        for r, c, motif, cols, miroir in morceaux:
             for j in range(8):
                 for i in range(8):
                     k = int(motif[j][i])
                     if k:
-                        px[(p["col"] + c) * 8 + i, (p["ligne"] + r) * 8 + j] = rgb_console(cols[k - 1])
+                        ii = 7 - i if miroir else i
+                        px[(p["col"] + c) * 8 + ii, (p["ligne"] + r) * 8 + j] = rgb_console(cols[k - 1])
     img = img.resize((img.width * echelle, img.height * echelle), 0)
     if boite:
         voile = Image.new("RGBA", img.size, (0, 0, 0, 0))

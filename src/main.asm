@@ -28,6 +28,7 @@ INCLUDE "persos.inc"         ; tuiles et constantes des personnages (fabrique pa
 INCLUDE "ecrans.inc"         ; constantes, table des ecrans (banque 0) et ecrans (banques 6 a 8) (fabrique par tools/cartes.py)
 INCLUDE "textes.inc"         ; table des textes (banque 0) et textes (banques 11 a 15) (fabrique par tools/textes.py)
 INCLUDE "ecran.asm"          ; charger un ecran depuis les donnees (grille, collisions, personnages, palettes)
+INCLUDE "jeux_persos.asm"    ; le jeu de tuiles de personnages de chaque ecran (T22)
 INCLUDE "drapeaux.asm"       ; drapeaux d'histoire, version provisoire (T12, repris par T17)
 INCLUDE "transition.asm"     ; changer d'ecran par les bords, avec fondu (T09)
 INCLUDE "script.asm"         ; interpreteur de scripts : etat script, touche A, commandes (T16)
@@ -39,3 +40,4 @@ INCLUDE "missions.asm"       ; mission en cours, etapes, notes, commandes missio
 INCLUDE "fin_mission.asm"    ; ecran de fin de mission avec appreciation (T19)
 INCLUDE "scripts_bourg.asm"  ; scripts des habitants du bourg (T16), banque BANQUE_SCRIPTS
 INCLUDE "scripts_mission_essai.asm"  ; scripts de la mission d'essai « Le panneau tombe » (T19), banque BANQUE_SCRIPTS
+INCLUDE "scripts_doudou.asm"  ; mission « Le doudou perdu » (T22), banque BANQUE_SCRIPTS

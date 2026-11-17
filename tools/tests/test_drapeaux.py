@@ -561,39 +561,35 @@ def aller_sur_la_place(jeu):
     assert tt.numero_ecran(jeu) == cartes.numero_ecran("BOURG-04"), tt.numero_ecran(jeu)
 
 
-def test_lea_change_de_replique_et_le_boulanger_arrive(v):
+def test_lea_change_de_replique_apres_la_premiere_conversation(v):
+    """T17, repris par T22 : Lea donne maintenant la mission « Le doudou perdu » a la 1re conversation (texte
+    doudou_lea_a), puis redit qui interroger (doudou_lea_rappel). Le boulanger de la PLACE n'arrive plus tout seul :
+    on leve son drapeau a la main (test suivant)."""
     jeu = Jeu()
     jeu.attendre(180)
     aller_sur_la_place(jeu)
     lea, girard = DR["DR_BOURG04_LEA_VUE"], DR["DR_BOURG04_GIRARD_VENU"]
     v.verifier("sur la place : le boulanger est absent", (jeu.lire("wNbPresents"), leve(jeu, girard), leve(jeu, lea)),
                (2, False, False))
-    coll_avant = th.lire(jeu, "wCollision", 360)
     # le gendarme se met a droite de Lea (colonne 6, ligne 9), tourne vers elle
     ts.placer(jeu, 60, 72, DIR_GAUCHE)
     jeu.photo("T17-place-avant")
     shutil.copy(os.path.join(RACINE, "build", "tests", "T17-place-avant.png"), os.path.join(CAPTURES, "T17-place-avant.png"))
     premiere = parler(jeu)
-    v.verifier("1re conversation : le texte de Léa", premiere, texte("bourg04_lea"))
-    v.verifier("pendant la 1re conversation : le boulanger n'est pas encore là", jeu.lire("wNbPresents"), 2)
+    v.verifier("1re conversation : le texte de Léa (la mission)", premiere, texte("doudou_lea_a"))
     ts.finir_script(jeu)
-    v.verifier("les deux drapeaux sont levés", (leve(jeu, lea), leve(jeu, girard)), (True, True))
-    v.verifier("le boulanger est arrivé : trois présents", jeu.lire("wNbPresents"), 3)
-    p = th.lire(jeu, "wPresents", 18)
-    v.verifier("il est en colonne 15, ligne 7", p[13:15], [15, 7])
-    coll = th.lire(jeu, "wCollision", 360)
-    nouvelles = {(i % 20, i // 20) for i in range(360) if coll[i] != coll_avant[i]}
-    v.verifier("ses 4 cases bloquent maintenant", nouvelles, {(15, 7), (16, 7), (15, 8), (16, 8)})
-    v.verifier("Léa a repris son regard (droite)", ts.regards(jeu, 3)[0], DIR_DROITE)
+    v.verifier("le drapeau « Léa vue » est levé ; le boulanger de la place reste absent", (leve(jeu, lea), leve(jeu, girard)), (True, False))
+    v.verifier("toujours deux présents", jeu.lire("wNbPresents"), 2)
+    v.verifier("Léa a repris son regard (droite)", ts.regards(jeu, 2)[0], DIR_DROITE)
     jeu.attendre(10)
     jeu.photo("T17-place-apres")
     shutil.copy(os.path.join(RACINE, "build", "tests", "T17-place-apres.png"), os.path.join(CAPTURES, "T17-place-apres.png"))
     # 2e conversation avec Lea
     deuxieme = parler(jeu)
-    v.verifier("2e conversation : le texte « bis » de Léa", deuxieme, texte("bourg04_lea_bis"))
+    v.verifier("2e conversation : le texte de rappel de Léa", deuxieme, texte("doudou_lea_rappel"))
     v.verifier("la 2e est différente de la 1re", deuxieme != premiere, True)
     ts.finir_script(jeu)
-    v.verifier("toujours trois présents", jeu.lire("wNbPresents"), 3)
+    v.verifier("toujours deux présents", jeu.lire("wNbPresents"), 2)
     jeu.fin()
 
 
