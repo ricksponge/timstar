@@ -289,6 +289,7 @@ PoserPersonnages:
 .fini
     pop af
     call ChangerBanque      ; rend la banque d'origine
+    call CroisementsPoser   ; T50 : l'autre heros croise ici, s'il y en a un (croisements.asm)
     jp DessinerPersonnagesEcran
 
 ; Traite l'entree HL du fichier : present ? place ? Si oui : la liste, les cases bloquees.

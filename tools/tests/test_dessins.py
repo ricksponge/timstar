@@ -87,7 +87,8 @@ def test_les_vraies_donnees_passent(v):
     v.verifier("la palette 7 est l'interface", palettes.decor[7][0], "interface")
     v.verifier("les planches de personnages (T13 : les 6 de la mission et le doudou ; T30 : les 3 autres heros)",
                sorted(p.nom for p in persos.liste),
-               ["collin", "doudou", "educatrice", "eleve", "garnier", "gendarme", "girard", "habitant", "lea",
+               ["collin", "croise_educatrice", "croise_eleve", "croise_gendarme", "croise_rouxy",   # T50
+                "doudou", "educatrice", "eleve", "garnier", "gendarme", "girard", "habitant", "lea",
                 "marchand", "nadia", "rouxy", "voiture"])
     with Copie() as c:
         sortie = os.path.join(c.tmp, "sortie")
@@ -99,7 +100,8 @@ def test_les_vraies_donnees_passent(v):
                     "police.inc", "zone_bourg.inc", "photo_personnages.png",
                     "planche_interieur.png", "zone_interieur.inc",
                     "planche_coffre.png", "zone_coffre.inc"] + \
-                   [f"poses_{n}.png" for n in ("collin", "educatrice", "eleve", "garnier", "gendarme", "girard",
+                   [f"poses_{n}.png" for n in ("collin", "croise_educatrice", "croise_eleve", "croise_gendarme",
+                                               "croise_rouxy", "educatrice", "eleve", "garnier", "gendarme", "girard",
                                                "lea", "marchand", "nadia", "rouxy")]
         v.verifier("fichiers écrits", ecrits, sorted(attendus))
 

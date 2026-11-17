@@ -11,15 +11,20 @@
 ;  jeu en memoire video ($8000 + 16 * JEUX_TUILE). ECRAN ETEINT SEULEMENT (ecritures directes), banque video 0.
 ;  Un ecran sans personnage de jeu laisse la memoire video comme elle est.
 ;  Appelee par AfficherEcranEteint. Modifie : tout. Rend la banque de ROM visible d'avant.
+;  T50 : si la LISTE de l'ecran n'a aucun personnage de jeu, on prend le jeu de l'autre heros croise (wCroisementsJeu, ecrit
+;  par CroisementsCorps pendant PoserPersonnages). (CroisementsPoser ne pose un heros que sur un ecran sans jeu a lui.)
 ;  Les tables TablePersoJeu (un octet par personnage : 0 = base, 1... = le jeu) et TableJeux (4 octets par jeu :
 ;  adresse des tuiles, taille) sont fabriquees par tools/dessins.py (persos.inc).
 ; ============================================================
 
 SECTION "JeuxPersos", ROM0
 
-EXPORT ChargerJeuPersos
+EXPORT ChargerJeuPersos, JeuDeLEcran
 
-ChargerJeuPersos:
+; JeuDeLEcran : le jeu de tuiles de la LISTE de l'ecran courant (tous ses personnages, presents ou non).
+;   Sortie : A = le jeu (1...), ou 0 = que des personnages de la base. La banque de ROM visible est rendue.
+;   Modifie : AF, BC, DE, HL. (T50 : sortie de ChargerJeuPersos pour que croisements.asm la lise aussi.)
+JeuDeLEcran:
     ldh a, [hBanque]
     push af                     ; la banque d'origine
     ld a, [wEcranBanque]
@@ -47,12 +52,20 @@ ChargerJeuPersos:
 .aucun
     xor a
 .trouve
-    ld b, a                     ; b = le jeu a charger (0 = aucun)
+    ld b, a                     ; b = le jeu (0 = aucun)
     pop af
     call ChangerBanque          ; la banque d'origine
     ld a, b
+    ret
+
+ChargerJeuPersos:
+    call JeuDeLEcran
     and a
-    ret z
+    jr nz, .trouve
+    ld a, [wCroisementsJeu]     ; T50 : le jeu du heros croise (croisements.asm), 0 = personne
+.trouve
+    and a
+    ret z                       ; aucun jeu : la memoire video reste comme elle est
     dec a
     add a
     add a                       ; 4 * (jeu - 1)

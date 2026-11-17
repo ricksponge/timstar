@@ -1,0 +1,31 @@
+; Maximilien en civil : le dessin D'ECRAN d'un heros, pour quand on le CROISE en ville (T50).
+; Quand on joue un autre heros, celui-ci se promene en ville (src/croisements.asm). Ses tuiles ne sont PAS celles du
+; heros joue (jeu « heros », a HEROS_TUILE) : elles se chargent avec l'ecran, comme un habitant, dans son propre
+; jeu « croise_gendarme » (JEUX_TUILE). Un ecran ne charge qu'un jeu : un seul autre heros par ecran.
+; Meme planche et memes poses que le heros joue : on ne redessine rien. Sauf le gendarme : en ville il n'est jamais en service, donc jamais en uniforme (docs/v2/00-cadre) ; sa planche croise_gendarme.png est la sienne : meme corps que gendarme.png, tete nue.
+perso croise_gendarme
+code CGEN
+jeu croise_gendarme
+symetrie oui
+planche croise_gendarme.png
+
+pose bas    0 0 0
+pose bas    1 0 2
+pose bas    2 0 4
+pose haut   0 2 0
+pose haut   1 2 2
+pose haut   2 2 4
+pose droite 0 4 0
+pose droite 1 4 2
+pose droite 2 4 4
+pose gauche 0 miroir droite 0
+pose gauche 1 miroir droite 1
+pose gauche 2 miroir droite 2
+
+grille
+tete_brune tete_brune tete_brune tete_brune tete_brune tete_brune
+uniforme uniforme uniforme uniforme uniforme uniforme
+tete_brune tete_brune tete_brune tete_brune tete_brune tete_brune
+uniforme uniforme uniforme uniforme uniforme uniforme
+tete_brune tete_brune tete_brune tete_brune tete_brune tete_brune
+uniforme uniforme uniforme uniforme uniforme uniforme
