@@ -15,8 +15,14 @@ def test_touches(v):
     v.verifier("rien d'enfonce : nouvelles", jeu.lire("hTouchesNouvelles"), 0)
     v.verifier("etat du jeu : exploration", jeu.lire("hEtat"), 0)
 
+    # T20 : Start ouvre le carnet en exploration (et le dessin dure ~12 images, sans lire la manette).
+    # Pour ne mesurer que la lecture des touches, on essaie Start dans l'etat « carnet » (hCarnet = 0 :
+    # rien n'est dessine), qui lit la manette a chaque image et revient a l'exploration.
+    ETAT_CARNET = 4
     for touche, bit in BITS.items():
         attendu = 1 << bit
+        if touche == "start":
+            jeu.pb.memory[jeu.adresse("hEtat")] = ETAT_CARNET
         jeu.pb.button_press(touche)
         tenues, nouvelles = [], []
         for _ in range(6):
@@ -36,6 +42,7 @@ def test_touches(v):
         v.verifier(f"{touche} : plus nouvelle", jeu.lire("hTouchesNouvelles"), 0)
 
     # toutes ensemble
+    jeu.pb.memory[jeu.adresse("hEtat")] = ETAT_CARNET     # voir plus haut : Start y est sans effet de dessin
     for touche in BITS:
         jeu.pb.button_press(touche)
     jeu.attendre(6)

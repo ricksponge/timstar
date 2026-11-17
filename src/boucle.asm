@@ -16,6 +16,7 @@ Boucle:
     call EtatCourant            ; la logique de l'etat du jeu
     call PreparerPersonnages    ; remplit la table fantome (copiee a la fin d'image)
     call CacherSousBoite        ; boite de dialogue ouverte : cache les personnages en dessous
+    call CarnetCacher           ; T20 : carnet ouvert : cache tous les personnages
     jr Boucle
 
 ; Appelle la routine de l'etat actuel (hEtat), par la table de sauts.
@@ -38,9 +39,12 @@ TableEtats:
     dw EtatDialogue         ; ETAT_DIALOGUE (dialogue.asm)
     dw EtatTransition       ; ETAT_TRANSITION (transition.asm)
     dw EtatScript           ; ETAT_SCRIPT (script.asm)
+    dw EtatCarnet           ; ETAT_CARNET (carnet.asm, T20)
 
 ; Etat « exploration » : le gendarme marche.
 EtatExploration:
+    call EssayerCarnet      ; T20 : Start ouvre le carnet (carnet.asm)
+    ret c
     call EssayerParler      ; touche A devant un habitant qui a un script : il demarre (script.asm)
     ret c                   ; (le gendarme ne bouge pas cette image)
     call EssayerSauver      ; T21 : SELECT = point de sauvegarde provisoire (sauvegarde.asm)

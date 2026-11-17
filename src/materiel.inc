@@ -66,5 +66,6 @@ DEF ETAT_EXPLORATION EQU 0
 DEF ETAT_DIALOGUE    EQU 1   ; une boite de dialogue est ouverte (dialogue.asm, T15)
 DEF ETAT_TRANSITION  EQU 2   ; T09 : fondu, chargement du nouvel ecran, fondu inverse (transition.asm)
 DEF ETAT_SCRIPT      EQU 3   ; un script se deroule (script.asm, T16) ; il pilote lui-meme les textes
+DEF ETAT_CARNET      EQU 4   ; T20 : le carnet est ouvert (carnet.asm)
 ; Places reservees, a ecrire dans les tickets suivants (doc 07, section 3) :
 ;   TITRE, CARNET, TRANSITION, FIN_MISSION

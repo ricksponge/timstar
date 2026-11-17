@@ -46,6 +46,7 @@ Demarrage:
 
     ; la police et le cadre de la boite de dialogue (banque video 1), boite fermee
     call InitDialogue
+    call InitCarnet             ; T20 : carnet ferme
     call InitPoints             ; T18 : zero point pour la mission en cours
 
     ; la file d'ecritures video est vide ; aucune demande de palettes en attente

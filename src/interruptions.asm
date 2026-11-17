@@ -30,6 +30,18 @@ InterruptionVBlank:
     ldh [hPalettes], a      ; fait ; les cases en attente passeront a l'image suivante
     pop hl
 .fini
+    ; T20 : carnet ouvert = fenetre plein ecran (WY = 0), memes cartes que la boite
+    ldh a, [hCarnet]
+    and a
+    jr z, .pasCarnet
+    ld a, BOITE_WX
+    ldh [rWX], a
+    xor a
+    ldh [rWY], a
+    ldh a, [rLCDC]
+    or %01100000
+    jr .fenetreEcrire
+.pasCarnet
     ; la fenetre (boite de dialogue) : allumee ou eteinte selon hBoite (dialogue.asm)
     ldh a, [hBoite]
     and a
