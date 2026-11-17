@@ -22,11 +22,14 @@ CAPTURES = os.path.join(RACINE, "docs", "captures")
 # Les numeros d'etat sont LUS dans src/materiel.inc, ceux des commandes dans src/script.inc (jamais ecrits ici).
 _ETATS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
 ETAT_EXPLORATION, ETAT_DIALOGUE, ETAT_TRANSITION, ETAT_SCRIPT = _ETATS["ETAT_EXPLORATION"], _ETATS["ETAT_DIALOGUE"], _ETATS["ETAT_TRANSITION"], _ETATS["ETAT_SCRIPT"]
-DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE = 0, 1, 2, 3
-QUI_PARLEUR, VERS_JOUEUR, RIEN = 0xFF, 0xFE, 0xFF
+_DIR = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"DIR_[A-Z]+")
+DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE = _DIR["DIR_BAS"], _DIR["DIR_HAUT"], _DIR["DIR_GAUCHE"], _DIR["DIR_DROITE"]
+_SCR = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"QUI_PARLEUR|VERS_JOUEUR|BANQUE_SCRIPTS")
+QUI_PARLEUR, VERS_JOUEUR = _SCR["QUI_PARLEUR"], _SCR["VERS_JOUEUR"]
+RIEN = 0xFF
 _SC = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"SC_[A-Z]+")
 SC_FIN, SC_DIRE, SC_TOURNER = _SC["SC_FIN"], _SC["SC_DIRE"], _SC["SC_TOURNER"]
-BANQUE_SCRIPTS = 9
+BANQUE_SCRIPTS = _SCR["BANQUE_SCRIPTS"]
 ADR_ESSAI = 0x7E00      # fin de la banque 9 : libre (remplie d'un seul octet)
 
 

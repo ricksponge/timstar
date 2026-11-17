@@ -29,7 +29,8 @@ X_MAX, Y_MAX = 144, 128
 TOUCHE = {"nord": "up", "est": "right", "sud": "down", "ouest": "left"}
 ANNEAU = [("BOURG-01", "est"), ("BOURG-02", "nord"), ("BOURG-04", "ouest"), ("BOURG-06", "sud")]
 DEPART = (72, 78)
-PH_SORTIE, PH_CHARGER, PH_ENTREE = 0, 1, 2
+_PH = lire_constantes(os.path.join(RACINE, "src", "transition.asm"), r"PH_[A-Z]+")
+PH_SORTIE, PH_CHARGER, PH_ENTREE = _PH["PH_SORTIE"], _PH["PH_CHARGER"], _PH["PH_ENTREE"]
 
 
 # ---------- le monde, tel que les donnees le decrivent ----------
@@ -465,7 +466,8 @@ def test_le_fondu(v):
     v.verifier("le heros ne bouge pas pendant la sortie", len(pos_sortie) <= 1, True)
     v.verifier("niveaux demandes : 1 2 3 4 (sortie) puis 3 2 1 0 (entree)",
                [(p, n) for p, n, _, _ in envois],
-               [(0, 1), (0, 2), (0, 3), (0, 4), (2, 3), (2, 2), (2, 1), (2, 0)])
+               [(PH_SORTIE, 1), (PH_SORTIE, 2), (PH_SORTIE, 3), (PH_SORTIE, 4),
+                (PH_ENTREE, 3), (PH_ENTREE, 2), (PH_ENTREE, 1), (PH_ENTREE, 0)])
     faux = [(p, n) for p, n, pal, sauve in envois if pal != attendu_fondu(sauve, n)]
     v.verifier("palettes = formule (31 - (31 - canal) x (4 - niveau) / 4) a chaque pas", faux, [])
     v.verifier("au niveau 4 : tout est blanc ($7FFF)", envois[3][2], [0xFF, 0x7F] * 64)

@@ -580,7 +580,8 @@ def test_t19_une_boite_ouverte_avant_fin_mission_est_fermee(v):
 
 
 # ------------------------------------------------------------------ la vraie mission d'essai, jouee dans le bourg
-DLG_ATTENTE, DLG_CHOIX = 2, 3
+_DLG = lire_constantes(os.path.join(RACINE, "src", "dialogue.asm"), r"DLG_[A-Z_]+")
+DLG_ATTENTE, DLG_CHOIX = _DLG["DLG_ATTENTE"], _DLG["DLG_CHOIX"]
 
 
 def jouer_dialogue(jeu, reponses, images_max=3000):

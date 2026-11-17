@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 
-from outils import Jeu, RACINE, lire_symboles
+from outils import Jeu, RACINE, lire_constantes, lire_symboles
 import test_habitants as th
 import test_scripts as ts
 import test_transition as tt
@@ -34,8 +34,10 @@ DONNEES = os.path.join(RACINE, "donnees")
 SRC = os.path.join(RACINE, "src")
 CAPTURES = os.path.join(RACINE, "docs", "captures")
 ETAT_EXPLORATION, ETAT_SCRIPT = ts.ETAT_EXPLORATION, ts.ETAT_SCRIPT
-DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE = 0, 1, 2, 3
-QUI_PARLEUR, RIEN = 0xFF, 0xFF
+_DIR = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"DIR_[A-Z]+")
+DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE = _DIR["DIR_BAS"], _DIR["DIR_HAUT"], _DIR["DIR_GAUCHE"], _DIR["DIR_DROITE"]
+QUI_PARLEUR = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"QUI_PARLEUR")["QUI_PARLEUR"]
+RIEN = 0xFF
 
 
 def constantes(chemin, motif):

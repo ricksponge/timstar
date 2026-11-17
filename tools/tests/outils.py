@@ -35,9 +35,10 @@ def lire_constantes(chemin, motif):
     out = {}
     with open(chemin, encoding="utf-8") as f:
         for ligne in f:
-            m = re.match(r"\s*DEF\s+(%s)\s+EQU\s+(\d+)" % motif, ligne)
+            m = re.match(r"\s*DEF\s+(%s)\s+EQU\s+(\d+|\$[0-9A-Fa-f]+)" % motif, ligne)
             if m:
-                out[m.group(1)] = int(m.group(2))
+                n = m.group(2)
+                out[m.group(1)] = int(n[1:], 16) if n.startswith("$") else int(n)
     return out
 
 

@@ -11,7 +11,7 @@ import shutil
 import sys
 import tempfile
 
-from outils import Jeu, RACINE, ROM, lire_symboles
+from outils import Jeu, RACINE, ROM, lire_constantes, lire_symboles
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import cartes  # noqa: E402
@@ -36,7 +36,8 @@ P_GENDARME = _numero_perso("gendarme")
 P_HABITANT = _numero_perso("habitant")
 P_VOITURE = _numero_perso("voiture")
 HAUT, BAS, GAUCHE, DROITE = 0, 1, 2, 3          # REGARD_... des fichiers d'ecran
-DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE = 0, 1, 2, 3
+_DIR = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"DIR_[A-Z]+")
+DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE = _DIR["DIR_BAS"], _DIR["DIR_HAUT"], _DIR["DIR_GAUCHE"], _DIR["DIR_DROITE"]
 TOUJOURS = 0xFF
 
 

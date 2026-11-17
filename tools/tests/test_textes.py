@@ -27,8 +27,9 @@ CODE_VERS_CAR = {c: ch for ch, c in POLICE.codes.items()}
 # les numeros d'etat sont LUS dans src/materiel.inc (jamais ecrits ici)
 _ETATS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
 ETAT_EXPLORATION, ETAT_DIALOGUE = _ETATS["ETAT_EXPLORATION"], _ETATS["ETAT_DIALOGUE"]
-DLG_NETTOIE, DLG_ECRIT, DLG_ATTENTE = 0, 1, 2
-DLG_EN_COURS, DLG_FINI, DLG_FINI_CHOIX = 0, 1, 2
+_DLG = lire_constantes(os.path.join(RACINE, "src", "dialogue.asm"), r"DLG_[A-Z_]+")
+DLG_NETTOIE, DLG_ECRIT, DLG_ATTENTE = _DLG["DLG_NETTOIE"], _DLG["DLG_ECRIT"], _DLG["DLG_ATTENTE"]
+DLG_EN_COURS, DLG_FINI, DLG_FINI_CHOIX = _DLG["DLG_EN_COURS"], _DLG["DLG_FINI"], _DLG["DLG_FINI_CHOIX"]
 TUILE_FLECHE = POLICE.noms["cadre_b_suite"]
 TUILE_BORD_BAS = POLICE.noms["cadre_b"]
 

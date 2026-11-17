@@ -25,8 +25,9 @@ CAPTURES = os.path.join(RACINE, "docs", "captures")
 # les numeros viennent de src/materiel.inc et src/script.inc (lus, jamais ecrits ici)
 _ETATS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
 ETAT_EXPLORATION, ETAT_DIALOGUE, ETAT_SCRIPT = _ETATS["ETAT_EXPLORATION"], _ETATS["ETAT_DIALOGUE"], _ETATS["ETAT_SCRIPT"]
-DLG_ECRIT, DLG_ATTENTE, DLG_CHOIX = 1, 2, 3
-DLG_EN_COURS, DLG_FINI, DLG_FINI_CHOIX = 0, 1, 2
+_DLG = lire_constantes(os.path.join(RACINE, "src", "dialogue.asm"), r"DLG_[A-Z_]+")
+DLG_ECRIT, DLG_ATTENTE, DLG_CHOIX = _DLG["DLG_ECRIT"], _DLG["DLG_ATTENTE"], _DLG["DLG_CHOIX"]
+DLG_EN_COURS, DLG_FINI, DLG_FINI_CHOIX = _DLG["DLG_EN_COURS"], _DLG["DLG_FINI"], _DLG["DLG_FINI_CHOIX"]
 _SC = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"SC_[A-Z]+")
 SC_FIN, SC_DIRE, SC_TOURNER, SC_CHOIX, SC_SELON, SC_POINTS = _SC["SC_FIN"], _SC["SC_DIRE"], _SC["SC_TOURNER"], _SC["SC_CHOIX"], _SC["SC_SELON"], _SC["SC_POINTS"]
 CURSEUR = POLICE.symboles["choix"]

@@ -12,7 +12,7 @@ portes, et l'outil refuse les portes mal faites (cases libres, pas de retour, re
 import os
 import sys
 
-from outils import Jeu, RACINE
+from outils import Jeu, RACINE, lire_constantes
 from test_ecran import lire, lire_oam, verifier_ecran
 from test_transition import (ETAT_TRANSITION, Monde, attendre_fin, chemin, coll_console, faire_l_anneau, marcher,
                              numero_ecran, oam_attendue, Verif_muet)
@@ -22,8 +22,8 @@ sys.path.insert(0, os.path.join(RACINE, "tools"))
 import cartes  # noqa: E402
 import dessins  # noqa: E402
 
-DIR_BAS = 0
-COTE_PORTE = 4
+DIR_BAS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"DIR_BAS")["DIR_BAS"]
+COTE_PORTE = lire_constantes(os.path.join(RACINE, "src", "transition.asm"), r"COTE_PORTE")["COTE_PORTE"]
 
 
 # ---------- les donnees, comme l'outil les voit ----------

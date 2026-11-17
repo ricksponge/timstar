@@ -12,9 +12,9 @@ import os
 import numpy as np
 from PIL import Image
 
-from outils import Jeu, RACINE
+from outils import Jeu, RACINE, lire_constantes
 
-FILE_PAR_IMAGE = 32
+FILE_PAR_IMAGE = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"FILE_PAR_IMAGE")["FILE_PAR_IMAGE"]
 # Capture de reference de l'image de depart. Avant T08 : T04-depart-avant.png (brigade d'origine). Le ticket T08 a
 # retouche l'ecran de la brigade (haies, sentier, voiture deplacee) : la reference est maintenant la capture du moteur
 # apres retouche, regardee a l'oeil (docs/captures/T08-depart-moteur.png).
