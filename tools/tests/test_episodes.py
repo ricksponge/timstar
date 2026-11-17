@@ -14,7 +14,7 @@ import re
 import sys
 import tempfile
 
-from outils import RACINE, lire_constantes, lire_symboles
+from outils import RACINE, lire_constantes, lire_symboles, taper_si_coffre
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import episodes  # noqa: E402
@@ -242,9 +242,10 @@ def test_fin_episode_hors_episode_ne_fait_rien(v):
 def fermer_la_fin_d_episode(jeu):
     """T36 : attend l'ecran de fin d'episode a l'attente de A (etat et phase lus dans le jeu), puis tape A."""
     ece = lire_constantes(os.path.join(SRC, "episode.asm"), r"ECE_ATTENTE|ECE_GARDE")
-    for _ in range(900):
+    for _ in range(1800):
         if jeu.lire("hEtat") == _ETATS["ETAT_FIN_EPISODE"] and jeu.lire("wEcPhase") == ece["ECE_ATTENTE"]:
             break
+        taper_si_coffre(jeu)     # T46 : chaque mission finie ouvre un coffre, on le ferme au passage
         jeu.pb.tick(1)
     else:
         raise AssertionError("l'ecran de fin d'episode n'est pas arrive a l'attente de A")

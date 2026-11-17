@@ -19,7 +19,7 @@ import shutil
 import sys
 from collections import deque
 
-from outils import RACINE, Jeu, lire_constantes
+from outils import RACINE, Jeu, lire_constantes, taper_si_coffre
 import test_carnet as tk
 import test_drapeaux as td
 import test_missions as tm
@@ -471,6 +471,7 @@ def finir_le_script(jeu):
             break
         if e == ETAT_SCRIPT and jeu.lire("wDlgPhase") == tm.DLG_ATTENTE:
             jeu.tenir("a", 2)
+        taper_si_coffre(jeu)    # T46 : le coffre de la mission
         jeu.attendre(3)
     jeu.attendre(5)
     assert jeu.lire("hEtat") == ETAT_EXPLORATION

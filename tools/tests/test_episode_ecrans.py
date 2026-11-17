@@ -14,7 +14,7 @@ import os
 import shutil
 import sys
 
-from outils import RACINE, Jeu, lire_constantes
+from outils import RACINE, Jeu, lire_constantes, taper_si_coffre
 from test_ecran import appeler
 import test_episodes as te
 import test_missions as tm
@@ -163,6 +163,12 @@ def jouer_l_episode_d_essai():
     jeu = e.jeu
     tm.fermer_l_ecran(jeu)
     tm.fermer_l_ecran(jeu)
+    # T46 : chaque mission finie ouvre un coffre ; il faut le fermer avant que la suite du script reprenne.
+    for _ in range(1200):
+        if jeu.lire("hEtat") == ETAT_FIN_EPISODE:
+            break
+        taper_si_coffre(jeu)
+        jeu.pb.tick(1)
     assert attendre_ecran(jeu, ETAT_FIN_EPISODE), \
         f"l'ecran de fin d'episode n'est jamais arrive (hEtat={jeu.lire('hEtat')}, phase={jeu.lire('wEcPhase')})"
     return e

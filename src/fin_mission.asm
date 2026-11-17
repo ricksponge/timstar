@@ -385,11 +385,11 @@ FmAttente:
 ; Le joueur a vu son appreciation et appuie sur A : on ferme. (T21 : sauvegarder ici.)
 ; T25 : deux points d'accroche, dans cet ordre (routines en banque 0, vides pour l'instant) :
 ;   SauverFinMission (sauvegarde.asm, T28) : la partie est gardee ; CoffreFinMission (coffre.asm, T46) : retenue 1 =
-;   le coffre prend la main, on ne ferme pas encore (voir le contrat dans coffre.asm).
+;   le coffre prend la main : la scene ferme tout (fondu, exploration, retour au script), voir coffre.asm.
 FmFermer:
     call SauverFinMission
     call CoffreFinMission
-    ret c                       ; un coffre a pris la main : il rappellera la fermeture
+    ret c                       ; le coffre (T46) a pris la main : il recharge l'exploration et rend la main au script
     ld hl, FmPaletteInterface   ; l'invite redevient visible avant le fondu
     ld a, FM_PAL_INVITE
     call FmPoserPalette

@@ -151,3 +151,15 @@ class Verificateur:
             self.echecs += 1
         print(f"{'OK   ' if bon else 'ECHEC'} {nom}: obtenu {obtenu}, attendu {attendu}")
         return bon
+
+
+def taper_si_coffre(jeu):
+    """T46 : chaque mission finie ouvre un coffre. Si la scene du coffre est la et attend le joueur, tape A.
+    A mettre dans les boucles qui attendent « la suite » d'une fin de mission. Rend True si l'etat est le coffre."""
+    etats = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
+    if jeu.lire("hEtat") != etats["ETAT_COFFRE"]:
+        return False
+    cof = lire_constantes(os.path.join(RACINE, "src", "coffre.asm"), r"COF_[A-Z_0-9]+")
+    if jeu.lire("wCoffrePhase") in (cof["COF_ATTENDRE"], cof["COF_FIN"]) and jeu.lire("wCoffreGardeA") == 0:
+        jeu.tenir("a", 2)
+    return True

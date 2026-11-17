@@ -13,7 +13,7 @@ import shutil
 import sys
 import tempfile
 
-from outils import RACINE, Jeu, lire_constantes, lire_symboles
+from outils import RACINE, Jeu, lire_constantes, lire_symboles, taper_si_coffre
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import missions  # noqa: E402
@@ -217,6 +217,7 @@ def attendre_ecran(jeu, phase, images_max=900):
     for _ in range(images_max):
         if jeu.lire("hEtat") == ETAT_FIN_MISSION and jeu.lire("wFmPhase") == phase:
             return True
+        taper_si_coffre(jeu)    # T46 : le coffre de la mission d'avant s'ouvre ici
         jeu.pb.tick(1)
     return False
 
@@ -225,6 +226,7 @@ def attendre_exploration(jeu, images_max=900):
     for _ in range(images_max):
         if jeu.lire("hEtat") == ETAT_EXPLORATION:
             return True
+        taper_si_coffre(jeu)    # T46 : le coffre de fin de mission s'ouvre avant le retour
         jeu.pb.tick(1)
     return False
 
@@ -244,6 +246,7 @@ def jouer_jusqu_a_la_fin(jeu):
             break
         if e == ETAT_FIN_MISSION and jeu.lire("wFmPhase") == FM_ATTENTE and jeu.lire("wFmGarde") == 0:
             jeu.tenir("a", 3)
+        taper_si_coffre(jeu)
         jeu.pb.tick(1)
     jeu.attendre(5)
 
@@ -547,7 +550,7 @@ def test_l_ecran_se_ferme_proprement(v):
     jeu.attendre(30)
     jeu.tenir("a", 3)
     jeu.attendre(2)
-    v.verifier("A : le fondu de fermeture commence", jeu.lire("wFmPhase") in (FM_FERME, FM_RECHARGE), True)
+    v.verifier("A : le coffre de la mission prend la main (T46), il ferme l'ecran de fin a sa place", jeu.lire("hEtat"), _ETATS["ETAT_COFFRE"])
     assert attendre_exploration(jeu)
     jeu.attendre(10)
     apres = [jeu.pb.memory[0x9800 + r * 32 + c] for r in range(18) for c in range(20)]
@@ -796,10 +799,11 @@ def test_les_trois_ecrans_s_enchainent(v):
                 jeu.tenir("a", 2)
                 appuye = True
                 continue
+        taper_si_coffre(jeu)    # T46 : le coffre ferme l'ecran de fin a sa place
         jeu.attendre(1)
     v.verifier("l'ecran de fin s'est ferme", jeu.lire("hEtat"), ETAT_EXPLORATION)
-    v.verifier("les phases de l'ecran ont toutes ete vues", sorted(vus),
-               [FM_ENTREE, FM_ETOILES, FM_TEXTE, FM_ATTENTE, FM_FERME, FM_RECHARGE, FM_REENTREE])
+    v.verifier("les phases de l'ecran ont ete vues (la fermeture est faite par le coffre, T46)", sorted(vus),
+               [FM_ENTREE, FM_ETOILES, FM_TEXTE, FM_ATTENTE])
     plein_cadre = {p: s for p, s in vus.items() if p in (FM_ENTREE, FM_ETOILES, FM_TEXTE, FM_ATTENTE, FM_FERME)}
     v.verifier("ecran de fin : ni fenetre, ni personnages, ni boite, ni carnet (a chaque image vue)",
                set().union(*plein_cadre.values()), {(0, 0, 0, 0)})

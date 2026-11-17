@@ -99,6 +99,8 @@ def test_les_commandes_reservees_lisent_leur_parametre_et_passent_a_la_suite(v):
     il se decalerait. Dans les deux cas le texte n'apparait pas."""
     script = []
     for nom in COMMANDES_AVEC_PARAMETRE:
+        if nom == "SC_COFFRE":
+            continue            # T46 : `coffre 0` ouvre le coffre cache 0 (voir test_coffre_branchement.py)
         script += [SC[nom], ts.SC_FIN]
     # T36 : `carton` et `fin_episode` ne sont plus vides (apres `episode 0`, `carton` montre un ecran) : leurs tests sont
     # dans test_episode_ecrans.py. Ils restent dans COMMANDES_SANS_PARAMETRE pour la verification de la table.

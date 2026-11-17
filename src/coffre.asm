@@ -168,7 +168,7 @@ wCoffreEcran:    ds COF_CASES   ; ce qui est reellement a l'ecran
 
 SECTION "Coffre_banque0", ROM0
 
-EXPORT InitCoffre, EtatCoffre, CoffreFinMission, CmdCoffre, LancerCoffre
+EXPORT InitCoffre, EtatCoffre, CoffreFinMission, CoffreEpisode, CoffreOuvrir, CmdCoffre, LancerCoffre
 EXPORT wCoffrePhase, wCoffreAttente, wCoffreObjet, wCoffreSorte, wCoffreRetour, wCoffreEclairs
 EXPORT wCoffreRarete, wCoffreEtat, wCoffrePlace, wCoffreEtape, wCoffreCase, wCoffreGardeA
 
@@ -217,22 +217,132 @@ EtatCoffre:
     ld hl, CoffreTour
     jp AppelLointain
 
-; CoffreFinMission
-;   PROVISOIRE T46 : le coffre de mission, apres le bilan. Aujourd'hui : jamais de coffre.
-;   Entree : appelee UNE fois par FmFermer (fin_mission.asm) quand le joueur a appuye sur A sur le bilan ; wFmMission = la mission qui vient de finir.
-;   Sortie : retenue 0 = pas de coffre, FmFermer ferme l'ecran de fin comme avant. Retenue 1 = le coffre a pris la main (hEtat change) : FmFermer rend la main sans rien faire de plus ; le coffre remettra ETAT_FIN_MISSION et wFmPhase = FM_ATTENTE (le joueur rappuie sur A), et CoffreFinMission rendra alors retenue 0. Modifie tout.
-;   T45 a pose ce dont T46 a besoin : LancerCoffre, wCoffreSorte et wCoffreRetour (voir le contrat en tete de fichier).
-CoffreFinMission:
-    and a                   ; retenue 0 : pas de coffre
+; ------------------------------------------------------------
+; T46 : brancher les trois sortes de coffres. Une seule routine ouvre un coffre : CoffreOuvrir.
+;   mission (bois) : CoffreFinMission, appelee par FmFermer apres le bilan.
+;   episode (dore) : CoffreEpisode, a appeler par l'ecran de fin d'episode (T36). Le ticket T36 la branche.
+;   cache   (bleu) : CmdCoffre, la commande de script `coffre N`.
+; ------------------------------------------------------------
+
+; CoffreOuvrir : tire l'objet et lance la scene.
+;   Entree : B = TIRAGE_RARE_GARANTI (coffre d'episode) ou 0 ; C = la sorte (COFFRE_BOIS, _DORE, _BLEU) ;
+;            D = l'etat ou revenir (wCoffreRetour) ; E = 1 si le niveau 3 donne le bonus du rare, sinon 0.
+;   Sortie : la scene est lancee (hEtat = ETAT_COFFRE). Modifie tout.
+;   L'avance du compteur du rare : 2 pour l'eleve et pour Rouxy (decision 8), 2 si E = 1 (niveau 3), sinon 1.
+;   HasardMelanger : le joueur vient d'appuyer sur A, c'est de la que vient l'imprevu du tirage.
+CoffreOuvrir:
+    push bc
+    push de
+    call HasardMelanger
+    pop de
+    pop bc
+    ld a, 1                     ; l'avance du compteur du rare
+    bit 0, e
+    jr z, .perso
+    inc a                       ; niveau 3 : le rare arrive deux fois plus vite
+.perso
+    ld e, a                     ; E = l'avance (1 ou 2) ; le personnage peut encore la monter a 2
+    ld a, [wHerosJoue]
+    cp HEROS_ELEVE
+    jr z, .deux
+    cp HEROS_ROUXY
+    jr nz, .tirer
+.deux
+    ld e, 2
+.tirer
+    push bc
+    push de
+    ld a, e
+    call CollTirage             ; A = TIRAGE_OBJET ou TIRAGE_JETON ; B (demande) est deja la
+    pop de
+    pop bc
+    cp TIRAGE_JETON
+    ld a, COFFRE_JETON
+    jr z, .lancer
+    ld a, [wCollDernier]        ; le numero de l'objet tire
+.lancer
+    push af
+    ld a, c
+    ld [wCoffreSorte], a        ; la couleur du coffre (LancerCoffre ne la change pas)
+    pop af
+    push de
+    call LancerCoffre           ; pose wCoffreObjet et remet wCoffreRetour a ETAT_EXPLORATION
+    pop de
+    ld a, d
+    ld [wCoffreRetour], a
     ret
 
-; CmdCoffre : commande de script `coffre N` (db parametre).
-;   PROVISOIRE T46 : commande reservee par T25. Vide : elle ne fait rien et le script continue.
+; CoffreFinMission
+;   Entree : appelee UNE fois par FmFermer (fin_mission.asm) quand le joueur a appuye sur A sur le bilan ; wFmMission = la mission qui vient de finir.
+;   Sortie : retenue 1 = le coffre a pris la main (hEtat = ETAT_COFFRE) : FmFermer ne ferme rien, la scene recharge
+;   elle-meme l'ecran d'exploration et rend la main au script, comme FmTerminer (ETAT_SCRIPT, plus d'attente ni
+;   de parleur : voir plus bas). On ne repasse donc PAS par l'ecran de fin. Modifie tout.
+;   Le bonus du niveau 3 compte pour le gendarme et l'educatrice (wMissionNiveau) ; l'eleve et Rouxy avancent toujours de 2.
+;   PROVISOIRE T37 : « rejouer » ne doit donner qu'un jeton ; il devra le dire ici avant l'appel (aujourd'hui : un vrai coffre).
+CoffreFinMission:
+    xor a                       ; SCA_RIEN : comme FmTerminer, rangee des maintenant (le script ne tourne pas pendant la scene)
+    ld [wScriptAttente], a
+    ld a, SCRIPT_RIEN
+    ld [wScriptParleur], a
+    ld a, [wMissionNiveau]
+    cp 3
+    ld e, 0
+    jr c, .appel
+    inc e                       ; niveau 3
+.appel
+    ld b, 0
+    ld c, COFFRE_BOIS
+    ld d, ETAT_SCRIPT
+    call CoffreOuvrir
+    scf                         ; le coffre a pris la main
+    ret
+
+; CoffreEpisode : le coffre doree de fin d'episode : un objet rare garanti.
+;   Entree : A = l'etat ou revenir quand la scene est finie (la scene recharge l'ecran d'EXPLORATION : si l'ecran
+;   de fin d'episode doit revenir, c'est a lui de se redessiner). Aucun bonus d'appreciation.
+;   Sortie : hEtat = ETAT_COFFRE. Modifie tout.
+;   PROVISOIRE T36 : personne ne l'appelle encore ; l'ecran de fin d'episode (T36) doit le faire, apres le badge
+;   (le badge n'est pas un objet du tirage : CollMarquer avec son numero).
+CoffreEpisode:
+    ld d, a
+    ld b, TIRAGE_RARE_GARANTI
+    ld c, COFFRE_DORE
+    ld e, 0
+    jp CoffreOuvrir
+
+; CmdCoffre : commande de script `coffre N` (db parametre) : le coffre cache numero N (0 a PLAGE_COFFRES_NB - 1).
 ;   Entree : la banque du script est visible ; le curseur du script est juste apres l'octet de commande.
 ;   Sortie : retenue 0 = commande suivante, retenue 1 = rendre la main jusqu'a l'image suivante (voir script.asm).
+;   Un coffre cache s'ouvre UNE fois pour les quatre : son drapeau (PLAGE_COFFRES_DEBUT + N) est dans wDrapeaux,
+;   commun aux quatre personnages ; une fois leve, la commande ne fait plus rien. Un numero hors plage ne fait rien.
+;   Il donne un objet tire dans la pioche du personnage qui l'ouvre (avance du rare : 1).
+;   PROVISOIRE : le doc dit « un objet commun fixe a l'avance » ; il n'y a encore aucun objet commun (T44 l'a mesure),
+;   donc l'objet est tire. A reprendre quand les objets communs existent.
 CmdCoffre:
-    call ScriptOctet        ; le parametre (1 octet) : on le lit pour que le script reste aligne
-    and a                   ; retenue 0
+    call ScriptOctet            ; le parametre (1 octet) : on le lit pour que le script reste aligne
+    cp PLAGE_COFFRES_NB
+    jr nc, .rien
+    add PLAGE_COFFRES_DEBUT
+    push af
+    call TesterDrapeau          ; (modifie BC : le numero reste sur la pile)
+    jr nz, .pris                ; deja ouvert (par un autre personnage ou une autre fois)
+    pop af
+    call PoserDrapeau
+    xor a
+    ld [wScriptAttente], a      ; SCA_RIEN
+    ld a, SCRIPT_RIEN
+    ld [wScriptParleur], a
+    ld b, 0
+    ld c, COFFRE_BLEU
+    ld d, ETAT_SCRIPT
+    ld e, 0
+    call CoffreOuvrir
+    scf
+    ret
+.pris
+    pop af
+.rien
+    and a                       ; retenue 0
     ret
 
 ; ============================================================
