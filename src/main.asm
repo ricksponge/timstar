@@ -32,4 +32,5 @@ INCLUDE "drapeaux.asm"       ; drapeaux d'histoire, version provisoire (T12, rep
 INCLUDE "transition.asm"     ; changer d'ecran par les bords, avec fondu (T09)
 INCLUDE "script.asm"         ; interpreteur de scripts : etat script, touche A, commandes (T16)
 INCLUDE "script_choix.asm"   ; commandes choix, selon, points et points de la mission (T18)
+INCLUDE "sauvegarde.asm"      ; sauvegarde en deux copies, commande `sauver`, point de sauvegarde provisoire (T21)
 INCLUDE "scripts_bourg.asm"  ; scripts des habitants du bourg (T16), banque BANQUE_SCRIPTS

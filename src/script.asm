@@ -367,6 +367,7 @@ TableCommandes:
     dw CmdSi
     dw CmdSinon
     dw CmdAller
+    dw CmdSauver                ; T21 (sauvegarde.asm)
 TableCommandesFin:
 ASSERT (TableCommandesFin - TableCommandes) == SC_NB * 2
 

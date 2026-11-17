@@ -1,0 +1,11 @@
+; Textes de la sauvegarde (ticket T21). « Partie gardée. » tient en 18 caracteres.
+; Ils sont dits par le script Script_Sauver (src/sauvegarde.asm) et par la commande `sauver`.
+
+[sauver_question]
+Sauvegarder ?
+{choix}
+> Oui
+> Non
+
+[sauver_ok]
+Partie gardée.

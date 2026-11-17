@@ -3,6 +3,7 @@
 Les variables du jeu se lisent par leur NOM, grace au fichier de symboles
 produit par rgblink (build/gendarme.sym). Aucune adresse n'est ecrite en dur.
 """
+import io
 import os
 import sys
 
@@ -29,12 +30,18 @@ def lire_symboles(chemin=SYM):
 class Jeu:
     """Une cartouche lancee dans PyBoy, sans fenetre."""
 
-    def __init__(self, rom=ROM, sym=SYM):
+    def __init__(self, rom=ROM, sym=SYM, ram=None):
+        """`ram` : contenu (8192 octets) de la memoire de sauvegarde de la cartouche au demarrage (T21).
+        Par defaut elle est VIDE (que des zeros) : jamais de fichier .ram oublie a cote de la cartouche."""
         from pyboy import PyBoy
         for chemin in (rom, sym):
             assert os.path.exists(chemin), f"fichier absent : {chemin} (lancer make d'abord)"
         self.symboles = lire_symboles(sym)
-        self.pb = PyBoy(rom, window="null", cgb=True)
+        if ram is None:
+            ram = bytes(8192)
+        assert len(ram) == 8192, "la memoire de sauvegarde fait 8192 octets"
+        self.arrete = False
+        self.pb = PyBoy(rom, window="null", cgb=True, ram_file=io.BytesIO(bytes(ram)))
         os.makedirs(SORTIE, exist_ok=True)
 
     def adresse(self, nom):
@@ -74,7 +81,17 @@ class Jeu:
         return chemin
 
     def fin(self):
-        self.pb.stop(save=False)
+        if not self.arrete:
+            self.arrete = True
+            self.pb.stop(save=False)
+
+    def eteindre(self):
+        """Eteint la console et rend le contenu de la memoire de sauvegarde (8192 octets), comme le
+        fichier .ram d'une vraie cartouche a pile. A rallumer avec Jeu(ram=...)."""
+        sortie = io.BytesIO()
+        self.arrete = True
+        self.pb.stop(save=True, ram_file=sortie)
+        return sortie.getvalue()
 
 
 class Verificateur:

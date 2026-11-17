@@ -30,7 +30,8 @@
 ;      points N                  SC_POINTS   db n : ajoute n (0 a 255) a wPointsMission (points d'attention)
 ;  PREVUES, pas encore ecrites (voir doc 07, 4.4) :
 ;      T19 : etape, indice, fin_mission          (missions)
-;      plus tard : attendre, marcher, montrer, cacher, musique, son, sauver
+;      sauver                    SC_SAUVER   (T21) sauve la partie, puis « Partie gardee. » ; a mettre a la fin d'une mission
+;      plus tard : attendre, marcher, montrer, cacher, musique, son
 ;  Pour en ajouter une : un SC_xxx de plus (avant SC_NB), une macro ici, une entree de TableCommandes
 ;  et sa routine dans script.asm. Une routine rend : retenue 0 = enchainer avec la commande suivante,
 ;  retenue 1 = rendre la main jusqu'a l'image suivante.
@@ -51,7 +52,8 @@ DEF SC_OTER    EQU 7        ; T17 : baisse un drapeau
 DEF SC_SI      EQU 8        ; T17 : saute si le drapeau est leve
 DEF SC_SINON   EQU 9        ; T17 : saute si le drapeau est baisse
 DEF SC_ALLER   EQU 10       ; T17 : saut simple
-DEF SC_NB      EQU 11       ; nombre de commandes connues (une commande inconnue arrete le script)
+DEF SC_SAUVER  EQU 11       ; T21 : sauve la partie et dit « Partie gardee. »
+DEF SC_NB      EQU 12       ; nombre de commandes connues (une commande inconnue arrete le script)
 
 ; --- parametres de `tourner QUI, DIRECTION` ---
 ; QUI : QUI_PARLEUR = celui dont on execute le script ; 0 a 8 = la place dans la liste des presents
@@ -119,6 +121,10 @@ MACRO sinon             ; sinon DR_X, .etiquette : saute si le drapeau est baiss
     ASSERT BANK(\2) == BANK(@), "sinon : l'etiquette doit etre dans la meme banque que le script"
     db SC_SINON, \1
     dw \2
+ENDM
+
+MACRO sauver            ; sauver : sauve la partie (src/sauvegarde.asm) puis affiche « Partie gardee. » (T21)
+    db SC_SAUVER
 ENDM
 
 MACRO aller             ; aller .etiquette : saute toujours

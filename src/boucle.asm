@@ -43,6 +43,8 @@ TableEtats:
 EtatExploration:
     call EssayerParler      ; touche A devant un habitant qui a un script : il demarre (script.asm)
     ret c                   ; (le gendarme ne bouge pas cette image)
+    call EssayerSauver      ; T21 : SELECT = point de sauvegarde provisoire (sauvegarde.asm)
+    ret c
     call DetecterBord       ; T09 : un bord franchi lance la transition (retenue a 1)
     ret c
     call DetecterPorte      ; T10 : la croix poussee contre une porte lance la transition (retenue a 1)

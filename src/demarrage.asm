@@ -67,21 +67,14 @@ Demarrage:
     ; palettes en memoire vive, puis dessin direct (l'ecran est eteint : c'est permis)
     call InitDrapeaux           ; T12 : aucun drapeau d'histoire leve (version provisoire)
     call InitEcran
-    ld a, E_BOURG_01
-    call ChargerEcran
+    call ReprendreOuCommencer   ; T21 : sauvegarde valable = on reprend ; sinon partie neuve (devant la brigade)
+    call ChargerEcran           ; (A = l'ecran ; ReprendreOuCommencer a aussi pose position, regard, drapeaux)
     call AfficherEcranEteint
-
-    ; position de depart du gendarme : sur le chemin, devant la brigade
-    ld a, 72
-    ldh [hJoueurX], a
-    ld a, 78
-    ldh [hJoueurY], a
     xor a
     ldh [hVBlank], a
     ldh [hTouches], a
     ldh [hTouchesNouvelles], a
     ldh [hEtat], a              ; ETAT_EXPLORATION
-    ldh [hDirection], a         ; DIR_BAS : le gendarme regarde vers nous
     ldh [hImage], a             ; pose immobile
     ldh [hAnim], a
     ldh [rSCX], a
