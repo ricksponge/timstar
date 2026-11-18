@@ -14,7 +14,7 @@ L'auteur lit sur son téléphone et apprend en même temps : français simple, r
 ## Commandes
 
     make                      fabrique gendarme.gbc et build/gendarme.sym
-    timeout 1500 make test    tous les tests ; environ 2 min 30 machine au repos (505 tests, 151 s, 18 nov.)
+    timeout 1500 make test    tous les tests ; environ 4 min machine au repos (549 tests, 244 s, 18 nov. apres T65)
     python3 -I .claude/skills/chantier-parallele/verifier.py     contrôle des numéros partagés jeu / tests
 
 Il faut RGBDS et Python 3 avec `pyboy` (2.9.0) et `pillow`.
