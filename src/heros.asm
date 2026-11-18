@@ -16,6 +16,7 @@ EXPORT InitHeros
 EXPORT HerosTypeBloque, HerosChoisirAction, HerosAPeutParler, HerosCible, TableActionsRouxy
 EXPORT wHerosJoue, wHerosGueule, wHerosAction
 EXPORT HerosPoser, HerosPerso, ChargerTuilesHeros, TableTuilesHeros, TableHerosPerso
+EXPORT TablePrenoms, HerosPrenomGendarme, HerosPrenomEleve, HerosPrenomEducatrice, HerosPrenomRouxy
 
 ; ------------------------------------------------------------
 ;  T31 : la case « bas » et le bouton A de Rouxy
@@ -267,6 +268,20 @@ TableHerosPerso:
     db P_EDUCATRICE     ; HEROS_EDUCATRICE : Emilie
     db P_ROUXY          ; HEROS_ROUXY : le cocker, quatre pattes
 ASSERT @ - TableHerosPerso == HEROS_NB
+
+; T34 : LES PRENOMS, fixes (decision de l'auteur). Une seule table pour tout le jeu : le dialogue (code {prenom}
+; des textes), l'ecran de choix (choix.asm) et le carnet (page6.asm) la lisent. Elle est en banque 0 : les
+; textes sont lus pendant que leur banque est visible, et ces prenoms doivent rester joignables.
+; tools/textes.py LIT ces quatre lignes (il mesure le plus long pour la largeur des lignes) : garder la forme
+; `HerosPrenomXxx: db "...", 0`, un prenom par ligne.
+; TablePrenoms[HEROS_...] = adresse (dw) du prenom, texte fini par 0.
+TablePrenoms:
+    dw HerosPrenomGendarme, HerosPrenomEleve, HerosPrenomEducatrice, HerosPrenomRouxy
+ASSERT @ - TablePrenoms == HEROS_NB * 2
+HerosPrenomGendarme:   db "Maximilien", 0       ; HEROS_GENDARME
+HerosPrenomEleve:      db "Timothée", 0         ; HEROS_ELEVE
+HerosPrenomEducatrice: db "Émilie", 0           ; HEROS_EDUCATRICE
+HerosPrenomRouxy:      db "Rouxy", 0            ; HEROS_ROUXY
 
 SECTION "Heros_variables", WRAM0
 wHerosJoue:     ds 1    ; HEROS_... : qui est joue (contrat en tete de section)

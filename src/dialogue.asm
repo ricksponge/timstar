@@ -313,6 +313,7 @@ wDlgFleche:    ds 1    ; 1 = la fleche est a l'ecran, 0 = le bord
 wDlgFlecheVoulue: ds 1 ; ce que le clignotement demande
 wDlgNomLen:    ds 1    ; longueur du nom du locuteur
 wDlgNom:       ds DLG_NOM_MAX   ; le nom du locuteur (octets de la police)
+wDlgPrenom:    ds 2    ; T34 : prochaine lettre du prenom du heros en cours d'ecriture ({prenom}) ; octet haut a 0 = aucun
 ; --- le choix de reponse (T18) ---
 wDlgReponse:   ds 1    ; numero de la reponse validee (0, 1 ou 2) : lu par `selon`
 wChoixNb:      ds 1    ; nombre de reponses (2 ou 3)
@@ -523,6 +524,7 @@ DlgLireEntete:
     xor a
     ld [wDlgRangee], a
     ld [wDlgPhase], a           ; DLG_NETTOIE
+    ld [wDlgPrenom + 1], a      ; pas de prenom en cours
     ret
 
 ; Phase DLG_ECRIT : une lettre toutes les wDlgRythme images. A enfonce : on ecrit tout
@@ -545,8 +547,23 @@ DlgEcrit:
     ld [wDlgDelai], a
     ret
 .octet
+    ; T34 : un prenom est en cours d'ecriture ? ses lettres passent avant la suite du texte
+    ld hl, wDlgPrenom
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    ld a, h
+    and a
+    jr z, .texte                ; non
+    ld a, [hl]
+    and a
+    jr nz, .lettre              ; une lettre du prenom
+    ld [wDlgPrenom + 1], a      ; fin du prenom : on reprend le texte
+.texte
     call DlgLirePtr
     ld a, [hl]
+    cp TXT_PRENOM
+    jp z, .prenom
     cp TXT_FIN
     jr z, .fin
     cp TXT_ATTENTE
@@ -558,6 +575,7 @@ DlgEcrit:
     cp TXT_PAUSE
     jr z, .pause
     ; une lettre
+.lettre
     ld d, a
     ld a, [wDlgCol]
     cp BOITE_COL_MAX
@@ -574,7 +592,18 @@ DlgEcrit:
     inc a
     ld [wDlgCol], a
 .passer
+    ld a, [wDlgPrenom + 1]
+    and a
+    jr z, .avance               ; lettre du texte
+    ld hl, wDlgPrenom           ; lettre du prenom : on avance dans le prenom
+    inc [hl]
+    jr nz, .apres
+    inc hl
+    inc [hl]
+    jr .apres
+.avance
     call DlgAvancer
+.apres
     ld a, [wDlgRapide]
     and a
     jr nz, .octet               ; tout d'un coup : lettre suivante tout de suite
@@ -592,7 +621,7 @@ DlgEcrit:
     ld [wDlgLigne], a
     ld a, 1
     ld [wDlgCol], a
-    jr .octet                   ; changer de ligne ne prend pas de temps
+    jp .octet                   ; changer de ligne ne prend pas de temps
 .pause
     call DlgAvancer             ; le code
     call DlgLirePtr
@@ -600,7 +629,7 @@ DlgEcrit:
     call DlgAvancer             ; le nombre
     ld a, [wDlgRapide]
     and a
-    jr nz, .octet               ; tout d'un coup : pas de pause
+    jp nz, .octet               ; tout d'un coup : pas de pause
     ld a, c
     ld [wDlgDelai], a
     ret
@@ -641,6 +670,19 @@ DlgEcrit:
     ld a, DLG_ATTENTE
     ld [wDlgPhase], a
     ret
+.prenom
+    call DlgAvancer             ; le code TXT_PRENOM
+    ld a, [wHerosJoue]
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, TablePrenoms
+    add hl, de
+    ld a, [hli]
+    ld [wDlgPrenom], a
+    ld a, [hl]
+    ld [wDlgPrenom + 1], a      ; adresse du prenom du heros joue (heros.asm)
+    jp .octet
 
 ; Phase DLG_ATTENTE : la boite est pleine. La fleche change toutes les DLG_CLIGNOTE
 ; images ; A passe a la boite suivante, ou ferme (retour a l'exploration).

@@ -116,7 +116,7 @@ def test_portraits_et_textes_sont_ceux_des_fichiers(v):
         a = adresse_rom(s)
         o = octets(blocs[k][0])
         v.verifier(f"texte « {k} »", bytes(r[a:a + len(o)]), o)
-    for ligne, s in zip(blocs["prenoms"], ("ChPrenomGendarme", "ChPrenomEleve", "ChPrenomEducatrice", "ChPrenomRouxy")):
+    for ligne, s in zip(blocs["prenoms"], ("HerosPrenomGendarme", "HerosPrenomEleve", "HerosPrenomEducatrice", "HerosPrenomRouxy")):
         a = adresse_rom(s)
         v.verifier(f"prenom {ligne} tient dans une vignette", len(ligne) <= CH["CH_LARGEUR"], True)
         v.verifier(f"prenom {ligne}", bytes(r[a:a + len(ligne) + 1]), octets(ligne))

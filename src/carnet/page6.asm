@@ -402,16 +402,13 @@ P6Nom:
     add a
     ld e, a
     ld d, 0
-    ld hl, P6Noms
+    ld hl, TablePrenoms         ; la table des prenoms vit dans heros.asm (T34)
     add hl, de
     ld a, [hli]
     ld h, [hl]
     ld l, a
     ret
 
-P6Noms:
-    ASSERT HEROS_GENDARME == 0 && HEROS_ELEVE == 1 && HEROS_EDUCATRICE == 2 && HEROS_ROUXY == 3
-    dw P6TxtMaximilien, P6TxtTimothee, P6TxtEmilie, P6TxtRouxy
 
 ; ------------------------------------------------------------
 ; CarnetPage6Touches : les touches de la page (hTouchesNouvelles). Appelee par le carnet quand la page 6 est
@@ -781,10 +778,6 @@ P6TxtVraiment:    db "Vraiment ?", 0
 P6TxtNon:         db "Non", 0
 P6TxtOui:         db "Oui", 0
 P6TxtCollection:  db "Collection gardée", 0
-P6TxtMaximilien:  db "Maximilien", 0
-P6TxtTimothee:    db "Timothée", 0
-P6TxtEmilie:      db "Émilie", 0
-P6TxtRouxy:       db "Rouxy", 0
 P6TxtMsgGardee:   db "Partie gardée.", 0
 P6TxtMsgMission1: db "Finis d'abord", 0
 P6TxtMsgMission2: db "ta mission.", 0

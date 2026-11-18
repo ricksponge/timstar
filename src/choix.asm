@@ -886,7 +886,7 @@ ChVignette:
     add a
     ld e, a
     ld d, 0
-    ld hl, ChPrenoms
+    ld hl, TablePrenoms         ; la table des prenoms vit dans heros.asm (T34)
     add hl, de
     ld a, [hli]
     ld h, [hl]
@@ -1083,14 +1083,8 @@ ChHerosPlace:
 ASSERT @ - ChHerosPlace == HEROS_NB
 ASSERT HEROS_NB == CH_NB_PLACES
 
-; Les prenoms, dans l'ordre des HEROS_
-ChPrenoms:
-    dw ChPrenomGendarme, ChPrenomEleve, ChPrenomEducatrice, ChPrenomRouxy
-ASSERT @ - ChPrenoms == HEROS_NB * 2
-
 ; --- les textes (donnees/interface/choix/textes.txt) ---
 EXPORT ChTexteTitre, ChTexteAstuce, ChTexteQuestion, ChTexteOui, ChTexteNon, ChTexteNouveau, ChTexteEpisode, ChTexteTermine
-EXPORT ChPrenomGendarme, ChPrenomEleve, ChPrenomEducatrice, ChPrenomRouxy
 ChTexteTitre:    db "Qui veux-tu être ?", 0
 ChTexteAstuce:   db "<BOUTON_A> Jouer <BOUTON_B> Titre", 0
 ChTexteQuestion: db "C'est parti ?", 0
@@ -1099,10 +1093,6 @@ ChTexteNon:      db "Non", 0
 ChTexteNouveau:  db "Nouveau", 0
 ChTexteEpisode:  db "Episode ", 0
 ChTexteTermine:  db "Terminé", 0
-ChPrenomGendarme:   db "Maximilien", 0
-ChPrenomEleve:      db "Timothée", 0
-ChPrenomEducatrice: db "Émilie", 0
-ChPrenomRouxy:      db "Rouxy", 0
 
 ; --- les palettes (4 couleurs de 2 octets : rouge + vert x 32 + bleu x 1024, chaque canal de 0 a 31) ---
 MACRO CH_RGB

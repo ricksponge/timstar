@@ -1,0 +1,13 @@
+; Texte d'essai du ticket T34 : le code {prenom} (le prenom du heros joue).
+; {prenom} est remplace par le jeu a l'affichage : Maximilien, Timothée, Émilie ou Rouxy. Pour l'outil il
+; compte 10 caracteres (le plus long), meme si le heros joue a un prenom plus court : une ligne qui tient avec
+; {prenom} tient avec les quatre heros. Ce texte sert au test (tools/tests/test_prenom.py), aucun dialogue du
+; jeu ne l'utilise.
+
+[essai_prenom]
+Bonjour {prenom}
+Tu as bien dormi ?
+---
+{prenom}, c'est
+Oui, {prenom} !
+Ciao {prenom}

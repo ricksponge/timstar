@@ -16,6 +16,9 @@ et a corriger sur un telephone. FORMAT (doc 07, section 4.3) :
                                       <BOUTON_B> <COCHE> <COEUR> ; il compte pour 1 caractere
     {pause 30}                        pause de 30 images (1 a 255) a cet endroit ; compte pour 0 caractere ;
                                       seul sur sa ligne, elle ne compte pas comme une ligne de texte
+    {prenom}                          le prenom du heros joue (Maximilien, Timothée, Émilie ou Rouxy), ecrit par
+                                      le jeu a l'affichage. Il compte pour la longueur du PLUS LONG des quatre
+                                      (10) : la ligne tient avec n'importe quel heros. Pas dans une reponse.
     {choix}                           seul sur une ligne, dans la derniere boite : apres ce texte, le
                                       jeu affiche un choix de reponse (ticket T18). Il doit etre suivi
     > Oui, bien sur                   de 2 ou 3 reponses, une par ligne, qui commencent par « > »
@@ -55,6 +58,8 @@ import dessins  # noqa: E402
 import police as police_mod  # noqa: E402
 from dessins import ErreurDessin, Source  # noqa: E402
 
+HEROS_ASM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "heros.asm")
+RE_PRENOM_ASM = re.compile(r'^HerosPrenom\w+:\s*db\s+"([^"]+)"\s*,\s*0\b', re.M)
 LIGNE_MAX = 18           # caracteres par ligne de la boite
 LIGNES_MAX = 3           # lignes par boite
 BOITES_MAX = 4           # boites par texte (doc 02, section 3.2)
@@ -65,7 +70,7 @@ PAUSE_MAX = 255
 BANQUE_PREMIERE, BANQUE_DERNIERE, BANQUE_TAILLE = 11, 15, 0x4000
 CODES = dict(police_mod.CONTROLES)       # FIN, LIGNE, ATTENTE, ... -> octet
 TXT_FIN, TXT_LIGNE, TXT_ATTENTE = CODES["FIN"], CODES["LIGNE"], CODES["ATTENTE"]
-TXT_PAUSE, TXT_CHOIX = CODES["PAUSE"], CODES["CHOIX"]
+TXT_PAUSE, TXT_CHOIX, TXT_PRENOM = CODES["PAUSE"], CODES["CHOIX"], CODES["PRENOM"]
 ENTETE = "; Fichier fabrique par tools/textes.py - ne pas modifier a la main.\n"
 
 RE_TEXTE = re.compile(r"^\[([^\]]*)\]\s*(.*)$")
@@ -110,6 +115,24 @@ def _ascii(s):
     return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode("ascii")
 
 
+def prenoms(src):
+    """Les quatre prenoms fixes des heros, lus dans src/heros.asm (la seule table du jeu)."""
+    chemin = HEROS_ASM
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            noms = RE_PRENOM_ASM.findall(f.read())
+    except OSError as e:
+        raise ErreurDessin(f"{{prenom}} : impossible de lire {chemin} ({e})")
+    if len(noms) != 4:
+        raise ErreurDessin(f"{{prenom}} : src/heros.asm doit donner 4 lignes « HerosPrenomXxx: db \"...\", 0 », {len(noms)} trouvée(s)")
+    return noms
+
+
+def largeur_prenom(src):
+    """Largeur retenue pour {prenom} : celle du prenom le plus long, pour que la ligne tienne quel que soit le heros."""
+    return max(len(p) for p in prenoms(src))
+
+
 def _lire_nom_locuteur(texte, police, src, n):
     """Encode le nom d'un locuteur ; refuse un nom trop long."""
     texte = texte.strip()
@@ -150,7 +173,14 @@ def _lire_ligne(txt, police, src, n):
                 if len(mots) != 1:
                     raise src.erreur(n, "{choix} s'écrit seul, sans rien dedans")
                 choix = True
-            elif nom in ("prenom", "prénom", "mot_heros"):
+            elif nom in ("prenom", "prénom"):
+                if len(mots) != 1:
+                    raise src.erreur(n, "{prenom} s'écrit seul, sans rien dedans")
+                out.append(TXT_PRENOM)
+                visibles += largeur_prenom(src)
+                i = j + 1
+                continue
+            elif nom == "mot_heros":
                 raise src.erreur(n, f"« {{{mots[0]}}} » n'existe pas encore (les textes restent neutres : décision 4 du README)")
             else:
                 raise src.erreur(n, f"code « {{{mots[0]}}} » inconnu (codes possibles : {{pause N}}, {{choix}})")
@@ -162,7 +192,7 @@ def _lire_ligne(txt, police, src, n):
                 raise src.erreur(n, "« < » sans « > » pour le fermer")
             nom = txt[i + 1:j].lower()
             if nom in ("prenom", "prénom"):
-                raise src.erreur(n, "« <PRENOM> » n'existe pas encore (les textes restent neutres : décision 4 du README)")
+                raise src.erreur(n, "« <PRENOM> » n'existe pas encore sous cette forme : écrire {prenom} (avec des accolades)")
             if nom not in police.symboles:
                 raise src.erreur(n, f"symbole « <{txt[i + 1:j]}> » inconnu (symboles : "
                                     + ", ".join(f"<{s.upper()}>" for s in police.symboles) + ")")
