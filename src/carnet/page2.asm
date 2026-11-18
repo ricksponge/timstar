@@ -14,7 +14,8 @@
 ;                (drapeaux du jalon 1) ; les 8 indices de l'enquete s'y ajoutent avec leur episode (tickets de contenu).
 ;    eleve       « Mes reperes » : trois reperes donnes des le debut (adulte, endroit calme, plan : pictogramme, mot, coche),
 ;                puis « Je sais : » et six cases, une par repere acquis (cochee) ou a venir (vide). Aucune note, aucun score,
-;                jamais de chiffre. PROVISOIRE (contenu des episodes ; T43 a fait la page) : les six cases sont P12_PAS_ENCORE.
+;                jamais de chiffre, SAUF en bas (rangees 13 a 15, T90) : la barre « VERS LE TRESOR » et « n choses faites » (carnet/barre.asm : ce qui est
+;                GAGNE, jamais ce qui manque ; decision de l'auteur). PROVISOIRE (contenu des episodes ; T43 a fait la page) : les six cases sont P12_PAS_ENCORE.
 ;    educatrice  « Fiches » : huit fiches (portrait), chacune avec trois cases de « chemin ». Que du positif, rien de prive.
 ;                PROVISOIRE (contenu des episodes ; T43 a fait la page) : les 24 cases sont P12_PAS_ENCORE (les fiches s'ouvrent avec les episodes).
 ;    Rouxy       AUCUN TEXTE : huit odeurs (une case vide tant que l'odeur est inconnue, son dessin ensuite), puis une barre
@@ -125,6 +126,7 @@ P2Gendarme:
 ; « Je sais : » et rangee 11 six cases (une colonne sur deux, de la colonne 3). Aucun chiffre.
 ; ------------------------------------------------------------
 P2Eleve:
+    call BarreVersTresor            ; T90 : la barre « VERS LE TRESOR » (rangees 13 a 15, carnet/barre.asm)
     PICT PX_ETOILE, 2, 2
     CTEXTE P2TxtRepAdulte, 4, 2
     PICT PX_CALME, 2, 4
@@ -316,3 +318,5 @@ TableOdeurs:
     db P12_PAS_ENCORE, PX_SEMELLE
     db P12_PAS_ENCORE, PX_PATTE
     db P12_PAS_ENCORE, PX_ETOILE
+
+INCLUDE "carnet/barre.asm"          ; T90 : la barre « VERS LE TRESOR » (page 2 de l'eleve), meme banque que la page

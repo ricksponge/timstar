@@ -250,3 +250,9 @@ Modèle : `test_les_trois_ecrans_s_enchainent` (`tools/tests/test_missions.py`).
   `test_fin_jeu.test_une_mission_de_plus_a_l_episode_2_fait_reculer_la_fin` en prend un libre dans une COPIE du jeu, jamais dans le depot).
 - Regle : le dernier script de chaque episode finit par `fin_episode` puis `apres_episode`. Rien d'autre. Le premier episode de l'eleve
   qui a des missions et n'est pas fini passe avant ; la fin du jeu ne vient qu'apres le dernier.
+
+## T90 : la barre « VERS LE TRESOR » (18 novembre 2026)
+- Elle vit en **page 2 du carnet de l'eleve**, rangees 13 a 15 (`src/carnet/barre.asm`, incluse par `page2.asm`, section `CarnetBarre_moteur` en banque `BANQUE_CARNET` : **0 octet de plus en banque 0**). Ses deux regles : la barre ne descend jamais, elle vit dans le carnet.
+- Elle compte les missions **des episodes du heros joue** qui ont une appreciation (`wMissionNiveaux`, gardee en rejeu) ou l'etape `MISSION_FINIE` : calcule, jamais un total ecrit en dur. Un episode ou une mission de plus : rien a toucher.
+- **Tuiles prises dans la police** (`donnees/interface/police.txt`, mot `tuile`, sans passer par un caractere) : `barre_0` a `barre_8` = `$07` a `$0F` (zone de controle des TEXTES, mais ces tuiles ne sont jamais ecrites dans un texte : on les pose une a une dans `wCarnetImage`), `barre_debut` = `$24`. Il reste `$00` a `$06`, `$25`, `$26`, `$2B` de libres. **La banque video 1 est pleine** (police 0-159, titre 160-195, collection 196-255) : tout dessin de plus passe par une tuile libre de la police ou demande de la place.
+

@@ -2,7 +2,7 @@
 
 Les quatre personnages ouvrent chacun SES deux pages :
   gendarme    page 1 « En cours » (mission, etape, notes : celle de T20, inchangee) ; page 2 « Indices »
-  eleve       page 1 « Agenda » (maintenant, ensuite ; ni note, ni chiffre) ; page 2 « Mes reperes » (aucun chiffre)
+  eleve       page 1 « Agenda » (maintenant, ensuite ; ni note, ni chiffre) ; page 2 « Mes reperes » (aucun chiffre dans les reperes ; la barre « VERS LE TRESOR » du bas est testee dans test_barre.py)
   educatrice  page 1 « Cahier » (mission, etape n/N, notes cochees) ; page 2 « Fiches »
   Rouxy       pages 1 et 2 sans AUCUN texte : que des pictogrammes (le cadre commun mis a part : « B Fermer », « n/6 »)
 La page 1 repond toujours a « que dois-je faire maintenant ? » : avec une mission comme sans.

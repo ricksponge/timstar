@@ -101,3 +101,17 @@ tuile carte_trait_h 1D
 tuile carte_trait_v 1E
 tuile carte_lieu 1F
 symbole carte_ici 23
+
+; --- T90 : la barre « VERS LE TRESOR » de la page 2 du carnet (eleve). Une tuile de 8 x 8 par niveau de remplissage :
+; barre_0 (vide) a barre_8 (pleine) = 0 a 8 pixels de bleu clair, a la suite (numeros $07 a $0F : zone de controle, mais ces
+; tuiles ne sont jamais ecrites dans un TEXTE, seulement posees une a une dans le tampon du carnet). barre_debut : le bord gauche (un trait au bord droit de la tuile, qui touche la premiere case).
+tuile barre_0 07
+tuile barre_1 08
+tuile barre_2 09
+tuile barre_3 0A
+tuile barre_4 0B
+tuile barre_5 0C
+tuile barre_6 0D
+tuile barre_7 0E
+tuile barre_8 0F
+tuile barre_debut 24
