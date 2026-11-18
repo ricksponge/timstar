@@ -6,8 +6,11 @@ L'auteur lit sur son téléphone et apprend en même temps : français simple, r
 ## À lire d'abord
 
 1. `docs/README.md` : les décisions de l'auteur. Elles font foi sur tout le reste.
-2. `docs/reprise-jalon-1.md` : où on en est.
-3. `tools/orchestration/consignes-agents.md` : les consignes d'un ticket.
+2. `docs/reprise.md` : **où on en est, et par quoi reprendre**. Le premier fichier à lire en reprenant le projet.
+3. `tools/orchestration/consignes-agents.md` : les consignes d'un ticket, et
+   `tools/orchestration/consigne-commune.md` : à faire lire à **chaque** agent avant son ticket.
+   `tools/orchestration/livrer.sh DOSSIER T## N "Titre"` fusionne une branche finie (il lui faut
+   un fichier de notes dans `tools/orchestration/pr/T##.md`).
 4. Le skill `chantier-parallele` (`.claude/skills/chantier-parallele/`) : avant de lancer plusieurs tickets,
    avant d'ajouter un numéro ou de toucher l'affichage, avant de fusionner, et dès qu'un test bloque.
 

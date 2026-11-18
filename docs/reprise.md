@@ -1,0 +1,167 @@
+# Reprise — où en est TIMSTAR
+
+Dernière mise à jour : **18 novembre 2026, au soir.**
+À lire en entier avant de relancer le moindre agent.
+
+---
+
+## 1. En une phrase
+
+**Le jeu est entier.** On allume la cartouche, on joue, on arrive jusqu'à l'étoile. Il est court
+(deux missions), il a des défauts connus (partie 5), mais il tient debout tout seul.
+
+604 tests, 0 échec. Banque 0 : 4 854 octets libres (seuil : 2 048). Cartouche remplie à 8 %.
+
+---
+
+## 2. Les trois décisions qui commandent tout le reste
+
+### a. Un seul personnage jouable : Timothée
+
+Décidé le 18 novembre au soir. Le gendarme, l'éducatrice et Rouxy ne sont plus des aventures
+parallèles : ils deviennent des **scènes d'empathie** dans les missions de Timothée — quelques
+minutes où il prend leur place.
+
+Conséquence chiffrée : la cible de décembre passe de **39 missions à écrire à 16**.
+
+L'écran de choix est retiré du chemin du joueur mais **son code est gardé** : c'est le mécanisme
+des scènes d'empathie. Titre, Start, et on est dans la chambre de Timothée.
+
+**La règle absolue** : dans une scène d'empathie, Timothée ne joue **jamais** ses parents en train
+de s'occuper de lui. Il joue sa mère qui aide quelqu'un d'autre, son père qui écoute quelqu'un
+d'autre. Sinon la scène devient un regard sur lui-même et l'empathie se retourne.
+
+Documents : `docs/v2/20-aventure-eleve.md` (principal), `docs/v2/24-scenes-empathie.md`.
+Les documents 21, 22 et 23 sont passés en **RÉSERVE**.
+
+### b. Le jeu est fini en permanence, on lui ajoute de la durée de vie
+
+On ne vise plus un nombre de missions à une date. On garde un jeu **entier** à chaque instant et on
+le rallonge. Si le projet s'arrête demain, il y a quand même un cadeau à offrir.
+
+Deux conséquences, et elles sont contraignantes :
+
+1. **La fin ne se déclenche jamais sur un nombre écrit en dur.** Elle se déclenche sur « plus
+   d'épisode de l'élève qui ait au moins une mission et qui ne soit pas fini ». Un test permanent
+   le prouve : il copie le jeu, ajoute une mission bidon à l'épisode 2, et vérifie que la fin
+   recule — **sans qu'aucune ligne de code change**.
+2. **Une mission nouvelle s'ajoute sans toucher aux missions existantes.** Si ajouter la mission
+   N+1 oblige à modifier la mission N, le découpage est mauvais : le dire au lieu de le contourner.
+
+### c. L'enfant ne doit jamais rester bloqué
+
+C'est la leçon du 18 novembre au soir, et elle vient de l'auteur qui a joué et n'a pas compris quoi
+faire. **Le joueur a 10 ans. Bloqué, il pose la manette.**
+
+La règle d'écriture, qui vaut pour les 16 missions à venir :
+
+> **Chaque étape nomme une personne ET un endroit.**
+> « Va voir Samia, à la grille », pas « Dire bonjour ».
+
+Le test avant de rendre une mission : cache tout sauf l'agenda. Un enfant sait-il **quelle
+personne**, **quel écran**, **quelle touche** ? Si non, l'étape n'est pas bonne.
+
+Documents : `docs/v2/40-ne-jamais-rester-bloque.md`, `docs/v2/41-montrer-ce-qui-est-jouable.md`.
+
+---
+
+## 3. Ce qui a été construit le 18 novembre
+
+| | |
+|---|---|
+| L'épisode 1 de Timothée | « La visite » — deux missions, ~40 textes, coffre doré |
+| La chaîne de fin | aventure finie → lettre des parents → écran du trésor, **jouable** |
+| Le démarrage direct | titre, Start, sa chambre |
+| Les étapes réécrites | « Louane, au panneau », « Samia, à la grille »… |
+| La flèche d'aide | un triangle après 6 s sans rien faire, éteint dès que ça a servi |
+| La barre vers le trésor | page 2 du carnet, ne descend jamais |
+| Les chemins ouverts | le square et le parvis ne piègent plus |
+
+**La recette pour écrire un épisode** : `docs/v2/30-recette-d-un-episode.md`.
+**Le réservoir de 30 missions**, classées par ce qu'elles coûtent : `docs/v2/25-reservoir-missions.md`.
+
+---
+
+## 4. Par quoi reprendre, dans cet ordre
+
+Les tickets sont ouverts sur GitHub, prêts à lancer. L'ordre compte.
+
+1. **#195 (T84) — un fichier de script par mission.** À faire **avant** d'écrire des missions. Aujourd'hui
+   chaque mission a besoin d'un script dans `src/`, que les agents de contenu n'ont pas le droit
+   d'écrire : donc une mission à la fois. Ce ticket débloque le parallélisme. Une demi-journée qui en
+   fait gagner plusieurs.
+2. **#206 (T92) — la sauvegarde reprend où on était.** Mesuré : après 4 lieux sur 5, éteindre et
+   rallumer ramène au début avec zéro. Un enfant appelé pour le dîner perd sa partie.
+3. **#210 (T95) — découper « les cinq lieux » en trois étapes.** Une étape, une personne, un endroit.
+   L'auteur a demandé de **simplifier plutôt que d'agrandir le moteur** : on ne monte pas la limite
+   de 18 caractères.
+4. **#208 (T94) — retirer la note de fin de mission.** « Cheffe Marchand » et trois étoiles
+   s'affichent pour Timothée. Le jeu existe pour qu'un enfant arrive moins inquiet en 6e : lui mettre
+   une note va contre ce but.
+5. **#207 (T93) — la carte et les notes.** Deux aides construites qui n'arrivent jamais à l'écran.
+6. **#194 (T83) — monter le plafond de missions.** 40 pour tout le jeu, et 30 sont prévues pour
+   Timothée seul. Payé par les trois blocs de personnage devenus inutiles (474 octets).
+7. **#188 (T78) — l'épisode 1 du gendarme.** Fini et testé, **jamais fusionné** : branche
+   `t78-gendarme-ep1`. C'est du contenu d'après décembre, et une réserve de scènes d'empathie.
+   Attention : il a pris les numéros de mission 0 et 1 sans réservation.
+
+Puis : écrire les missions, en piochant dans le paquet A du réservoir.
+
+---
+
+## 5. Défauts connus, non corrigés
+
+- **Karim** : appuyer sur A devant le guichet, là où on se met naturellement, ne fait rien et ne dit
+  rien. Il faut le contourner par la droite.
+- **La page Carte** dit « Aucun lieu connu » même à la fin de l'aventure.
+- **Les notes de mission** existent dans les données et ne sont jamais affichées.
+- **L'écran de fin d'épisode coupe les titres à 16 caractères** alors que la constante dit 18.
+- **Hugo, Lise et Agathe** ressemblent à des quêtes sans suite.
+- `src/scripts_visite.asm` : une ligne PROVISOIRE (le plan est une phrase, pas un objet).
+  `src/voyage.asm` : deux autres.
+- `lecture.asm` ignore les déclencheurs à drapeau, donc la flèche d'aide les ignore aussi.
+- Le déclencheur du panneau du parvis couvre toute la largeur de l'écran (effet de bord de #205).
+- **Deux Malo** : le grand élève de 4e et un des jeunes d'Émilie. À trancher par l'auteur.
+- **Une élève à dessiner** (Jade), seul dessin de personnage neuf nécessaire pour décembre.
+- La banque vidéo 1 est **pleine** : neuf tuiles de police libres.
+
+---
+
+## 6. Comment on travaille
+
+- `tools/orchestration/consigne-commune.md` : à faire lire à **chaque** agent avant son ticket.
+- `tools/orchestration/consignes-agents.md` : les consignes d'un ticket.
+- `tools/orchestration/livrer.sh DOSSIER T## N "Titre"` : fusionne une branche finie. Il faut une
+  branche et un fichier de notes dans `tools/orchestration/pr/T##.md`, sinon il refuse.
+- Le skill `chantier-parallele` : avant de lancer plusieurs tickets, avant d'ajouter un numéro,
+  avant chaque fusion, et dès qu'un test bloque.
+- `gh api repos/...` uniquement : **le GraphQL est interdit** dans ces sessions (HTTP 403), donc
+  `gh issue list` ne marche pas.
+- Des chantiers parallèles dans des dossiers séparés (`git worktree`), un ticket de moteur à la fois
+  par ressource partagée, autant de contenu qu'on veut.
+
+### Le piège qui a mordu quatre fois
+
+Une routine est écrite, un commentaire dit « le prochain ticket l'appellera », et **personne ne
+l'appelle jamais**. Les tests ne le voient pas parce qu'ils appellent la routine directement au lieu
+de jouer le jeu. C'est arrivé à `CoffreEpisode`, à `VoyageOuvrir`, aux bruitages, et à la lettre et
+l'écran du trésor — qui sont restés branchés à rien pendant des jours alors qu'ils s'affichaient
+parfaitement dans les tests.
+
+**La règle qui en découle, et elle n'est pas négociable : on ne sépare jamais la routine de son
+appelant.** Un ticket livre la routine **et** un script réel qui l'emploie **et** un test qui joue le
+chemin aux vraies touches. Puis on retire la ligne et on vérifie que le test **échoue**. S'il passe
+encore, le test ne teste rien.
+
+---
+
+## 7. Ce que l'auteur attend des réponses
+
+Français simple, réponses courtes, le résultat d'abord. Il lit sur son téléphone et apprend en même
+temps. Il aime les questions à choix.
+
+Toujours dire **ce qui est vérifié**, **ce qui ne l'est pas**, et **ce qui a été ajouté sans être
+demandé**.
+
+Et le plus important : **c'est lui qui joue.** Aucun agent ne peut découvrir ce jeu pour la première
+fois. Quand il dit qu'il a eu du mal, c'est une mesure, pas une impression.
