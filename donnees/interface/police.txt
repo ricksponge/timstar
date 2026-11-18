@@ -77,6 +77,24 @@ tuile etoile_hd 1A
 tuile etoile_bg 1B
 tuile etoile_bd 1C
 
+; --- T43 : les pictogrammes des pages 1 et 2 du carnet (8 x 8, une tuile chacun), dans des cases libres de la planche.
+symbole pict_dossier 2A
+symbole pict_fleche 3C
+symbole pict_suite2 3D
+symbole pict_truffe 3E
+symbole pict_case_cochee 40
+symbole pict_patte 5B
+symbole pict_os 5C
+symbole pict_personne 5D
+symbole pict_case 5E
+symbole pict_etoile 5F
+symbole pict_loupe 60
+symbole pict_calme 7B
+symbole pict_plan 7C
+symbole pict_volute 7D
+symbole pict_semelle 7E
+symbole pict_maison 7F
+
 ; --- la carte du carnet (T41) : un trait horizontal, un trait vertical, un lieu, et « vous etes ici » (le lieu du heros,
 ; qui clignote entre ces deux dessins). Dans les cases libres de la zone de controle ($1D, $1E, $1F) et de la zone des signes.
 tuile carte_trait_h 1D
