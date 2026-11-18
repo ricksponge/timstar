@@ -42,6 +42,19 @@ def lire_constantes(chemin, motif):
     return out
 
 
+def ecrans_libres():
+    """Numeros d'ecran QUE PERSONNE N'UTILISE, lus dans build/donnees/ecrans.inc (jamais ecrits en dur : le jour ou on
+    dessine l'ecran qu'un test croyait inexistant, ce test ne doit pas tomber). Rend (dans, hors) :
+    `dans` = le plus petit numero sans ecran (une entree de TableEcrans a banque 0) ; `hors` = un numero libre
+    au-dela de tout ce qui existe et de la table."""
+    chemin = os.path.join(RACINE, "build", "donnees", "ecrans.inc")
+    pris = {v for k, v in lire_constantes(chemin, r"E_[A-Z0-9_]+").items() if k != "E_AUCUN"}
+    nb = lire_constantes(chemin, r"NB_ECRANS_TABLE")["NB_ECRANS_TABLE"]
+    dans = next(n for n in range(0xFF) if n not in pris)
+    hors = next(n for n in range(max(pris | {nb - 1}) + 1, 0xFF) if n not in pris)
+    return dans, hors
+
+
 class Jeu:
     """Une cartouche lancee dans PyBoy, sans fenetre."""
 

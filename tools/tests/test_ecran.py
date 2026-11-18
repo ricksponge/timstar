@@ -12,7 +12,7 @@ import tempfile
 import numpy as np
 from PIL import Image
 
-from outils import Jeu, RACINE, ROM, SYM, lire_symboles
+from outils import Jeu, RACINE, ROM, SYM, ecrans_libres, lire_symboles
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import cartes  # noqa: E402
@@ -211,7 +211,7 @@ def test_ecran_absent_refuse(v):
     jeu = Jeu()
     jeu.attendre(180)
     avant = lire(jeu, "wGrille", L * H)
-    res = appeler(jeu, "ChargerEcran", A=100)
+    res = appeler(jeu, "ChargerEcran", A=ecrans_libres()[0])    # un numero sans ecran, cherche dans ecrans.inc
     v.verifier("un numero sans ecran : retenue a 1", res["carry"], True)
     v.verifier("rien n'a change", lire(jeu, "wGrille", L * H), avant)
     v.verifier("l'ecran courant n'a pas change", jeu.lire("wEcranNum"), 0)

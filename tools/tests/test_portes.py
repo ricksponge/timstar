@@ -234,15 +234,17 @@ def _aller_dans(jeu, monde, ident):
 
 
 def test_chaque_case_de_porte_mene_a_sa_case_d_arrivee(v):
-    """Les 8 cases de porte actives (brigade : 2, accueil : 4, bureau : 2). Pour chacune : le heros, pieds exactement
+    """Les cases de porte actives de tous les ecrans dessines. Pour chacune : le heros, pieds exactement
     sur la case devant elle, pousse la croix vers la porte et arrive, a la case pres, sur la case d'arrivee declaree.
     La case de devant est la case libre voisine de la porte (dessous pour une porte du mur du haut, dessus pour une
     sortie du bas). Tout vient des donnees."""
     monde = Monde()
     jeu = Jeu()
     jeu.attendre(180)
-    cas = [(i, q) for i in ("BOURG-01", "INT-01", "INT-02") for q in monde.ecrans[i].portes if q["vers"] in monde.ecrans]
-    v.verifier("8 cases de porte actives", len(cas), 8)
+    # TOUTES les portes actives de TOUS les ecrans dessines (la regle : chaque porte menant a un ecran dessine y arrive).
+    # Ni liste d'ecrans ni nombre de portes ecrits ici : un ecran de plus, c'est des portes de plus a essayer.
+    cas = [(i, q) for i in sorted(monde.ecrans) for q in monde.ecrans[i].portes if q["vers"] in monde.ecrans]
+    v.verifier("il y a des portes actives a essayer", len(cas) > 0, True)
     faux, essais = [], 0
     for ident, q in cas:
         _aller_dans(jeu, monde, ident)
@@ -267,7 +269,7 @@ def test_chaque_case_de_porte_mene_a_sa_case_d_arrivee(v):
         if not ok:
             faux.append((ident, (q["col"], q["ligne"]), cote, numero_ecran(jeu), jeu.position()))
     v.verifier(f"{essais} portes essayees : chacune envoie le heros sur sa case d'arrivee, a la case pres", faux, [])
-    v.verifier("les 8 portes ont ete essayees", essais, 8)
+    v.verifier("toutes les portes actives ont ete essayees", essais, len(cas))
     jeu.fin()
 
 
@@ -279,10 +281,14 @@ def test_les_portes_vers_des_interieurs_pas_dessines_restent_des_murs(v):
     jeu.attendre(180)
     etats = faire_l_anneau(Verif_muet(), jeu, monde)
     n = 0
-    for ident in ("BOURG-02", "BOURG-04", "BOURG-06"):
+    # Les ecrans visites par l'anneau (ceux dont on a un etat), et dont une porte mene a un ecran PAS dessine. Ni
+    # liste d'ecrans ni nombre de portes ici : le jour ou un interieur est dessine, sa porte devient active (elle est
+    # essayee dans le test d'au-dessus) et sort de celui-ci.
+    attendues = 0
+    for ident in sorted(i for i in etats if i in monde.ecrans):
         e = monde.ecrans[ident]
         inactives = [q for q in e.portes if q["vers"] not in monde.ecrans]
-        v.verifier(f"{ident} : ses portes mennent a des interieurs pas dessines", len(inactives), len(e.portes))
+        attendues += len(inactives)
         for q in inactives:
             etats[ident].seek(0)
             jeu.pb.load_state(etats[ident])
@@ -299,7 +305,7 @@ def test_les_portes_vers_des_interieurs_pas_dessines_restent_des_murs(v):
             n += 1
             v.verifier(f"{ident} : pousser contre la porte {q['col'], q['ligne']} (vers {q['vers']}) ne fait rien",
                        (vu, numero_ecran(jeu), jeu.position()), (0, e.numero, devant))
-    v.verifier(f"{n} portes inactives essayees", n >= 6, True)
+    v.verifier(f"{n} portes inactives essayees (toutes celles des donnees)", n, attendues)
     jeu.fin()
 
 

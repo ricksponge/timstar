@@ -25,7 +25,7 @@ import random
 
 import numpy as np
 
-from outils import RACINE, Jeu, lire_constantes
+from outils import RACINE, Jeu, ecrans_libres, lire_constantes
 from test_ecran import appeler, lire
 from test_transition import Monde, chemin, coll_console, marcher, sortir, X_MAX, Y_MAX
 
@@ -37,6 +37,9 @@ _D = lire_constantes(_MAT, r"DIR_BAS|DIR_DROITE|ETAT_EXPLORATION")
 DIR_BAS, DIR_DROITE = _D["DIR_BAS"], _D["DIR_DROITE"]
 ETAT_EXPLORATION = _D["ETAT_EXPLORATION"]
 MISSION = lire_constantes(os.path.join(RACINE, "build", "donnees", "missions.inc"), r"M_[A-Z_]+")["M_PANNEAU_ECOLE"]
+
+
+ECRAN_LIBRE, ECRAN_LIBRE_HORS_TABLE = ecrans_libres()   # numeros sans ecran, lus dans ecrans.inc
 AUCUNE = 0xFF       # MISSION_AUCUNE (src/script.inc)
 MISSIONS_MAX = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"MISSIONS_MAX")["MISSIONS_MAX"]
 EPISODE_AUCUN = lire_constantes(os.path.join(RACINE, "src", "episode.asm"), r"EPISODE_AUCUN")["EPISODE_AUCUN"]
@@ -49,7 +52,8 @@ VERSION = SV["SAUVE_VERSION"]
 COPIE_A = SV["SAUVE_COPIE_A"] & 0x1FFF
 COPIE_B = SV["SAUVE_COPIE_B"] & 0x1FFF
 
-E_BOURG_01, E_BOURG_02 = 0, 1
+_E = lire_constantes(os.path.join(RACINE, "build", "donnees", "ecrans.inc"), r"E_BOURG_01|E_BOURG_02")
+E_BOURG_01, E_BOURG_02 = _E["E_BOURG_01"], _E["E_BOURG_02"]
 DEPART = (72, 78)
 # les drapeaux et les points du test : un motif different pour chaque octet (un decalage se verrait)
 DRAPEAUX = [(37 * i + 5) & 0xFF for i in range(SV["SVC_DRAPEAUX_NB"])]
@@ -507,7 +511,8 @@ def test_deux_copies_abimees_partie_neuve_sans_planter(v):
            ("A abimee (commun), B effacee ($00)", abimer(ram[:COPIE_B] + bytes(8192 - COPIE_B), COPIE_A,
                                                 place_commun("DRAPEAUX")))]
     # des copies dont les sommes sont JUSTES mais dont le contenu est absurde (une autre version du jeu)
-    absurdes = [("ecran inexistant", copie_simple(0x77, 72, 78, DIR_BAS)),
+    absurdes = [("ecran sans entree dans la table", copie_simple(ECRAN_LIBRE, 72, 78, DIR_BAS)),
+                ("ecran au-dela de la table", copie_simple(ECRAN_LIBRE_HORS_TABLE, 72, 78, DIR_BAS)),
                 ("ecran 255", copie_simple(0xFF, 72, 78, DIR_BAS)),
                 ("X hors de l'ecran", copie_simple(0, X_MAX + 1, 78, DIR_BAS)),
                 ("Y hors de l'ecran", copie_simple(0, 72, Y_MAX + 1, DIR_BAS)),
