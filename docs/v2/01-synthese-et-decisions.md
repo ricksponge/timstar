@@ -456,3 +456,63 @@ Les trois questions de la partie 4.1. Plus rien ne bloque l'écran titre (TIMSTA
 | Les 256 drapeaux propres de l'élève (58 missions et 10 imprévus rejouables) | `02` partie 10 |
 | Que la somme des collections (quatre aventures, badges compris) tient dans 256 objets | `01` 3.3 |
 | Les documents hors `docs/v2/` à aligner : `README` (appréciation, 4 personnages, sauvegarde) — son titre, son lieu et son héros sont faits ; `07` ; et le nom de la gendarme dans `02`, `03`, `04`, `05`, `08` de la version 1. **À ajouter** : les documents de la version 1 parlent tous d'un village, et il faut y dire une fois que ce village est maintenant la seule brigade du gendarme, pas le lieu du jeu | `01` 3.5, 3.7 et 3.8 |
+
+---
+
+## 8. État au 18 novembre 2026 : le jalon 2 est fini
+
+Les systèmes communs sont tous sur `main`. Les chiffres sont dans `09-mesures-jalon-2.md`, le bilan du plan dans `08-plan-jalon-2.md`, partie 8.
+
+### 8.1 Ce qui a été fusionné le 18 novembre
+
+| Ticket | Ce que ça apporte |
+|---|---|
+| C109 | Léa appelle le gendarme « tonton ». |
+| T29 | Les drapeaux sont coupés en deux moitiés : communs, et propres au personnage joué. |
+| T52 | Quatre saisons et quatre moments (matin, jour, soir, nuit) changent les couleurs d'un écran. |
+| T55 | Le cadre des mini-jeux, avec un mini-jeu d'essai. |
+| T41 | La page « Carte » du carnet. |
+| T43 | Les pages 1 et 2 du carnet, propres à chaque personnage. |
+| T51 | La convention des événements communs, vérifiée par l'outil. |
+| T37 | Rejouer une mission ou un épisode fini (un jeton à la place du coffre). |
+| T53 | Le moment et le jour de la semaine avancent quand on se repose. |
+| T34 | Le prénom du héros joué s'écrit dans les dialogues avec `{prenom}`. |
+| T49 | Porter un accessoire change les couleurs du héros joué. |
+| T42 | La page « Épisodes » du carnet, d'où l'on rejoue. |
+| T59 | Les mesures de fin de jalon. |
+
+Mesuré sur `main` après T42 : 505 tests, 0 échec, 151 secondes ; `NUMEROS COHERENTS` ; banque 0 : 3 836 octets libres (seuil 2 048) ; cartouche remplie à 6 %.
+
+### 8.2 Les arbitrages pris par le chef de projet (à confirmer par l'auteur)
+
+1. **Les 15 drapeaux du jalon 1 restent communs**, à leur numéro. Rien n'est renuméroté.
+2. **Un script nomme son drapeau sur un octet, comme avant** : 0 à 127 = commun, 128 à 254 = propre. Conséquence : un script nomme au plus 128 communs et 127 propres par personnage ; le reste se lit en assembleur. Suffisant pour décembre, à élargir avant l'épisode 7 de l'élève.
+3. **Événements communs : 10 nommables par un script** sur les 16 réservés, pour la même raison.
+4. **Un quatrième moment, la nuit**, a été ajouté (le plan en comptait trois). Matin et jour ont les mêmes couleurs. L'automne garde les couleurs d'origine.
+5. **Rejouer donne un jeton**, jamais un vrai coffre (question 7 du plan).
+6. **Se reposer = touche A sur son point de retour**, hors épisode et hors mission. Pas d'écran nouveau.
+7. **T49 a été fusionné avec un défaut connu** : pour l'élève, l'éducatrice et Rouxy, l'accessoire teinte aussi ce qui partage leur palette (habitants, voitures). Le gendarme n'a pas ce défaut. Ticket de suite : #137.
+8. **L'ordre des missions dans un épisode n'est pas encore imposé** (`EpisodeMissionPermise` n'est pas branchée) : c'est rangé dans le ticket #142.
+
+### 8.3 Ce qui n'est pas vérifié
+
+- Aucun essai hors de PyBoy : ni second émulateur, ni console. La mémoire de sauvegarde n'a jamais servi sur du matériel.
+- Les couleurs du soir sont une proposition : le document 05 n'en donne pas.
+- Les cases des pages du carnet de l'élève, de l'éducatrice et de Rouxy ne s'allument pas encore : aucun drapeau d'aventure n'existe.
+- La carte n'a que les quatre lieux du village : la ville n'a pas encore d'écrans.
+- La projection pour décembre repose sur une seule vraie mission (« Le doudou perdu »).
+
+### 8.4 La suite : cinq petits tickets de moteur avant les aventures
+
+Les mesures montrent que la cartouche a la place, mais que cinq limites écrites dans les outils seront touchées dès les premières missions. Dans cet ordre :
+
+| Ticket | Quoi |
+|---|---|
+| #139 (T63) | Lever le plafond de 25 missions (il en faut 40). **Le prochain à faire.** |
+| #140 (T64) | Sortir la table des textes de la banque 0. |
+| #141 (T65) | Élargir les banques des textes, des titres et des scripts. |
+| #142 (T66) | Fermer les trous de la sauvegarde et de la reprise. |
+| #143 (T67) | Relire les lignes `PROVISOIRE`. |
+| #137 | Une palette à lui pour le héros joué (suite de T49). |
+
+Le contenu (écrans, textes, dessins dans `donnees/`) peut avancer à côté, avec la règle de budget par mission de `08-plan-jalon-2.md`, partie 8.3 B.

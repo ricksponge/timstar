@@ -316,3 +316,65 @@ Les suivantes ne bloquent qu'un ticket chacune, et peuvent être tranchées à s
 
 - Les **256 drapeaux propres** suffisent-ils aux 58 missions de l'élève et à ses 10 scènes rejouables ? Environ 3 bits par mission : c'est serré. T29 doit faire mesurer cela par l'outil au premier lot, et la réserve du bloc permet d'agrandir ensuite.
 - Le jeu n'a **jamais été essayé** ailleurs que dans PyBoy, et la mémoire de sauvegarde n'a **jamais** servi (`docs/reprise-jalon-1.md`). T28 est donc le premier ticket à toucher du matériel jamais éprouvé : prévoir un essai à la main sur un second émulateur dès qu'il est fusionné, sans attendre la fin du jalon.
+
+---
+
+## 8. Bilan du jalon 2 (T59, 18 novembre 2026)
+
+Mesuré le 18 novembre 2026 sur `main` après T42. Tous les chiffres, la méthode et ce qui est supposé sont dans
+`docs/v2/09-mesures-jalon-2.md`. Rien n'est effacé plus haut : les sections 1 à 7 restent le plan d'origine.
+
+### 8.1 Les tickets : réels contre prévus
+
+| | Prévu (section 3) | Réel |
+|---|---:|---:|
+| Tickets du plan (T25 à T59, sans T34) | 34 | 33 fusionnés, T59 en cours |
+| Ajoutés en route | 0 | **5** : T34 (le numéro supprimé est repris : prénom fixe du héros), T60 (objets communs), T61 (le son ne sortait jamais en jeu), T62 (nettoyage de la banque 0), C109 (contenu) |
+| Ouverts | | 1 : #137 (suite de T49) |
+| **Total** | **34** | **39 fusionnés, +15 %** |
+| Tests | 343 (17 novembre au soir) | **505, en 151 s** |
+| Banque 0 libre | 6 910 (T23) | 3 836, marge de 1 788 avant l'alarme |
+
+Les 5 ajouts sont 2 corrections (T61, T62), 1 oubli du plan (T60), 1 renommage (T34) et 1 contenu (C109). Le jalon 1 avait coûté +9 % ;
+le jalon 2 coûte +15 %. **Pour la suite, compter 15 à 20 % de tickets de plus que le plan.**
+
+### 8.2 Ce qui a été coupé
+
+Rien, à ma connaissance. Les dix lignes de la partie 6 (« Ce qu'on peut couper ») n'ont pas servi : il ne reste plus rien à couper côté moteur.
+Les coupes qui restent sont du contenu (`docs/v2/01-synthese-et-decisions.md`, partie 2.3 : les replis par aventure).
+
+### 8.3 Ce que les mesures changent pour les aventures
+
+Le moteur tient dans la cartouche : 6 % de remplie, 27 % projetés pour le 15 décembre. **Ce qui ne tient pas, ce sont quelques limites
+écrites dans les outils**, que les premières aventures vont toucher. À corriger **avant** d'écrire plus d'une ou deux missions.
+
+**A. Cinq petits tickets de moteur à passer avant les aventures** (dans cet ordre) :
+
+| Ticket à ouvrir | Pourquoi (mesuré) | Taille |
+|---|---|---|
+| **Lever le plafond de 25 missions** (`MISSIONS_MAX` dans `tools/missions.py` et `src/script.inc`) | 40 missions sont prévues en décembre, le plafond est 25 (2 tables de 25 octets en mémoire vive, `2 × 25` octets dans la sauvegarde). Les 80 octets de `SVP_ETAPES` + `SVP_APPRECIATIONS` font juste 2 × 40 | M |
+| **Sortir `TableTextes` de la banque 0** (puis les blocs de zone et les poses, si besoin) | 3 octets par texte : 40 missions de 35 textes = 4,2 Ko, contre 1,8 Ko de marge avant l'alarme | M |
+| **Élargir les trois banques fixes** : textes (11 à 15 → 11 à 20, réservé depuis T25), titres de mission (banque 1 seule), scripts (banque 9 seule) | à 40 missions comme « Le doudou perdu » : 93 %, 97 % et 91 % pleines | M |
+| **Fermer les trous de la sauvegarde** : la reprise relit l'épisode (`EpisodeDepaqueter`), la fin de mission sauvegarde toute seule (`SauverFinMission`), le temps de jeu compte (`TempsDeJeuImage`), l'ordre des missions d'un épisode est imposé ou la règle est écrite (`EpisodeMissionPermise`). Retirer `src/prenom.asm` | quatre routines vides ou jamais appelées, mesurées dans le code ; sans cela, éteindre la console au milieu d'un épisode le fait recommencer | M |
+| **Relire les 55 lignes `PROVISOIRE`**, supprimer celles dont le ticket est fusionné | 19 citent un ticket déjà fusionné | P |
+
+**B. Règles à donner aux agents qui écrivent des missions** (dans `tools/orchestration/consignes-agents.md` et le skill `chantier-parallele`) :
+
+1. **Un budget par mission** : au plus 2,9 Ko de texte, 300 octets de titres et de notes, 300 octets de script, **5 drapeaux propres**. C'est ce qui remplit les banques à 75 % pour 40 missions. « Le doudou perdu » (3,5 Ko, 361 octets, 8 drapeaux) est au-dessus.
+2. **Les drapeaux de mission se déclarent `@propre <personnage>`**, jamais communs : il reste 8 communs ordinaires sur 48, et 95 propres par personnage. L'élève, avec 16 missions, tient à 5 drapeaux chacune.
+3. **Pas de nouvelle tuile d'interface** sans en retirer une : la banque vidéo 1 est à 256 sur 256, la police a 4 cases libres.
+4. **Pas plus de 16 objets de collection** de plus (240 sur 256) sans décision.
+5. Mesurer à chaque mission écrite : `python3 -I tools/budget.py diff avant.map apres.map` donne son coût exact. **La deuxième mission écrite est la vraie mesure** : si elle pèse la moitié de la première, les trois banques fixes redeviennent confortables.
+
+**C. Pour janvier et la suite**
+
+- **Drapeaux propres** : 95 nommables par personnage ne suffisent pas à 58 missions pour l'élève (1,6 par mission). Il faudra un opérande de drapeau sur deux octets, ou un second jeu de commandes `si`/`poser`/`oter`, **avant l'épisode 7**.
+- **Numéros de mission** : le jeu complet a 192 missions. Le format de sauvegarde (80 octets) n'en tient que 40 par numéro global. Décider si le numéro est propre à chaque personnage.
+- **Mémoire vive** : 515 octets libres (38 par ticket en moyenne). Écrire la règle d'emploi de `$D000-$DFFF` (4 096 octets libres) avant qu'un ticket en ait besoin. Mesurer la profondeur de la pile.
+- **Jeu complet** : plus de 900 Ko si chaque mission pèse 4,4 Ko. La compression du texte ou une cartouche de 2 Mo (décision 9 du document 07) se décide à la fin du lot de janvier, sur la mesure de plusieurs missions.
+- **Essai sur un second émulateur** : jamais fait (lot 4). La mémoire de sauvegarde n'a jamais servi sur du matériel. T28 est le ticket le plus exposé : le faire **avant** que l'auteur n'invite quelqu'un à jouer.
+
+### 8.4 Nombre de tickets de la suite, corrigé
+
+Le plan du 15 décembre (`docs/v2/01`, partie 2.2) compte environ 104 tickets. Ajouter **5 tickets de moteur (A)** et **15 à 20 % de marge**
+(8.1) : **environ 125 à 130**. Les 42 tickets de contenu du plan se font en parallèle et ne sont pas touchés par les cinq corrections, sauf pour la règle B.1 (budget par mission).

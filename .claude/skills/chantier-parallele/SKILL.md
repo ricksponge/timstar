@@ -18,12 +18,12 @@ Deux leçons, et tout le skill en découle :
 2. **On mesure avant d'expliquer.** Deux causes fausses ont été annoncées (un conflit d'affichage, puis « trop de
    tests ») avant la bonne. Une lecture de `hEtat` au moment du blocage aurait donné la réponse en deux minutes.
 
-## Les repères (mesurés sur `main`, 17 novembre 2026, 2 cœurs, PyBoy 2.9.0)
+## Les repères (mesurés sur `main`, 18 novembre 2026, 2 cœurs, PyBoy 2.9.0)
 
 | Quoi | Valeur normale | Si c'est beaucoup plus |
 |---|---|---|
 | `make clean && make` | quelques secondes | une donnée fausse : lire le message de l'outil |
-| `make test` (236 tests) | environ 1 minute 30 (90 s mesurées le 17 nov. après T25 ; 92 s après T23 avec 230 tests) | **c'est une panne, pas de la lenteur** : aller à « Un test bloque » |
+| `make test` (505 tests) | environ 2 min 30 (151 s mesurées le 18 nov. après T42, machine presque seule ; 90 s le 17 nov. avec 236 tests, 92 s avec 230) | **c'est une panne, pas de la lenteur** : aller à « Un test bloque » |
 | Un test seul | moins de 3 secondes | il attend quelque chose qui ne vient pas |
 
 Mettre ces chiffres à jour quand on les remesure, avec la date.

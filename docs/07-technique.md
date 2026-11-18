@@ -464,3 +464,27 @@ Relues pour ce document, reformulées :
 - RGBDS, manuel de `rgbfix` - https://rgbds.gbdev.io/docs/master/rgbfix.1
 
 Non relues cette fois, à consulter pour lever les « (à vérifier) » : pages Pan Docs sur la mémoire vidéo et ses attributs, la fenêtre, la table des objets, les palettes couleur, les interruptions, la manette ; manuel de `rgbasm` (tables de caractères, macros, banques).
+
+---
+
+## 10. Mesures du jalon 2 (T59, 18 novembre 2026)
+
+Ce que dit le fichier `.map` et le code après les 39 tickets du jalon 2 (commit `930535e`, après T42). Détail, méthode, projection pour le
+15 décembre et corrections du plan : `docs/v2/09-mesures-jalon-2.md` et la section 8 de `docs/v2/08-plan-jalon-2.md`.
+
+| Quoi | Mesuré | Fin du jalon 1 |
+|---|---:|---:|
+| ROM utilisée | 63 464 octets sur 1 048 576 (6 %) | 27 516 sur 524 288 |
+| Banque 0 libre | **3 836** (seuil d'alarme 2 048, donc 1 788 de marge) | 6 910 |
+| Code en banque 0 par ticket du jalon 2 | environ 175 octets (112 au milieu) | environ 400 |
+| Mémoire de travail | 3 581 sur 4 096 (**515 libres**) ; `$D000-$DFFF` jamais utilisée | 2 398 |
+| Mémoire rapide | 37 sur 127 | 29 |
+| Sauvegarde | 744 octets par copie, 1 488 pour deux, 22 % des 8 Ko | 51 par copie |
+| Mémoire vidéo, banque 1 | **256 tuiles sur 256** (police 160, titre 36, collection 60) ; 4 cases libres dans la police | non mesuré |
+| Tests | **505**, 0 échec, **151 s** | 343, environ 2 min |
+| Tickets du jalon 2 | 39 fusionnés pour 34 prévus (+15 %) | 24 pour 22 (+9 %) |
+| Lignes `PROVISOIRE` | 55 dans 16 fichiers | |
+
+**Ce que les mesures changent pour la construction.** La place totale ne menace pas décembre (environ 27 % de 1 Mo projetés). Trois limites sont écrites dans les outils :
+la table des textes en banque 0 (3 octets par texte), le plafond de 25 numéros de mission, les banques fixes de textes, de titres de mission et de scripts. Elles sont à lever
+avant d'écrire plus de deux missions : la liste des tickets est au 8.3 du plan du jalon 2. Le seuil d'alarme de la banque 0 (2 048 octets) reste le bon.
