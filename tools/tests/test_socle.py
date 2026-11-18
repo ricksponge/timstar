@@ -26,7 +26,9 @@ NOUVEAUX = ["ETAT_PRENOM", "ETAT_MINIJEU"]   # T33 : ETAT_CHOIX (test_choix_hero
 # les commandes reservees par T25 : avec un octet de parametre, ou sans
 COMMANDES_AVEC_PARAMETRE = {"SC_EPISODE": "CmdEpisode", "SC_COFFRE": "CmdCoffre", "SC_MINIJEU": "CmdMiniJeu",
                             "SC_SON": "CmdSon", "SC_MUSIQUE": "CmdMusique", "SC_MOMENT": "CmdMoment", "SC_SAISON": "CmdSaison"}
-COMMANDES_SANS_PARAMETRE = {"SC_CARTON": "CmdCarton", "SC_FINEPISODE": "CmdFinEpisode"}
+COMMANDES_SANS_PARAMETRE = {"SC_CARTON": "CmdCarton", "SC_FINEPISODE": "CmdFinEpisode",
+                            # T81 : les trois commandes de la fin du jeu (jouees par test_fin_jeu.py)
+                            "SC_EPISODESUIVANT": "CmdEpisodeSuivant", "SC_LETTRE": "CmdLettre", "SC_TRESOR": "CmdTresor"}
 # les points d'accroche et les routines vides : toutes en banque 0 (un saut de table ou un appel de la banque 1
 # ne change pas de banque)
 ACCROCHES = ["SonImage", "SauverFinMission", "CoffreFinMission", "TempsDeJeuImage", "EtatDeDepart",
@@ -90,7 +92,7 @@ def test_la_table_des_commandes_pointe_vers_les_routines_reservees(v):
     for nom, routine in {**COMMANDES_AVEC_PARAMETRE, **COMMANDES_SANS_PARAMETRE}.items():
         n = SC[nom]
         v.verifier(f"{nom} ({n}) : la table pointe vers {routine}", lu[2 * n] | (lu[2 * n + 1] << 8), sym[routine][1])
-    v.verifier("toutes les commandes sont dans la table (SC_NB)", SC["SC_NB"], 25)
+    v.verifier("toutes les commandes sont dans la table (SC_NB)", SC["SC_NB"], 28)
 
 
 def test_les_commandes_reservees_lisent_leur_parametre_et_passent_a_la_suite(v):

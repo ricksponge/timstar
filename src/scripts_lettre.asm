@@ -1,34 +1,85 @@
 ; ============================================================
-;  La lettre cachee des parents (ticket #149)
+;  La fin du jeu : la lettre cachee des parents (ticket #149) et son branchement (T81)
 ;
 ;  Six boites de dialogue, a la TOUTE FIN de l'aventure de l'eleve (decision de l'auteur). Le texte est dans
 ;  donnees/textes/lettre.txt : il a ete ecrit par l'auteur, on ne le change pas. Il tient en deux textes de trois
 ;  boites (un texte en tient quatre au plus) : lettre_a (boites 1 a 3), lettre_b (boites 4 a 6).
 ;  Aucun effet, aucune musique, aucun nom de locuteur : le texte se suffit.
 ;
-;  COMMENT ON LA LANCE
-;    LancerLettre (banque 0) : marque l'objet « La lettre » (OBJET_EL_LETTRE) puis lance Script_Lettre.
-;    Le script rend la main a l'etat d'avant (ETAT_EXPLORATION) quand la derniere boite est fermee.
-;    PROVISOIRE (le ticket du dernier episode de l'eleve) : aucune commande de script ne sait encore « appeler un autre script » ni « donner un objet » ;
-;    le dernier episode de l'eleve (pas encore code) devra appeler LancerLettre. Voir les notes du ticket.
+;  COMMENT ON Y ARRIVE (T81 : le chemin est branche, il n'y a plus de routine que seul un test appelle)
+;    Le dernier script de chaque episode finit par `fin_episode` puis la macro `apres_episode` (script.inc) :
+;        episode_suivant .fin    s'il reste un episode avec des missions, on y entre et le script finit ;
+;        .fin : dire TEXTE_FIN_DOUCE, lettre, poser DR_ELEVE_AVENTURE_FINIE, tresor.
+;    Rien n'est ecrit en dur : ni « dernier episode », ni un nombre de missions. Un episode nouveau fait reculer la fin.
+;
+;  LES DEUX COMMANDES
+;    lettre  (SC_LETTRE)  : donne l'objet « La lettre » (OBJET_EL_LETTRE, une seule fois), puis montre lettre_a, puis lettre_b.
+;                           Elle rend la main comme `dire` ; pour montrer deux textes sans appel de script, elle se REJOUE
+;                           elle-meme une fois (wLettrePart : 0 = pas commencee, 1 = lettre_a montree) en reculant le curseur.
+;    tresor  (SC_TRESOR)  : termine le script (CmdFin : exploration, regards, personnages) PUIS ouvre l'ecran du tresor
+;                           (LancerTresor, carnet/page6.asm). LancerTresor refuse hors ETAT_EXPLORATION : c'est pourquoi la
+;                           commande ferme d'abord le script, et pourquoi elle est la DERNIERE. Mesure : voir test_fin_jeu.py.
+;
+;  T85 : l'echafaudage (mission d'essai, episode d'essai, script du bureau) est retire. Le vrai episode 1 de l'eleve (scripts_visite.asm)
+;  finit par `fin_episode` puis `apres_episode` : c'est tout ce qu'un episode a a ecrire.
 ; ============================================================
 
 SECTION "ScriptsLettre", ROMX, BANK[BANQUE_SCRIPTS]
 
-Script_Lettre:
-    dire TEXTE_LETTRE_A         ; boites 1 a 3
-    dire TEXTE_LETTRE_B         ; boites 4 a 6
-    fin
+SECTION "VariablesLettre", WRAM0
 
-EXPORT LancerLettre   ; les tests le trouvent par le fichier des symboles
+EXPORT wLettrePart
+wLettrePart: ds 1       ; 0 = la lettre n'est pas commencee, 1 = lettre_a est montree (la commande se rejoue pour lettre_b)
 
 SECTION "Lettre_moteur", ROM0
 
-; LancerLettre : donne l'objet « La lettre » (une seule fois, sans effet si on l'a deja) et lance la lettre.
-;   Modifie tout. A appeler depuis la boucle du jeu, comme LancerScript.
-LancerLettre:
+; Les deux commandes sont des entrees de banque 0 (6 octets) ; leur corps vit en banque BANQUE_EPISODES (ni l'un ni l'autre ne lit
+; de parametre dans le script : ils peuvent partir en banque).
+entree_lointaine CmdLettre
+entree_lointaine CmdTresor
+
+SECTION "FinJeu_moteur", ROMX, BANK[BANQUE_EPISODES]
+
+; CmdLettre_corps : `lettre`. Retenue 1 = rendre la main (un texte est a l'ecran) ; retenue 0 = suite (texte inconnu). Modifie tout.
+CmdLettre_corps:
+    ld a, [wLettrePart]
+    and a
+    jr nz, .partieB
     ld a, OBJET_EL_LETTRE
-    call CollMarquer
-    ld a, BANQUE_SCRIPTS
-    ld hl, Script_Lettre
-    jp LancerScript
+    call CollMarquer            ; l'objet « La lettre » (sans effet si on l'a deja)
+    ld a, 1
+    ld [wLettrePart], a
+    ld hl, wScriptPtr           ; reculer d'un octet : la meme commande se rejouera pour la seconde moitie
+    ld a, [hl]
+    sub 1
+    ld [hli], a
+    ld a, [hl]
+    sbc 0
+    ld [hl], a
+    ld bc, TEXTE_LETTRE_A
+    jr .dire
+.partieB
+    xor a
+    ld [wLettrePart], a
+    ld bc, TEXTE_LETTRE_B
+.dire
+    call LancerTexte
+    jr nc, .lance
+    xor a
+    ld [wLettrePart], a         ; numero inconnu : rien lance, on repart propre
+    and a
+    ret
+.lance
+    ld a, ETAT_SCRIPT
+    ldh [hEtat], a              ; LancerTexte a pose ETAT_DIALOGUE : le script reste le chef
+    ld a, SCA_TEXTE
+    ld [wScriptAttente], a
+    scf
+    ret
+
+; CmdTresor_corps : `tresor`. Ferme le script (CmdFin) puis ouvre l'ecran du tresor. Retenue 1 : rendre la main. Modifie tout.
+CmdTresor_corps:
+    call CmdFin                 ; hEtat = ETAT_EXPLORATION (et la liste des personnages refaite si un drapeau a change)
+    call LancerTresor           ; refuse (retenue 1) tant que le drapeau « aventure finie » n'est pas leve : le script a fini quand meme
+    scf
+    ret

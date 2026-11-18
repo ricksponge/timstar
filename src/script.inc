@@ -77,7 +77,13 @@ DEF SC_SON        EQU 21    ; T56 : `son N` : joue le bruitage N (son.asm)
 DEF SC_MUSIQUE    EQU 22    ; T57 : `musique N` : lance le morceau N (son.asm)
 DEF SC_MOMENT     EQU 23    ; T52 : `moment N` : matin, jour ou soir (saisons.asm)
 DEF SC_SAISON     EQU 24    ; T52 : `saison N` : la saison de l'ecran (saisons.asm)
-DEF SC_NB      EQU 25       ; nombre de commandes connues (une commande inconnue arrete le script)
+; --- T81 : brancher la fin du jeu. Trois commandes, a la suite. Numeros pris ICI par T81 (la mission les a donnes : aucun
+; autre ticket ne les reservait). Le script reel qui les emploie : la macro `apres_episode` ci-dessous, appelee par
+; src/scripts_visite.asm ; le test qui joue le chemin : tools/tests/test_fin_jeu.py.
+DEF SC_EPISODESUIVANT EQU 25 ; T81 : `episode_suivant .etiquette` : entre dans le premier episode non fini qui a des missions, sinon saute (episode.asm)
+DEF SC_LETTRE     EQU 26    ; T81 : `lettre` : donne l'objet « La lettre » et montre ses six boites (scripts_lettre.asm)
+DEF SC_TRESOR     EQU 27    ; T81 : `tresor` : le script se termine et l'ecran du tresor s'ouvre (scripts_lettre.asm). DERNIERE commande d'un script.
+DEF SC_NB      EQU 28       ; nombre de commandes connues (une commande inconnue arrete le script)
 
 ; --- parametres de `tourner QUI, DIRECTION` ---
 ; QUI : QUI_PARLEUR = celui dont on execute le script ; 0 a 8 = la place dans la liste des presents
@@ -233,4 +239,37 @@ ENDM
 
 MACRO saison            ; saison N : la saison (T52)
     db SC_SAISON, \1
+ENDM
+
+; --- T81 : la fin du jeu, calculee et jamais ecrite en dur ---
+MACRO episode_suivant   ; episode_suivant .etiquette : entre (sans rien montrer) dans le premier episode de l'eleve qui n'est pas
+                        ; fini ET qui a au moins une mission, puis passe a la commande suivante ; s'il n'y en a plus, saute a
+                        ; l'etiquette (meme banque que le script). Aucun script ne dit « c'est le dernier episode » : on le calcule.
+    ASSERT BANK(\1) == BANK(@), "episode_suivant : l'etiquette doit etre dans la meme banque que le script"
+    db SC_EPISODESUIVANT
+    dw \1
+ENDM
+
+MACRO lettre            ; lettre : donne l'objet « La lettre » puis montre les six boites (donnees/textes/lettre.txt). Rend la main comme `dire`.
+    db SC_LETTRE
+ENDM
+
+MACRO tresor            ; tresor : ferme le script (comme `fin`) puis ouvre l'ecran du tresor. A mettre en DERNIER : il refuse de s'ouvrir
+                        ; pendant un script (LancerTresor veut ETAT_EXPLORATION), donc la commande rend d'abord la main a l'exploration.
+    db SC_TRESOR
+ENDM
+
+; apres_episode : A METTRE JUSTE APRES `fin_episode`, dans le dernier script de CHAQUE episode (il n'y a rien d'autre a ecrire).
+;   - il reste un episode a jouer : on y est entre sans bruit (l'ecran de fin disait « A suivre ») et le script finit ici ;
+;   - il n'en reste plus : la fin douce, la lettre des parents, le drapeau « aventure finie » (qui debloque le tresor), l'etoile.
+; La condition est CALCULEE (episode_suivant) : ajouter un episode avec des missions fait reculer la fin, sans rouvrir ce code.
+; Le drapeau est baisse par le moteur (EpisodeRecalculer, episode.asm) des qu'un episode avec des missions apparait.
+MACRO apres_episode
+    episode_suivant .fin_du_jeu\@
+    fin
+.fin_du_jeu\@
+    dire TEXTE_FIN_DOUCE
+    lettre
+    poser DR_ELEVE_AVENTURE_FINIE
+    tresor
 ENDM

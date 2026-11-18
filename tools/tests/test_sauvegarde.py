@@ -752,15 +752,20 @@ def test_chaque_bloc_est_pris_dans_la_copie_ou_il_est_bon(v):
     v.verifier("la collection vient de A", etat_collection(jeu, 1)["jetons"], 11)
     jeu.fin()
     # le contraire : le commun de A est abime, le personnage de A est bon, celui de B est abime
+    # T81 : le moteur BAISSE « aventure de l'eleve finie » a la lecture quand l'eleve a un episode avec des missions a jouer :
+    # le motif de B ne la porte donc pas (sinon le jeu la baisse et l'octet change, ce qui n'a rien a voir avec le choix de la copie).
+    nf = lire_constantes(os.path.join(RACINE, "build", "donnees", "drapeaux.inc"), r"DR_ELEVE_AVENTURE_FINIE")["DR_ELEVE_AVENTURE_FINIE"]
+    drap_b = [9] * 32
+    drap_b[nf // 8] &= ~(1 << (nf % 8)) & 0xFF
     ram = memoire(bloc_commun(dernier=1, drapeaux=DRAPEAUX, motif=MOTIF_C), persosA,
-                  bloc_commun(dernier=1, drapeaux=[9] * 32), persosB)
+                  bloc_commun(dernier=1, drapeaux=drap_b), persosB)
     ram = abimer(ram, COPIE_A, place_commun("DRAPEAUX"))
     ram = abimer(ram, COPIE_B, place_perso(1, "Y"))
     jeu = Console(ram=ram)
     jeu.demarrer()
     e = jeu.etat()
     v.verifier("commun de B (A abime), personnage de A (celui de B est abime)",
-               (e["drapeaux"], e["pos"], e["points"]), ([9] * 32, PLACES[1][1:3], 2))
+               (e["drapeaux"], e["pos"], e["points"]), (drap_b, PLACES[1][1:3], 2))
     v.verifier("trois lectures : commun A, commun B, personnage A", (jeu.ouvertures, jeu.fermetures), (3, 3))
     v.verifier("memoire refermee", jeu.fermee(), True)
     jeu.fin()

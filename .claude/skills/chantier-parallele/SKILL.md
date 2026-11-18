@@ -23,7 +23,7 @@ Deux leçons, et tout le skill en découle :
 | Quoi | Valeur normale | Si c'est beaucoup plus |
 |---|---|---|
 | `make clean && make` | quelques secondes | une donnée fausse : lire le message de l'outil |
-| `make test` (549 tests) | environ 4 min (244 s mesurees le 18 nov. apres T65, machine seule ; 236 s avec 539 tests apres T66 et T68 ; 151 s avec 505 tests ; 90 s le 17 nov. avec 236 tests). **La suite grossit a chaque ticket : remesurer et redater cette ligne plutot que de croire un vieux repere.** | **c'est une panne, pas de la lenteur** : aller a « Un test bloque » |
+| `make test` (590 tests) | environ 4 min (254 s mesurees le 18 nov. apres T85, machine seule ; 244 s avec 549 tests apres T65, machine seule ; 236 s avec 539 tests apres T66 et T68 ; 151 s avec 505 tests ; 90 s le 17 nov. avec 236 tests). **La suite grossit a chaque ticket : remesurer et redater cette ligne plutot que de croire un vieux repere.** | **c'est une panne, pas de la lenteur** : aller a « Un test bloque » |
 | Un test seul | moins de 3 secondes | il attend quelque chose qui ne vient pas |
 
 Mettre ces chiffres à jour quand on les remesure, avec la date.

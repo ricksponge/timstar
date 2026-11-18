@@ -244,3 +244,9 @@ Quand deux tickets touchent une même ligne de la section 3, un test les enchaî
 après chaque passage : l'état est celui attendu, la fenêtre est éteinte si plus rien ne la demande, aucun
 personnage n'est resté caché, la file est vide, l'image est identique à celle d'avant.
 Modèle : `test_les_trois_ecrans_s_enchainent` (`tools/tests/test_missions.py`).
+
+## T85 : la fin du jeu n'a plus d'echafaudage (18 novembre 2026)
+- La mission d'essai numero 38, l'episode d'essai de la fin et le script du bureau sont retires : **le numero de mission 38 est libre** (le test
+  `test_fin_jeu.test_une_mission_de_plus_a_l_episode_2_fait_reculer_la_fin` en prend un libre dans une COPIE du jeu, jamais dans le depot).
+- Regle : le dernier script de chaque episode finit par `fin_episode` puis `apres_episode`. Rien d'autre. Le premier episode de l'eleve
+  qui a des missions et n'est pas fini passe avant ; la fin du jeu ne vient qu'apres le dernier.

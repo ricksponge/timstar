@@ -182,7 +182,7 @@ Script_VisiteMalo:
     fin_mission
     dire TEXTE_VISITE_FIN_BUS
     fin_episode                     ; l'ecran de fin d'episode, puis le coffre dore ; la partie est gardee aux deux ecrans
-    fin
+    apres_episode                   ; T85 : s'il reste un episode avec des missions on y entre, sinon la fin du jeu (la macro finit le script)
 
 ; ------------------------------------------------------------
 ;  MOU-08 : le hall (Karim = lieu 1, le plan = lieux 2 a 4)

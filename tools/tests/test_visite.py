@@ -330,7 +330,19 @@ def test_l_episode_se_joue_en_entier(v):
     j = parler_a(jeu, MALO, photos={"fin_mission": "T77-fin-mission-2", "coffre": "T77-coffre-mission-2",
                                     "fin_episode": "T77-fin-episode", "coffre_dore": "T77-coffre-dore",
                                     "boite": 5, "nom_boite": "T77-cour-bus"})
-    v.verifier("Malo : le plan plie, puis la scene du bus", commence_par(j, "visite_malo_fin", "visite_fin_bus"), [])
+    # T85 : l'episode 1 est le seul de l'eleve avec des missions : apres lui, la fin du jeu (fin douce, lettre en six boites, puis l'etoile)
+    fin_du_jeu = [b for b in boites("fin_douce")] + [b for b in tc.attendues("lettre_a") + tc.attendues("lettre_b")]
+    v.verifier("Malo : le plan plie, la scene du bus, puis la fin douce et la lettre (T85)",
+               commence_par(j, "visite_malo_fin", "visite_fin_bus"), fin_du_jeu)
+    etoile = False                              # la commande `tresor` ferme le script, PUIS ouvre l'etoile : on la lit jusqu'au bout
+    for _ in range(400):
+        if jeu.lire("hEtat") == ETATS["ETAT_CARNET"]:
+            etoile = True
+            jeu.tenir("a", 2)
+        elif etoile and jeu.lire("hEtat") == ETAT_EXPLORATION:
+            break
+        jeu.attendre(2)
+    v.verifier("l'etoile s'est ouverte puis fermee", etoile, True)
     v.verifier("l'ordre : fin de mission, coffre, (scene du bus), fin d'episode, coffre",
                j.evenements, ["fin_mission", "coffre", "fin_episode", "coffre"])
     v.verifier("le premier coffre est de bois, le dernier est DORE", j.coffres, [COF["COFFRE_BOIS"], COF["COFFRE_DORE"]])

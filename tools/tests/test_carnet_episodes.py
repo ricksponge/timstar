@@ -287,7 +287,7 @@ def test_une_liste_de_trente_deux_episodes_defile(v):
     (wP5Nb, wP5Etat) et on appelle P5Ajuster et P5Deplacer a la main. La fenetre doit suivre le curseur, qui boucle."""
     jeu = jeu_page(heros="HEROS_ELEVE", fini=(1, 2, 3, 4, 5, 6), missions_finies=())
     nb = len(titres_du_heros("eleve"))
-    v.verifier("six episodes finis, tous dans la liste", jeu.lire("wP5Nb"), nb)
+    v.verifier("six episodes finis, tous dans la liste, et rien de plus (T85 : l'essai de la fin est retire)", jeu.lire("wP5Nb"), nb)
     v.verifier("curseur sur le premier", curseur(jeu), [RANGEE_0])
     for k in range(1, nb):
         toucher(jeu, "BAS")

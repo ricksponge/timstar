@@ -143,7 +143,7 @@ INCLUDE "episodes.inc"
 
 SECTION "Episode_banque0", ROM0
 
-EXPORT InitEpisode, EtatCarton, EtatFinEpisode, CmdEpisode, CmdCarton, CmdFinEpisode
+EXPORT InitEpisode, EtatCarton, EtatFinEpisode, CmdEpisode, CmdCarton, CmdFinEpisode, CmdEpisodeSuivant, wEpSuivTrouve
 EXPORT EpisodeMettreAJour, EpisodeMissionPermise, EpisodeEmpaqueter, EpisodeDepaqueter
 EXPORT wEpisodeEnCours, wEpisodeEtape, wEpisodeAttendue, wEpisodesTermines
 EXPORT wEcMode, wEcPhase, wEcNumero, EpisodeTitreMission, LancerEcranEpisode
@@ -159,6 +159,7 @@ InitEpisode:
     ld [wEpisodeAttendue], a
     xor a
     ld [wEpisodeEtape], a
+    ld [wLettrePart], a         ; T81 : la lettre (scripts_lettre.asm) repart de sa premiere moitie
     ld hl, wEpisodesTermines
     ld b, EPISODES_OCTETS
 .vider
@@ -290,6 +291,27 @@ CmdFinEpisode:
     and a                       ; retenue 0
     ret
 
+; CmdEpisodeSuivant : commande de script `episode_suivant .etiquette` (dw adresse, T81).
+;   Entre dans le premier episode de l'aventure du heros qui n'est PAS fini et qui a AU MOINS UNE mission (les episodes sans
+;   mission, declares avec un titre seulement, ne comptent pas : sans ce filtre ils empecheraient la fin pour toujours).
+;   Rien ne s'affiche. S'il n'y en a plus, le script saute a l'etiquette : c'est la fin du jeu, calculee.
+;   Entree : la banque du script est visible ; le curseur est juste apres l'octet de commande.
+;   Sortie : retenue 0 (suite, ou saut fait). Modifie tout. Elle lit son parametre : elle reste en banque 0 (regle 4 de CLAUDE.md).
+CmdEpisodeSuivant:
+    call ScriptOctet
+    ld c, a
+    call ScriptOctet
+    ld b, a                     ; BC = l'etiquette de la fin
+    push bc
+    ld a, BANQUE_EPISODES
+    ld hl, EpisodeSuivantEntrer
+    call AppelLointain          ; (ne rend pas la retenue : la reponse est dans wEpSuivTrouve)
+    pop bc
+    ld a, [wEpSuivTrouve]
+    and a
+    ret nz                      ; on est entre dans l'episode suivant : commande suivante
+    jp ScriptSauter             ; plus d'episode : la fin
+
 ; EpisodeMettreAJour : recalcule wEpisodeEtape et wEpisodeAttendue depuis wMissionEtapes.
 ;   Entree : aucune. Sortie : ret ; modifie tout. (Le corps est en banque BANQUE_EPISODES.)
 EpisodeMettreAJour:
@@ -374,7 +396,7 @@ EpisodeDepaqueter:
 
 SECTION "Episode_corps", ROMX, BANK[BANQUE_EPISODES]
 
-EXPORT EpisodeEntrer, EpisodeRecalculer, EpisodeFinir, EpisodeAdresse
+EXPORT EpisodeEntrer, EpisodeRecalculer, EpisodeFinir, EpisodeAdresse, EpisodeSuivant, EpisodeSuivantEntrer
 
 ; EpisodeAdresse : C = numero d'episode (plus petit que NB_EPISODES) -> HL = son entree dans TableEpisodes.
 ;   Modifie A, DE, HL.
@@ -423,6 +445,19 @@ EpisodeEntrer:
 ;   Entree : aucune (lit wEpisodeEnCours). Sortie : ret ; modifie tout.
 ;   Un episode sans mission ecrite : etape 0 et plus rien a attendre (il n'impose rien).
 EpisodeRecalculer:
+    call EpisodeRecalculerMission
+    ; T81 : le drapeau « aventure de l'eleve finie » ne reste jamais leve quand un episode avec des missions apparait
+    ; (une partie finie, puis du contenu nouveau : la fin recule). On RECALCULE, on ne stocke pas : seul le moteur le baisse,
+    ; seul le script de la fin le leve (macro `apres_episode`).
+    ld a, [wHerosJoue]
+    cp HEROS_ELEVE
+    ret nz
+    call EpisodeSuivant
+    ret c                       ; plus d'episode a jouer : on ne touche pas au drapeau
+    ld a, DR_ELEVE_AVENTURE_FINIE
+    jp OterOctet
+
+EpisodeRecalculerMission:
     xor a
     ld [wEpisodeEtape], a
     ld a, MISSION_AUCUNE
@@ -463,6 +498,82 @@ EpisodeRecalculer:
     ld [wEpisodeAttendue], a
     ret
 
+; EpisodeSuivant (T81) : le premier episode de l'aventure du heros qui n'est pas fini et qui a au moins une mission.
+;   C'est LA definition de « il reste un episode » : `episode_suivant`, « A suivre » (EcDessinerFin) et le drapeau de fin s'en servent.
+;   Entree : aucune (lit wHerosJoue et wEpisodesTermines). Sortie : retenue 0 = trouve, C = son numero ; retenue 1 = aucun.
+;   Modifie tout. Une entree vide (titre a zero) ou sans mission est sautee.
+EpisodeSuivant:
+    ld a, [wHerosJoue]
+    rrca
+    rrca
+    rrca
+    and %11100000               ; heros x 32 (EPISODE_RANGS_MAX) : le premier numero de son aventure
+    ld [wEpSuivBase], a
+    xor a
+    ld [wEpSuivI], a
+.rang
+    ld a, [wEpSuivBase]
+    ld hl, wEpSuivI
+    add [hl]
+    cp NB_EPISODES
+    jr nc, .aucun               ; plus d'entree dans la table
+    ld c, a
+    call EpisodeAdresse
+    ld a, [hl]                  ; EPI_NB_MISSIONS
+    and a
+    jr z, .suivant              ; pas de mission : il ne compte pas
+    ld de, EPI_TITRE
+    add hl, de
+    ld a, [hli]
+    or [hl]
+    jr z, .suivant              ; entree vide
+    ld a, [wEpSuivI]
+    ld b, a
+    srl a
+    srl a
+    srl a
+    ld e, a
+    ld d, 0
+    ld hl, wEpisodesTermines
+    add hl, de
+    ld a, b
+    and %00000111
+    ld b, a
+    ld a, [hl]
+    inc b
+.decaler
+    rrca
+    dec b
+    jr nz, .decaler             ; la retenue = le bit de ce rang
+    jr c, .suivant              ; deja fini
+    ld a, [wEpSuivBase]
+    ld hl, wEpSuivI
+    add [hl]
+    ld c, a
+    and a                       ; retenue 0 : trouve
+    ret
+.suivant
+    ld hl, wEpSuivI
+    inc [hl]
+    ld a, [hl]
+    cp EPISODE_RANGS_MAX
+    jr c, .rang
+.aucun
+    scf
+    ret
+
+; EpisodeSuivantEntrer : le corps de `episode_suivant` (T81). Appelee par AppelLointain depuis CmdEpisodeSuivant.
+;   Sortie : wEpSuivTrouve = 1 si l'on est entre dans un episode, 0 sinon. Modifie tout.
+EpisodeSuivantEntrer:
+    xor a
+    ld [wEpSuivTrouve], a
+    call EpisodeSuivant
+    ret c
+    call EpisodeEntrer          ; C = le numero ; rien ne s'affiche
+    ld a, 1
+    ld [wEpSuivTrouve], a
+    ret
+
 ; EpisodeFinir : termine l'episode en cours.
 ;   Entree : aucune. Sortie : ret ; modifie tout.
 ;   Refuse s'il n'y a pas d'episode en cours, ou si une mission de sa liste n'est pas finie : rien n'est marque,
@@ -481,7 +592,7 @@ EpisodeFinir:
     call EpisodeMarquer
     ld a, EPISODE_AUCUN
     ld [wEpisodeEnCours], a
-    jr EpisodeRecalculer
+    jp EpisodeRecalculer
 
 ; EpisodeMarquer : leve le bit C (0 a 31) de wEpisodesTermines. Modifie tout.
 EpisodeMarquer:
@@ -1026,22 +1137,10 @@ EcDessinerFin:
     inc [hl]
     jr .mission
 .suite
-    ; « A suivre » : s'il y a un episode derriere dans la meme aventure
-    ld a, [wEcNumero]
-    and EPISODE_RANGS_MAX - 1
-    cp EPISODE_RANGS_MAX - 1
-    ret z                       ; le dernier rang
-    ld a, [wEcNumero]
-    inc a
-    cp NB_EPISODES
-    ret nc                      ; plus d'entree dans la table
-    ld c, a
-    call EpisodeAdresse
-    ld de, EPI_TITRE
-    add hl, de
-    ld a, [hli]
-    or [hl]
-    ret z                       ; entree vide
+    ; « A suivre » : s'il reste un episode a jouer, par LA MEME definition que la fin du jeu (T81, EpisodeSuivant :
+    ; non fini ET avec au moins une mission). Un episode declare sans mission ne dit pas « A suivre ».
+    call EpisodeSuivant
+    ret c
     ld hl, EcTexteSuite
     ld c, ECE_R_SUITE
     ld e, ECE_ATTR_TEXTE
@@ -1181,6 +1280,9 @@ wEcVisible:         ds 1        ; 1 = l'invite est visible
 wEcRangee:          ds 1        ; ecran de fin : la rangee de la prochaine mission
 wEcI:               ds 1        ; ecran de fin : la place dans la liste des missions
 wEcMission:         ds 1        ; ecran de fin : le numero de la mission en cours d'ecriture
+wEpSuivBase:        ds 1        ; T81 : EpisodeSuivant : le premier numero de l'aventure du heros
+wEpSuivI:           ds 1        ; T81 : EpisodeSuivant : le rang examine (0 a 31)
+wEpSuivTrouve:      ds 1        ; T81 : 1 = `episode_suivant` est entre dans un episode
 wEcTampon:          ds 20       ; « Episode N »
 wEcTitreMission:    ds ECE_TITRE_MAX + 1   ; le titre de la mission en cours d'ecriture
 

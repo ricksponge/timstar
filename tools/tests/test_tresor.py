@@ -7,7 +7,7 @@ dit ou aller. Ce test garde donc quatre choses :
   3. il se relit apres extinction, avec n'importe quel personnage ;
   4. une ancienne sauvegarde (sans les nouveaux drapeaux) marche toujours : l'indice est « pas encore ».
 Le texte est celui de l'auteur : TEXTE_AUTEUR le fige (si quelqu'un change un mot du fichier, ce test tombe).
-AUCUN episode reel n'existe encore : on pose le drapeau a la main (DR_ELEVE_AVENTURE_FINIE).
+Ici on pose le drapeau a la main (DR_ELEVE_AVENTURE_FINIE) pour tester le menu et les refus ; le chemin JOUE (la commande `tresor`, sans rien forcer) est dans test_fin_jeu.py (T81).
 Les 8 captures vont dans docs/captures/T76-tresor-1.png a -8.png.
 """
 import os
@@ -213,27 +213,4 @@ def test_une_ancienne_sauvegarde_marche_toujours(v):
     jeu2.fin()
 
 
-def test_la_lettre_d_abord_puis_le_tresor(v):
-    jeu = demarrer()
-    poser(jeu, "ELEVE_AVENTURE_FINIE")
-    appeler_rom(jeu, "LancerLettre")
-    jeu.attendre(2)
-    r = appeler(jeu, "LancerTresor", limite=60)
-    v.verifier("pendant la lettre : le tresor est refuse", r["carry"], True)
-    v.verifier("la lettre a toujours la main", jeu.lire("hEtat") in (ETATS["ETAT_SCRIPT"], ETATS["ETAT_DIALOGUE"]), True)
-    v.verifier("aucun carnet ouvert", jeu.lire("hCarnet"), 0)
-    for _ in range(6):                  # les six boites de la lettre
-        for _ in range(400):
-            if jeu.lire("wDlgPhase") == 2 and jeu.lire("hBoite") == 1:
-                break
-            jeu.pb.tick(1)
-        jeu.pb.tick(2)
-        appuyer_a(jeu)
-        jeu.pb.tick(10)
-    assert attendre_etat(jeu, ETATS["ETAT_EXPLORATION"], 400), "la lettre ne rend pas la main"
-    v.verifier("lettre finie : boite fermee", jeu.lire("hBoite"), 0)
-    r = appeler(jeu, "LancerTresor", limite=200)
-    v.verifier("ensuite le tresor s'ouvre", r["carry"], False)
-    attendre_file_vide(jeu)
-    v.verifier("premiere boite du tresor", lignes_ecran(jeu), TEXTE_AUTEUR[0])
-    jeu.fin()
+# « la lettre d'abord, puis le tresor » est joue en entier, sans rien forcer, par test_fin_jeu.py (T81).

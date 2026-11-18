@@ -196,6 +196,12 @@ TableCommandes:
     dw CmdMoment                ; T25 : vide (saisons.asm, T52)
     ASSERT @ - TableCommandes == SC_SAISON * 2
     dw CmdSaison                ; T25 : vide (saisons.asm, T52)
+    ASSERT @ - TableCommandes == SC_EPISODESUIVANT * 2
+    dw CmdEpisodeSuivant        ; T81 (episode.asm)
+    ASSERT @ - TableCommandes == SC_LETTRE * 2
+    dw CmdLettre                ; T81 (scripts_lettre.asm)
+    ASSERT @ - TableCommandes == SC_TRESOR * 2
+    dw CmdTresor                ; T81 (scripts_lettre.asm)
 TableCommandesFin:
 ASSERT (TableCommandesFin - TableCommandes) == SC_NB * 2
 

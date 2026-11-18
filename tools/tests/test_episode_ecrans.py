@@ -37,7 +37,7 @@ HEROS_SANS_NOTE = ("eleve", "rouxy")        # doc v2/02, 5 et question 6 : pas d
 INVITE = "<BOUTON_A> Continuer"
 GARDEE = "Partie gardée."
 NIVEAUX = {1: "Travail correct", 2: "Bon travail", 3: "Excellent travail"}
-VRAIS = [e for e in te.TOUS if e.nom != "essai_moteur"]
+VRAIS = [e for e in te.TOUS if not e.nom.startswith("essai")]
 TITRE_M1 = next(m.titre for m in te.MISSIONS if m.numero == te.M1)
 TITRE_M2 = next(m.titre for m in te.MISSIONS if m.numero == te.M2)
 
@@ -256,12 +256,16 @@ def rangee_a(jeu, n, debut):
 
 
 def test_a_suivre_seulement_s_il_y_a_un_episode_derriere(v):
+    """T81 : « A suivre » vient de la MEME definition que la fin du jeu (EpisodeSuivant) : un episode du heros qui n'est pas fini
+    ET qui a au moins une mission. Un episode declare sans mission (titre seulement) ne dit pas « A suivre ». Ici, l'episode montre
+    est marque fini (comme `fin_episode` le fait avant l'ecran) ; les autres ne le sont pas."""
     jeu = te.demarrer()
-    par_heros = {}
-    for ep in VRAIS:
-        par_heros.setdefault(ep.heros, []).append(ep)
     for ep in sorted(VRAIS, key=lambda x: x.numero):
-        suivant = any(o.heros == ep.heros and o.rang == ep.rang + 1 for o in VRAIS)
+        suivant = any(o.heros == ep.heros and o.numero != ep.numero and o.missions for o in te.TOUS)
+        for k in range(te.EPISODES_OCTETS):
+            jeu.pb.memory[jeu.adresse("wEpisodesTermines") + k] = 0
+        n = ep.rang - 1
+        jeu.pb.memory[jeu.adresse("wEpisodesTermines") + n // 8] = 1 << (n % 8)
         ok = montrer(jeu, ECE_FIN, ep.numero, ep.heros)
         v.verifier(f"{ep.nom} : l'ecran de fin arrive", ok, True)
         v.verifier(f"{ep.nom} : « A suivre » {'present' if suivant else 'absent'}",
