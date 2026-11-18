@@ -309,7 +309,7 @@ def test_effacer_le_personnage_joue_repart_de_zero_sans_perdre_la_collection(v):
     m = jeu.pb.memory
     drap = jeu.adresse("wDrapeaux")
     nb_perdus = (PLAGES["PLAGE_MOTEUR_COMMUN_DEBUT"] + PLAGES["PLAGE_MOTEUR_COMMUN_NB"]) // 8
-    m[drap] = 0xFF
+    m[drap] = 0xFF                      # T71 : un drapeau du jalon 1 est COMMUN aux quatre : il doit rester aussi
     m[drap + nb_perdus] = 0xFF          # un drapeau commun (evenements, coffres) : doit rester
     pose(jeu, "wPointsMission", 7)
     poser_mission(jeu, 0, 1, 0)
@@ -318,7 +318,7 @@ def test_effacer_le_personnage_joue_repart_de_zero_sans_perdre_la_collection(v):
     toucher(jeu, "A")
     toucher(jeu, "BAS")
     toucher(jeu, "A")
-    v.verifier("les drapeaux du jalon 1 sont baisses", m[drap], 0)
+    v.verifier("T71 : les drapeaux du jalon 1 (communs) restent", m[drap], 0xFF)
     v.verifier("les drapeaux communs restent", m[drap + nb_perdus], 0xFF)
     v.verifier("plus de mission", lu(jeu, "wMissionEnCours"), AUCUNE)
     v.verifier("plus de points", lu(jeu, "wPointsMission"), 0)

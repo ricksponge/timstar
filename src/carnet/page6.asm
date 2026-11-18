@@ -34,23 +34,21 @@
 ;  OptionsAppliquer remet ces bits dans wSonCoupe et wCoffreEclairs ; elle est appelee par ReprendreOuCommencer.
 ;
 ;  EFFACER : deux confirmations, curseur sur « Non » chaque fois. Efface UN personnage (au choix). Jamais la
-;  collection, ni le bloc commun. Le personnage joue repart de zero sur place (drapeaux du jalon 1, mission,
-;  points) ; les trois autres sont remis a zero dans la cartouche.
+;  collection, ni le bloc commun. Le personnage joue repart de zero sur place (mission, points ; ses drapeaux propres) ; les trois autres sont remis a zero dans la cartouche.
 ;  CHANGER (T38) : la 1re ligne du menu. Refusee pendant une mission (P6_MSG_MISSION). Sinon : on choisit le personnage
 ;  (P6_QUI, le curseur part sur un AUTRE que le joueur), puis « Jouer avec : X » (P6_JOUER, curseur sur Oui) ; Oui appelle
 ;  ChangerHeros (changement.asm), qui garde la partie, change et ferme le carnet. Le curseur du menu ne part JAMAIS sur
 ;  « Changer » a l'ouverture : wP6Cur vaut 1 (« Garder ») au demarrage (InitChangement) et quand on quitte la page.
 ;  « effacer » garde un bloc valable (EN_COURS) pour le joueur (T28 : la copie se prend en entier, un bloc
 ;  « jamais joue » ferait refuser la copie ET perdre la collection).
-;  PROVISOIRE (aucun ticket) : T29 a coupe les drapeaux en deux moities, mais « effacer » efface toujours les octets COMMUNS
-;  d'avant PLAGE_EVENEMENTS (jalon 1 et moteur : P6_BITS_PERDUS), donc aussi ceux des trois autres personnages.
+;  T71 : « effacer » ne touche QUE la moitie propre du personnage (SVP_DRAPEAUX, dans son bloc). La moitie commune
+;  (wDrapeaux / SVC_DRAPEAUX : jalon 1, moteur, evenements, coffres) ne bouge jamais : les trois autres la partagent.
 ; ============================================================
 
 DEF OPT_BIT_SON_COUPE  EQU 3
 DEF OPT_BIT_POSEES     EQU 7
 DEF OPT_MASQUE_GARDE   EQU %01110011   ; les bits que cette page ne change pas (vitesse, libres)
 ASSERT (OPT_MASQUE_GARDE & ((1 << COFFRE_OPT_ECLAIRS) | (1 << OPT_BIT_SON_COUPE) | (1 << OPT_BIT_POSEES))) == 0
-DEF P6_BITS_PERDUS     EQU (PLAGE_MOTEUR_COMMUN_DEBUT + PLAGE_MOTEUR_COMMUN_NB) / 8   ; octets de wDrapeaux effaces
 
 ; les ecrans de la page (wP6Mode)
 DEF P6_MENU    EQU 0
@@ -698,7 +696,7 @@ OptionsRanger:
 
 ; ------------------------------------------------------------
 ; P6Effacer : efface le personnage wP6Cible. Jamais le bloc commun (la collection y est).
-;   - le personnage joue : son bloc est vide, le jeu repart de zero sur place (drapeaux d'avant les evenements,
+;   - le personnage joue : son bloc est vide, le jeu repart de zero sur place (ses drapeaux propres,
 ;     mission, points), puis la partie est gardee ;
 ;   - un autre : son bloc est mis a zero dans les deux copies de la cartouche (une somme de zeros vaut zero).
 ; Modifie tout.
@@ -728,13 +726,8 @@ P6Effacer:
     ld hl, wSauvePerso
     ld b, SVP_TAILLE
     call ViderBloc
-    ld hl, wDrapeaux
-    ld b, P6_BITS_PERDUS
-    xor a
-.drapeaux
-    ld [hli], a
-    dec b
-    jr nz, .drapeaux
+    ; T71 : on ne touche PAS a wDrapeaux (la moitie commune : jalon 1, moteur, evenements, coffres, vus par les quatre).
+    ; Les drapeaux propres du personnage sont dans wSauvePerso + SVP_DRAPEAUX : ViderBloc vient de les mettre a zero.
     call InitPoints
     call InitMissions
     call RecalculerCollision    ; la liste des presents d'apres les drapeaux (aucun ecran video touche)
