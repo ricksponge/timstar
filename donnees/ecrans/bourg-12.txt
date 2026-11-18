@@ -35,3 +35,7 @@ fin
 
 ; Tonton Jean-Claude, sur le quai, devant sa rame. Pas encore de dialogue : un script reste a ecrire (src/).
 perso jeanclaude 7 9 regard=bas
+
+; Vers le college (T69) : la rame (colonnes 8-9) mene au parvis du college (MOU-05). Le doc 04 relie la station au parvis.
+porte 8 6 vers MOU-05 3 12
+porte 9 6 vers MOU-05 4 12

@@ -33,5 +33,5 @@ grille
 ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
 fin
 
-; Samia accueille a la grille : elle regarde les carnets. Muette pour l'instant (son script est a ecrire dans src/).
-perso samia 13 10 regard=gauche
+; Samia accueille a la grille : elle regarde les carnets (script : src/scripts_college.asm, T69).
+perso samia 13 10 regard=gauche script=CollegeSamia

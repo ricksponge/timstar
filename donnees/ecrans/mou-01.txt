@@ -37,3 +37,6 @@ fin
 ; La porte de chez papa (immeuble de gauche) : on arrive dans la piece de vie, en bas, devant le paillasson.
 porte 4 7 vers INT-07 9 15
 porte 5 7 vers INT-07 10 15
+
+; La plaque de la rue (T69) : A devant le mur (plaque et soubassement) la lit.
+declencheur 12 5 8 3 mode=a script=PlaqueRuePaulRivet

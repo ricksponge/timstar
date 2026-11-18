@@ -37,3 +37,6 @@ fin
 ; La porte de chez maman (la maison de gauche) : on arrive dans la piece de vie, en bas, devant le paillasson.
 porte 5 8 vers INT-09 9 15
 porte 6 8 vers INT-09 10 15
+
+; La plaque du square (T69) : A devant la haie et sa plaque la lit.
+declencheur 3 11 15 2 mode=a script=PlaqueSquareFrancoisRude

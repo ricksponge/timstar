@@ -35,5 +35,5 @@ fin
 porte 9 16 vers MOU-07 14 5
 porte 10 16 vers MOU-07 15 5
 
-; Lila, de la 6e 2, deja assise pres du comptoir. Muette pour l'instant.
-perso lila 12 6 regard=bas
+; Lila, de la 6e 2, deja assise pres du comptoir (script : src/scripts_college.asm, T69).
+perso lila 12 6 regard=bas script=CollegeLila

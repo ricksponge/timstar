@@ -83,3 +83,15 @@ coll_jouet_commun         Tous les jouets (communs aux quatre).
 @propre tous
 moteur_propre_essai    Drapeau d'essai propre a chaque personnage (les tests de T29 ; T37 le remplacera par « rejouer »).
 @commun
+@propre eleve
+; Le college et les deux maisons (T69) : ce que Timothee a deja vu ou fait (donnees/textes/college.txt, deux_maisons.txt ;
+; scripts src/scripts_college.asm). Propres a l'eleve : chaque aventure a sa copie.
+college_ryan_vu          Timothee a deja parle a Ryan sur le parvis : la fois suivante, Ryan dit autre chose.
+college_samia_vue        Timothee a deja parle a Samia a la grille : elle se presente la fois suivante.
+college_malo_vu          Timothee a deja parle a Malo dans la cour : il redit le chemin la fois suivante.
+college_karim_vu         Timothee a deja parle a Karim au hall : il explique les numeros de salle la fois suivante.
+college_lise_vue         Timothee a deja pousse la porte du bureau de Lise : elle l'accueille plus simplement ensuite.
+college_lise_bureau_vu   Lise a deja demande a Timothee s'il voulait lui dire quelque chose : elle le salue seulement.
+maison_cahier_oublie     Timothee a vu son cahier reste sur la table chez maman : Ryan lui pretera une feuille au college.
+college_feuille_prise    Ryan a prete une feuille a Timothee.
+@commun

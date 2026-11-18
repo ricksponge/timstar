@@ -35,6 +35,6 @@ fin
 porte 9 16 vers MOU-09 9 4
 porte 10 16 vers MOU-09 10 4
 
-; Mme Chartier, la professeure principale, accueille. Octave, de la 6e 2, est deja la. Muets pour l'instant.
-perso chartier 7 4 regard=bas
-perso octave 12 8 regard=gauche
+; Mme Chartier, la professeure principale, accueille. Octave, de la 6e 2, est deja la (scripts : src/scripts_college.asm, T69).
+perso chartier 7 4 regard=bas script=CollegeChartier
+perso octave 12 8 regard=gauche script=CollegeOctave

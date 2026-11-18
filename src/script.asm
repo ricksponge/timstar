@@ -383,7 +383,7 @@ EssayerParler_corps:
     call HerosAPeutParler       ; T31 : Rouxy ne parle pas (retenue 1) ; un humain : comme avant
     jr c, .rien
     call TrouverParleur_corps         ; A = place du personnage
-    jr c, .rien
+    jr c, .lire                 ; T69 : personne devant : un panneau (declencheur mode=a) ? (lecture.asm)
     ld [wScriptIdx], a
     call AdresseEntree
     ld de, 4
@@ -418,6 +418,9 @@ EssayerParler_corps:
     call FixerRegard
     scf                         ; un script a demarre
     ret
+.lire
+    call EssayerLire            ; retenue 1 = un script de panneau a demarre
+    ret c
 .rien
     jp EssayerSeReposer         ; T53 : personne a qui parler : A sur le point de retour = se reposer (retenue 1 si fait, sinon 0)
 

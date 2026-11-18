@@ -37,3 +37,6 @@ porte 9 16 vers MOU-02 5 9
 porte 10 16 vers MOU-02 6 9
 porte 3 3 vers INT-10 9 15
 porte 4 3 vers INT-10 10 15
+
+; Le cahier, sur la table (T69) : A devant la table.
+declencheur 7 9 4 1 mode=a script=OubliCahier

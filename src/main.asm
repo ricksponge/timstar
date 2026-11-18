@@ -42,6 +42,8 @@ INCLUDE "scripts_bourg.asm"  ; scripts des habitants du bourg (T16), banque BANQ
 INCLUDE "scripts_mission_essai.asm"  ; scripts de la mission d'essai « Le panneau tombe » (T19), banque BANQUE_SCRIPTS
 INCLUDE "scripts_doudou.asm"  ; mission « Le doudou perdu » (T22), banque BANQUE_SCRIPTS
 INCLUDE "scripts_lettre.asm"  ; la lettre cachee des parents (#149), banque BANQUE_SCRIPTS
+INCLUDE "scripts_college.asm"  ; le college et les deux maisons de Timothee (T69), banque BANQUE_SCRIPTS_SUITE
+INCLUDE "lecture.asm"          ; lire un panneau : A devant un declencheur mode=a (T69)
 
 ; --- T25 : les fichiers vides du jalon 2, un par chantier (main.asm est GELE apres T25 : aucune ligne a ajouter) ---
 INCLUDE "heros.asm"          ; chantier E : heros variable (T30, T31)

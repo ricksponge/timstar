@@ -35,3 +35,6 @@ fin
 
 porte 9 16 vers INT-07 14 4
 porte 10 16 vers INT-07 15 4
+
+; Le sac de sport, par terre pres du lit (T69) : A devant lui.
+declencheur 4 8 1 1 mode=a script=OubliSacSport

@@ -38,5 +38,5 @@ porte 10 3 vers MOU-10 10 15
 porte 16 16 vers MOU-08 16 8
 porte 17 16 vers MOU-08 17 8
 
-; Hugo cherche sa salle : le premier jour on se perd, et tout le monde le voit. Muet pour l'instant.
-perso hugo 6 5 regard=haut
+; Hugo cherche sa salle : le premier jour on se perd, et tout le monde le voit (script : src/scripts_college.asm, T69).
+perso hugo 6 5 regard=haut script=CollegeHugo
