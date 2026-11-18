@@ -16,8 +16,8 @@
 ;      pour changer, A valide, B = Non. Sur une vignette commencee, A relance la partie TOUT DE SUITE : pas de
 ;      confirmation (elle ne s'affiche que la premiere fois qu'on joue un personnage).
 ;    - Sortie : hEtat = ETAT_EXPLORATION, l'ecran de la partie charge, le heros pose (HerosPoser), la partie
-;      reprise (position, regard, mission en cours, drapeaux communs) ; pour un personnage « Nouveau » : l'ecran de
-;      depart de la brigade, et la partie est GARDEE tout de suite (SauverPartie : le personnage devient « commence »
+;      reprise (position, regard, mission en cours, drapeaux communs) ; pour un personnage « Nouveau » : SON ecran de
+;      depart (T72 : brigade, chambre, panier ; voir plus bas), et la partie est GARDEE tout de suite (SauverPartie : le personnage devient « commence »
 ;      et le curseur se retrouvera sur lui au prochain lancement).
 ;    - Le curseur demarre sur le dernier personnage joue (SVC_DERNIER) ; sans sauvegarde : sur Timothee.
 ;
@@ -45,9 +45,9 @@
 ;    Pour chaque personnage : SVP_ETAT, SVP_EPISODE_NUM, SVP_COFFRES (1er octet), pris dans la premiere copie valable.
 ;    La validite d'un bloc est celle de T28 (PersoValable : copie A, puis copie B, un bloc abime repasse a « jamais joue »).
 ;    SVP_EPISODE_NUM et SVP_COFFRES sont ecrits par SauverPartie (T66, T28) : la vignette dit le vrai episode.
-;    PROVISOIRE (ticket des ecrans de depart : chambre, bureau, panier) : un personnage neuf commence a l'ecran et a la
-;    place de la brigade, quel qu'il soit. Ni T36 (le carton existe, mais rien ne le lance ici) ni T50 (les autres
-;    heros en ville) n'ont fait le point de depart propre a chaque personnage.
+;    T72 : chacun commence a SA place (le point de retour de changement.asm, TablePointsRetour) : Maximilien devant la brigade,
+;    Timothee dans sa chambre (chez maman, ou chez papa si le drapeau maison_papa est leve), Rouxy dans son panier, Emilie PROVISOIRE
+;    (ticket du Service, SRV-01 : l'ecran n'existe pas) dans la ville, devant chez elle.
 ; ============================================================
 
 ; les phases
@@ -418,7 +418,9 @@ ChLancer:
     ld a, [wChHeros]
     call HerosPoser             ; wHerosJoue ET les dessins du personnage (ecran eteint : copie directe)
     call ChPreparerPartie       ; A = l'ecran de la partie
+    push af                     ; T72 : ChgApresLecture modifie tout, A compris : sans cela ChargerEcran recevait un numero au hasard
     call ChgApresLecture        ; T38 : l'episode et les coffres de ce personnage (sans cela, les garder les ecraserait)
+    pop af
     call ChargerEcran
     ld a, [wChHeros]
     ld e, a
@@ -472,15 +474,8 @@ ChPreparerPartie:
     ld hl, wSauvePerso
     ld b, SVP_TAILLE
     call ViderBloc
-    ld a, DEPART_X
-    ldh [hJoueurX], a
-    ld a, DEPART_Y
-    ldh [hJoueurY], a
-    xor a
-    ldh [hDirection], a         ; DIR_BAS
     call DepaqueterMission      ; aucune mission en cours, zero point
-    ld a, E_BOURG_01
-    ret
+    jp ChgPoserRetour           ; T72 : SA place de depart (hJoueurX, hJoueurY, hDirection) et A = son ecran
 .reprise
     ; ---- un personnage commence : son bloc, dans la copie ou on l'a trouve ----
     ld hl, wChCopie

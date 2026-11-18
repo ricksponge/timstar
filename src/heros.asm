@@ -45,6 +45,10 @@ EXPORT TablePrenoms, HerosPrenomGendarme, HerosPrenomEleve, HerosPrenomEducatric
 ;    (son A ne change pas : parler, examiner). L'icone d'action (en haut a droite) n'a qu'a lire `wHerosAction`.
 ;  - `wHerosGueule` (1 octet) : l'objet que Rouxy porte, 0 = gueule vide. PROVISOIRE T-« porter » (doc 23, partie 2.5) :
 ;    personne ne le remplit encore, il reste a 0.
+;  - T72 : OU CHACUN COMMENCE. HerosPoser ne choisit pas l'endroit : c'est TablePointsRetour (changement.asm), lu par
+;    ChgPoserRetour, qui dit l'ecran et la case de depart de chaque heros (et son retour). Maximilien : la brigade ; Timothee :
+;    sa chambre (INT-10 chez maman, INT-11 chez papa si le drapeau maison_papa, drapeau propre a l'eleve, est leve) ; Rouxy : son
+;    panier (INT-09) ; Emilie : PROVISOIRE (ticket du Service, SRV-01) la ville, devant chez elle (MOU-02).
 ; ------------------------------------------------------------
 
 ; qui est joue

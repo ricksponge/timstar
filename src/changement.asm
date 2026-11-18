@@ -1,3 +1,5 @@
+; AVENTURE: eleve
+; (T72 : le seul drapeau propre que ce fichier lit est maison_papa, celui de l'eleve ; il ne le lit que pour Timothee.)
 ; ============================================================
 ;  Changement de personnage : garder, recharger, point de retour (ticket T38)
 ;  Chantier D (changement). Il n'a pas d'etat a lui : il tourne dans l'etat du carnet.
@@ -20,8 +22,11 @@
 ;  garde n'est plus accessible (l'ecran n'existe plus, la place est hors de l'ecran, ou la case est bloquee), repart de
 ;  son point de retour (TablePointsRetour : ecran, X, Y, regard). Il garde alors son episode et sa mission.
 ;  wChgRetour dit si le dernier changement est reparti du point de retour (1) ou de l'endroit garde (0).
-;  PROVISOIRE (ticket des ecrans de depart : la chambre, le bureau, le panier) : les quatre points de retour sont devant la
-;  brigade, comme le depart. T50 n'a pas pose les vrais ecrans : il montre les autres heros en ville.
+;  T72 : le point de retour est AUSSI le point de depart d'un personnage neuf (choix.asm l'appelle par ChgPoserRetour).
+;  Maximilien : devant la brigade (BOURG-01). Timothee : SA CHAMBRE, celle de chez maman (INT-10) par defaut, celle de chez
+;  papa (INT-11) quand le drapeau propre DR_MAISON_PAPA est leve : c'est lui qui dit chez qui il dort, et plus tard d'ou part
+;  son trajet du matin (aucun episode ne le leve encore). Rouxy : son panier, chez maman (INT-09). Emilie : PROVISOIRE (ticket
+;  du Service, SRV-01 : l'ecran n'existe pas) la ville, devant chez elle (MOU-02).
 ;
 ;  ChgApresLecture : a appeler apres qu'un bloc de personnage a ete lu dans wSauvePerso (wSauveNum et wHerosJoue sont ceux
 ;    du personnage) : relit ce qui est a lui : les coffres, les deux tables des missions, l'episode, le rejeu en cours. Choix (T33)
@@ -79,20 +84,24 @@ ChangerHeros:
 ; ------------------------------------------------------------
 entree_lointaine ChgApresLecture
 entree_lointaine ChgEmpaqueter
+entree_lointaine ChgPoserRetour    ; T72 : choix.asm (banque de l'accueil) y pose un personnage neuf
 
 
 SECTION "Changement_corps", ROMX, BANK[BANQUE_EPISODES]
 
-; Les points de retour : par personnage (dans l'ordre HEROS_...), 4 octets : l'ecran, X, Y, le regard.
-; PROVISOIRE (ecrans de depart, voir l'en-tete) : les quatre sont devant la brigade (DEPART_X, DEPART_Y, regard vers le bas).
+; Les points de retour, qui sont aussi les points de DEPART (T72) : une ligne par personnage (dans l'ordre HEROS_...), de
+; 4 octets : l'ecran, X, Y, le regard. Une 5e ligne pour Timothee chez papa (PR_ELEVE_PAPA). Position d'une case (col, ligne) :
+; x = 8 x col - 4, y = 8 x ligne - 8 (comme une arrivee par une porte, transition.asm).
 DEF PR_TAILLE EQU 4
+DEF PR_ELEVE_PAPA EQU HEROS_NB             ; le numero de la ligne de Timothee chez papa
 TablePointsRetour:
     ASSERT HEROS_GENDARME == 0 && HEROS_ELEVE == 1 && HEROS_EDUCATRICE == 2 && HEROS_ROUXY == 3
-    db E_BOURG_01, DEPART_X, DEPART_Y, DIR_BAS     ; HEROS_GENDARME
-    db E_BOURG_01, DEPART_X, DEPART_Y, DIR_BAS     ; HEROS_ELEVE
-    db E_BOURG_01, DEPART_X, DEPART_Y, DIR_BAS     ; HEROS_EDUCATRICE
-    db E_BOURG_01, DEPART_X, DEPART_Y, DIR_BAS     ; HEROS_ROUXY
-    ASSERT @ - TablePointsRetour == HEROS_NB * PR_TAILLE
+    db E_BOURG_01, DEPART_X, DEPART_Y, DIR_BAS     ; HEROS_GENDARME : devant la brigade
+    db E_INT_10, 8 * 6 - 4, 8 * 7 - 8, DIR_BAS     ; HEROS_ELEVE : sa chambre chez maman, case (6, 7)
+    db E_MOU_02, 8 * 5 - 4, 8 * 9 - 8, DIR_BAS     ; HEROS_EDUCATRICE : PROVISOIRE (ticket du Service, SRV-01) la ville, devant chez elle
+    db E_INT_09, 8 * 16 - 4, 8 * 5 - 8, DIR_BAS    ; HEROS_ROUXY : son panier, chez maman, case (16, 5)
+    db E_INT_11, 8 * 6 - 4, 8 * 7 - 8, DIR_BAS     ; PR_ELEVE_PAPA : sa chambre chez papa, case (6, 7)
+    ASSERT @ - TablePointsRetour == (HEROS_NB + 1) * PR_TAILLE
 
 ; ------------------------------------------------------------
 ; ChgApresLecture : voir l'en-tete. Entree : wSauvePerso, wSauveNum, wHerosJoue du meme personnage. Modifie tout.
@@ -231,7 +240,7 @@ ChgCorps:
     jr z, .charge
     ld a, 1
     ld [wChgRetour], a          ; la place est bloquee : le point de retour
-    call ChgPoserRetour         ; A = son ecran
+    call ChgPoserRetour_corps   ; A = son ecran
     call ChargerEcran
 .charge
     call SauverPartie           ; le nouveau personnage devient le dernier joue (SVC_DERNIER) : on le retrouve apres extinction
@@ -348,16 +357,27 @@ ChgChoisirLieu:
 .retour
     ld a, 1
     ld [wChgRetour], a
-    ; tombe sur ChgPoserRetour
+    ; tombe sur ChgPoserRetour_corps
 
-; ChgPoserRetour : pose la position et le regard du point de retour du personnage wHerosJoue. Sortie : A = son ecran.
-; Modifie tout.
-ChgPoserRetour:
+; ChgPoserRetour : pose la position et le regard du point de retour (et de depart) du personnage wHerosJoue. Sortie : A = son
+; ecran. Modifie tout. Timothee : la chambre de chez papa si DR_MAISON_PAPA est leve dans SON bloc (wSauvePerso, deja lu),
+; sinon celle de chez maman. Appelee de l'exterieur par l'entree ChgPoserRetour (choix.asm : un personnage neuf).
+ChgPoserRetour_corps:
     ld a, [wHerosJoue]
     cp HEROS_NB
     jr c, .bon
     xor a
 .bon
+    ld b, a
+    cp HEROS_ELEVE
+    jr nz, .ligne
+    ld a, DR_MAISON_PAPA
+    call TesterOctet            ; NZ = il dort chez papa (modifie AF, BC, HL)
+    ld b, HEROS_ELEVE
+    jr z, .ligne
+    ld b, PR_ELEVE_PAPA
+.ligne
+    ld a, b
     add a
     add a                       ; PR_TAILLE = 4
     ASSERT PR_TAILLE == 4

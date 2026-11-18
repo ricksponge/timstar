@@ -94,4 +94,5 @@ college_lise_vue         Timothee a deja pousse la porte du bureau de Lise : ell
 college_lise_bureau_vu   Lise a deja demande a Timothee s'il voulait lui dire quelque chose : elle le salue seulement.
 maison_cahier_oublie     Timothee a vu son cahier reste sur la table chez maman : Ryan lui pretera une feuille au college.
 college_feuille_prise    Ryan a prete une feuille a Timothee.
+maison_papa              Timothee dort chez son pere (INT-11) ; baisse : chez sa mere (INT-10). Il commence et revient dans cette chambre (T72).
 @commun
