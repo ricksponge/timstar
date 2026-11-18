@@ -10,7 +10,8 @@ SECTION "Personnages", ROM0
 ; personnages de l'ecran dans l'ordre du fichier (a partir de la place 4), puis des places vides.
 PreparerPersonnages:
     call DessinerJoueur
-    jp DessinerPersonnagesEcran
+    call DessinerPersonnagesEcran
+    jp SignalImage              ; T89 : la fleche « touche ici », apres six secondes sans rien faire (signal.asm)
 
 EXPORT DessinerPerso, DessinerMorceaux, DessinerJoueur, DessinerPersonnagesEcran
 

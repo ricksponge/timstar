@@ -409,6 +409,7 @@ EssayerParler_corps:
 .banqueScript
     call LancerScript
     ld a, [wScriptIdx]
+    call SignalServi            ; T89 : cette personne a servi (signal.asm ; ne change aucun registre)
     ld [wScriptParleur], a
     call AdresseEntree
     push hl

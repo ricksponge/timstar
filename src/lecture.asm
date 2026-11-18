@@ -25,7 +25,7 @@ wLireListe: ds LIRE_MAX
 ; --- en banque 0 : seulement la copie de la liste (la banque 0 est comptee au plus juste) ---
 SECTION "Lecture", ROM0
 
-EXPORT EssayerLire
+EXPORT EssayerLire, LireCopierListe
 
 EssayerLire:
     ldh a, [hTouchesNouvelles]
@@ -34,6 +34,12 @@ EssayerLire:
     and a                       ; retenue 0 : A n'est pas tape
     ret
 .essai
+    call LireCopierListe
+    jp LireCorpsEntree          ; la suite vit en banque BANQUE_SCRIPTS_SUITE (retenue rendue telle quelle)
+
+; LireCopierListe : copie les LIRE_MAX premiers octets de la liste des declencheurs de l'ecran dans wLireListe.
+; (T89 : SignalImage, signal.asm, s'en sert aussi.) La banque visible est la meme avant et apres. Modifie A, BC, DE, HL.
+LireCopierListe:
     ldh a, [hBanque]
     push af
     ld a, [wEcranBanque]
@@ -46,8 +52,7 @@ EssayerLire:
     ld bc, LIRE_MAX
     call Copier
     pop af
-    call ChangerBanque
-    jp LireCorpsEntree          ; la suite vit en banque BANQUE_SCRIPTS_SUITE (retenue rendue telle quelle)
+    jp ChangerBanque
 
 entree_lointaine LireCorpsEntree
 
@@ -134,6 +139,15 @@ LireCorpsEntree_corps:
     res 7, h
     ld a, BANQUE_SCRIPTS_SUITE
 .banque
+    push af                     ; T89 : cette chose a servi (signal.asm) ; BC = le debut de l'entree
+    ld a, c
+    sub LOW(wLireListe)
+    srl a
+    srl a
+    srl a                       ; 8 octets par declencheur
+    add SIGNAL_DECL
+    call SignalServi
+    pop af
     call LancerScript
     scf
     ret

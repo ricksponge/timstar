@@ -45,6 +45,7 @@ INCLUDE "scripts_lettre.asm"  ; la lettre cachee des parents (#149), banque BANQ
 INCLUDE "scripts_college.asm"  ; le college et les deux maisons de Timothee (T69), banque BANQUE_SCRIPTS_SUITE
 INCLUDE "scripts_visite.asm"   ; episode 1 de Timothee, « La visite » (T77), banque BANQUE_SCRIPTS_SUITE
 INCLUDE "lecture.asm"          ; lire un panneau : A devant un declencheur mode=a (T69)
+INCLUDE "signal.asm"           ; la fleche qui montre ce qu'on peut toucher, apres six secondes sans rien faire (T89)
 
 ; --- T25 : les fichiers vides du jalon 2, un par chantier (main.asm est GELE apres T25 : aucune ligne a ajouter) ---
 INCLUDE "heros.asm"          ; chantier E : heros variable (T30, T31)
