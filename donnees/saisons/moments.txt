@@ -1,0 +1,18 @@
+; Les moments de la journee (T52). Matin et jour gardent les palettes de jour. Le soir et la nuit multiplient chaque
+; composante (rouge, vert, bleu) puis arrondissent au multiple de 8 vers le bas (docs/05, section 3.3).
+; L'ordre des sections est celui des MOMENT_ de src/saisons.inc. La saison est appliquee AVANT le moment.
+;   decor   R V B : facteurs des palettes de decor 0 a 6 (la palette 7, l'interface, ne change jamais)
+;   persos  R V B : facteurs des 8 palettes de personnages
+;   remplace_decor DE VERS : cette couleur du decor devient celle-la, sans la formule (les fenetres qui s'allument)
+;   garde_persos COULEUR   : cette couleur des personnages ne change pas (le gyrophare)
+
+[soir]
+decor 0.95 0.75 0.60
+persos 0.95 0.85 0.75
+garde_persos 4AA3FF
+
+[nuit]
+decor 0.45 0.50 0.80
+persos 0.70 0.70 0.70
+remplace_decor 8FC7EE F8D048
+garde_persos 4AA3FF

@@ -73,3 +73,11 @@ $(MUSIQUE_INC): $(shell find donnees/musiques -type f) tools/musiques.py
 	mkdir -p build/donnees
 	python3 tools/musiques.py donnees build/donnees
 $(ROM): $(MUSIQUE_INC)
+
+# T52 : les saisons et les moments (donnees/saisons/*.txt) sont controles par tools/saisons.py, qui fabrique
+# build/donnees/saisons_donnees.inc (inclus par src/saisons.asm) ; les numeros viennent de src/saisons.inc
+SAISONS_INC = build/donnees/saisons_donnees.inc
+$(SAISONS_INC): $(shell find donnees/saisons -type f) tools/saisons.py src/saisons.inc
+	mkdir -p build/donnees
+	python3 tools/saisons.py donnees build/donnees src
+$(ROM): $(SAISONS_INC)

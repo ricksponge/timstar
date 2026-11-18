@@ -182,6 +182,7 @@ ChargerEcran:
     ld de, wPalPersos
     ld bc, 64
     call Copier
+    call AppliquerTemps     ; T52 : couleurs de la saison et du moment (saisons.asm)
 
     call RecalculerCollision
     and a                   ; retenue a 0 : charge

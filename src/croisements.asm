@@ -25,8 +25,8 @@
 ;  CroisementsPoser, qui saute en banque 24 par AppelLointain : la banque 0 est comptee au plus juste).
 ; ============================================================
 
-; les trois moments de la journee de la table. PROVISOIRE T52 : c'est T52 qui tient le vrai moment (SC_MOMENT, octet
-; de sauvegarde SVP_SAISON). Ses valeurs doivent rester celles-ci : matin 0, jour 1, soir 2 (docs/v2/02, partie 4).
+; les trois moments de la journee de la table. c'est T52 (saisons.asm) qui tient le moment (SC_MOMENT, octet
+; de sauvegarde SVP_SAISON + 1). Ses valeurs restent celles-ci : matin 0, jour 1, soir 2 (docs/v2/02, partie 4).
 DEF CRO_MATIN EQU 0
 DEF CRO_JOUR  EQU 1
 DEF CRO_SOIR  EQU 2
@@ -68,9 +68,9 @@ CroisementsPoser:
 SECTION "Croisements_corps", ROMX, BANK[BANQUE_CROISEMENTS]
 
 ; CroisementsMoment : le moment de la journee, pour la table.
-;   PROVISOIRE T52 : T52 remplace le corps de cette routine par la lecture du vrai moment (celui du script `moment N`
-;   et de la sauvegarde). Aujourd'hui : la variable wCroisementsMoment, que personne n'ecrit encore (= le matin).
-;   Sortie : A = CRO_MATIN, CRO_JOUR ou CRO_SOIR. Ne modifie que A.
+;   C'est la variable wCroisementsMoment, que la commande `moment N` ecrit (T52, saisons.asm), avec MOMENT_NUIT (3) en plus :
+;   la nuit n'a pas de ligne dans la table, personne n'est croise.
+;   Sortie : A = CRO_MATIN, CRO_JOUR, CRO_SOIR (ou MOMENT_NUIT). Ne modifie que A.
 CroisementsMoment:
     ld a, [wCroisementsMoment]
     ret
@@ -141,4 +141,4 @@ INCLUDE "croisements_table.inc"
 
 SECTION "Croisements_variables", WRAM0
 wCroisementsJeu:    ds 1        ; le jeu de tuiles de l'autre heros croise sur l'ecran courant (0 = personne)
-wCroisementsMoment: ds 1        ; PROVISOIRE T52 : le moment de la journee (CRO_...) ; 0 = le matin
+wCroisementsMoment: ds 1        ; le moment de la journee (CRO_..., T52 : saisons.inc) ; 0 = le matin

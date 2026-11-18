@@ -1,0 +1,33 @@
+; Les saisons (T52). Une saison = une liste « couleur de reference -> couleur de la saison », en RRGGBB.
+; La saison ne touche que les palettes de decor 0 (vegetation), 2 (terre) et 6 (accent : l'eau, le sous-bois) :
+; les tuiles et les collisions ne bougent pas. Une couleur qui n'est pas dans la liste ne change pas.
+; La console a 5 bits par couleur : deux couleurs qui ne different que dans les 3 bits bas sont la meme.
+; Source des couleurs : docs/05-direction-artistique.md, section 3.4. Les teintes de l'eau qui n'y sont pas (reflet,
+; eau profonde) suivent la meme idee que l'eau citee.
+; L'ordre des sections est celui des SAISON_ de src/saisons.inc.
+
+[automne]
+; la reference : rien ne change
+
+[hiver]
+7CC66F E8F0F0   ; herbe : givre
+5FAE55 C0D0D8   ; touffe
+2F8A3A 687868   ; feuillage gris-vert
+7A4A22 584030   ; tronc, bois
+D9C9A3 D0D0C8   ; chemin, sable
+4898E0 7090B0   ; eau
+70B8F0 90B0C8   ; reflet de l'eau
+2870B8 507898   ; eau profonde
+
+[printemps]
+7CC66F 88D878   ; herbe
+5FAE55 F0A0C0   ; touffe : fleurs roses
+2F8A3A 38A048   ; feuillage
+
+[ete]
+7CC66F B0C860   ; herbe seche
+5FAE55 90A848   ; touffe
+2F8A3A 287830   ; feuillage dense
+4898E0 40A8F0   ; eau plus vive
+70B8F0 78C8F8   ; reflet de l'eau
+2870B8 2090E0   ; eau profonde
