@@ -12,16 +12,40 @@ Le NOM : lettres minuscules sans accent, chiffres et _ (il commence par une lett
 constante DR_<NOM> (en majuscules) : `poser DR_BOURG04_LEA_VUE` dans un script, `presence=bourg04_lea_vue`
 ou `drapeau=bourg04_lea_vue` dans un fichier d'ecran (ecrits sans le DR_).
 
-Le NUMERO d'un drapeau est son rang dans le fichier, a partir de 0. REGLE : on AJOUTE les nouveaux drapeaux
-a la FIN du fichier, on n'en retire pas et on ne change pas l'ordre, parce que la sauvegarde (T21) range les
-drapeaux par numero.
+Le NUMERO d'un drapeau COMMUN est son rang parmi les communs du fichier, a partir de 0. REGLE : on AJOUTE les
+nouveaux drapeaux a la FIN du fichier, on n'en retire pas et on ne change pas l'ordre, parce que la sauvegarde
+(T21) range les drapeaux par numero.
+
+T29 : LES DEUX MOITIES. Il y a 512 numeros : 0 a 255 COMMUNS (les quatre aventures les partagent ; gardes dans
+SVC_DRAPEAUX), 256 a 511 PROPRES (chaque personnage a les siens ; gardes dans SVP_DRAPEAUX). Les quatre aventures
+ont les MEMES numeros propres : elles ne se les disputent pas, chacune a sa copie. Dans donnees/drapeaux.txt, une
+ligne `@commun` ou `@propre <qui>` change de moitie pour les drapeaux qui suivent (au debut : commun) :
+
+    @propre tous        drapeaux du moteur propres a chaque personnage (rejouer, essais) : plage PLAGE_MOTEUR_PROPRE
+    @propre gendarme    drapeaux de l'aventure du gendarme (eleve, educatrice, rouxy de meme) : plage PLAGE_AVENTURE
+    @commun             retour aux drapeaux communs
+
+LE FORMAT D'UN SCRIPT NE CHANGE PAS : le drapeau d'une commande (poser, oter, si, sinon, presence d'un ecran)
+reste UN octet. Cet « octet de drapeau » est decide par l'outil et lu par TesterOctet / PoserOctet / OterOctet
+(drapeaux.asm) : 0 a 127 = le drapeau COMMUN de ce numero ; 128 a 254 (bit 7 leve) = le drapeau PROPRE de numero
+256 + (octet - 128). 255 reste « toujours » / « aucun ». DR_<NOM> vaut cet octet. Consequence : un script atteint
+128 drapeaux communs (0 a 127) et 127 drapeaux propres par personnage (decalage 0 a 126, soit les numeros 256 a
+382) ; le reste des deux moities (communs 128 a 255 : evenements, coffres ; propres 383 a 511) s'atteint depuis
+l'assembleur, par TesterDrapeau / TesterPropre (numero en toutes lettres).
+
+LES PLAGES sont lues dans src/materiel.inc (PLAGE_...) : les drapeaux `@propre tous` tiennent dans
+PLAGE_MOTEUR_PROPRE, ceux d'un personnage dans PLAGE_AVENTURE ; les communs restent avant les coffres.
+
+UNE AVENTURE NE LIT PAS CELLE D'UN AUTRE : un fichier de src/ (script de mission) qui cite un drapeau propre d'un
+personnage doit porter, dans un commentaire, la ligne `; AVENTURE: gendarme` (le meme personnage). Un fichier d'une
+autre aventure, ou sans cette ligne, est refuse. Les drapeaux communs et les `@propre tous` sont permis partout.
 
 Ce que l'outil ECRIT dans le dossier de sortie (jamais suivi par git) :
   drapeaux.inc   DEF DR_<NOM> EQU numero pour chaque drapeau, et DR_NB (leur nombre)
 
 Il REFUSE (message en francais : fichier, ligne) : un nom invalide, un nom en double, un nom reserve
-(toujours, aucun, nb), un drapeau sans commentaire, plus de 255 drapeaux (la memoire en garde 256 bits :
-les numeros vont de 0 a 254, le numero 255 veut dire « toujours » ou « aucun »), et, quand on lui donne le
+(toujours, aucun, nb), un drapeau sans commentaire, plus de 128 drapeaux communs, plus de places propres que
+la plage (voir plus haut), un `@propre` sans personnage ou avec un personnage inconnu, et, quand on lui donne le
 dossier des sources, un symbole DR_xxx ecrit dans un fichier de src/ qui n'est pas un drapeau declare.
 Les ecrans (tools/cartes.py) font la meme verification pour presence= et drapeau=.
 """
@@ -33,7 +57,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dessins import ErreurDessin, Source  # noqa: E402
 
 FICHIER = "drapeaux.txt"
-NB_MAX = 255             # numeros 0 a 254 ; $FF (255) = « toujours » / « aucun », pas un drapeau
+NB_MAX = 128             # drapeaux COMMUNS nommes : octets 0 a 127 (T29) ; $FF (255) = « toujours » / « aucun »
+BIT_PROPRE = 0x80        # octet de drapeau : bit 7 leve = drapeau PROPRE (T29). Meme chose dans src/drapeaux.asm.
+PROPRES_MAX = 127        # drapeaux propres nommes par personnage : decalages 0 a 126 (l'octet 255 reste « toujours »)
+QUI_TOUS = "tous"
+SRC_DEFAUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "src")
 RESERVES = ("toujours", "aucun", "nb", "max")
 NOM_DRAPEAU = re.compile(r"^[a-z][a-z0-9_]*$")
 # les symboles DR_ qui existent sans etre des drapeaux (definis dans ecrans.inc ou ici)
@@ -41,12 +69,44 @@ SYMBOLES_SPECIAUX = ("DR_TOUJOURS", "DR_AUCUN", "DR_NB", "DR_MAX")
 ENTETE = "; Fichier fabrique par tools/drapeaux.py - ne pas modifier a la main.\n"
 
 
+def lire_def(chemin, motif):
+    """{nom: entier} des lignes « DEF NOM EQU n » d'un fichier d'assembleur (les numeros ne sont jamais recopies ici)."""
+    out = {}
+    with open(chemin, encoding="utf-8") as f:
+        for ligne in f:
+            m = re.match(r"\s*DEF\s+(%s)\s+EQU\s+(\d+)" % motif, ligne)
+            if m:
+                out[m.group(1)] = int(m.group(2))
+    return out
+
+
+def plages(dossier_src=None):
+    """Les plages (src/materiel.inc) et les personnages (src/heros.asm) : {PLAGE_X_DEBUT: n ...}, [noms des personnages]."""
+    src = dossier_src or SRC_DEFAUT
+    if not os.path.isfile(os.path.join(src, "materiel.inc")):
+        src = SRC_DEFAUT                     # un petit dossier d'essai : on lit les plages du vrai src/
+    mat = lire_def(os.path.join(src, "materiel.inc"), r"(?:PLAGE|MOITIE)_[A-Z0-9_]+")
+    if not os.path.isfile(os.path.join(src, "heros.asm")):
+        src = SRC_DEFAUT
+    heros = lire_def(os.path.join(src, "heros.asm"), r"HEROS_[A-Z]+")
+    noms = [k[6:].lower() for k, _ in sorted(heros.items(), key=lambda kv: kv[1]) if k != "HEROS_NB"]
+    return mat, noms
+
+
 class Drapeau:
-    def __init__(self, nom, numero, commentaire, ligne):
+    """numero : 0 a 255 (commun) ou 256 a 511 (propre) ; octet : ce que les commandes de script ecrivent (DR_<NOM>) ;
+    qui : None (commun), « tous » (propre a chaque personnage, moteur) ou le nom du personnage (propre a son aventure)."""
+    def __init__(self, nom, numero, commentaire, ligne, qui=None, octet=None):
         self.nom = nom
         self.numero = numero
         self.commentaire = commentaire
         self.ligne = ligne
+        self.qui = qui
+        self.octet = numero if octet is None else octet
+
+    @property
+    def propre(self):
+        return self.qui is not None
 
     @property
     def symbole(self):
@@ -59,6 +119,17 @@ def charger(donnees):
     if not os.path.isfile(chemin):
         return {}
     src = Source(chemin, os.path.dirname(os.path.abspath(donnees)))
+    mat, personnages = plages()
+    moitie_propre = mat["MOITIE_PROPRE_DEBUT"]
+    # les places propres : « tous » au debut de la moitie, un personnage a partir de PLAGE_AVENTURE (decalages)
+    debut_aventure = mat["PLAGE_AVENTURE_DEBUT"] - moitie_propre
+    fin_aventure = min(debut_aventure + mat["PLAGE_AVENTURE_NB"], PROPRES_MAX)
+    fin_moteur = mat["PLAGE_MOTEUR_PROPRE_DEBUT"] - moitie_propre + mat["PLAGE_MOTEUR_PROPRE_NB"]
+    prochain = {QUI_TOUS: mat["PLAGE_MOTEUR_PROPRE_DEBUT"] - moitie_propre}
+    for p in personnages:
+        prochain[p] = debut_aventure
+    qui = None
+    nb_communs = 0
     out = {}
     with open(chemin, encoding="utf-8") as f:
         for n, ligne in enumerate(f, 1):
@@ -67,6 +138,21 @@ def charger(donnees):
                 continue
             mots = ligne.split(None, 1)
             nom = mots[0]
+            if nom.startswith("@"):
+                reste = mots[1].split() if len(mots) > 1 else []
+                if nom == "@commun" and not reste:
+                    qui = None
+                elif nom == "@propre":
+                    if len(reste) != 1:
+                        raise src.erreur(n, "« @propre » veut un mot : « tous » (drapeaux du moteur) ou un personnage ("
+                                            + ", ".join(personnages) + ")")
+                    if reste[0] not in prochain:
+                        raise src.erreur(n, f"« @propre {reste[0]} » : personnage inconnu (« tous » ou "
+                                            + ", ".join(personnages) + ")")
+                    qui = reste[0]
+                else:
+                    raise src.erreur(n, f"directive « {ligne} » inconnue : « @commun » ou « @propre <qui> »")
+                continue
             if not NOM_DRAPEAU.match(nom):
                 raise src.erreur(n, f"drapeau « {nom} » : lettres minuscules sans accent, chiffres et _ seulement, "
                                     "en commençant par une lettre")
@@ -77,10 +163,23 @@ def charger(donnees):
             if len(mots) < 2:
                 raise src.erreur(n, f"le drapeau « {nom} » n'a pas de commentaire : écrire, après le nom, "
                                     "une phrase qui dit ce qu'il retient")
-            if len(out) >= NB_MAX:
-                raise src.erreur(n, f"trop de drapeaux : {NB_MAX} au plus (numéros 0 à {NB_MAX - 1} ; "
-                                    "la mémoire en garde 256 bits et le numéro 255 veut dire « toujours »)")
-            out[nom] = Drapeau(nom, len(out), mots[1].strip(), n)
+            if qui is None:
+                if nb_communs >= NB_MAX:
+                    raise src.erreur(n, f"trop de drapeaux communs : {NB_MAX} au plus (numéros 0 à {NB_MAX - 1} : "
+                                        "l'octet d'une commande de script ne va pas plus loin ; les numéros 128 à 255 sont "
+                                        "ceux des événements et des coffres, qu'on atteint depuis l'assembleur)")
+                out[nom] = Drapeau(nom, nb_communs, mots[1].strip(), n)
+                nb_communs += 1
+            else:
+                decalage = prochain[qui]
+                limite = fin_moteur if qui == QUI_TOUS else fin_aventure
+                if decalage >= limite:
+                    plage = "PLAGE_MOTEUR_PROPRE" if qui == QUI_TOUS else "PLAGE_AVENTURE"
+                    raise src.erreur(n, f"trop de drapeaux propres « {qui} » : la place s'arrête au décalage {limite - 1} "
+                                        f"({plage} de src/materiel.inc ; un script n'atteint que les décalages 0 à "
+                                        f"{PROPRES_MAX - 1})")
+                prochain[qui] = decalage + 1
+                out[nom] = Drapeau(nom, moitie_propre + decalage, mots[1].strip(), n, qui, BIT_PROPRE + decalage)
     return out
 
 
@@ -91,9 +190,16 @@ def verifier_nom(drapeaux, nom, src, n, quoi="drapeau"):
                             "(une ligne : le nom, puis un commentaire)")
 
 
+MARQUE_AVENTURE = re.compile(r"^\s*;\s*AVENTURE\s*:\s*([A-Za-z]+)\s*$")
+
+
 def verifier_sources(drapeaux, dossier_src, racine=None):
-    """Refuse un symbole DR_xxx ecrit dans src/**/*.asm ou src/**/*.inc sans drapeau declare. Rend le nombre de fichiers lus."""
-    connus = {d.symbole for d in drapeaux.values()} | set(SYMBOLES_SPECIAUX)
+    """Refuse un symbole DR_xxx ecrit dans src/**/*.asm ou src/**/*.inc sans drapeau declare, et (T29) un drapeau
+    PROPRE d'un personnage cite par un fichier qui n'est pas de son aventure (ligne « ; AVENTURE: <qui> »).
+    Rend le nombre de fichiers lus."""
+    par_symbole = {d.symbole: d for d in drapeaux.values()}
+    connus = set(par_symbole) | set(SYMBOLES_SPECIAUX)
+    _, personnages = plages(dossier_src)
     nb = 0
     if not os.path.isdir(dossier_src):
         return nb
@@ -105,20 +211,38 @@ def verifier_sources(drapeaux, dossier_src, racine=None):
         chemin = os.path.join(dossier_src, f)
         src = Source(chemin, racine)
         with open(chemin, encoding="utf-8") as fh:
-            for n, ligne in enumerate(fh, 1):
-                code = ligne.split(";")[0]
-                for m in re.finditer(r"\bDR_[A-Z0-9_]+\b", code):
-                    if m.group(0) not in connus:
-                        nom = m.group(0)[3:].lower()
-                        raise src.erreur(n, f"le drapeau {m.group(0)} n'existe pas : le déclarer dans donnees/{FICHIER} "
-                                            f"(une ligne : « {nom} » puis un commentaire)")
+            lignes = fh.read().split("\n")
+        aventure = None
+        for n, ligne in enumerate(lignes, 1):
+            m = MARQUE_AVENTURE.match(ligne)
+            if m:
+                aventure = m.group(1).lower()
+                if aventure not in personnages:
+                    raise src.erreur(n, f"« ; AVENTURE: {m.group(1)} » : personnage inconnu ("
+                                        + ", ".join(personnages) + ")")
+                break
+        for n, ligne in enumerate(lignes, 1):
+            code = ligne.split(";")[0]
+            for m in re.finditer(r"\bDR_[A-Z0-9_]+\b", code):
+                if m.group(0) not in connus:
+                    nom = m.group(0)[3:].lower()
+                    raise src.erreur(n, f"le drapeau {m.group(0)} n'existe pas : le déclarer dans donnees/{FICHIER} "
+                                        f"(une ligne : « {nom} » puis un commentaire)")
+                d = par_symbole.get(m.group(0))
+                if d is not None and d.qui not in (None, QUI_TOUS) and d.qui != aventure:
+                    ou = f"de l'aventure « {aventure} »" if aventure else "sans ligne « ; AVENTURE: <qui> »"
+                    raise src.erreur(n, f"le drapeau {m.group(0)} est propre à l'aventure « {d.qui} » : ce fichier est {ou}. "
+                                        f"Une aventure ne lit pas les drapeaux propres d'une autre (écrire "
+                                        f"« ; AVENTURE: {d.qui} » en tête du fichier si c'est bien un script de {d.qui})")
     return nb
 
 
 def asm_drapeaux(drapeaux):
     o = [ENTETE, "; Un drapeau = un numero (son rang dans donnees/drapeaux.txt). Voir tools/drapeaux.py.", ""]
+    o.append("; T29 : la valeur est l'OCTET DE DRAPEAU des commandes de script : 0 a 127 commun, 128 a 254 propre au personnage.")
     for d in drapeaux.values():
-        o.append(f"DEF {d.symbole} EQU {d.numero}".ljust(44) + f"; {d.commentaire}")
+        marque = f"[propre {d.qui}] " if d.propre else ""
+        o.append(f"DEF {d.symbole} EQU {d.octet}".ljust(44) + f"; {marque}{d.commentaire}")
     o += ["", f"DEF DR_NB EQU {len(drapeaux)}".ljust(44) + "; nombre de drapeaux declares", ""]
     return "\n".join(o)
 
@@ -131,7 +255,8 @@ def fabriquer(donnees, sortie, dossier_src=None):
     os.makedirs(sortie, exist_ok=True)
     with open(os.path.join(sortie, "drapeaux.inc"), "w", encoding="utf-8") as f:
         f.write(asm_drapeaux(drapeaux))
-    print(f"drapeaux : {len(drapeaux)} drapeau(x) sur {NB_MAX} possibles")
+    propres = sum(1 for d in drapeaux.values() if d.propre)
+    print(f"drapeaux : {len(drapeaux) - propres} commun(s) sur {NB_MAX} possibles, {propres} propre(s)")
     return drapeaux
 
 

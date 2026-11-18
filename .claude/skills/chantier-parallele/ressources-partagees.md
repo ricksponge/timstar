@@ -17,7 +17,7 @@ L'orchestrateur les réserve donc avant de lancer (SKILL.md, moment 1).
 | États du jeu `ETAT_` (0 à 12, `ETAT_NB` = 13) | `src/materiel.inc` | `TableEtats` dans `src/boucle.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
 | Commandes de script `SC_` (0 à 24, `SC_NB` = 25) | `src/script.inc` | `TableCommandes` dans `src/script.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
 | Phases `PH_`, `FM_`, `DLG_`, `SCA_`, `COTE_` | le fichier `.asm` du module | - | tests à brancher sur `lire_constantes` (lignes `A FAIRE` de `verifier.py`) |
-| Drapeaux `DR_` | `donnees/drapeaux.txt` (le rang = le numéro) ; les **plages** `PLAGE_` / `MOITIE_` dans `src/materiel.inc` | la sauvegarde range par numéro | `tools/drapeaux.py` ; on ajoute **à la fin**, on ne retire rien ; `verifier.py` contrôle les plages (T29 fera respecter les plages par l'outil) |
+| Drapeaux `DR_` | `donnees/drapeaux.txt` (le rang = le numéro) ; les **plages** `PLAGE_` / `MOITIE_` dans `src/materiel.inc` | la sauvegarde range par numéro | `tools/drapeaux.py` ; on ajoute **à la fin**, on ne retire rien ; `verifier.py` contrôle les plages ; **depuis T29** l'outil les fait respecter (`@commun` / `@propre <qui>` dans `donnees/drapeaux.txt`, octet de drapeau : 0 à 127 commun, 128 à 254 propre) |
 | Missions `M_` (25 au plus) | `donnees/missions/` | les tables de la sauvegarde | `ASSERT` dans `src/script.inc` |
 | Banques de ROM | `BANQUE_` de `src/materiel.inc` (chantiers du jalon 2), `src/script.inc` (scripts), les outils `dessins.py`, `cartes.py`, `textes.py` (tuiles, écrans, textes) | - | `rgblink` refuse une banque qui déborde ; `verifier.py` refuse une banque prise deux fois |
 | Octets de la sauvegarde `SVC_` et `SVP_` (format en service depuis T27, version 2) | `src/sauvegarde.inc` | `SVC_TAILLE` = 112, `SVP_TAILLE` = 158, `SAUVE_VERSION` = 2 | un `ASSERT` entre chaque champ et le suivant, et `== 744` pour une copie |
@@ -122,7 +122,7 @@ chevauchement. Les 4 aventures ont chacune **les mêmes** numéros propres 256 �
 
 | Numéros | Plage | À qui |
 |---|---|---|
-| 0 à 31 | `PLAGE_JALON1` | les 15 drapeaux déjà écrits au jalon 1 (bourg, panneau, doudou). T29 décide s'ils deviennent « propres au gendarme » |
+| 0 à 31 | `PLAGE_JALON1` | les 15 drapeaux déjà écrits au jalon 1 (bourg, panneau, doudou). T29 a tranché : ils **restent communs**, à leur numéro |
 | 32 à 47 | `PLAGE_MOTEUR_COMMUN` | moteur et essais, communs |
 | 48 à 175 | `PLAGE_EVENEMENTS` | événements communs : **un octet chacun** (4 bits « vécu par », 4 bits de détail) : 16 événements (T51) |
 | 176 à 239 | `PLAGE_COFFRES` | coffres cachés, un drapeau chacun, ouvert une fois pour les quatre : 64 coffres (T46) |

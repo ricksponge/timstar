@@ -46,7 +46,7 @@
 ;
 ;  CE QUE T27 RANGE AUJOURD'HUI, et ce qu'il laisse aux autres
 ;      bloc commun   : SVC_SIGNATURE (+ SVC_VERSION), SVC_DERNIER, SVC_DRAPEAUX (les 256 drapeaux communs,
-;                      c'est-a-dire tout wDrapeaux tant que T29 n'a pas coupe les drapeaux en deux moities),
+;                      c'est-a-dire tout wDrapeaux ; depuis T29 les drapeaux PROPRES sont SVP_DRAPEAUX de wSauvePerso, sans copie),
 ;                      et depuis T28 la collection : SVC_COLLECTION (wCollObtenus), SVC_JETONS (wCollJetons),
 ;                      SVC_GRAINE (wGraine), puis SVC_SOMME. Les autres champs restent a zero jusqu'au ticket
 ;                      qui les ecrit.

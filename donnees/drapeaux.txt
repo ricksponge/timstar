@@ -61,3 +61,9 @@ coll_photo_commun         Toutes les photos (communes aux quatre).
 coll_recette_commun       Toutes les recettes (communes aux quatre).
 coll_graine_commun        Toutes les graines (communes aux quatre).
 coll_jouet_commun         Tous les jouets (communs aux quatre).
+
+; T29 : les drapeaux se coupent en deux moities (voir tools/drapeaux.py). Tout ce qui est au-dessus est COMMUN (les jalon 1 y
+; restent, a leur numero). Ce qui suit @propre est garde dans le bloc du personnage joue : un autre personnage le voit baisse.
+@propre tous
+moteur_propre_essai    Drapeau d'essai propre a chaque personnage (les tests de T29 ; T37 le remplacera par « rejouer »).
+@commun

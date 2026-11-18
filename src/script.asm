@@ -311,13 +311,13 @@ CmdTourner:
 ; poser : db numero de drapeau. Leve le drapeau ; la liste des presents sera refaite a `fin`.
 CmdPoser:
     call ScriptOctet
-    call PoserDrapeau
+    call PoserOctet
     jr ScriptDrapeauChange
 
 ; oter : db numero de drapeau. Baisse le drapeau ; la liste des presents sera refaite a `fin`.
 CmdOter:
     call ScriptOctet
-    call OterDrapeau
+    call OterOctet
 ScriptDrapeauChange:
     ld a, 1
     ld [wScriptRecalcul], a
@@ -359,7 +359,7 @@ ScriptSauter:
 ; leve, Z s'il est baisse. Modifie AF, BC, HL.
 ScriptLireDrapeauEtAdresse:
     call ScriptOctet
-    call TesterDrapeau          ; NZ = leve
+    call TesterOctet          ; NZ = leve
     push af                     ; on garde le resultat du test
     call ScriptOctet
     ld c, a

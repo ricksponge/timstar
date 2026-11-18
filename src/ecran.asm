@@ -305,7 +305,7 @@ PoserPersonnages:
     jr z, .present
     push hl
     push bc
-    call TesterDrapeau      ; NZ = leve
+    call TesterOctet        ; NZ = leve (T29 : octet de drapeau, commun ou propre)
     pop bc
     pop hl
     ret z                   ; drapeau baisse : absent

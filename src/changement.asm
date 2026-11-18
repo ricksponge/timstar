@@ -12,7 +12,7 @@
 ;        pose le heros (HerosPoser, ecran eteint), relit sa mission, son episode, ses coffres, charge SON ecran a SA
 ;        place (ou son POINT DE RETOUR, voir plus bas), fait le fondu inverse, ferme le carnet. Sortie : retenue 0,
 ;        hEtat = ETAT_EXPLORATION, hCarnet = 0. Dure environ 25 images, sans rendre la main (comme CarnetEnvoyer).
-;    Ce qui est a TOUT LE MONDE n'est pas touche : wDrapeaux (les 256 drapeaux, communs jusqu'a T29), la collection, les
+;    Ce qui est a TOUT LE MONDE n'est pas touche : wDrapeaux (les 256 drapeaux communs ; les 256 propres sont SVP_DRAPEAUX du bloc du personnage : ils changent avec lui, T29), la collection, les
 ;    jetons, la graine, les options, wSauveCommun. Ce qui est PROPRE vient du bloc du personnage : position, regard,
 ;    mission, points, notes, episode et episodes termines, etapes des missions, coffres.
 ;

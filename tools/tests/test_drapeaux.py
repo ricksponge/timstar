@@ -2,7 +2,7 @@
 (poser, oter, si, sinon, aller : src/script.asm).
 
 1. L'outil (sans emulateur) : il fabrique les constantes DR_<NOM> ; il refuse un nom invalide, un doublon, un nom
-   reserve, un drapeau sans commentaire, plus de 255 drapeaux, un drapeau inconnu cite par un ecran (presence=,
+   reserve, un drapeau sans commentaire, plus de 128 drapeaux communs, un drapeau inconnu cite par un ecran (presence=,
    drapeau=) ou par un fichier de src/.
 2. L'assembleur : une etiquette de saut d'une autre banque et un numero qui n'est pas un drapeau sont refuses.
 3. L'emulateur : poser et oter changent le bon bit ; si et sinon sautent au bon endroit ; aller saute ; un
@@ -160,9 +160,9 @@ def test_les_vrais_drapeaux(v):
     d = drapeaux.charger(DONNEES)
     v.verifier("les drapeaux du bourg existent", {"bourg01_habitant_vu", "bourg04_lea_vue", "bourg04_girard_venu"}
                <= set(d), True)
-    v.verifier("numéros = rang dans le fichier", [x.numero for x in d.values()], list(range(len(d))))
-    v.verifier("les constantes fabriquées sont celles de l'outil", {k: x.numero for k, x in
-                                                                   ((x.symbole, x) for x in d.values())}, DR)
+    communs = [x for x in d.values() if not x.propre]
+    v.verifier("numéros des communs = rang dans le fichier", [x.numero for x in communs], list(range(len(communs))))
+    v.verifier("les constantes fabriquées sont les octets de l'outil", {x.symbole: x.octet for x in d.values()}, DR)
     v.verifier("DR_NB fabriqué", DR_NB, len(d))
     v.verifier("tous les symboles DR_ de src/ sont déclarés", drapeaux.verifier_sources(d, SRC) > 5, True)
 
@@ -177,14 +177,17 @@ def test_l_outil_refuse_les_drapeaux_faux(v):
     refus_outil(v, "sans commentaire", "un\n", ["« un »", "pas de commentaire"])
 
 
-def test_l_outil_refuse_plus_de_255_drapeaux(v):
-    avec = "".join(f"d{i:03d}  Le drapeau numero {i}.\n" for i in range(255))
+def test_l_outil_refuse_plus_de_128_drapeaux_communs(v):
+    # T29 : l'octet d'une commande atteint les communs 0 a 127 (le bit 7 dit « propre »)
+    n = drapeaux.NB_MAX
+    avec = "".join(f"d{i:03d}  Le drapeau numero {i}.\n" for i in range(n))
     with DonneesDrapeaux() as c:
         c.ecrire(avec)
         d = drapeaux.charger(c.donnees)
-        v.verifier("255 drapeaux passent", len(d), 255)
-        v.verifier("le dernier a le numéro 254", d["d254"].numero, 254)
-    refus_outil(v, "256 drapeaux", avec + "d255  Le drapeau de trop.\n", ["trop de drapeaux", "255", "ligne 256"])
+        v.verifier(f"{n} drapeaux communs passent", len(d), n)
+        v.verifier("le dernier a le numéro 127", d[f"d{n - 1:03d}"].numero, 127)
+    refus_outil(v, f"{n + 1} drapeaux", avec + "dtrop  Le drapeau de trop.\n",
+                ["trop de drapeaux communs", str(n), f"ligne {n + 1}"])
 
 
 def test_un_ecran_cite_un_drapeau_inconnu(v):
@@ -311,21 +314,21 @@ def lancer_et_finir(jeu):
 
 
 def test_poser_leve_le_bon_drapeau_et_oter_le_baisse(v):
-    # 7 et 8 : de part et d'autre d'une frontiere d'octet ; 254 : le dernier numero permis
-    script = poser_(7) + poser_(8) + poser_(254) + poser_(100) + oter_(100) + oter_(40) + FIN
+    # 7 et 8 : de part et d'autre d'une frontiere d'octet ; 127 : le dernier octet commun (le bit 7 dit « propre »)
+    script = poser_(7) + poser_(8) + poser_(127) + poser_(100) + oter_(100) + oter_(40) + FIN
     e = essai_un_parleur(script)
     jeu = e.jeu
     fixer(jeu, 40)
     fixer(jeu, 41)
     v.verifier("avant : rien n'est levé (sauf 40 et 41, posés par le test)",
-               [leve(jeu, n) for n in (7, 8, 254, 100, 40, 41)], [False, False, False, False, True, True])
+               [leve(jeu, n) for n in (7, 8, 127, 100, 40, 41)], [False, False, False, False, True, True])
     lancer_et_finir(jeu)
     v.verifier("fin : exploration", ts.etat(jeu), ETAT_EXPLORATION)
-    v.verifier("poser 7, 8 et 254 les lève", [leve(jeu, n) for n in (7, 8, 254)], [True, True, True])
+    v.verifier("poser 7, 8 et 127 les lève", [leve(jeu, n) for n in (7, 8, 127)], [True, True, True])
     v.verifier("poser 100 puis oter 100 : baissé", leve(jeu, 100), False)
     v.verifier("oter 40 le baisse", leve(jeu, 40), False)
     v.verifier("le voisin (41) n'est pas touché", leve(jeu, 41), True)
-    v.verifier("les voisins de 7 et 8 ne sont pas touchés", [leve(jeu, n) for n in (6, 9, 253)], [False, False, False])
+    v.verifier("les voisins de 7 et 8 ne sont pas touchés", [leve(jeu, n) for n in (6, 9, 126)], [False, False, False])
     e.fin()
 
 
