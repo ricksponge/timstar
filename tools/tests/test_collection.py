@@ -377,7 +377,10 @@ def test_hasard_tire_sous_la_borne_et_ne_s_arrete_jamais(v):
     graine = jeu.adresse("wGraine")
     for borne in (1, 2, 5, 6, 40, RARETE["COLL_NB"]):
         tires = [appeler(jeu, "HasardSousBorne", A=borne)["A"] for _ in range(200)]
-        v.verifier(f"borne {borne} : tout est plus petit que la borne", max(tires), borne - 1)
+        # On verifie ce que la routine promet : jamais la borne ni plus. L'ancienne version exigeait que le
+        # maximum TIRE vaille exactement borne - 1, ce qui tient a la chance : avec une borne de 255, atteindre
+        # 254 en 200 tirages a une chance sur deux. Le test tombait des qu'on ajoutait un objet.
+        v.verifier(f"borne {borne} : rien n'atteint la borne", max(tires) < borne, True)
         attendu = min(borne, 20)
         v.verifier(f"borne {borne} : au moins {attendu} valeurs differentes en 200 tirages",
                    len(set(tires)) >= attendu, True)

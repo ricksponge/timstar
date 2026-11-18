@@ -172,12 +172,12 @@ ge_carte_tournee metier       courant  gendarme   : Carte de tournée
 
 ; ===== Cartes d'habitants =====
 ; eleve : 9 camarades et 7 adultes
-el_carte_maya  carte        courant  eleve      : Maya
-el_carte_tao   carte        courant  eleve      : Tao
+el_carte_maya  carte        courant  eleve      : Ryan
+el_carte_tao   carte        courant  eleve      : Octave
 el_carte_lila  carte        courant  eleve      : Lila
 el_carte_hugo  carte        courant  eleve      : Hugo
 el_carte_awa   carte        courant  eleve      : Awa
-el_carte_remi  carte        courant  eleve      : Rémi
+el_carte_remi  carte        courant  eleve      : Enzo
 el_carte_kevin carte        courant  eleve      : Kévin
 el_carte_nour  carte        courant  eleve      : Nour
 el_carte_yanis carte        courant  eleve      : Yanis
@@ -297,6 +297,30 @@ co_bille        jouet        courant  commun     : La grosse bille
 co_cerf_volant  jouet        courant  commun     : Le cerf-volant
 co_ballon       jouet        courant  commun     : Le ballon
 co_yoyo         jouet        rare      commun     : Le yoyo doré
+
+; ===== Les 16 dernieres places (ticket #150) : les objets de la vraie vie, choisis par l'auteur =====
+; 15 objets (la crepe est sortie : « Les crepes » existe deja, co_rec_crepes). Une place reste pour « La lettre ».
+; Rien n'est tire d'une marque : la figurine et la BD sont inventees.
+; Repas
+co_pizza        recette      courant  commun     : La part de pizza | Le fromage file | jusqu'au menton. | Une part de plus ?
+co_gnocchis     recette      courant  commun     : Les gnocchis | Petits nuages de | pomme de terre qui | fondent en bouche.
+; Collections
+co_carte_echange jouet       courant  commun     : Carte à échanger | Celle qui manque | à la collection ! | On échange ?
+co_figurine_hibou jouet      rare     commun     : Hibou à lunettes | Une figurine de | hibou savant avec | ses lunettes.
+co_bd_taupe     jouet         courant commun     : Taupe astronaute | Une BD : une taupe | part voir les | étoiles. Tome 3 !
+co_manga        jouet         courant commun     : Le manga | Se lit de droite à | gauche. Dur de le | poser avant la fin
+; Rouxy
+ro_laisse       collier      courant  rouxy      : La laisse de Rouxy | Rouxy la voit et | sa queue s'agite : | on va se balader !
+ro_balle        jouet        courant  rouxy      : La balle de Rouxy | Lancer, rapporter, | recommencer. Il ne | s'en lasse jamais.
+; Sport
+el_ceinture_karate accessoire rare     eleve      : Ceinture de karaté | Elle se noue bien | serrée avant le | salut du tatami.
+co_ballon_basket jouet       courant  commun     : Ballon de basket | Il rebondit sur le | bitume et finit | dans le panier !
+co_ballon_foot  jouet        courant  commun     : Ballon de foot | Un peu usé, mais | toujours prêt pour | un match de jardin
+; Papa et maman
+ge_kepi_papa    accessoire   courant  gendarme   : Le képi de papa | Bleu foncé, bien | droit sur la tête. | Papa en est fier.
+ge_ecusson_papa accessoire   courant  gendarme   : L'écusson de papa | Cousu sur la | manche, il montre | où papa travaille.
+ed_sac_maman    accessoire   courant  educatrice : Le sac de maman | Il y a de tout | dedans, surtout ce | qu'on cherche.
+co_carte_mediatheque carte       courant commun     : Carte médiathèque | Pour emprunter des | livres, à rendre | avant la date !
 
 ; ===== Garde-fou : pioche minimale par heros (nombre de missions des documents 20 a 23) =====
 @missions gendarme 47
