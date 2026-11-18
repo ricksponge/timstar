@@ -1,5 +1,7 @@
 # 20 - L'aventure de l'élève
 
+**Depuis le 18 novembre 2026, au soir (T79) : ce document est le document principal du jeu.** Timothée est le **seul personnage jouable**. Le gendarme, l'éducatrice et Rouxy ne sont plus des aventures à part : ils deviennent des **scènes d'empathie** de 2 à 5 minutes qui s'insèrent dans les missions ci-dessous (liste et règle : `24-scenes-empathie.md`). **La cible du 15 décembre est de 16 missions : les épisodes 1 à 6**, de la visite en CM2 à l'agenda qui dit « Rien d'ensuite. C'est le week-end. » (partie 13). Les parties 7 et 10 de ce document (croisements, ce que voit le joueur quand il ne joue pas l'élève) sont à lire avec cette décision : **un croisement reste une scène de Timothée**, deux boîtes au plus, sans coffre ; **une scène d'empathie est autre chose** (`24`). **Règle absolue : Timothée ne joue jamais ses parents en train de s'occuper de lui.**
+
 Le cadre (`00-cadre.md`) fait foi. Les recherches de `10-recherches-college.md` font foi sur tout ce que le jeu montre du collège. Les règles de jeu viennent de `02-systemes-communs.md`, les lieux et les identifiants de `04-monde.md`. Aucune recherche en ligne n'a été faite ici : « (à vérifier) » marque ce qui dépasse le document 10 ou ce qui change d'un collège à l'autre.
 
 **Mis à jour le 17 novembre 2026 :** le héros s'appelle **Timothée**, son prénom n'est plus au choix et il n'a qu'un seul dessin ; le jeu se passe au **Plessis-Robinson**, une vraie ville de banlieue, et non plus dans un village de campagne. Le car scolaire devient le bus et le tramway de la ville.
@@ -364,6 +366,8 @@ Mécaniques : **L** lire (agenda, plaque, plan, panneau) · **T** trajet et trou
 **Repères acquis.** 20 : aller au CDI. 21 : aucun nouveau ; tous servent dehors. 22 : aller à l'infirmerie. 23 : aucun nouveau.
 
 **Fins.** 20 : le badge du club accroché au sac. 21 : la photo du groupe au mur de la salle. 22 : l'agenda du lendemain, normal : « Demain, journée ordinaire. » 23 : la cour vide, la grille ouverte, le carnet rangé ; « L'an prochain, tu connais le chemin. » Puis la page « Mes repères » en plein écran, une dernière fois.
+
+**Scènes d'empathie** (`24`), sans points ni coffre, posées entre deux missions : **S1** Le coin de la rue (Rouxy, ép. 6, entre les missions 15 et 16) ; **S2** Dix pas derrière (Émilie, ép. 4, après la mission 11) ; **S3** Le doudou de Léa (Maximilien, ép. 5, entre les missions 13 et 14) : ces trois sont dans la version du 15 décembre. Suivent S4 (ép. 9), S5 (ép. 11), S6 (ép. 12), S7 (ép. 13), S8 (ép. 17), S9 (ép. 18). Elles ne comptent pas dans les 58 missions.
 
 **Petites scènes de croisement**, sans coffre, posées dans un épisode (partie 7) : la fête de la ville avec sa famille (ép. 10, en septembre) ; le soir où son père rentre (ép. 6) ; le samedi au marché (ép. 12) ; la moufle sur le portail (ép. 20) ; Rouxy assis au coin de la rue à chaque sortie, à partir de l'ép. 6.
 

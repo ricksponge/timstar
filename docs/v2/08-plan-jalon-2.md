@@ -6,6 +6,8 @@ Il prolonge `docs/08-plan-de-production.md` : même méthode, mêmes colonnes, m
 
 **Mis à jour le 17 novembre 2026 :** titre `TIMSTAR`, et plus de saisie de prénom ni de choix d'apparence (décisions de l'auteur). Le ticket T34 disparaît, T33 rétrécit.
 
+**Mis à jour le 18 novembre 2026, au soir (T79, #189) : le virage.** Un seul héros est jouable (Timothée) ; les trois autres deviennent des scènes d'empathie (`24-scenes-empathie.md`). **Conséquences pour ce plan :** (1) les chantiers « Accueil : choix du personnage » (3.3) et « Changement de personnage » (3.5) **ne sont plus des fonctions visibles** : on retire l'écran de choix, on garde le moteur comme mécanisme des scènes (ticket **#190**, pas ici) ; (2) la cible de décembre est **16 missions** au lieu de 40, donc **le plafond de 25 missions (8.3.A, premier ticket) ne bloque plus décembre** : 16 missions à 5 drapeaux propres font 80 sur 95 ; il bloquera de nouveau avant l'épisode 7 si l'élève va à 58 missions ; (3) une scène d'empathie n'a ni points, ni étapes, ni coffre : le moteur doit savoir jouer un script **sans** ces trois choses (`24`, partie 6). Les sections 1 à 8 ci-dessous restent le plan d'origine et ne sont pas réécrites : **le jalon 2 est fini** (partie 8), et ce plan n'est plus que de l'historique.
+
 Font foi, dans cet ordre : `docs/v2/00-cadre.md`, puis `docs/README.md`. La source principale du jalon 2 est `docs/v2/02-systemes-communs.md` (et sa partie 11). Les écarts tranchés sont dans `docs/v2/01-synthese-et-decisions.md`.
 
 L'effort se compte en tickets, jamais en jours. Le dépôt est public : aucune donnée personnelle nulle part.

@@ -1,5 +1,7 @@
 # 22 - L'aventure de l'éducatrice
 
+**Depuis le 18 novembre 2026, au soir (T79) : ce document est une RÉSERVE.** Le jeu n'a plus qu'un seul personnage jouable, Timothée ; Émilie n'a plus d'aventure à part. Son contenu **n'est pas perdu** : il fournit des **scènes d'empathie** de 2 à 5 minutes dans les missions de Timothée (`24-scenes-empathie.md`), où l'on joue une mère qui aide quelqu'un d'autre. Scènes qui puisent ici : S2 (« Dix pas derrière », décembre), S6 (« Les clés d'Émilie »), S7 (« Deux rangs derrière »), S9 (« Le banc de l'étang »), et, en réserve, « Un peu trop de bruit », « La balle », « Le dernier marteau ». Le reste de ce document (épisodes, missions, écrans, coffres, collection, lots) **n'est plus la cible de décembre** : il attend les mises à jour d'après décembre. **Règle absolue : Timothée ne joue jamais ses parents en train de s'occuper de lui.** Les chiffres de ce document décrivent l'aventure complète d'origine.
+
 Version 2, jeu à quatre personnages. Document de pré-production.
 `00-cadre.md` fait foi. Tout ce qui touche au métier vient de `11-recherches-educatrice.md` (« les recherches »). Les règles communes viennent de `02-systemes-communs.md`.
 « (proposition) » : choix de ce document, à valider. « (à caler) » : dépend d'un autre document. « (à vérifier) » : dépasse ce que disent les recherches.

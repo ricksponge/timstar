@@ -6,6 +6,64 @@ Il ne décide rien contre `00-cadre.md` ni contre `docs/README.md`, qui font foi
 Écrit le 17 novembre 2026. Tout est fictif : aucune personne réelle, aucun établissement réel, aucune donnée personnelle.
 **Mis à jour le 17 novembre 2026, deux fois.** Première fois : les décisions évidentes ont été appliquées aux documents de `docs/v2/`. Seconde fois : **l'auteur a tranché cinq choses** — le titre (**TIMSTAR**), le lieu (**Le Plessis-Robinson**), le héros élève (**Timothée**, prénom et apparence fixes, comme pour les trois humains), le travail du gendarme (il **habite la ville et sert au village**, qui reste inventé), et la cible du 15 décembre (**14 épisodes**). Ces décisions sont appliquées dans tout `docs/v2/` et dans `docs/README.md`. Chaque écart porte un statut : **RÉGLÉ** (décision appliquée) ou **OUVERT** (il attend l'auteur ou une vérification). Les documents de la version 1 (`docs/*.md` hors `v2/`) n'ont pas été touchés.
 
+**Mis à jour le 18 novembre 2026, au soir (T79, #189) : le virage.** L'auteur a décidé qu'il n'y aurait plus **qu'un seul personnage jouable, Timothée**. Tout ce qui suit la partie 0 a été écrit pour quatre personnages : **la partie 0 fait foi sur les parties 1, 2.1, 2.2, 2.3 et 5.3**, qui restent comme historique (rien n'est effacé).
+
+---
+
+## 0. Le virage du 18 novembre au soir
+
+### 0.1 La décision, en cinq lignes
+
+1. **Un seul héros jouable : Timothée.** Maximilien, Émilie et Rouxy ne sont plus des aventures à choisir dans un menu.
+2. **Ils deviennent des scènes d'empathie** à l'intérieur des missions de Timothée : pendant 2 à 5 minutes, il prend leur place et voit le monde par leurs yeux. La liste, la règle et les fiches sont dans **`24-scenes-empathie.md`**.
+3. **La règle est absolue :** dans une scène d'empathie, **Timothée ne joue jamais ses parents en train de s'occuper de lui**. Il joue sa mère qui aide quelqu'un d'autre, son père qui écoute quelqu'un d'autre. Texte complet et six contrôles : `24`, partie 2.
+4. **`20` devient le document principal du jeu.** `21`, `22` et `23` deviennent des **réserves de scènes** et de contenu pour après décembre : leur contenu n'est pas perdu.
+5. **Rien du travail fait n'est jeté.** `HerosPoser`, les quatre jeux de dessins, le changement de personnage (T38) et les croisements (T50) deviennent le mécanisme des scènes. La sauvegarde garde ses quatre blocs. L'écran du trésor et la lettre des parents ne bougent pas. Le changement de moteur est le ticket **#190**.
+
+### 0.2 Les chiffres, avant et après
+
+| | Avant (17 nov.) | **Maintenant** |
+|---|---|---|
+| Personnages jouables | 4 | **1** |
+| Épisodes du 15 décembre | 14 | **6** (épisodes 1 à 6 de l'élève) |
+| Missions du 15 décembre | 40 | **16** |
+| Coffres du 15 décembre | 40 | **16** (les scènes n'en ont pas) |
+| Scènes d'empathie du 15 décembre | - | **3** (S1 à S3, `24`) |
+| Écrans à faire pour le 15 décembre | 43 (cible 41) | **20 écrans pour l'arc de l'élève, dont 14 faits : 6 manquent** |
+| Durée de l'arc | non chiffrée pour les quatre | **environ 2 heures** (`20`, partie 13) + 6 à 15 minutes de scènes |
+| Jeu complet visé | 74 épisodes, 192 missions, 131 écrans | **23 épisodes, 58 missions** pour l'élève ; scènes en plus ; le reste est en réserve |
+
+**L'arc de décembre est complet.** Il va de la visite en CM2 (épisode 1, « La visite ») à la fin de la première semaine de 6e (épisode 6). Il finit sur l'agenda : **« Rien d'ensuite. C'est le week-end. »**, avec 13 repères allumés sur 30 (`20`, partie 13). Une aventure finie vaut mieux que quatre commencées.
+
+### 0.3 Combien d'écrans manquent encore pour les épisodes 1 à 6 de l'élève
+
+**6 écrans manquent. 14 sur 20 sont faits.** Mesuré le 18 novembre en comptant les fichiers de `donnees/ecrans/` contre la liste de `20`, partie 13, et de `04`, partie 3.3.
+
+| | Écrans du plan | Faits | Manquent |
+|---|---|---|---|
+| Collège | 13 : COL-01, 02, 03, A0H, A0E, A1H, A1O, VS, A04, A11, A12, SELF, WC | **7** : MOU-05 (parvis, COL-01), 06 (grille, COL-02), 07 (cour, COL-03), 08 (hall, A0H), 09 (couloir de l'étage, A1O), 10 (salle A12), 11 (self) | **6** : A0E (couloir des casiers), A1H (palier), VS (vie scolaire), A04 (CDI), A11 (une salle), WC (toilettes) |
+| Trajets et maisons | 7 : MOU-01, 02, 03 et quatre pièces (INT-07, 09, 10, 11) | **7** | 0 |
+| **Total** | **20** | **14** | **6** |
+
+- **Un huitième écran existe et n'est pas dans le plan : MOU-12, le bureau de Lise** (« l'adulte qui aide », un endroit calme). S'il tient lieu de CDI ou de vie scolaire, il tombe à **5**.
+- **Le palier A1H peut tomber** si l'escalier du hall mène droit au couloir de l'étage : **5**, ou **4** avec le bureau de Lise.
+- **Les scènes d'empathie ne demandent aucun écran neuf** (`24`, partie 4) : elles jouent dans MOU-03, BOURG-09, BOURG-04 et d'autres écrans déjà faits. Elles demandent **un dessin de personnage neuf** (Jade, S2).
+- **Ce qui manque d'autre que les écrans** : les 16 missions ne sont pas écrites (seule une mission d'essai et « Le doudou perdu » existent ; `donnees/episodes/aventures.txt` donne les six épisodes sans leurs missions), ni les 3 scènes, ni les textes des six écrans manquants.
+
+### 0.4 Ce que le virage change dans les autres documents
+
+| Sujet | Avant | Maintenant |
+|---|---|---|
+| Choix du personnage, changement depuis le carnet | Une promesse du jeu | Une **mécanique de scène** (#190). La sauvegarde garde 4 blocs, on cesse d'exposer le choix |
+| Plafond de 25 missions (`08`, 8.3.A) | Bloquait : 40 missions en décembre | **Ne bloque plus** : 16 missions, à 5 drapeaux propres chacune, soit 80 sur 95. Il bloquera de nouveau avant l'épisode 7 si l'élève va à 58 missions |
+| Le repli par aventure (partie 2.3) | 4 replis | Un seul : épisodes 1 à 4 de l'élève (11 missions), fin « mercredi midi » |
+| Écarts 3.7 n° 10, 11, 13, 14, 18 et 20 (lots du gendarme, de l'éducatrice et de Rouxy) | À régler | **Sans objet pour décembre** : ils reviennent avec la réserve |
+| Mini-jeux (13), badges (80), objets de collection (219) | Quatre aventures | À **recompter** : seuls ceux de l'élève restent pour décembre |
+
+### 0.5 Un point à trancher, trouvé en lisant
+
+**Deux Malo.** `00-cadre.md` a **Malo**, le grand élève de 4e qui n'est pas de la famille et qui fait visiter à l'épisode 1. `22` a **Malo, 13 ans**, un des huit jeunes accompagnés par Émilie. Même prénom, même âge à peu près. Aucune des deux scènes de décembre n'emploie le second ; mais `22` est maintenant une réserve de scènes. **À trancher par l'auteur** (renommer l'un des deux, ou en faire un seul personnage) avant la première scène qui l'emploie.
+
 ---
 
 ## 1. Le jeu en une page
@@ -50,7 +108,7 @@ Console : Game Boy Color, assembleur, vue de dessus, écrans fixes, dialogues de
 
 ## 2. Les chiffres réunis
 
-### 2.1 Le jeu complet, tel que les documents le visent
+### 2.1 Le jeu complet, tel que les documents le visaient (DÉPASSÉ par la partie 0 : un seul jeu de 23 épisodes pour l'élève, le reste en réserve)
 
 | Aventure | Épisodes | Missions | Missions libres | Écrans qui lui sont propres | Objets de collection |
 |---|---|---|---|---|---|
@@ -63,7 +121,7 @@ Console : Game Boy Color, assembleur, vue de dessus, écrans fixes, dialogues de
 
 Durée : 4 à 6 heures par aventure, soit 16 à 24 heures en tout. C'est cohérent avec le cadre.
 
-### 2.2 La version du 15 décembre 2026, telle que chaque document la propose
+### 2.2 La version du 15 décembre 2026, telle que chaque document la proposait (DÉPASSÉ : 6 épisodes, 16 missions, voir partie 0)
 
 **C'est la cible décidée par l'auteur : 14 épisodes, le chiffre le plus ambitieux des deux qui étaient proposés.**
 
@@ -86,7 +144,7 @@ Durée : 4 à 6 heures par aventure, soit 16 à 24 heures en tout. C'est cohére
 
 Dessins : environ **300 tuiles de décor** si l'on ne dessine que ce que montrent les 41 écrans (5 jeux de tuiles neufs sont entamés, 550 tuiles si on les fait entiers : `04`, partie 8), plus **un seul dessin par humain** (3 planches, et non 6), 26 images pour Rouxy, et environ 56 personnages secondaires (45, plus 13 pour la famille et moins 2 dessins neutres supprimés : `04`, partie 8). Aucun de ces 13 n'est nécessaire au 15 décembre.
 
-### 2.3 Est-ce tenable ?
+### 2.3 Est-ce tenable ? (écrit pour 14 épisodes ; DÉPASSÉ pour les chiffres, les trois blocages restent vrais)
 
 **En nombre de tickets : oui, largement.** 104 tickets en 28 jours, à environ 15 tickets de moteur par jour avec des agents en parallèle, et un contenu plus rapide que le moteur. Le compte passe sans difficulté.
 
@@ -341,7 +399,7 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 - **Le contenu des quatre aventures** entre lui : un agent par épisode, chacun dans son fichier.
 - **Les chantiers des aventures** une fois A, B, E et G faits : l'agenda de l'élève, la truffe de Rouxy, l'aide de l'éducatrice touchent des modules différents.
 
-### 5.3 Les lots jusqu'au 15 décembre
+### 5.3 Les lots jusqu'au 15 décembre (DÉPASSÉ : seul le lot de l'élève reste, partie 0)
 
 | Lot | Quand | Contenu | En parallèle |
 |---|---|---|---|
