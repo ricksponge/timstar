@@ -15,7 +15,7 @@ Le résumé en dix lignes :
 6. **505 tests, 0 échec, 151 secondes** (2 min 31) sur la machine presque au repos. Le jalon 1 en avait 343 pour environ 2 minutes (repère de CLAUDE.md).
 7. **Trois murs pour décembre, mesurés dans le code** : les tables de contenu en banque 0 (3 octets par texte : environ 4,2 Ko pour 40 missions, contre 1,8 Ko de marge) ; le plafond de **25 numéros de mission** (il en faut 40) ; **95 drapeaux propres nommables par personnage** (l'élève a 16 missions en décembre, 58 au jeu complet).
 8. **Tickets : 34 prévus, 33 fusionnés + celui-ci, 5 ajoutés en route** (T34 reprend un numéro supprimé, T60, T61, T62, C109), et 1 ouvert (#137).
-9. **55 lignes `PROVISOIRE` restent dans 16 fichiers.** 4 cachent de vrais trous du moteur : la fin de mission ne sauvegarde pas toute seule, le temps de jeu ne compte pas, la reprise ne relit pas l'épisode, l'ordre des missions d'un épisode n'est pas imposé.
+9. **38 lignes `PROVISOIRE` restent dans 13 fichiers** (55 au bilan ; T66 a fermé les quatre trous du moteur, T67 a relu le reste). Trois trous vrais restent : le coffre doré de fin d'épisode n'est jamais ouvert, « Effacer » touche aux drapeaux des autres personnages, et les points de départ et de retour sont tous devant la brigade.
 10. Le plan pour décembre tient **si cinq petits tickets de moteur passent avant les aventures** (section 8 du plan : `docs/v2/08-plan-jalon-2.md`).
 
 ---
@@ -308,41 +308,38 @@ ne tiennent pas non plus (le format de sauvegarde ne tient que 40 missions par n
 
 ---
 
-## 10. Les lignes `PROVISOIRE` qui restent (mesuré : `grep` dans `src/`)
+## 10. Les lignes `PROVISOIRE` qui restent (relues par T67, le 18 novembre : `grep` dans `src/`)
 
-**55 lignes, dans 16 fichiers.** Le contrôle `verifier.py` les affiche (information, pas erreur).
+**Le compte a baissé : 55 au bilan de T59, 46 au début de T67 (des tickets précédents, surtout T66, en avaient déjà enlevé 9), 38 à la fin de T67, dans 13 fichiers.** `verifier.py` les affiche (information, pas erreur). T67 n'a changé que des commentaires : la cartouche est identique octet pour octet avant et après (même empreinte).
 
-### Celles qui attendent un ticket qui n'existe pas encore (31)
+### Les quatre trous du bilan : fermés par T66 (mesuré dans le code)
+
+`SauverFinMission` appelle `SauverPartie` ; `TempsDeJeuImage` compte les secondes ; `EpisodeMissionPermise` est appelée par `CmdMission` ; `EpisodeDepaqueter` est appelé à la reprise (`ReprendreOuCommencer` puis `ChgApresLecture`). `src/prenom.asm` ne porte plus le mot.
+
+### Enlevées par T67 (8 lignes : le travail est fait, lu dans le code)
+
+| Fichier | Lignes | Pourquoi |
+|---|---:|---|
+| `src/choix.asm` | 2 | T28 : la lecture bloc par bloc est bonne (`PersoValable`, copie A puis B). T35/T28 : `SauverPartie` écrit l'épisode et les coffres |
+| `src/coffre.asm` | 3 | T27/T40 : l'option « éclairs » est relue (`OptionsAppliquer`). T44 : la collection sème le hasard |
+| `src/heros.asm` | 1 | T30 : `HerosPoser` écrit `wHerosJoue` (choix, reprise, changement) |
+| `src/script.inc` | 2 | les neuf commandes sont remplies avec un octet de paramètre : c'est devenu une règle, plus une dette |
+
+### Celles qui survivent (38) : la raison
 
 | Fichier | Lignes | Ce qui manque | Ticket attendu |
 |---|---:|---|---|
-| `src/heros.asm` | 13 | les actions de Rouxy : porter, renifler, creuser, aboyer, animaux, odeurs | tickets « porter », « pistes d'odeur », « creuser », « animaux » (contenu de Rouxy) |
-| `src/carnet/page2.asm` | 8 | les fiches, repères et odeurs sont vides : « les épisodes les donneront » | tickets de contenu des épisodes |
-| `src/minijeux*.asm`, `minijeux.inc` | 4 | le mini-jeu d'essai tient la place 12 | ticket du 13e vrai mini-jeu (T55 en a posé le cadre) |
-| `src/voyage.asm` | 3 | la voiture, l'école du collège | ticket « P » (action devant la voiture) ; tickets des écrans de la ville et du collège |
-| `src/script.inc` | 2 | un octet de paramètre pour les commandes du jalon 2 | le premier ticket qui en a besoin de plus |
-| `src/croisements_table.inc` | 1 | aucun écran de la ville n'existe : la table de présence est d'essai | ticket qui dessine les écrans de la ville |
-
-### Celles dont le ticket est déjà fusionné (19) : la ligne est à relire
-
-| Fichier | Lignes | Ticket cité | Lu dans le code |
-|---|---:|---|---|
-| `src/choix.asm` | 3 | T28, T36/T50, T35/T28 | à relire |
-| `src/coffre.asm` | 4 | T27/T40, T44, T36 | à relire |
-| `src/sauvegarde.asm` | 3 | **T28** (fin de mission, temps de jeu), T30 | **`SauverFinMission` et `TempsDeJeuImage` ne contiennent qu'un `ret`** (mesuré) |
-| `src/episode.asm` | 2 | **T28** | **`EpisodeDepaqueter` n'est appelé que par le changement de personnage, jamais par la reprise** (mesuré) |
-| `src/changement.asm` | 3 | T50, T37 | à relire |
-| `src/carnet/page6.asm` | 1 | T28/T29 | à relire |
-| `src/sauvegarde.inc` | 1 | T33/T38 | à relire |
-| `src/heros.asm` | 1 | T30 | à relire |
-| `src/prenom.asm` | 1 | T34 | **fichier d'un octet** : T34 a changé de sens, le fichier n'a plus de raison d'être |
-
-### Celles qui n'ont pas de ticket (5)
-
-`src/episode.asm` ×2 (`EpisodeMissionPermise` n'est appelée par personne : « à décider avec la session principale », mesuré),
-`src/sauvegarde.asm` ×2 (le point de sauvegarde « Select » en exploration, `EssayerSauver`), `src/coffre.asm` ×1 (« aucun objet commun fixe à l'avance » ; T60 en a depuis ajouté, la ligne n'a pas été relue).
-
----
+| `src/heros.asm` | 13 | actions de Rouxy : porter, renifler, creuser, aboyer, animaux, odeurs. Aucune cible n'est détectée | tickets « porter », « pistes d'odeur », « creuser », « animaux » (n'existent pas) |
+| `src/carnet/page2.asm` | 8 | indices, repères, fiches, odeurs : tables vides. T43 a fait la page, pas le contenu | contenu des épisodes |
+| `src/minijeux*.asm`, `.inc` | 4 | le mini-jeu d'essai tient la place 12 | ticket du 13e vrai mini-jeu |
+| `src/voyage.asm` | 3 | action A devant la voiture non branchée ; **les écrans du collège et des deux maisons existent (T162, T166) mais aucune ligne de voyage ne les cite** ; l'élève garde l'école du village | ticket « P » ; ticket du contenu de la ville |
+| `src/changement.asm` | 2 | les quatre points de retour sont devant la brigade. **T50 ne les a pas posés** (il montre les autres héros) | ticket des écrans de départ (chambre, bureau, panier) : à créer |
+| `src/choix.asm` | 1 | un personnage neuf commence devant la brigade, sans carton | le même ticket |
+| `src/croisements_table.inc` | 1 | table vide. **Piège : `test_croisements.py` classe `MOU` parmi le village**, alors que `MOU-01 à 03` et `05 à 12` sont des écrans de la ville : une ligne `croise` dessus serait refusée | ticket des croisements (corriger d'abord le classement) |
+| `src/coffre.asm` | 2 | **`CoffreEpisode` n'est appelée par personne** (seul un test l'appelle) : le coffre doré de fin d'épisode n'arrive jamais. T46 devait la brancher dans `EcFermer`. Et `coffre N` tire un objet au hasard, alors que le doc veut un objet commun fixé (T60 a écrit les objets communs) | un ticket qui branche `EcFermer` ; un ticket qui donne un paramètre à `coffre N` |
+| `src/carnet/page6.asm` | 1 | **« Effacer » vide encore les octets communs d'avant les événements (jalon 1, moteur)**, donc aussi ceux des trois autres personnages. T29 devait l'affiner. Lu, pas essayé | aucun |
+| `src/sauvegarde.asm` | 2 | `EssayerSauver` (SELECT sauve) attendait le bureau de la brigade, que la décision n° 9 a remplacé par le carnet (T40) | aucun : décision de l'auteur |
+| `src/scripts_lettre.asm` | 1 | aucune commande « appeler un script » ni « donner un objet » ; rien n'appelle `LancerLettre` dans le jeu | dernier épisode de l'élève |
 
 ## 11. Ce qui est mesuré, ce qui est supposé
 
@@ -363,7 +360,7 @@ ne tiennent pas non plus (le format de sauvegarde ne tient que 40 missions par n
 - Que 10 tickets de moteur de plus coûtent 175 octets de banque 0 et 38 de mémoire vive chacun (moyenne du jalon 2).
 - Le nombre de zones neuves (5), de planches (20), d'événements communs et de coffres cachés de décembre.
 - Que `TableTextes` peut sortir de la banque 0 sans coût en vitesse (non essayé) ; que `$D000` est utilisable (non essayé).
-- Que les 19 lignes `PROVISOIRE` aux tickets fusionnés sont périmées ou à compléter : seule une dizaine ont été relues dans le code (celles de `episode.asm` et de `sauvegarde.asm`).
+- Les 38 lignes qui restent : relues dans le code par T67, mais **aucune n'a été essayée dans le jeu** (le trou d'« Effacer » est lu, pas joué).
 
 ### Jamais vérifié
 

@@ -34,10 +34,9 @@ EXPORT TablePrenoms, HerosPrenomGendarme, HerosPrenomEleve, HerosPrenomEducatric
 ;    pour aller chercher ses poses dans TablePoses. Chaque heros a 4 directions et 3 images.
 ;
 ;  - `wHerosJoue` (1 octet, WRAM) : QUI EST JOUE. Valeurs : HEROS_GENDARME 0, HEROS_ELEVE 1, HEROS_EDUCATRICE 2,
-;    HEROS_ROUXY 3 (HEROS_NB = 4). Le moteur le LIT (collision, action de A) ; il ne l'ECRIT jamais, sauf InitHeros
-;    (a 0 = le gendarme, comme avant). PROVISOIRE T30 : c'est T30 qui le pose, quand le joueur choisit son personnage
-;    (T33), quand la partie est reprise (SVC_DERNIER) et quand on change de personnage (T38), AVANT de charger
-;    l'ecran. Si T30 numerote les personnages autrement (l'ordre des blocs de la sauvegarde), il change les quatre
+;    HEROS_ROUXY 3 (HEROS_NB = 4). Le moteur le LIT (collision, action de A). Il est ECRIT par InitHeros (a 0 = le gendarme),
+;    et par HerosPoser quand le joueur choisit son personnage (T33), quand la partie est reprise (SVC_DERNIER) et
+;    quand on change de personnage (T38), AVANT de charger l'ecran. Si l'on numerote les personnages autrement (l'ordre des blocs de la sauvegarde), il change les quatre
 ;    HEROS_ ci-dessous, et rien d'autre : le reste du code ne compare qu'a HEROS_ROUXY.
 ;  - Case `bas` (TYPE_BAS, fabrique par tools/dessins.py) : bloque tout le monde, SAUF Rouxy. Le test est dans
 ;    HerosTypeBloque, appele par CaseSolide (joueur.asm), le seul endroit qui lit les types de wCollision pour le heros.

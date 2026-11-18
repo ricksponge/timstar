@@ -21,9 +21,9 @@
 ;    - La partie est GARDEE aux deux ecrans (SauverPartie), des que l'ecran est entierement visible et AVANT que le
 ;      joueur appuie : « Partie gardee. » apparait alors. L'episode en cours et les episodes termines sont ranges
 ;      dans le bloc du personnage (EpisodeEmpaqueter) juste avant.
-;    - Ce qu'il laisse derriere lui : wEcNumero (l'episode montre), wEcMode (ECE_CARTON ou ECE_FIN). T46 branchera le
-;      coffre d'episode a la fin de ECE_ATTENTE de l'ecran de fin (avant le fondu de sortie), comme coffre.asm le fait
-;      pour la fin de mission.
+;    - Ce qu'il laisse derriere lui : wEcNumero (l'episode montre), wEcMode (ECE_CARTON ou ECE_FIN). le coffre d'episode
+;      devrait venir a la fin de ECE_ATTENTE de l'ecran de fin (avant le fondu de sortie), comme coffre.asm le fait
+;      pour la fin de mission : PAS BRANCHE (voir CoffreEpisode, coffre.asm).
 ;    - LE CARTON (20 x 18, tuiles de la police, banque video 1) : rangee 2-3 une etoile doree ; rangee 5 « Episode N »
 ;      (N = le rang dans l'aventure) ; rangees 8 et 9 le titre (1 ou 2 lignes, centrees) ; rangee 12 la saison ;
 ;      rangee 15 « Partie gardee. » ; rangee 16 l'invite qui clignote.
@@ -662,7 +662,7 @@ EcAttente:
     call EcPoserPalette
     jp DemanderPalettes
 
-; Le joueur a vu l'ecran et appuie sur A : on ferme. (T46 : le coffre d'episode viendra ici, avant le fondu.)
+; Le joueur a vu l'ecran et appuie sur A : on ferme. (le coffre d'episode devrait venir ici, avant le fondu : pas branche, voir CoffreEpisode.)
 EcFermer:
     ld hl, EcPaletteInterface   ; l'invite redevient visible avant le fondu
     ld a, ECE_PAL_INVITE

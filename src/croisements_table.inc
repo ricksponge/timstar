@@ -22,8 +22,9 @@
 ;    - sa case et ses 3 voisines sont libres (ni mur, ni personnage, ni porte) ;
 ;    - le gendarme n'est jamais « en service » : il n'existe que le dessin civil, P_CROISE_GENDARME.
 ;
-;  PROVISOIRE (le ticket qui dessine les ecrans de la ville) : AUCUN ecran de la ville n'existe encore (docs/v2/04,
-;  partie 2), la table est donc VIDE. Il ajoute ses lignes ici, une par heros et par moment, sans toucher au moteur.
+;  PROVISOIRE (le ticket qui place les croisements) : la table est VIDE. Des ecrans de la ville existent maintenant (MOU-01 a 03, MOU-05 a 12,
+;  INT-07, 09, 10, 11 ; tickets #162 et #166), MAIS test_croisements.py classe le prefixe MOU parmi le VILLAGE : une ligne `croise` sur
+;  un de ces ecrans serait refusee. Ce ticket ajoute ses lignes ici, une par heros et par moment, apres avoir corrige ce classement.
 ; ============================================================
 
 ; (aucune ligne pour l'instant)

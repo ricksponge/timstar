@@ -10,16 +10,16 @@
 ;  reperes, ses fiches ou ses odeurs, son ticket met le numero de SON drapeau dans la ligne (P12_PAS_ENCORE aujourd'hui) :
 ;  le code de la page ne change pas.
 ;    gendarme    « Indices » : une ligne par indice, repere (loupe + phrase) ou a trouver (case vide + « ????? »), et le
-;                compte « Trouves : n/N ». PROVISOIRE T43 : la table ne contient que les 4 renseignements du « Doudou perdu »
+;                compte « Trouves : n/N ». PROVISOIRE (contenu des episodes ; T43 a fait la page) : la table ne contient que les 4 renseignements du « Doudou perdu »
 ;                (drapeaux du jalon 1) ; les 8 indices de l'enquete s'y ajoutent avec leur episode (tickets de contenu).
 ;    eleve       « Mes reperes » : trois reperes donnes des le debut (adulte, endroit calme, plan : pictogramme, mot, coche),
 ;                puis « Je sais : » et six cases, une par repere acquis (cochee) ou a venir (vide). Aucune note, aucun score,
-;                jamais de chiffre. PROVISOIRE T43 : les six cases sont P12_PAS_ENCORE.
+;                jamais de chiffre. PROVISOIRE (contenu des episodes ; T43 a fait la page) : les six cases sont P12_PAS_ENCORE.
 ;    educatrice  « Fiches » : huit fiches (portrait), chacune avec trois cases de « chemin ». Que du positif, rien de prive.
-;                PROVISOIRE T43 : les 24 cases sont P12_PAS_ENCORE (les fiches s'ouvrent avec les episodes).
+;                PROVISOIRE (contenu des episodes ; T43 a fait la page) : les 24 cases sont P12_PAS_ENCORE (les fiches s'ouvrent avec les episodes).
 ;    Rouxy       AUCUN TEXTE : huit odeurs (une case vide tant que l'odeur est inconnue, son dessin ensuite), puis une barre
 ;                de huit os, un par cachette trouvee (les coffres, PLAGE_COFFRES : le gros plan des 64 viendra avec la carte),
-;                puis la maison, toujours marquee. PROVISOIRE T43 : les huit odeurs sont P12_PAS_ENCORE.
+;                puis la maison, toujours marquee. PROVISOIRE (contenu des episodes ; T43 a fait la page) : les huit odeurs sont P12_PAS_ENCORE.
 ;  Les routines communes (P12Tuile, P12Etat, P12Rangee, le titre) sont dans page1.asm ; les constantes dans pages12.inc.
 ; ============================================================
 
@@ -274,7 +274,7 @@ P2TxtIndice4:    db "Sur le sentier", 0
 ; ------------------------------------------------------------
 
 ; Les indices du gendarme : le drapeau, l'adresse de la phrase (14 caracteres au plus, colonnes 4 a 18). 6 lignes au plus.
-; PROVISOIRE T43 : les 4 renseignements du « Doudou perdu » (donnees/drapeaux.txt, T22). Les 8 indices de l'enquete s'y
+; PROVISOIRE (contenu des episodes ; T43 a fait la page) : les 4 renseignements du « Doudou perdu » (donnees/drapeaux.txt, T22). Les 8 indices de l'enquete s'y
 ; ajoutent avec leur episode.
 TableIndices:
     db DR_DOUDOU_SOPHIE
@@ -290,7 +290,7 @@ DEF NB_INDICES EQU (TableIndicesFin - TableIndices) / 3
 ASSERT NB_INDICES <= 6, "la page des indices n'a de place que pour 6 lignes (rangees 3 a 13)"
 
 ; Les reperes acquis de l'eleve : le drapeau, la tuile de la case acquise. Six cases : une page de six reperes (doc 20, 4.7).
-; PROVISOIRE T43 : aucun repere n'est ecrit (les episodes de l'eleve les donneront).
+; PROVISOIRE (contenu des episodes ; T43 a fait la page) : aucun repere n'est ecrit (les episodes de l'eleve les donneront).
 TableRepaires:
     REPT 6
         db P12_PAS_ENCORE, PX_CASE_COCHEE
@@ -298,7 +298,7 @@ TableRepaires:
 DEF NB_REPAIRES EQU 6
 
 ; Les fiches de l'educatrice : trois cases de chemin par jeune, huit jeunes (doc 22, 4.5). Rien de prive, que du positif.
-; PROVISOIRE T43 : aucun chemin n'est parcouru (les episodes de l'educatrice ouvriront les fiches).
+; PROVISOIRE (contenu des episodes ; T43 a fait la page) : aucun chemin n'est parcouru (les episodes de l'educatrice ouvriront les fiches).
 TableFiches:
     REPT 8 * 3
         db P12_PAS_ENCORE, PX_CASE_COCHEE
@@ -306,7 +306,7 @@ TableFiches:
 DEF NB_FICHES EQU 8
 
 ; Les odeurs de Rouxy : le drapeau, le dessin de la famille (volute = a manger, semelle = les gens, patte = les animaux,
-; etoile = l'odeur inconnue). PROVISOIRE T43 : aucune odeur n'est ecrite (les episodes de Rouxy les donneront).
+; etoile = l'odeur inconnue). PROVISOIRE (contenu des episodes ; T43 a fait la page) : aucune odeur n'est ecrite (les episodes de Rouxy les donneront).
 TableOdeurs:
     db P12_PAS_ENCORE, PX_VOLUTE
     db P12_PAS_ENCORE, PX_SEMELLE

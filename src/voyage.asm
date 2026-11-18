@@ -5,7 +5,7 @@
 ;  CONTRAT
 ;    - Entree : `VoyageOuvrir`, appelee depuis l'EXPLORATION (hEtat = ETAT_EXPLORATION, boite et carnet fermes).
 ;      Qui l'appelle ? La page Carte du carnet (T41) : A ferme le carnet, puis appelle `VoyageOuvrir`.
-;      PROVISOIRE (ticket du « P ») : l'action A devant la voiture n'appelle pas encore la routine (une commande de
+;      PROVISOIRE (ticket du « P », pas encore ecrit) : l'action A devant la voiture n'appelle pas encore la routine (une commande de
 ;      script a demander a T25, ou une ligne dans EssayerParler). Rien n'est gele de ce cote : la routine est prete.
 ;    - Sortie : retenue 1 = le voyage est parti (hEtat = ETAT_TRANSITION, phase PH_CHARGER : le fondu, l'arrivee et le
 ;      retour a l'exploration sont ceux de transition.asm, le heros arrive pieds sur la case voulue, regard vers le bas).
@@ -650,12 +650,13 @@ ASSERT VoyPalettesFin - VoyPalettes == 64
 ;  (qui, ecran, colonne et ligne de la case ou ses pieds se posent, nom)
 ;  Seuls les points dont l'ecran EXISTE et qui sont DECOUVERTS (VoyageLieuConnu) sont proposes.
 ;  Les lieux de la ville (service, college, maison, coins de Rouxy) n'ont pas encore d'ecran : leur ligne s'ajoutera
-;  avec l'ecran, par le ticket qui le dessine (PROVISOIRE ticket du contenu de la ville).
+;  avec l'ecran, par le ticket qui le dessine (PROVISOIRE ticket du contenu de la ville : les ecrans MOU-01 a 03, MOU-05 a 12 et INT-07, 09, 10, 11
+;  existent depuis #162 et #166, mais personne n'a ajoute leurs lignes ci-dessous).
 ; ============================================================
 TablePointsVoyage:
     VOYAGE_POINT HEROS_GENDARME, E_BOURG_01, 11, 11, VoyNomBrigade       ; la voiture est devant la brigade
     VOYAGE_POINT HEROS_GENDARME, E_BOURG_02, 6, 12, VoyNomRue
-    ; PROVISOIRE (ticket du college) : en attendant l'ecran du college, l'eleve a une ecole de village
+    ; PROVISOIRE (ticket du contenu de la ville) : les ecrans du college existent (MOU-05 a 12, #162) ; l'eleve a encore une ecole de village
     VOYAGE_POINT HEROS_ELEVE, E_BOURG_06, 6, 12, VoyNomEcole
     db VP_FIN
 

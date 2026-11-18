@@ -20,8 +20,8 @@
 ;  garde n'est plus accessible (l'ecran n'existe plus, la place est hors de l'ecran, ou la case est bloquee), repart de
 ;  son point de retour (TablePointsRetour : ecran, X, Y, regard). Il garde alors son episode et sa mission.
 ;  wChgRetour dit si le dernier changement est reparti du point de retour (1) ou de l'endroit garde (0).
-;  PROVISOIRE T50 : les quatre points de retour sont devant la brigade, comme le depart : T50 pose les vrais ecrans
-;  (la chambre, le bureau, le panier) quand ils existeront.
+;  PROVISOIRE (ticket des ecrans de depart : la chambre, le bureau, le panier) : les quatre points de retour sont devant la
+;  brigade, comme le depart. T50 n'a pas pose les vrais ecrans : il montre les autres heros en ville.
 ;
 ;  ChgApresLecture : a appeler apres qu'un bloc de personnage a ete lu dans wSauvePerso (wSauveNum et wHerosJoue sont ceux
 ;    du personnage) : relit ce qui est a lui : les coffres, les deux tables des missions, l'episode, le rejeu en cours. Choix (T33)
@@ -84,7 +84,7 @@ entree_lointaine ChgEmpaqueter
 SECTION "Changement_corps", ROMX, BANK[BANQUE_EPISODES]
 
 ; Les points de retour : par personnage (dans l'ordre HEROS_...), 4 octets : l'ecran, X, Y, le regard.
-; PROVISOIRE T50 : les quatre sont devant la brigade (DEPART_X, DEPART_Y, regard vers le bas).
+; PROVISOIRE (ecrans de depart, voir l'en-tete) : les quatre sont devant la brigade (DEPART_X, DEPART_Y, regard vers le bas).
 DEF PR_TAILLE EQU 4
 TablePointsRetour:
     ASSERT HEROS_GENDARME == 0 && HEROS_ELEVE == 1 && HEROS_EDUCATRICE == 2 && HEROS_ROUXY == 3

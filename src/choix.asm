@@ -43,11 +43,11 @@
 ;
 ;  CE QUE CET ECRAN LIT DE LA SAUVEGARDE (sans rien ecrire, sauf SauverPartie d'un personnage neuf)
 ;    Pour chaque personnage : SVP_ETAT, SVP_EPISODE_NUM, SVP_COFFRES (1er octet), pris dans la premiere copie valable.
-;    PROVISOIRE T28 : cette lecture bloc par bloc est la sienne ; T28 la remplacera par la bonne (blocs abimes).
-;    PROVISOIRE T36/T50 : un personnage neuf commence a l'ecran et a la place de la brigade, quel qu'il soit ;
-;    le carton « Episode 1 » (T36) et le point de depart propre a chaque personnage (T50) viendront apres.
-;    PROVISOIRE T35/T28 : SVP_EPISODE_NUM et SVP_COFFRES ne sont ecrits par personne aujourd'hui (EpisodeEmpaqueter
-;    et le compteur de coffres ne sont pas branches) : une vignette dit « Episode 1 » et zero coffre jusque-la.
+;    La validite d'un bloc est celle de T28 (PersoValable : copie A, puis copie B, un bloc abime repasse a « jamais joue »).
+;    SVP_EPISODE_NUM et SVP_COFFRES sont ecrits par SauverPartie (T66, T28) : la vignette dit le vrai episode.
+;    PROVISOIRE (ticket des ecrans de depart : chambre, bureau, panier) : un personnage neuf commence a l'ecran et a la
+;    place de la brigade, quel qu'il soit. Ni T36 (le carton existe, mais rien ne le lance ici) ni T50 (les autres
+;    heros en ville) n'ont fait le point de depart propre a chaque personnage.
 ; ============================================================
 
 ; les phases

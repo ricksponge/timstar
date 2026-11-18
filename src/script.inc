@@ -65,7 +65,8 @@ DEF SC_NOTE        EQU 14   ; T19 : ecrit une note dans le carnet
 DEF SC_FINMISSION EQU 15   ; T19 : finit la mission, ecran de fin (pas de _ dans le nom : tools/tests/test_drapeaux.py lit les SC_[A-Z]+)
 ; --- jalon 2 (T25) : les commandes reservees d'avance. Chaque numero pointe vers une routine VIDE (dans le fichier
 ; du chantier) qui lit son parametre et passe a la commande suivante. Le ticket qui la remplit ecrit la routine ;
-; la macro ci-dessous et le numero ne bougent pas. PROVISOIRE : si le parametre doit changer de taille, le ticket
+; la macro ci-dessous et le numero ne bougent pas. Les neuf routines sont remplies (T35 a T57) et gardent UN octet de
+; parametre (sauf carton et fin_episode). REGLE : si le parametre doit changer de taille, le ticket
 ; le dit a la session principale (un script deja ecrit avec l'ancien format se decalerait).
 DEF SC_EPISODE    EQU 16    ; T35 : `episode N` : demarre l'episode N (episode.asm)
 DEF SC_CARTON     EQU 17    ; T36 : `carton` : montre le carton de l'episode en cours (episode.asm)
@@ -197,7 +198,7 @@ MACRO fin_mission       ; fin_mission : appreciation, ecran de fin (voir src/fin
     db SC_FINMISSION
 ENDM
 
-; --- T25 : les macros des commandes du jalon 2 (PROVISOIRE : un octet de parametre, sauf carton et fin_episode) ---
+; --- T25 : les macros des commandes du jalon 2 (un octet de parametre, sauf carton et fin_episode : format fige) ---
 MACRO episode           ; episode N : demarre l'episode N (T35)
     db SC_EPISODE, \1
 ENDM

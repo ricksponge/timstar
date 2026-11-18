@@ -19,8 +19,8 @@
 ;    - Touche A : une premiere fois pour OUVRIR le coffre (c'est le joueur qui ouvre), une seconde fois
 ;      pour fermer la scene. Aucune autre touche. Une garde courte ignore le A tape trop tot.
 ;    - Option « eclairs » : wCoffreEclairs (1 = oui, 0 = non) enleve l'eclat de lumiere (le couvercle change
-;      d'image, sans flash de palettes). PROVISOIRE T27/T40 : cet octet viendra du bit COFFRE_OPT_ECLAIRS
-;      de SVC_OPTIONS (sauvegarde.inc) quand la sauvegarde a quatre personnages sera en service.
+;      d'image, sans flash de palettes). Cet octet vient du bit COFFRE_OPT_ECLAIRS de SVC_OPTIONS
+;      (OptionsAppliquer, carnet/page6.asm, T40).
 ;
 ;  L'ECRAN (20 x 18 cases, ecran eteint pendant qu'on le dessine ; modele : src/fin_mission.asm)
 ;    rangees 0 et 17 : le cadre de la boite, tout autour      rangee 1  : « Coffre surprise »
@@ -81,9 +81,8 @@ DEF COFFRE_BOIS EQU 0       ; coffre de mission
 DEF COFFRE_DORE EQU 1       ; coffre d'episode
 DEF COFFRE_BLEU EQU 2       ; coffre cache
 DEF COFFRE_SORTES EQU 3
-; PROVISOIRE T27/T40 : le bit de l'option « eclairs » dans l'octet SVC_OPTIONS de la sauvegarde a quatre
-; personnages (sauvegarde.inc : « options (vitesse du texte, eclairs, son) », T40, T45, T56). Les autres bits
-; de cet octet sont a T40 (vitesse du texte) et T56 (son) : ce ticket n'en prend qu'un.
+; Le bit de l'option « eclairs » dans l'octet SVC_OPTIONS de la sauvegarde (sauvegarde.inc : « options (vitesse du
+; texte, eclairs, son) », T40, T45, T56). Les autres bits de cet octet sont a T40 (vitesse du texte) et T56 (son).
 DEF COFFRE_OPT_ECLAIRS EQU 2
 
 ; le rythme, en images (60 par seconde). La scene entiere tient sous 10 secondes (doc v2/02, 6.2).
@@ -175,7 +174,6 @@ EXPORT wCoffreRarete, wCoffreEtat, wCoffrePlace, wCoffreEtape, wCoffreCase, wCof
 ; InitCoffre
 ;   Entree : aucune (une fois, au demarrage : ecran eteint, interruptions coupees, avant le premier ChargerEcran).
 ;   Sortie : retour avec ret ; modifie tout. Met a zero les variables du chantier.
-;   PROVISOIRE T44 : le hasard (hasard.asm) sera mis a zero ici aussi.
 InitCoffre:
     xor a
     ld [wCoffrePhase], a
@@ -191,7 +189,7 @@ InitCoffre:
     ld [wCoffreObjet], a
     ld a, ETAT_EXPLORATION
     ld [wCoffreRetour], a
-    ld a, 1                     ; les eclairs sont permis tant que l'option n'existe pas (T40)
+    ld a, 1                     ; les eclairs sont permis jusqu'a ce que OptionsAppliquer (T40) relise l'option
     ld [wCoffreEclairs], a
     ret
 
@@ -220,7 +218,7 @@ EtatCoffre:
 ; ------------------------------------------------------------
 ; T46 : brancher les trois sortes de coffres. Une seule routine ouvre un coffre : CoffreOuvrir.
 ;   mission (bois) : CoffreFinMission, appelee par FmFermer apres le bilan.
-;   episode (dore) : CoffreEpisode, a appeler par l'ecran de fin d'episode (T36). Le ticket T36 la branche.
+;   episode (dore) : CoffreEpisode, a appeler par l'ecran de fin d'episode (T36) : PAS BRANCHE, voir CoffreEpisode.
 ;   cache   (bleu) : CmdCoffre, la commande de script `coffre N`.
 ; ------------------------------------------------------------
 
@@ -303,7 +301,8 @@ CoffreFinMission:
 ;   Entree : A = l'etat ou revenir quand la scene est finie (la scene recharge l'ecran d'EXPLORATION : si l'ecran
 ;   de fin d'episode doit revenir, c'est a lui de se redessiner). Aucun bonus d'appreciation.
 ;   Sortie : hEtat = ETAT_COFFRE. Modifie tout.
-;   PROVISOIRE T36 : personne ne l'appelle encore ; l'ecran de fin d'episode (T36) doit le faire, apres le badge
+;   PROVISOIRE (le ticket qui branche l'ecran de fin d'episode ; T36 et T46 devaient le faire et ne l'ont pas fait) :
+;   personne ne l'appelle (seul un test l'appelle) ; EcFermer (episode.asm) doit le faire, apres le badge
 ;   (le badge n'est pas un objet du tirage : CollMarquer avec son numero).
 CoffreEpisode:
     ld d, a
@@ -318,8 +317,8 @@ CoffreEpisode:
 ;   Un coffre cache s'ouvre UNE fois pour les quatre : son drapeau (PLAGE_COFFRES_DEBUT + N) est dans wDrapeaux,
 ;   commun aux quatre personnages ; une fois leve, la commande ne fait plus rien. Un numero hors plage ne fait rien.
 ;   Il donne un objet tire dans la pioche du personnage qui l'ouvre (avance du rare : 1).
-;   PROVISOIRE : le doc dit « un objet commun fixe a l'avance » ; il n'y a encore aucun objet commun (T44 l'a mesure),
-;   donc l'objet est tire. A reprendre quand les objets communs existent.
+;   PROVISOIRE (aucun ticket) : le doc dit « un objet commun fixe a l'avance » ; l'objet est TIRE. T60 a ecrit les objets
+;   communs (donnees/collection/objets.txt), mais la commande `coffre N` n'a toujours pas de parametre pour en designer un.
 CmdCoffre:
     call ScriptOctet            ; le parametre (1 octet) : on le lit pour que le script reste aligne
     cp PLAGE_COFFRES_NB

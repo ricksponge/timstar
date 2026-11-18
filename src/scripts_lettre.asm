@@ -9,7 +9,7 @@
 ;  COMMENT ON LA LANCE
 ;    LancerLettre (banque 0) : marque l'objet « La lettre » (OBJET_EL_LETTRE) puis lance Script_Lettre.
 ;    Le script rend la main a l'etat d'avant (ETAT_EXPLORATION) quand la derniere boite est fermee.
-;    PROVISOIRE : aucune commande de script ne sait encore « appeler un autre script » ni « donner un objet » ;
+;    PROVISOIRE (le ticket du dernier episode de l'eleve) : aucune commande de script ne sait encore « appeler un autre script » ni « donner un objet » ;
 ;    le dernier episode de l'eleve (pas encore code) devra appeler LancerLettre. Voir les notes du ticket.
 ; ============================================================
 

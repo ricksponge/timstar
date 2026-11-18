@@ -40,9 +40,10 @@
 ;  (P6_QUI, le curseur part sur un AUTRE que le joueur), puis « Jouer avec : X » (P6_JOUER, curseur sur Oui) ; Oui appelle
 ;  ChangerHeros (changement.asm), qui garde la partie, change et ferme le carnet. Le curseur du menu ne part JAMAIS sur
 ;  « Changer » a l'ouverture : wP6Cur vaut 1 (« Garder ») au demarrage (InitChangement) et quand on quitte la page.
-;  PROVISOIRE T28/T29 : « effacer » garde un bloc valable (EN_COURS) pour le joueur : tant que la copie est prise
-;  en entier, un bloc « jamais joue » ferait refuser la copie ET perdre la collection. Les drapeaux effaces sont
-;  ceux d'avant PLAGE_EVENEMENTS (T29 coupera les drapeaux en deux moities).
+;  « effacer » garde un bloc valable (EN_COURS) pour le joueur (T28 : la copie se prend en entier, un bloc
+;  « jamais joue » ferait refuser la copie ET perdre la collection).
+;  PROVISOIRE (aucun ticket) : T29 a coupe les drapeaux en deux moities, mais « effacer » efface toujours les octets COMMUNS
+;  d'avant PLAGE_EVENEMENTS (jalon 1 et moteur : P6_BITS_PERDUS), donc aussi ceux des trois autres personnages.
 ; ============================================================
 
 DEF OPT_BIT_SON_COUPE  EQU 3
