@@ -1,0 +1,41 @@
+; L'indice du tresor (ticket T76, #185). CE TEXTE A ETE ECRIT PAR L'AUTEUR LUI-MEME. On n'en change pas un mot, ni une virgule.
+; Huit boites, UNE PAR TEXTE (l'ecran du tresor lit une boite a la fois : src/carnet/page6.asm). Aucune date, aucun age, aucune saison.
+
+[tresor_1]
+Bravo Timothée !
+Tu as fini
+TIMSTAR.
+
+[tresor_2]
+Il te reste un
+dernier trésor.
+Un vrai.
+
+[tresor_3]
+Il n'est pas dans
+le jeu. Il est
+dans la vraie vie.
+
+[tresor_4]
+Va dans le jardin
+de Papi et Mamie.
+
+[tresor_5]
+Cherche l'arbre
+planté ta première
+année de vie.
+
+[tresor_6]
+Creuse à son pied.
+Une boîte
+t'attend.
+
+[tresor_7]
+Dedans : une
+pierre tombée
+du ciel.
+
+[tresor_8]
+Elle est magique.
+Comme toi.
+Papa

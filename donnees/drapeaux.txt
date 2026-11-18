@@ -96,3 +96,8 @@ maison_cahier_oublie     Timothee a vu son cahier reste sur la table chez maman 
 college_feuille_prise    Ryan a prete une feuille a Timothee.
 maison_papa              Timothee dort chez son pere (INT-11) ; baisse : chez sa mere (INT-10). Il commence et revient dans cette chambre (T72).
 @commun
+
+; Le tresor de la fin (T76, #185). COMMUNS a dessein : l'indice doit rester lisible quand l'enfant joue un autre personnage
+; (un drapeau propre a l'eleve serait invisible pour les trois autres). Ils sont a la fin : les anciennes sauvegardes les lisent a 0.
+eleve_aventure_finie     L'aventure de l'eleve (Timothee) est terminee : l'indice du tresor se debloque. PROVISOIRE (T76) : le ticket du dernier episode de l'eleve le leve, apres la lettre.
+tresor_vu                L'enfant a lu l'indice du tresor jusqu'au bout une fois (le jeu ne le remontre plus tout seul ; il se relit par le carnet).

@@ -58,7 +58,12 @@ DEF P6_CONF1   EQU 3    ; premiere confirmation
 DEF P6_CONF2   EQU 4    ; seconde confirmation
 DEF P6_QUI    EQU 5    ; T38 : avec quel personnage jouer
 DEF P6_JOUER  EQU 6    ; T38 : « Jouer avec : X »
-DEF P6_NB_MODES EQU 7
+DEF P6_TRESOR EQU 7    ; T76 : l'indice du tresor (8 boites ; fond sombre, une etoile)
+DEF P6_NB_MODES EQU 8
+DEF TRESOR_BOITES   EQU 8   ; les huit boites de donnees/textes/tresor.txt (TEXTE_TRESOR_1 a _8, de suite)
+DEF TRESOR_RANGEE_ETOILE EQU 3     ; l'etoile : 2 x 2 cases, colonnes 9 et 10
+DEF TRESOR_RANGEE_TEXTE  EQU 8     ; les 3 lignes du texte : rangees 8 a 10
+DEF TRESOR_RANGEE_AIDE   EQU 16    ; « A Suite » et « B Retour »
 
 ; les messages (wP6Msg)
 DEF P6_MSG_RIEN    EQU 0
@@ -72,11 +77,24 @@ wP6Cur:     ds 1        ; ligne choisie dans la liste de l'ecran
 wP6Cible:   ds 1        ; le personnage qu'on va effacer (HEROS_...)
 wP6Msg:     ds 1        ; P6_MSG_...
 wP6Rendu:   ds 1        ; la retenue de P6Touches (AppelLointain ne rend pas les drapeaux de la routine)
+wP6Boite:   ds 1        ; T76 : la boite du tresor qu'on lit (0 a TRESOR_BOITES - 1)
+wP6Direct:  ds 1        ; T76 : 1 = le tresor a ete lance par LancerTresor (le carnet se ferme a la fin), 0 = ouvert par le menu
+wP6PalDark: ds 1        ; T76 : 1 = la palette 7 est la palette sombre du tresor (wP6PalSauve garde la vraie)
+wP6PalSauve: ds 8       ; T76 : la palette de decor 7 d'avant le tresor
+wP6Tampon:  ds 64       ; T76 : copie de la boite lue (le texte est en banque 11 a 20, ce code en banque 21)
 
 SECTION "CarnetPage6_banque0", ROM0
 
 EXPORT CarnetPage6, CarnetPage6Touches, OptionsAppliquer
-EXPORT wP6Mode, wP6Cur, wP6Cible, wP6Msg
+EXPORT wP6Mode, wP6Cur, wP6Cible, wP6Msg, wP6Boite, wP6Direct, wP6PalDark, wP6PalSauve
+
+; T76 : le tresor. Deux entrees de 6 octets (entree_lointaine) ; les corps sont en banque BANQUE_CARNET, plus bas.
+;   TresorPret      retenue 0 = l'aventure de l'eleve est finie (l'indice est debloque), retenue 1 = pas encore. Ne change rien.
+;   LancerTresor    ouvre l'ecran du tresor (le carnet, page « Personnages », mode tresor). Retenue 1 = refuse, rien n'est
+;                   change : l'indice n'est pas debloque, OU le jeu n'est pas en exploration (un dialogue ou un script court
+;                   encore : la lettre des parents doit etre finie et fermee d'abord). A appeler depuis la boucle du jeu.
+entree_lointaine TresorPret
+entree_lointaine LancerTresor
 
 ; Seules ces trois routines vivent en banque 0 ; tout le reste est en banque BANQUE_CARNET (voir plus bas).
 
@@ -154,10 +172,12 @@ P6TableEcrans:
     db 4, 4         ; les quatre personnages
     ASSERT @ - P6TableEcrans == P6_JOUER * 2
     db 8, 2         ; Non, Oui
+    ASSERT @ - P6TableEcrans == P6_TRESOR * 2
+    db 0, 0         ; T76 : le tresor n'a pas de curseur
     ASSERT @ - P6TableEcrans == P6_NB_MODES * 2
 
 P6Corps:
-    dw P6CorpsMenu, P6CorpsOptions, P6CorpsChoix, P6CorpsConf1, P6CorpsConf2, P6CorpsQui, P6CorpsJouer
+    dw P6CorpsMenu, P6CorpsOptions, P6CorpsChoix, P6CorpsConf1, P6CorpsConf2, P6CorpsQui, P6CorpsJouer, P6CorpsTresor
 
 ; P6Ecran : A = l'ecran -> B = premiere rangee du curseur, C = nombre de lignes. Modifie AF, DE, HL.
 P6Ecran:
@@ -170,6 +190,14 @@ P6Ecran:
     ld b, [hl]
     inc hl
     ld c, [hl]
+    ld a, [wP6Mode]
+    and a
+    ret nz
+    push bc                     ; T76 : au menu, une ligne de plus (« Tresor ») quand l'indice est debloque
+    call TresorPret_corps
+    pop bc
+    ret c
+    inc c
     ret
 
 ; ------------------------------------------------------------
@@ -177,6 +205,9 @@ P6Ecran:
 ; Modifie tout.
 ; ------------------------------------------------------------
 P6Composer:
+    ld a, [wP6Mode]
+    cp P6_TRESOR
+    jp z, P6ComposerTresor
     call CarnetFond
     call CarnetReperes
     CTEXTE TxtTitrePage6, 1, 0
@@ -285,6 +316,9 @@ P6CorpsMenu:
     CTEXTE P6TxtGarder, 3, 6
     CTEXTE P6TxtOptions, 3, 8
     CTEXTE P6TxtEffacer, 3, 10
+    call TresorPret_corps       ; T76 : debloque seulement quand l'aventure de l'eleve est finie
+    ret c
+    CTEXTE P6TxtTresor, 3, 12
     ret
 
 P6CorpsOptions:
@@ -419,6 +453,8 @@ P6Touches0:
     bit TOUCHE_START, b
     jr nz, .pasPrise            ; Start ferme toujours le carnet
     ld a, [wP6Mode]
+    cp P6_TRESOR
+    jp z, P6TouchesTresor       ; T76 : le tresor prend ses touches (Start ferme quand meme)
     and a
     jr nz, .sousMenu
     ; au menu : haut, bas et A seulement
@@ -486,6 +522,8 @@ P6MenuA:
     jr z, .garder
     dec a
     jr z, .options
+    dec a
+    jr nz, .tresor              ; T76 : la 5e ligne, seulement quand elle est affichee
     ; --- Effacer : on demande lequel ; le curseur part sur le personnage joue
     ld a, P6_CHOIX
     ld [wP6Mode], a
@@ -501,6 +539,13 @@ P6MenuA:
     ld [wP6Mode], a
     xor a
     ld [wP6Cur], a
+    jr P6Change
+.tresor
+    call TresorPret_corps       ; la ligne n'existe pas tant que l'indice n'est pas debloque : on ne l'ouvre pas non plus
+    jr c, P6Change
+    xor a
+    ld [wP6Direct], a
+    call P6TresorEntrer
     jr P6Change
 .garder
     ; hors mission seulement (docs/v2/02, partie 8)
@@ -782,3 +827,249 @@ P6Messages:                  ; par message, de P6_MSG_GARDEE : la 1re ligne, la 
     dw P6TxtMsgGardee, P6TxtVide
     dw P6TxtMsgMission1, P6TxtMsgMission2
     dw P6TxtMsgEfface, P6TxtVide
+
+; ============================================================
+;  T76 : L'ECRAN DU TRESOR (ticket #185)
+;
+;  CONTRAT
+;    - Quand : seulement quand le drapeau DR_ELEVE_AVENTURE_FINIE est leve (l'aventure de Timothee est terminee), quel que soit
+;      le personnage joue, et jamais avant. TresorPret le dit ; la ligne « Tresor » du menu de la page n'existe pas sans lui ; LancerTresor
+;      le refuse sans lui. Aucun autre chemin n'ouvre le texte.
+;    - Entree : LancerTresor (apres la lettre des parents, jamais pendant : il refuse si hEtat n'est pas ETAT_EXPLORATION), ou la ligne
+;      « Tresor » du menu de la page Personnages du carnet (se relit autant qu'on veut, apres extinction : le drapeau est commun, gardé).
+;    - Ce qu'on voit : fond sombre (la palette de decor 7 est remplacee le temps de l'ecran), une etoile, huit boites de trois lignes
+;      (donnees/textes/tresor.txt, TEXTE_TRESOR_1 a _8 : une boite par texte). Aucun chrono. A = la boite suivante, B = la
+;      precedente. Gauche et droite ne font rien (la page ne tourne pas).
+;    - Sortie : A sur la derniere boite leve DR_TRESOR_VU, remet la palette 7, puis : si LancerTresor l'a lance, le carnet se ferme
+;      (retour a l'exploration) ; si c'est le menu, retour au menu sur la ligne « Tresor ». B sur la premiere boite : meme sortie, sans
+;      lever DR_TRESOR_VU. Start : remet la palette et ferme le carnet.
+;    - Ce qu'il laisse derriere lui : DR_TRESOR_VU, rien d'autre (palette 7 remise, wP6Mode = menu).
+; ============================================================
+
+; TresorPret_corps : retenue 0 = debloque, 1 = pas encore. Modifie AF, BC, HL.
+TresorPret_corps:
+    ld a, DR_ELEVE_AVENTURE_FINIE
+    call TesterOctet
+    jr z, .non
+    and a
+    ret
+.non
+    scf
+    ret
+
+; LancerTresor_corps : voir plus haut. Modifie tout.
+LancerTresor_corps:
+    ldh a, [hEtat]
+    and a
+    jr nz, .refuse              ; ETAT_EXPLORATION = 0
+    call TresorPret_corps
+    ret c
+    ld a, 1
+    ld [wP6Direct], a
+    call P6TresorEntrer
+    ld a, CARNET_PAGE_PERSONNAGES
+    ld [wCarnetPage], a
+    call CarnetComposer
+    call CarnetEnvoyer
+    ld a, ETAT_CARNET
+    ldh [hEtat], a
+    ld a, 1
+    ldh [hCarnet], a
+    and a
+    ret
+.refuse
+    scf
+    ret
+
+; P6TresorEntrer : commence le tresor a la premiere boite, palette sombre. Modifie tout.
+P6TresorEntrer:
+    ld a, P6_TRESOR
+    ld [wP6Mode], a
+    xor a
+    ld [wP6Boite], a
+    ld [wP6Msg], a
+    ld a, [wP6PalDark]
+    and a
+    ret nz                      ; deja sombre : la vraie palette est deja gardee
+    ld hl, wPalDecor + 7 * 8
+    ld de, wP6PalSauve
+    ld bc, 8
+    call Copier
+    ld hl, P6PalTresor
+    ld de, wPalDecor + 7 * 8
+    ld bc, 8
+    call Copier
+    ld a, 1
+    ld [wP6PalDark], a
+    jp DemanderPalettes
+
+; P6TresorSortir : remet la palette 7 et le menu. Rend B = 1 si le tresor avait ete lance par LancerTresor. Modifie tout sauf B.
+P6TresorSortir:
+    ld a, [wP6PalDark]
+    and a
+    jr z, .pasSombre
+    ld hl, wP6PalSauve
+    ld de, wPalDecor + 7 * 8
+    ld bc, 8
+    call Copier
+    xor a
+    ld [wP6PalDark], a
+    call DemanderPalettes
+.pasSombre
+    ld a, [wP6Direct]
+    ld b, a
+    xor a
+    ld [wP6Direct], a
+    ld [wP6Mode], a
+    ld [wP6Boite], a
+    ld a, 4                     ; la ligne « Tresor » ; apres LancerTresor : « Garder », comme a chaque ouverture
+    bit 0, b
+    jr z, .curseur
+    ld a, 1
+.curseur
+    ld [wP6Cur], a
+    ret
+
+; P6TouchesTresor : les touches du tresor. Retenue 1 = prise (le carnet recompose), 0 = a la charpente.
+P6TouchesTresor:
+    ldh a, [hTouchesNouvelles]
+    ld c, a
+    bit TOUCHE_START, c
+    jr nz, .start
+    bit TOUCHE_A, c
+    jr nz, .a
+    bit TOUCHE_B, c
+    jr nz, .b
+    ld a, c
+    and (1 << TOUCHE_GAUCHE) | (1 << TOUCHE_DROITE)
+    jr nz, .prise               ; prises, sans effet : la page ne tourne pas
+    and a
+    ret
+.prise
+    scf
+    ret
+.start
+    call P6TresorSortir
+    and a                       ; retenue 0 : le carnet voit Start et se ferme
+    ret
+.a
+    ld a, [wP6Boite]
+    cp TRESOR_BOITES - 1
+    jr c, .suivante
+    ld a, DR_TRESOR_VU          ; derniere boite : lu jusqu'au bout
+    call PoserOctet
+    jr .sortie
+.suivante
+    inc a
+    ld [wP6Boite], a
+    jr .prise
+.b
+    ld a, [wP6Boite]
+    and a
+    jr z, .sortie
+    dec a
+    ld [wP6Boite], a
+    jr .prise
+.sortie
+    call P6TresorSortir
+    bit 0, b
+    jr z, .prise                ; ouvert par le menu : on y revient
+    call FermerCarnet           ; lance par LancerTresor : le carnet se ferme (retour a l'exploration)
+    and a
+    ret
+
+; P6ComposerTresor : le tampon du carnet pour la boite wP6Boite : cadre, une etoile, trois lignes, l'aide. Modifie tout.
+P6ComposerTresor:
+    call CarnetFond
+    ld hl, wCarnetImage + TRESOR_RANGEE_ETOILE * CARNET_COLS + 9
+    ld a, TUILE_ETOILE_HG
+    ld [hli], a
+    ld a, TUILE_ETOILE_HD
+    ld [hl], a
+    ld hl, wCarnetImage + (TRESOR_RANGEE_ETOILE + 1) * CARNET_COLS + 9
+    ld a, TUILE_ETOILE_BG
+    ld [hli], a
+    ld a, TUILE_ETOILE_BD
+    ld [hl], a
+    ; le texte : on copie la boite (banque des textes) dans wP6Tampon
+    ld a, [wP6Boite]
+    cp TRESOR_BOITES
+    jr c, .bonne
+    xor a
+.bonne
+    ld c, a
+    ld b, 0
+    ld hl, TEXTE_TRESOR_1
+    add hl, bc
+    ld b, h
+    ld c, l
+    call LireEntreeTexte        ; a = banque, hl = adresse
+    ld de, wP6Tampon
+    ld bc, 64
+    call CopierLointain
+    ; on saute le nom du locuteur (aucun : juste TXT_FIN), puis chaque ligne
+    ld hl, wP6Tampon
+.nom
+    ld a, [hli]
+    and a
+    jr nz, .nom
+    ld b, 0                     ; numero de ligne
+.debutLigne
+    push hl
+    ld hl, wCarnetImage + TRESOR_RANGEE_TEXTE * CARNET_COLS + 1
+    ld de, CARNET_COLS
+    ld a, b
+.descend
+    and a
+    jr z, .place
+    add hl, de
+    dec a
+    jr .descend
+.place
+    ld d, h
+    ld e, l
+    pop hl
+.car
+    ld a, [hli]
+    and a
+    jr z, .fini                 ; TXT_FIN
+    cp TXT_LIGNE
+    jr z, .ligneSuivante
+    cp TXT_ATTENTE
+    jr z, .fini
+    ld [de], a
+    inc de
+    jr .car
+.ligneSuivante
+    inc b
+    jr .debutLigne
+.fini
+    ; l'aide : A = la suite (ou fermer, a la derniere boite) ; B = la precedente (pas a la premiere)
+    ld hl, P6TxtTresorSuite
+    ld a, [wP6Boite]
+    cp TRESOR_BOITES - 1
+    jr c, .aide
+    ld hl, P6TxtTresorFin
+.aide
+    ld b, 1
+    ld c, TRESOR_RANGEE_AIDE
+    call CarnetTexte
+    ld a, [wP6Boite]
+    and a
+    ret z
+    ld hl, P6TxtTresorRetour
+    ld b, 11
+    ld c, TRESOR_RANGEE_AIDE
+    jp CarnetTexte
+
+P6CorpsTresor:
+    ret                         ; (le tresor se compose lui-meme : P6ComposerTresor)
+
+P6TxtTresor:        db "Trésor", 0
+P6TxtTresorSuite:   db SYMBOLE_BOUTON_A, " Suite", 0
+P6TxtTresorFin:     db SYMBOLE_BOUTON_A, " Fermer", 0
+P6TxtTresorRetour:  db SYMBOLE_BOUTON_B, " Retour", 0
+
+; La palette de decor 7 pendant le tresor : fond bleu nuit, bord et lueurs bleutes, encre doree (RGB555, octet bas d'abord).
+P6PalTresor:
+    dw $1842, $59CA, $6A90, $4BBF
