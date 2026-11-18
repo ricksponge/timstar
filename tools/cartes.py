@@ -823,9 +823,13 @@ def asm_moteur(palettes, zones, persos):
           "; Une liste : nombre de morceaux, puis pour chacun : decalage Y (pixels), decalage X (pixels),",
           "; numero de tuile, palette. Le decalage est un multiple de 8 : (decalage / 8) = case relative.",
           "TableMorceaux:"]
+    # T75 : seuls les personnages SANS poses (la voiture) passent par cette liste (DessinerMorceaux, PoserPersonnages) ; les
+    # autres se dessinent par leurs poses (TablePoses). Leur liste etait ecrite pour rien : 1,6 Ko de banque 0.
     for p in persos.liste:
-        o.append(f"    dw Morceaux_{p.nom.upper()}")
+        o.append("    dw 0" if p.nb_images else f"    dw Morceaux_{p.nom.upper()}")
     for p in persos.liste:
+        if p.nb_images:
+            continue
         morceaux = sorted(p.morceaux)
         o.append(f"Morceaux_{p.nom.upper()}:")
         o.append(f"    db {len(morceaux)}")

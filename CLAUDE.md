@@ -14,7 +14,7 @@ L'auteur lit sur son téléphone et apprend en même temps : français simple, r
 ## Commandes
 
     make                      fabrique gendarme.gbc et build/gendarme.sym
-    timeout 1500 make test    tous les tests ; environ 4 min machine au repos (549 tests, 244 s, 18 nov. apres T65)
+    timeout 1500 make test    tous les tests ; environ 4 min machine au repos (560 tests, 225 s, 18 nov. apres T75)
     python3 -I .claude/skills/chantier-parallele/verifier.py     contrôle des numéros partagés jeu / tests
 
 Il faut RGBDS et Python 3 avec `pyboy` (2.9.0) et `pillow`.
@@ -41,6 +41,20 @@ Moteur : un ticket à la fois par ressource partagée. Contenu : autant qu'on ve
   (`uptime`, `ps`), pas d'un défaut. **On ne tue jamais les tests d'un chantier voisin** (`pkill`, `kill`) :
   on attend, ou on relance les siens. Un `pkill -f lancer.py` a déjà fait perdre son travail à un voisin.
 - Toujours dire ce qui est vérifié, ce qui ne l'est pas, et ce qui a été ajouté sans être demandé.
+- **Banque 0 : le corps d'un module nouveau va dans une banque. Seule son entrée reste en banque 0** (T75, 18 novembre 2026).
+  Ce ménage a dû être refait deux fois en deux jours (T62, T75), parce qu'un module nouveau s'installait en banque 0 par
+  défaut. Un fichier nouveau s'écrit donc dès le premier jour en deux sections : `SECTION "Nom", ROM0` avec ses entrées
+  (`entree_lointaine Nom`, 6 octets chacune, `src/materiel.inc`), et `SECTION "Nom_moteur", ROMX, BANK[BANQUE_...]` avec le
+  corps (`Nom_corps`). Pas de « pour l'instant » : on ne déplace pas plus tard ce qu'on n'a pas posé au bon endroit.
+  **Seuls ceux-ci ont le droit de rester en banque 0** : (1) la boucle et la table des états ; (2) les interruptions, la
+  file d'écriture vidéo et le son ; (3) `ChangerBanque`, `AppelLointain`, `SautLointain`, `Copier`, `CopierLointain` ;
+  (4) toute routine qui change de banque ou qui lit une donnée de la banque visible (`DialogueTextes`, `ChargerEcran`,
+  `ScriptOctet`, une commande de script qui lit son paramètre) ; (5) toute routine appelée depuis une interruption ;
+  (6) `PreparerPersonnages`
+  et ce qu'elle appelle à chaque image (des tests écrivent le registre de banque à la main : un saut lointain par image le
+  défait) ; (7) les tables que des tests lisent à leur adresse en banque 0 (`TableEcrans`, `TableMissions`, `TablePoses`,
+  `PalettesPersos`, poses du gendarme et de l'habitant). Tout le reste va en banque. Le seuil de 2 048 octets libres ne baisse
+  pas. Les cinq pièges de `entree_lointaine` sont dans `ressources-partagees.md`.
 - **Le dépôt est privé** (il était public jusqu'au 18 novembre 2026). Trois règles tiennent quand même, parce
   qu'elles ne dépendent pas de la visibilité : **aucun secret ni clé**, **aucune donnée de santé** (pas de
   trouble, pas de diagnostic, pas de prise en charge, pas de sigle qui en désigne une) et aucun mot médical

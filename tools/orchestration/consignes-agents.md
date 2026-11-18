@@ -38,8 +38,26 @@ Applique le skill `chantier-parallele` (`.claude/skills/chantier-parallele/SKILL
 - Tu prends les numéros (état, commande de script, banque, octet de sauvegarde) que ta mission te donne. Tu n'en inventes pas.
 - Un test ne recopie jamais un numéro du jeu : il le lit à la source (`lire_constantes` dans `tools/tests/outils.py`).
 - Un test attend un état du jeu avec une limite courte, jamais un nombre d'images au jugé.
-- Lance les tests avec `timeout 1500 make test` (environ 4 min au repos : 549 tests, 18 novembre apres T65. La suite grossit a chaque ticket. Bien plus long vient presque toujours de plusieurs chantiers qui testent en meme temps, pas d une panne : mesure avec `uptime` avant de conclure, et ne tue jamais les tests d un voisin), puis
+- Lance les tests avec `timeout 1500 make test` (environ 4 min au repos : 560 tests, 225 s, 18 novembre apres T75. La suite grossit a chaque ticket. Bien plus long vient presque toujours de plusieurs chantiers qui testent en meme temps, pas d une panne : mesure avec `uptime` avant de conclure, et ne tue jamais les tests d un voisin), puis
   `python3 -I .claude/skills/chantier-parallele/verifier.py`, qui doit finir par `NUMEROS COHERENTS`.
+
+## Banque 0 : le corps va dans une banque (T75)
+La banque 0 n'a que 16 Ko, et le seuil de 2 048 octets libres (`tools/tests/test_budget.py`) ne baisse pas. Ce ménage a été fait
+deux fois en deux jours (T62, T75), toujours pour la même raison : un module nouveau s'installait en banque 0 « parce que ça marche
+sans y penser ».
+**Règle : le corps d'un module nouveau va dans une banque. Seule son entrée reste en banque 0.**
+- Ton fichier a deux sections : `SECTION "Nom", ROM0` avec tes entrées (`entree_lointaine Nom`, 6 octets chacune : même nom, mêmes
+  registres, même retenue pour ceux qui l'appellent), et `SECTION "Nom_moteur", ROMX, BANK[BANQUE_...]` avec le corps (`Nom_corps`).
+  Modèle : `src/joueur.asm`. Les cinq pièges : `.claude/skills/chantier-parallele/ressources-partagees.md`, section « entree_lointaine ».
+- **Ont le droit de rester en banque 0, et eux seuls** : la boucle et la table des états ; les interruptions, la file d'écriture
+  vidéo et le son ; `ChangerBanque`, `AppelLointain`, `SautLointain`, `Copier`, `CopierLointain` ; toute routine qui change de banque
+  ou qui lit une donnée de la banque visible (le dialogue, `ChargerEcran`, `ScriptOctet`, une commande de script qui lit son
+  paramètre) ; toute routine appelée depuis une interruption ; `PreparerPersonnages` et ce qu'elle appelle à chaque image ; les
+  tables que des tests lisent à leur adresse en banque 0 (`TableEcrans`, `TableMissions`, `TablePoses`, `PalettesPersos`, poses du
+  gendarme et de l'habitant). Tout le reste va en banque.
+- Une table de données qu'un module lit tout le temps : en banque aussi, avec une copie en mémoire vive au chargement (modèle :
+  `wBlocsCopie`, `ChargerEcran`), ou dans la banque du code qui la lit (modèle : `Blocs_Coffre`).
+- Dis dans ton compte rendu la place libre en banque 0 avant et après (`python3 -I tools/budget.py`).
 
 ## Changement visible à l'écran
 L'auteur a renoncé à valider les maquettes pour ce jalon. À la place : enregistre une ou plusieurs captures d'écran de l'émulateur (agrandies ×3, PNG) dans `docs/captures/` avec un nom du type `T08-bourg-b2.png`, et REGARDE-les toi-même (outil de lecture d'image) pour vérifier que le rendu est propre, lisible et conforme à la direction artistique. Corrige ce qui est laid ou illisible avant de rendre.

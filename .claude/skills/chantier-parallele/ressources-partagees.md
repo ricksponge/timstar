@@ -51,6 +51,22 @@ Les plus gros restes en banque 0 (`python3 -I tools/budget.py`, puis la liste de
 `DessinsPersos` 1 105 (poses, lues par les tests dans la mémoire : à déplacer avec leurs tests), `DialogueTextes` 856 (tourne avec la banque du texte visible :
 reste en banque 0), `Video` 820 (file vidéo : reste), `Ecran` 670, `Carnet` 638, `Son_musique_banque0` 509.
 
+**Place en banque 0 : le deuxième ménage (T75, 18 novembre 2026).** Mesure avant : **2 068 octets libres**. Mesure après : **5 028**. Fait :
+- `tools/cartes.py` n'écrit plus les listes `Morceaux_` des personnages à poses (leur entrée de `TableMorceaux` vaut `dw 0`) : 1 743 octets, sans
+  toucher un seul octet de code (seule la voiture, sans poses, lit sa liste).
+- Les **blocs** des zones sortent de la banque 0 (`tools/dessins.py`) : chaque table est en tête de la section de banque de ses tuiles, et
+  `ChargerEcran` en recopie `ZONES_BLOCS_MAX` octets dans `wBlocsCopie` (mémoire vive, `SECTION ... WRAMX`, première utilisation de la
+  banque 1 de la mémoire vive). `wZoneBlocs` vaut donc toujours `wBlocsCopie` : les lecteurs (`LireBlocCase`, `RecalculerCollision`, le
+  dessin de l'écran) n'ont pas changé. La zone « coffre » n'est jamais chargée par `ChargerEcran` : ses blocs sont en banque `BANQUE_COFFRES`, avec `CoffreBloc`.
+- **Un déplacement essayé puis défait** : le corps de `perso.asm` (`DessinerPerso`, `DessinerJoueur`...) en banque `BANQUE_HEROS`. Il passait
+  (268 octets) mais deux tests (`test_accessoire`, `test_carnet_episodes`) échouaient : ils écrivent le registre de banque à la main puis
+  appellent une routine au début d'un tour de boucle ; tout saut lointain exécuté entre-temps (ici un par image dans `PreparerPersonnages`)
+  remet la banque que `hBanque` croit visible et la leur disparaît. **Mesuré** : un `hook` sur les routines n'a jamais été atteint.
+  Même raison que le piège 4 ci-dessous. Les poses (`*_POSES`) sont liées à ce corps : elles restent en banque 0.
+Les plus gros restes en banque 0 : `DessinsPersos` 1 705 (poses : lues par `DessinerPerso` à chaque image, et par les tests), `DialogueTextes` 1 102
+(tourne avec la banque du texte visible), `Video` 820, `Ecran` 710, `Carnet` 640, `Son_musique_banque0` 509, `TablesMoteur` 491, `Script` 415.
+Pour aller plus loin il faudra d'abord changer les tests qui écrivent le registre de banque à la main (`appeler_en_banque`).
+
 **`entree_lointaine` (T62) : comment sortir une routine de la banque 0 sans rien changer pour ceux qui l'appellent.** La macro (`src/materiel.inc`) écrit
 la routine d'entrée (6 octets, même nom qu'avant) ; le corps s'appelle `Nom_corps` et vit dans une `SECTION ... ROMX, BANK[BANQUE_...]`.
 Elle passe par `SautLointain` (`src/banques.asm`), qui, contrairement à `AppelLointain`, **ne change ni A, B, HL ni la retenue**, à l'aller comme au retour.

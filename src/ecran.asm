@@ -58,7 +58,7 @@ DEF PRESENTS_MAX EQU 9          ; 36 places de table fantome / 4 morceaux : au p
 wNbPresents:        ds 1
 wPresents:          ds PRESENTS_MAX * PRESENT_TAILLE
 EXPORT wNbPresents, wPresents
-wZoneBlocs:         ds 2   ; adresse de Blocs_<Zone> de l'ecran courant (3 octets par bloc)
+wZoneBlocs:         ds 2   ; adresse des blocs de l'ecran courant (3 octets par bloc) : toujours wBlocsCopie (T75)
 wZoneTuiles:        ds 1   ; zone dont les tuiles sont en memoire video ($FF = aucune)
 ; --- travail interne ---
 wPoseCol:           ds 1
@@ -67,6 +67,10 @@ wPoseNb:            ds 1
 wPoseImages:        ds 1   ; images par direction du personnage en cours (0 = sans poses)
 wPoseLibres:        ds 1   ; places libres restantes dans la table fantome (de la place 4 a la place 39)
 wPasse:             ds 1
+
+; T75 : la copie, en memoire vive, de la table des blocs de la zone de l'ecran courant (ChargerEcran la remplit).
+SECTION "BlocsCopie", WRAMX
+wBlocsCopie: ds ZONES_BLOCS_MAX
 
 SECTION "Ecran", ROM0
 
@@ -154,13 +158,33 @@ ChargerEcran:
     inc hl
     inc hl
     inc hl
+    ; T75 : la table des blocs est dans la banque des tuiles de la zone : on en recopie ZONES_BLOCS_MAX octets en memoire
+    ; vive (wBlocsCopie), et c'est la que le moteur la lit (wZoneBlocs).
     ld a, [hli]
+    ld e, a
+    ld a, [hli]
+    ld d, a                 ; de = Blocs_<Zone>
+    ld a, [hli]
+    ld c, a
+    ld a, [hl]
+    ld b, a                 ; bc = Palettes_<Zone>
+    push bc
+    ld a, LOW(wBlocsCopie)
     ld [wZoneBlocs], a
-    ld a, [hli]
+    ld a, HIGH(wBlocsCopie)
     ld [wZoneBlocs + 1], a
-    ld a, [hli]
-    ld h, [hl]
-    ld l, a                 ; hl = Palettes_<Zone>
+    ld hl, TableBanquesZones
+    ld a, [wEcranZone]
+    ld c, a
+    ld b, 0
+    add hl, bc
+    ld a, [hl]              ; la banque de cette zone
+    ld h, d
+    ld l, e                 ; hl = Blocs_<Zone>
+    ld de, wBlocsCopie
+    ld bc, ZONES_BLOCS_MAX
+    call CopierLointain     ; rend la banque visible d'avant
+    pop hl                  ; hl = Palettes_<Zone>
     ld de, wPalDecor
     ld bc, 64
     call Copier

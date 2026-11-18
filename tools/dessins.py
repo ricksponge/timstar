@@ -745,7 +745,16 @@ def motif_asm(i, motif):
     return [f"; tuile {i}"] + [f"    dw `{row}" for row in motif]
 
 
-def asm_constantes():
+# T75 : la zone « coffre » n'est jamais chargee par ChargerEcran : src/coffre.asm lit ses blocs par leur nom (CoffreBloc), depuis
+# la banque BANQUE_COFFRES ou il vit lui-meme. Ses blocs y sont donc, et non pas dans la banque de ses tuiles.
+ZONES_BLOCS_A_PART = ("coffre",)
+
+
+def zones_a_blocs_en_banque(zones):
+    return [nom for nom in sorted(zones) if nom not in ZONES_BLOCS_A_PART]
+
+
+def asm_constantes(zones):
     o = [ENTETE, "; types de collision d'un bloc"]
     for nom, v in TYPES.items():
         o.append(f"DEF TYPE_{nom.upper()} EQU {v}")
@@ -755,7 +764,10 @@ def asm_constantes():
           "; T23 : les banques des tuiles (police et personnages ; premiere et derniere banque des zones)",
           f"DEF BANQUE_TUILES_FIXES EQU {BANQUE_TUILES_FIXES}",
           f"DEF BANQUE_ZONES_PREMIERE EQU {BANQUE_ZONES_PREMIERE}",
-          f"DEF BANQUE_ZONES_DERNIERE EQU {BANQUE_ZONES_DERNIERE}", ""]
+          f"DEF BANQUE_ZONES_DERNIERE EQU {BANQUE_ZONES_DERNIERE}", "",
+          "; T75 : la table des blocs d'une zone vit dans la banque de ses tuiles ; ChargerEcran (src/ecran.asm) en recopie",
+          "; ZONES_BLOCS_MAX octets (la plus grande table, 3 octets par bloc) dans wBlocsCopie, en memoire vive.",
+          f"DEF ZONES_BLOCS_MAX EQU {max([3 * len(zones[n].blocs) for n in zones_a_blocs_en_banque(zones)] or [3])}", ""]
     return "\n".join(o)
 
 
@@ -764,7 +776,7 @@ def banques_des_zones(zones):
     l'autre dans les banques BANQUE_ZONES_PREMIERE a BANQUE_ZONES_DERNIERE. Une zone n'est jamais coupee."""
     banque, reste, out = BANQUE_ZONES_PREMIERE, BANQUE_TAILLE, {}
     for nom in sorted(zones):
-        taille = 16 * len(zones[nom].tuiles_video)
+        taille = 16 * len(zones[nom].tuiles_video) + (0 if nom in ZONES_BLOCS_A_PART else 3 * len(zones[nom].blocs))  # T75 : + ses blocs
         if taille > reste:
             banque, reste = banque + 1, BANQUE_TAILLE
         if banque > BANQUE_ZONES_DERNIERE:
@@ -782,18 +794,28 @@ def asm_zone(z, banque):
          f"DEF ZONE_{maj}_NB_BLOCS EQU {len(z.blocs)}"]
     for i, b in enumerate(z.blocs):
         o.append(f"DEF BLOC_{b.nom.upper()} EQU {i}")
+    lignes_blocs = [f"    db {b.tuile_video}, {b.palette}, TYPE_{b.collision.upper()}   ; {i} '{b.lettre}' {b.nom}"
+                    for i, b in enumerate(z.blocs)]
+    if nom in ZONES_BLOCS_A_PART:
+        o += ["", f"; T23 : les dessins sont en banque {banque} (copies une fois en memoire video) ;",
+              "; T75 : les blocs sont en banque BANQUE_COFFRES, avec le code de CoffreBloc (src/coffre.asm), qui les lit par leur nom.",
+              f'SECTION "Zone{cap}", ROMX, BANK[{banque}]', "", f"Tuiles_{cap}:"]
+        for i, m in enumerate(z.tuiles_video):
+            o += motif_asm(i, m)
+        o += [f"Tuiles_{cap}Fin:", "", f'SECTION "Blocs{cap}", ROMX, BANK[BANQUE_COFFRES]', "",
+              "; table des blocs de la zone : numero de tuile, palette, type de collision (3 octets chacun)",
+              f"Blocs_{cap}:"] + lignes_blocs + [f"Blocs_{cap}Fin:", ""]
+        return "\n".join(o)
+    # T75 : les blocs d'abord, puis les tuiles, dans la MEME section de banque : ChargerEcran recopie ZONES_BLOCS_MAX octets
+    # depuis Blocs_<Zone> (la table la plus courte en lit un peu plus que la sienne : ce sont les premieres tuiles).
     o += ["", f"; T23 : les dessins sont en banque {banque} (copies une fois en memoire video) ;",
-          "; les blocs restent en banque 0 : le moteur les lit a chaque case.",
-          f'SECTION "Zone{cap}", ROMX, BANK[{banque}]', "", f"Tuiles_{cap}:"]
+          "; T75 : les blocs sont dans la meme banque, juste avant les tuiles ; le moteur les recopie en memoire vive.",
+          f'SECTION "Zone{cap}", ROMX, BANK[{banque}]', "",
+          "; table des blocs de la zone : numero de tuile, palette, type de collision (3 octets chacun)",
+          f"Blocs_{cap}:"] + lignes_blocs + [f"Blocs_{cap}Fin:", "", f"Tuiles_{cap}:"]
     for i, m in enumerate(z.tuiles_video):
         o += motif_asm(i, m)
-    o += [f"Tuiles_{cap}Fin:", "",
-          f'SECTION "Blocs{cap}", ROM0', "",
-          f"; table des blocs de la zone : numero de tuile, palette, type de collision (3 octets chacun)",
-          f"Blocs_{cap}:"]
-    for i, b in enumerate(z.blocs):
-        o.append(f"    db {b.tuile_video}, {b.palette}, TYPE_{b.collision.upper()}   ; {i} '{b.lettre}' {b.nom}")
-    o += [f"Blocs_{cap}Fin:", ""]
+    o += [f"Tuiles_{cap}Fin:", "", f"ASSERT Tuiles_{cap}Fin - Blocs_{cap} >= ZONES_BLOCS_MAX", ""]
     return "\n".join(o)
 
 
@@ -1031,7 +1053,7 @@ def fabriquer(donnees, sortie):
         with open(os.path.join(sortie, nom), "w") as f:
             f.write(texte)
 
-    ecrire("constantes.inc", asm_constantes())
+    ecrire("constantes.inc", asm_constantes(zones))
     banques = banques_des_zones(zones)
     for nom, z in zones.items():
         ecrire(f"zone_{nom}.inc", asm_zone(z, banques[nom]))
