@@ -649,17 +649,23 @@ ASSERT VoyPalettesFin - VoyPalettes == 64
 ;  Les points de voyage : une ligne par point et par personnage
 ;  (qui, ecran, colonne et ligne de la case ou ses pieds se posent, nom)
 ;  Seuls les points dont l'ecran EXISTE et qui sont DECOUVERTS (VoyageLieuConnu) sont proposes.
-;  Les lieux de la ville (service, college, maison, coins de Rouxy) n'ont pas encore d'ecran : leur ligne s'ajoutera
-;  avec l'ecran, par le ticket qui le dessine (PROVISOIRE ticket du contenu de la ville : les ecrans MOU-01 a 03, MOU-05 a 12 et INT-07, 09, 10, 11
-;  existent depuis #162 et #166, mais personne n'a ajoute leurs lignes ci-dessous).
+;  T74 : l'eleve a le college et ses deux maisons (la case d'arrivee est celle ou le heros pose ses pieds quand il sort de la porte),
+;  Rouxy a la maison de maman et le parc. Un point ne s'ouvre qu'une fois l'ecran visite a pied (ChargerEcran le note).
+;  PROVISOIRE (ticket du service de l'educatrice, pas encore ecrit) : l'educatrice n'a aucune ligne, son service n'a pas d'ecran.
 ; ============================================================
 TablePointsVoyage:
     VOYAGE_POINT HEROS_GENDARME, E_BOURG_01, 11, 11, VoyNomBrigade       ; la voiture est devant la brigade
     VOYAGE_POINT HEROS_GENDARME, E_BOURG_02, 6, 12, VoyNomRue
-    ; PROVISOIRE (ticket du contenu de la ville) : les ecrans du college existent (MOU-05 a 12, #162) ; l'eleve a encore une ecole de village
-    VOYAGE_POINT HEROS_ELEVE, E_BOURG_06, 6, 12, VoyNomEcole
+    VOYAGE_POINT HEROS_ELEVE, E_MOU_01, 4, 8, VoyNomPapa                  ; la rue devant chez papa (la porte est en 4-5, ligne 7)
+    VOYAGE_POINT HEROS_ELEVE, E_MOU_02, 5, 9, VoyNomMaman                 ; le square devant chez maman (la porte est en 5-6, ligne 8)
+    VOYAGE_POINT HEROS_ELEVE, E_MOU_05, 9, 10, VoyNomCollege              ; le parvis du college, au pied de l'allee
+    VOYAGE_POINT HEROS_ROUXY, E_MOU_02, 5, 9, VoyNomMaman                 ; chez maman : le panier de Rouxy
+    VOYAGE_POINT HEROS_ROUXY, E_BOURG_13, 9, 8, VoyNomParc                ; le parc
     db VP_FIN
 
 VoyNomBrigade: db "La brigade", 0
 VoyNomRue:     db "Rue principale", 0
-VoyNomEcole:   db "L'école", 0
+VoyNomPapa:    db "Chez papa", 0
+VoyNomMaman:   db "Chez maman", 0
+VoyNomCollege: db "Le collège", 0
+VoyNomParc:    db "Le parc", 0

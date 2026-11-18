@@ -24,12 +24,13 @@ _E = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+|TOUCHE_[A
 _V = lire_constantes(os.path.join(SRC, "voyage.asm"), r"VOY_[A-Z_]+|VP_[A-Z]+")
 _H = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_[A-Z]+")
 _S = lire_constantes(os.path.join(SRC, "sauvegarde.inc"), r"SVC_LIEUX")
-_L = lire_constantes(os.path.join(RACINE, "build", "donnees", "ecrans.inc"), r"E_BOURG_0[0-9]|E_AUCUN")
+_L = lire_constantes(os.path.join(RACINE, "build", "donnees", "ecrans.inc"), r"E_BOURG_[0-9]+|E_MOU_[0-9]+|E_AUCUN")
 _T = lire_constantes(os.path.join(SRC, "transition.asm"), r"COTE_PORTE")
 CAPTURES = os.path.join(RACINE, "docs", "captures")
 SYMBOLES = lire_symboles(SYM)
 
 BRIGADE, RUE, ECOLE = _L["E_BOURG_01"], _L["E_BOURG_02"], _L["E_BOURG_06"]
+PAPA, MAMAN, COLLEGE, STATION, PARC = (_L[n] for n in ("E_MOU_01", "E_MOU_02", "E_MOU_05", "E_BOURG_12", "E_BOURG_13"))
 GENDARME, ELEVE, EDUCATRICE, ROUXY = (_H[n] for n in ("HEROS_GENDARME", "HEROS_ELEVE", "HEROS_EDUCATRICE", "HEROS_ROUXY"))
 EXPLORATION, TRANSITION, DIALOGUE = _E["ETAT_EXPLORATION"], _E["ETAT_TRANSITION"], _E["ETAT_DIALOGUE"]
 LIMITE = 300     # images : un fondu, un chargement, un fondu ; tout est fini bien avant
@@ -207,7 +208,7 @@ def test_seuls_les_points_decouverts_sont_proposes(v):
 
 
 def test_le_voyage_est_propre_a_chaque_personnage(v):
-    connus = (BRIGADE, RUE, ECOLE)
+    connus = (BRIGADE, RUE, ECOLE, PAPA, MAMAN, COLLEGE, PARC)
     res = {}
     for nom, heros in (("gendarme", GENDARME), ("eleve", ELEVE), ("educatrice", EDUCATRICE), ("rouxy", ROUXY)):
         jeu = partie(heros, *connus)
@@ -218,9 +219,9 @@ def test_le_voyage_est_propre_a_chaque_personnage(v):
         vg.fermer()
         jeu.fin()
     v.verifier("le gendarme : la brigade et la rue", res["gendarme"], [BRIGADE, RUE])
-    v.verifier("l'eleve : son ecole, rien du gendarme", res["eleve"], [ECOLE])
+    v.verifier("l'eleve : chez papa, chez maman, le college (plus l'ecole du village)", res["eleve"], [PAPA, MAMAN, COLLEGE])
     v.verifier("l'educatrice : rien (son service n'a pas encore d'ecran)", res["educatrice"], [])
-    v.verifier("Rouxy : rien (ses coins n'ont pas encore d'ecran)", res["rouxy"], [])
+    v.verifier("Rouxy : chez maman et le parc", res["rouxy"], [MAMAN, PARC])
 
 
 def test_le_trajet_arrive_a_la_bonne_case(v):
@@ -311,4 +312,105 @@ def test_pas_d_ouverture_pendant_un_dialogue(v):
     v.verifier("l'etat n'a pas change", jeu.lire("hEtat"), DIALOGUE)
     v.verifier("rien n'a ete eteint ni fondu", jeu.lire("wTrNiveau"), 0)
     vg.fermer()
+    jeu.fin()
+
+
+def table_complete():
+    """Toutes les lignes de TablePointsVoyage, lues dans la cartouche jusqu'a VP_FIN."""
+    lignes, n = [], 0
+    while True:
+        ligne = ligne_table(None, n)
+        if ligne[_V["VP_MASQUE"]] == _V["VP_FIN"]:
+            return lignes
+        lignes.append(ligne)
+        n += 1
+
+
+def test_chaque_point_de_la_table_arrive_sur_une_case_libre(v):
+    from test_transition import Monde
+    monde = Monde()
+    lignes = table_complete()
+    v.verifier("la table a des points", len(lignes) >= 7, True)
+    for ligne in lignes:
+        ecran, col, lig = ligne[_V["VP_ECRAN"]], ligne[_V["VP_COL"]], ligne[_V["VP_LIGNE"]]
+        ident = monde.par_numero.get(ecran)
+        v.verifier(f"l'ecran {ecran} du point existe dans les donnees", ident is not None, True)
+        if ident is None:
+            continue
+        x, y = max(0, min(144, 8 * col - 4)), max(0, min(128, 8 * lig - 8))
+        v.verifier(f"{ident} case ({col},{lig}) : les pieds y tiennent", monde.libre(ident, x, y), True)
+        masque = ligne[_V["VP_MASQUE"]]
+        v.verifier(f"{ident} : le point est a un heros connu", masque != 0 and masque & ~0b1111 == 0, True)
+
+
+def appuyer_carnet(jeu, nom, images=2):
+    jeu.pb.button_press(nom)
+    jeu.pb.tick(images)
+    jeu.pb.button_release(nom)
+    jeu.pb.tick(3)
+
+
+def aller_a_pied_au_college(v, jeu):
+    """Met l'eleve devant la porte de la station (BOURG-12) par la vraie transition, puis marche vers le haut :
+    c'est la vraie porte qui mene au parvis du college (MOU-05)."""
+    m = jeu.pb.memory
+    m[jeu.adresse("wTrArrCol")], m[jeu.adresse("wTrArrLigne")] = 8, 7
+    appeler(jeu, "LancerTransition", A=STATION, C=_T["COTE_PORTE"])
+    attendre_etat(jeu, EXPLORATION)
+    v.verifier("on est a la station", jeu.lire("wEcranNum"), STATION)
+    for _ in range(LIMITE):
+        jeu.tenir("up", 1)
+        if jeu.lire("wEcranNum") == COLLEGE and jeu.lire("hEtat") == EXPLORATION:
+            break
+    jeu.attendre(10)
+
+
+def test_marcher_jusqu_au_college_puis_y_voyager_par_le_carnet(v):
+    _C = lire_constantes(os.path.join(SRC, "carnet.asm"), r"CARNET_PAGE_CARTE")
+    jeu = Jeu()
+    jeu.attendre(300)
+    appeler(jeu, "HerosPoser", A=ELEVE)
+    lieux(jeu)
+    jeu.attendre(5)
+    v.verifier("avant de marcher, le college n'est pas connu", appeler(jeu, "VoyageLieuConnu", A=COLLEGE)["carry"], False)
+    aller_a_pied_au_college(v, jeu)
+    v.verifier("on est arrive au college A PIED", jeu.lire("wEcranNum"), COLLEGE)
+    v.verifier("l'arrivee a note le college", appeler(jeu, "VoyageLieuConnu", A=COLLEGE)["carry"], True)
+    # l'autre bout de la ville : la rue devant chez papa (arrivee par la vraie transition, qui note l'ecran)
+    m = jeu.pb.memory
+    m[jeu.adresse("wTrArrCol")], m[jeu.adresse("wTrArrLigne")] = 4, 8
+    appeler(jeu, "LancerTransition", A=PAPA, C=_T["COTE_PORTE"])
+    jeu.attendre(2)
+    attendre_etat(jeu, EXPLORATION)
+    v.verifier("on est devant chez papa", jeu.lire("wEcranNum"), PAPA)
+    # le carnet, avec les vraies touches : Start, puis a droite jusqu'a la page Carte
+    from test_carnet import start as start_carnet
+    start_carnet(jeu)
+    jeu.attendre(40)
+    v.verifier("Start ouvre le carnet", jeu.lire("hCarnet"), 1)
+    for _ in range(8):
+        if jeu.lire("wCarnetPage") == _C["CARNET_PAGE_CARTE"]:
+            break
+        appuyer_carnet(jeu, "right")
+    v.verifier("on est sur la page Carte", jeu.lire("wCarnetPage"), _C["CARNET_PAGE_CARTE"])
+    jeu.attendre(40)                           # la page se dessine
+    appuyer_carnet(jeu, "a")                   # A sur la carte : la liste du voyage doit s'ouvrir
+    for _ in range(300):
+        jeu.pb.tick(1)
+        if jeu.lire("wVoyNb") > 0:
+            break
+    jeu.pb.tick(60)
+    v.verifier("la liste s'est ouverte depuis le carnet : chez papa et le college", ecrans_de(jeu, liste(jeu)), [PAPA, COLLEGE])
+    jeu.photo("T74-voyage-college-liste")
+    os.makedirs(CAPTURES, exist_ok=True)
+    shutil.copy(os.path.join(RACINE, "build", "tests", "T74-voyage-college-liste.png"), os.path.join(CAPTURES, "T74-voyage-college-liste.png"))
+    appuyer_carnet(jeu, "down")
+    appuyer_carnet(jeu, "a")
+    v.verifier("A : le voyage part", attendre_etat(jeu, TRANSITION), True)
+    v.verifier("on arrive en exploration", attendre_etat(jeu, EXPLORATION), True)
+    jeu.attendre(10)
+    v.verifier("on est au college", jeu.lire("wEcranNum"), COLLEGE)
+    v.verifier("sur la case de la table", case_des_pieds(jeu), (9, 10))
+    jeu.photo("T74-voyage-college-arrivee")
+    shutil.copy(os.path.join(RACINE, "build", "tests", "T74-voyage-college-arrivee.png"), os.path.join(CAPTURES, "T74-voyage-college-arrivee.png"))
     jeu.fin()
