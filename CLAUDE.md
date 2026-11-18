@@ -41,4 +41,9 @@ Moteur : un ticket à la fois par ressource partagée. Contenu : autant qu'on ve
   (`uptime`, `ps`), pas d'un défaut. **On ne tue jamais les tests d'un chantier voisin** (`pkill`, `kill`) :
   on attend, ou on relance les siens. Un `pkill -f lancer.py` a déjà fait perdre son travail à un voisin.
 - Toujours dire ce qui est vérifié, ce qui ne l'est pas, et ce qui a été ajouté sans être demandé.
-- Le dépôt est public : aucun secret, aucun nom de personne réelle, aucune donnée de santé.
+- **Le dépôt est privé** (il était public jusqu'au 18 novembre 2026). Trois règles tiennent quand même, parce
+  qu'elles ne dépendent pas de la visibilité : **aucun secret ni clé**, **aucune donnée de santé** (pas de
+  trouble, pas de diagnostic, pas de prise en charge, pas de sigle qui en désigne une) et aucun mot médical
+  dans un texte du jeu. Un adulte qui aide un élève est « un adulte qui aide », rien de plus.
+- Les prénoms de la famille et le nom de la ville sont dans le jeu : c'est la décision de l'auteur. Les
+  personnages restent des personnages de jeu.
