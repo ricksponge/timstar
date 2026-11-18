@@ -1,5 +1,8 @@
 ; Episode 1 de Timothee, « La visite » (ticket T77, GitHub #187) : les deux missions. Format complet : en tete de tools/missions.py.
 ; TITRES : 16 caracteres au plus pour l'eleve (et Rouxy). L'ecran de fin d'episode dessine une coche puis le titre a partir de la colonne 3 (un titre de 17 ou 18 caracteres y est COUPE). Le doc 20 dit « Derriere la grille » et « Cinq lieux sur le plan » : trop longs.
+; REGLE DE L'OBJECTIF (T88, docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT (« Samia, à la grille »), au plus 18 caracteres.
+; Les memes mots sont dits par le personnage (donnees/textes/visite.txt). Test avant de rendre : cacher tout sauf l'agenda ;
+; un enfant sait-il quelle personne, quel ecran, quelle touche ?
 ; Scripts : src/scripts_visite.asm ; textes : donnees/textes/visite.txt ; drapeaux : visite_... (donnees/drapeaux.txt).
 ; Ecrans (docs/v2/20 les appelle COL-xx) : COL-01 = MOU-05 (parvis), COL-02 = MOU-06 (grille) et MOU-07 (cour), A0H = MOU-08 (hall),
 ; SELF = MOU-11. Il n'y a pas encore d'ecran pour l'infirmerie, le CDI et les toilettes : on les trouve sur le plan du hall.
@@ -14,9 +17,9 @@ seuils 2 3
 script VisiteLouane
 drapeaux visite_grille_pris visite_grille_fini
 depart MOU-05 9 12
-etape 1 Lire le panneau
-etape 2 Dire bonjour
-etape 3 Regarder la cour
+etape 1 Louane, au panneau
+etape 2 Samia, à la grille
+etape 3 Malo, dans la cour
 note 1 Panneau du parvis
 note 2 Samia, à la grille
 note 3 Cour : hall, self
@@ -32,8 +35,8 @@ seuils 3 4
 script VisiteMalo
 drapeaux visite_lieux_pris visite_lieux_fini
 depart MOU-07 7 8
-etape 1 Trouver 5 lieux
-etape 2 Retrouver Malo
+etape 1 Karim, au hall
+etape 2 Malo, dans la cour
 note 1 Vie scolaire, hall
 note 2 Infirmerie : A03
 note 3 CDI : A04

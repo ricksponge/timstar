@@ -12,36 +12,35 @@ Salut Timothée !
 Regarde : c'est le
 collège !
 ---
-Toute la classe de
-CM2 vient le voir
-aujourd'hui.
----
-Je n'y suis jamais
-entrée. C'est la
+Toute la classe
+vient. C'est ma
 première fois.
 ---
-Lis le grand
-panneau, devant
-nous.
+Appuie sur Start :
+ton agenda dit
+quoi faire.
+---
+Louane, au panneau
+On lit ensemble.
+Appuie sur A.
 
 [visite_louane_panneau] Louane
-Lis le grand
-panneau, devant
-nous.
+Louane, au panneau
+On lit ensemble.
+Appuie sur A.
 
 [visite_louane_grille] Louane
-Maintenant, la
-grille est tout
-droit.
----
 Je reste près de
 toi. Ici, tout le
 monde découvre.
+---
+Va voir Samia,
+à la grille.
 
 [visite_louane_apres] Louane
-Malo, un grand de
-4e, nous guide
-dans la cour.
+Ton agenda dit où
+aller. Appuie sur
+Start.
 
 [visite_ryan] Ryan
 Waouh ! C'est bien
@@ -68,19 +67,15 @@ entre aujourd'hui.
 ; ============================================================
 [visite_samia] Samia
 Bonjour les CM2 !
-Bienvenue !
+Bienvenue ! Rien
+ne presse.
 ---
 Moi, c'est Samia.
 Je suis à la vie
 scolaire.
 ---
-Aujourd'hui, c'est
-la visite. Rien ne
-presse.
----
-Entrez dans la
-cour. Un grand de
-4e vous attend.
+Va voir Malo,
+dans la cour.
 
 [visite_samia_apres] Samia
 Bonne visite !
@@ -95,18 +90,18 @@ Salut ! Moi, c'est
 Malo, en 4e. Je
 guide la visite.
 ---
-D'abord, le grand
-panneau, sur le
-parvis.
+D'abord, va voir
+Louane, au
+panneau.
 
 [visite_malo_manque_samia] Malo
 Salut ! Moi, c'est
 Malo, en 4e. Je
 guide la visite.
 ---
-D'abord, dis
-bonjour à Samia, à
-la grille.
+D'abord, va voir
+Samia, à la
+grille.
 
 [visite_malo_cour] Malo
 Salut ! Moi, c'est
@@ -162,14 +157,13 @@ le CDI.
 Le self, et les
 toilettes.
 ---
-Le plan est au mur
-du hall. Va le
-lire !
+Va voir Karim,
+au hall.
 
 [visite_malo_rappel] Malo
 Cinq lieux à
-trouver. Le plan
-est dans le hall.
+trouver. Va voir
+Karim, au hall.
 
 [visite_malo_fin] Malo
 Tu as trouvé les
@@ -201,18 +195,21 @@ Bonjour ! Ici,
 c'est la vie
 scolaire.
 ---
-Perdu ? Un souci ?
-Venez me voir.
-Je suis là.
+Un souci ? Venez
+me voir. Je suis
+toujours là.
 ---
-Retenez ce
-guichet : il ne
-bouge jamais.
+Lis le plan, sur
+le mur. Appuie
+sur A.
+---
+Le self ? Va voir
+Lila, au self.
 
 [visite_karim_deja] Karim
-Le guichet est
-ici, toujours au
-même endroit.
+Le plan est sur le
+mur. Lila est au
+self, à droite.
 
 [visite_plan]
 @
