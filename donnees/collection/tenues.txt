@@ -1,0 +1,18 @@
+; Les tenues des heros (ticket T49) : quelle palette de personnage est la TETE et quelle palette est le CORPS de chaque
+; heros. Un accessoire (option teinte= de objets.txt) change une couleur de la palette de la tete ou du corps du heros
+; qui le porte. Les noms sont ceux de donnees/palettes.txt, section [persos] ; ce sont les palettes que le heros
+; utilise dans sa « grille » (donnees/persos/<heros>.txt) : un test le verifie.
+;
+; ATTENTION : une palette est partagee par tous ceux qui l'utilisent a l'ecran. L'accessoire du gendarme (palettes
+; tete_kepi et uniforme) ne change que lui ; celui d'un autre heros change aussi les habitants qui ont la meme
+; palette (tete_brune, habit_rouge, vehicule). Voir la note de fusion de T49.
+;
+;   heros       zone    palette
+gendarme      tete    tete_kepi
+gendarme      corps   uniforme
+eleve         tete    tete_brune
+eleve         corps   habit_rouge
+educatrice    tete    tete_brune
+educatrice    corps   vehicule
+rouxy         tete    habit_rouge
+rouxy         corps   habit_rouge

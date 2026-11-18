@@ -183,6 +183,7 @@ ChargerEcran:
     ld de, wPalPersos
     ld bc, 64
     call Copier
+    call AccessoirePoser    ; T49 : l'accessoire du heros joue, AVANT la saison et le moment (accessoire.asm)
     call AppliquerTemps     ; T52 : couleurs de la saison et du moment (saisons.asm)
 
     call RecalculerCollision

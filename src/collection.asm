@@ -382,3 +382,7 @@ wCollIndex:     ds 1                ; le rang de l'objet tire, pendant que l'on 
 ; collection_donnees.inc : TableObjets, TableFamilles, TablePages, en banque BANQUE_COLLECTION (section
 ; Collection_donnees). Cette ligne reste a la FIN du fichier : elle ouvre une autre section.
 INCLUDE "collection_donnees.inc"
+
+; ---- T49 : porter un accessoire, en couleurs (src/accessoire.asm : ses sections, ses variables, son contrat) ----
+; Les donnees (TableAccessoires, TableTenues) viennent de la ligne ci-dessus. Cette ligne reste la derniere du fichier.
+INCLUDE "accessoire.asm"

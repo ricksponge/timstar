@@ -8,7 +8,8 @@
 ;    - Touches : le carnet appelle CarnetPage4Touches a chaque image (TablePagesTouches, carnet.asm) AVANT B, Start,
 ;      gauche et droite. Retenue 1 = la touche est pour la page (le carnet recompose) ; retenue 0 = elle est pour le carnet.
 ;        Select    la case suivante (ou l'objet suivant, dans le detail) ; apres la derniere, on revient a la premiere
-;        A         ouvre le detail de la case choisie ; dans le detail, le referme
+;        A         ouvre le detail de la case choisie ; dans le detail, le referme, SAUF pour un accessoire obtenu
+;                  (T49) : il le porte (« A Porter ») ou l'enleve (« A Enlever ») et le detail reste ouvert
 ;        B         ferme le detail ; sans detail, B ferme le carnet (retenue 0)
 ;        Haut/Bas  la liste d'avant / d'apres (Badges, Autocollants, Habitants, Accessoires, Trophees), en boucle
 ;        Gauche/Droite, Start : le carnet (changer de page, fermer). Jamais pris par la page.
@@ -144,7 +145,7 @@ C4Touches:
     jr z, .pasA
     ld a, [wC4Detail]
     and a
-    jr nz, .ferme               ; deja ouvert : A le referme
+    jr nz, .dansDetail          ; deja ouvert : A porte l'accessoire, ou referme le detail
     ld a, [wC4N]
     and a
     ret z                       ; liste vide : rien a voir
@@ -157,6 +158,12 @@ C4Touches:
     ld a, [wC4Detail]
     and a
     ret z                       ; pas de detail : B est pour le carnet (il se ferme)
+    jr .ferme                   ; B ferme le detail
+.dansDetail
+    call C4ObjetChoisi
+    ld a, [wC4Obj]
+    call AccBasculer            ; T49 : retenue 0 = porte ou enleve (le detail reste ouvert), 1 = ne se porte pas
+    jr nc, .prise
 .ferme
     xor a
     ld [wC4Detail], a
@@ -844,6 +851,19 @@ C4Detail:
     ld b, 1
     ld c, 12
     call CarnetTexte
+    ld a, [wC4Obj]
+    call AccEtat                ; T49 : 0 = ne se porte pas, 1 = « A Porter », 2 = « A Enlever »
+    and a
+    jr z, .sansAccessoire
+    ld hl, TxtPorter
+    cp 2
+    jr nz, .ecritPorter
+    ld hl, TxtEnlever
+.ecritPorter
+    ld b, 9
+    ld c, 12
+    call CarnetTexte
+.sansAccessoire
     ld a, [wC4Curseur]
     inc a
     ld b, 1
@@ -886,6 +906,8 @@ TxtBravo2:            db "dans la famille", 0
 TxtAideGrille:        db SYMBOLE_BOUTON_A, " Voir  Sel. Suite", 0
 TxtAideDetail:        db "Sel. : suivant", 0
 TxtRetour:            db " ", SYMBOLE_BOUTON_B, " Retour ", 0
+TxtPorter:            db SYMBOLE_BOUTON_A, " Porter", 0           ; T49 : le detail d'un accessoire obtenu
+TxtEnlever:           db SYMBOLE_BOUTON_A, " Enlever", 0
 TxtPasTrouve1:        db "Pas encore trouvé.", 0
 TxtPasTrouve2:        db "Continue ton", 0
 TxtPasTrouve3:        db "aventure !", 0

@@ -224,13 +224,13 @@ el_acc_ecusson_as accessoire   rare     eleve      : Écusson de l'AS
 el_acc_pins_photo accessoire   rare     eleve      : Pin's de la photo
 el_acc_scoubidou accessoire   rare     eleve      : Scoubidou
 el_acc_badge_club accessoire   rare     eleve      : Badge club préféré
-ge_acc_gilet   accessoire   rare     gendarme   : Gilet fluo
+ge_acc_gilet   accessoire   rare     gendarme   teinte=corps,2,E6E23A : Gilet fluo
 ge_acc_bottes  accessoire   rare     gendarme   : Bottes
-ge_acc_casquette accessoire   rare     gendarme   : Casquette
+ge_acc_casquette accessoire   rare     gendarme   teinte=tete,3,C83C3C : Casquette
 ge_acc_echarpe accessoire   rare     gendarme   : Écharpe
 ge_acc_gants   accessoire   rare     gendarme   : Gants
 ge_acc_bonnet  accessoire   rare     gendarme   : Bonnet
-ed_acc_tablier accessoire   rare     educatrice : Tablier
+ed_acc_tablier accessoire   rare     educatrice teinte=corps,2,7CC66F : Tablier
 ed_acc_chapeau accessoire   rare     educatrice : Chapeau de jardin
 ed_acc_sac_dos accessoire   rare     educatrice : Sac à dos
 ed_acc_echarpe accessoire   rare     educatrice : Écharpe
