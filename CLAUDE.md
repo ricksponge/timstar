@@ -44,6 +44,10 @@ Moteur : un ticket à la fois par ressource partagée. Contenu : autant qu'on ve
   (`uptime`, `ps`), pas d'un défaut. **On ne tue jamais les tests d'un chantier voisin** (`pkill`, `kill`) :
   on attend, ou on relance les siens. Un `pkill -f lancer.py` a déjà fait perdre son travail à un voisin.
 - Toujours dire ce qui est vérifié, ce qui ne l'est pas, et ce qui a été ajouté sans être demandé.
+- **Tout ce qui est montré ou livré à l'auteur se range dans `docs/archive/`** (consigne de l'auteur,
+  18 novembre 2026) : les cartouches envoyées dans `archive/cartouches/`, les maquettes montrées avant de
+  coder dans `archive/maquettes/`. Une maquette ou une cartouche qui n'existe que dans la conversation
+  disparaît avec la session. On range **au moment où on le montre**, pas plus tard.
 - **Banque 0 : le corps d'un module nouveau va dans une banque. Seule son entrée reste en banque 0** (T75, 18 novembre 2026).
   Ce ménage a dû être refait deux fois en deux jours (T62, T75), parce qu'un module nouveau s'installait en banque 0 par
   défaut. Un fichier nouveau s'écrit donc dès le premier jour en deux sections : `SECTION "Nom", ROM0` avec ses entrées

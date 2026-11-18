@@ -67,3 +67,12 @@ Deux consequences, et elles sont contraignantes :
 Un seul personnage jouable : **Timothee**. Le gendarme, l'educatrice et Rouxy deviennent des **scenes
 d'empathie** dans ses missions — quelques minutes ou il prend leur place. Dans une scene d'empathie, Timothee
 ne joue **jamais** ses parents en train de s'occuper de lui.
+
+## Archive (consigne de l'auteur, 18 novembre 2026)
+
+**Tout ce qui est montre ou livre a l'auteur se range dans `docs/archive/`** : les cartouches envoyees dans
+`archive/cartouches/` (nommees `AAAA-MM-JJ-essai-N-sujet.gbc`), les maquettes montrees avant de coder dans
+`archive/maquettes/`, en SVG de preference pour qu'elles restent modifiables.
+
+Une maquette qui n'existe que dans la conversation disparait avec la session. **On range au moment ou on le
+montre, pas plus tard.** Les captures de tests, elles, restent dans `docs/captures/`.
