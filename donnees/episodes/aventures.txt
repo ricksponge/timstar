@@ -26,6 +26,7 @@ heros eleve
 rang 1
 titre La visite
 saison juin, en CM2
+missions derriere_la_grille, cinq_lieux
 
 [eleve_02_la_veille]
 heros eleve

@@ -198,8 +198,18 @@ def lu_a_la_zone(v, nom_test, jeu, a_pied, d, nom_texte):
     v.verifier(f"{nom_test} : le jeu est revenu a l'exploration", jeu.lire("hEtat"), ETAT_EXPLORATION)
 
 
+def etat_visite_finie(jeu):
+    """T77 : ces ecrans servent d'abord a l'episode 1 (« La visite », juin). Ces tests parlent du college de la RENTREE : on pose donc
+    ce que la visite laisse derriere elle (ses drapeaux, ses deux missions finies), un seul endroit pour tous les tests d'ici.
+    Sans cela, Louane, Samia, Malo... diraient leurs textes de la visite (tools/tests/test_visite.py les verifie)."""
+    for nom in ("visite_grille_pris", "visite_panneau", "visite_samia", "visite_grille_fini", "visite_lieux_pris", "visite_vs",
+                "visite_infirmerie", "visite_cdi", "visite_toilettes", "visite_self", "visite_lieux_tout", "visite_lieux_fini"):
+        fixer(jeu, nom)
+
+
 def demarrer_dans(ident, col, ligne):
     jeu = tt_.demarrer()
+    etat_visite_finie(jeu)
     aller_dans(jeu, ident, col, ligne)
     return jeu
 

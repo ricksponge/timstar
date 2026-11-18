@@ -1,0 +1,43 @@
+; Episode 1 de Timothee, « La visite » (ticket T77, GitHub #187) : les deux missions. Format complet : en tete de tools/missions.py.
+; TITRES : 16 caracteres au plus pour l'eleve (et Rouxy). L'ecran de fin d'episode dessine une coche puis le titre a partir de la colonne 3 (un titre de 17 ou 18 caracteres y est COUPE). Le doc 20 dit « Derriere la grille » et « Cinq lieux sur le plan » : trop longs.
+; Scripts : src/scripts_visite.asm ; textes : donnees/textes/visite.txt ; drapeaux : visite_... (donnees/drapeaux.txt).
+; Ecrans (docs/v2/20 les appelle COL-xx) : COL-01 = MOU-05 (parvis), COL-02 = MOU-06 (grille) et MOU-07 (cour), A0H = MOU-08 (hall),
+; SELF = MOU-11. Il n'y a pas encore d'ecran pour l'infirmerie, le CDI et les toilettes : on les trouve sur le plan du hall.
+; NUMEROS 10 et 11 : pris par T77 faute de numero reserve (le plan ne reservait aucun numero de mission). A confirmer par la session principale.
+; L'eleve ne voit AUCUN score : on ne peut pas perdre. Tous les points sont donnes en avancant (jamais retires), donc niveau 3 toujours.
+
+[derriere_la_grille]
+numero 10
+titre Passer la grille
+points 4
+seuils 2 3
+script VisiteLouane
+drapeaux visite_grille_pris visite_grille_fini
+depart MOU-05 9 12
+etape 1 Lire le panneau
+etape 2 Dire bonjour
+etape 3 Regarder la cour
+note 1 Panneau du parvis
+note 2 Samia, à la grille
+note 3 Cour : hall, self
+bilan 3 Tu as tout vu : | le collège est | un vrai lieu.
+bilan 2 Tu as tout vu : | le collège est | un vrai lieu.
+bilan 1 Tu as tout vu : | le collège est | un vrai lieu.
+
+[cinq_lieux]
+numero 11
+titre Les cinq lieux
+points 5
+seuils 3 4
+script VisiteMalo
+drapeaux visite_lieux_pris visite_lieux_fini
+depart MOU-07 7 8
+etape 1 Trouver 5 lieux
+etape 2 Retrouver Malo
+note 1 Vie scolaire, hall
+note 2 Infirmerie : A03
+note 3 CDI : A04
+note 4 Toilettes : droite
+bilan 3 Tu sais où sont | les cinq lieux. | Le plan est plié.
+bilan 2 Tu sais où sont | les cinq lieux. | Le plan est plié.
+bilan 1 Tu sais où sont | les cinq lieux. | Le plan est plié.

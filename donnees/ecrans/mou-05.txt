@@ -35,11 +35,11 @@ fin
 
 ; Deux eleves de 6e arrives en avance : le premier jour, eux aussi regardent le panneau.
 ; Leurs scripts (donnees/textes/college.txt) sont dans src/scripts_college.asm (T69).
-perso ryan 6 10 regard=haut script=CollegeRyan
-perso louane 12 10 regard=haut script=CollegeLouane
+perso ryan 6 10 regard=haut script=VisiteRyan
+perso louane 12 10 regard=haut script=VisiteLouane
 
 ; Le grand panneau (T69) : A devant lui le lit (on le lit depuis la ligne 9, ou depuis les cotes).
-declencheur 2 5 16 4 mode=a script=CollegePanneau
+declencheur 2 5 16 4 mode=a script=VisitePanneau
 
 ; L'arret de la ville (T69) : le banc de gauche ramene a la station du T10 (BOURG-12). On arrive devant lui, a la case pres.
 porte 3 11 vers BOURG-12 8 7

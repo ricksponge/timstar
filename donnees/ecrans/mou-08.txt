@@ -41,7 +41,7 @@ porte 16 7 vers MOU-09 16 15
 porte 17 7 vers MOU-09 17 15
 
 ; Karim, le surveillant, derriere le guichet de la vie scolaire (script : src/scripts_college.asm, T69).
-perso karim 6 4 regard=bas script=CollegeKarim
+perso karim 6 4 regard=bas script=VisiteKarim
 
 ; Le plan du college, au mur (T69) : A devant lui le lit.
-declencheur 12 8 2 2 mode=a script=CollegePlan
+declencheur 12 8 2 2 mode=a script=VisitePlan

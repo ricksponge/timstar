@@ -1,0 +1,508 @@
+"""T77 : l'episode 1 de Timothee, « La visite », JOUE EN ENTIER avec les touches, de sa chambre a l'ecran de fin d'episode.
+
+Le test MARCHE pour de vrai (comme test_college.py) : il cherche un chemin au pixel sur la collision lue dans la console, appuie
+sur la croix, pousse contre les bords et les portes, parle avec A, repond aux choix avec bas / A. Rien n'est place en memoire
+que le heros (Timothee, par HerosPoser, comme le fait le choix du personnage). Un seul pilote (`jouer`) attend les ETATS du
+jeu (dialogue, carton, fin de mission, coffre, fin d'episode), jamais un nombre d'images au jugé, et note ce qui s'est passe.
+
+Ce qu'on verifie :
+  - le parcours exemplaire : carton, mission 1 (panneau, Samia, Malo), coffre de bois, mission 2 (Karim, le plan, Lila, Malo),
+    coffre de bois, scene du bus, ecran de fin d'episode, COFFRE DORE ; l'episode est marque termine ; les captures sont regardees ;
+  - se tromper au plan ne coute que du temps : la question revient, et aucun point n'est perdu (cinq points a la fin) ;
+  - l'ordre libre : les cinq lieux dans un autre ordre, et un personnage croise avant Louane ouvre la visite ;
+  - tous les CM2 decouvrent : Louane, Ryan et Lila le disent ; aucun mot medical ni question sur un service ;
+  - apres la visite, les personnages ont retrouve leurs textes de la rentree (un ecran sert a plusieurs epoques) ;
+  - la partie est gardee (deux copies) et les drapeaux de chaque mission forment une plage que « Rejouer » sait baisser.
+Les numeros d'ecran, de texte, d'etat, de phase et de drapeau sont LUS dans les sources, jamais recopies.
+"""
+import os
+import re
+import shutil
+import sys
+
+from outils import RACINE, Jeu, lire_constantes
+import test_college as tc
+import test_doudou as dd
+import test_drapeaux as td
+import test_episodes as te
+import test_missions as tm
+import test_textes as tt_
+from test_ecran import appeler
+
+sys.path.insert(0, os.path.join(RACINE, "tools"))
+import textes  # noqa: E402
+
+SRC = os.path.join(RACINE, "src")
+DONNEES = os.path.join(RACINE, "donnees")
+CAPTURES = os.path.join(RACINE, "docs", "captures")
+ETATS = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+")
+ECE = lire_constantes(os.path.join(SRC, "episode.asm"), r"ECE_[A-Z_]+")
+COF = lire_constantes(os.path.join(SRC, "coffre.asm"), r"COF_[A-Z_0-9]+|COFFRE_[A-Z]+")
+HEROS = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_[A-Z]+")
+DLG = lire_constantes(os.path.join(SRC, "dialogue.asm"), r"DLG_[A-Z_]+")
+ETAT_EXPLORATION, ETAT_SCRIPT = ETATS["ETAT_EXPLORATION"], ETATS["ETAT_SCRIPT"]
+TEXTES = textes.charger_textes(DONNEES)
+DR = td.DR
+tc.E["INT_10"] = tm.numero_ecran("INT_10")        # la chambre de depart de Timothee chez maman (test_college ne la connait pas)
+E = tc.E
+BAS, HAUT, GAUCHE, DROITE = dd.BAS, dd.HAUT, dd.GAUCHE, dd.DROITE
+M1 = tm.numero_mission("derriere_la_grille")
+M2 = tm.numero_mission("cinq_lieux")
+EP = te.constante_fabriquee("EP_ELEVE_01_LA_VISITE")
+FINIE = tm.FINIE
+DRAPEAUX_M1 = ("visite_grille_pris", "visite_panneau", "visite_samia", "visite_grille_fini")
+DRAPEAUX_M2 = ("visite_lieux_pris", "visite_vs", "visite_infirmerie", "visite_cdi", "visite_toilettes", "visite_self",
+               "visite_lieux_tout", "visite_lieux_fini")
+# Les personnages et les zones : (colonne, ligne) du coin haut gauche, lus dans donnees/ecrans/mou-xx.txt (verifie par un test)
+LOUANE, RYAN, SAMIA, MALO, KARIM, LILA = (12, 10), (6, 10), (13, 10), (6, 6), (6, 4), (12, 6)
+MOTS_INTERDITS = re.compile(r"m[ée]decin|docteur|dossier|suivi|handicap|trouble|diagnostic|th[ée]rapie|infirmi[èe]re|psycholog",
+                            re.I)
+
+
+# ------------------------------------------------------------------ le pilote
+class Journal:
+    """Ce que le pilote a vu : les boites (lignes lues a l'ecran), les ecrans plein cadre, les coffres."""
+    def __init__(self):
+        self.boites, self.evenements, self.coffres, self.choix = [], [], [], 0
+
+
+def photo(jeu, nom):
+    jeu.attendre(3)
+    tc.prendre_photo(jeu, nom)
+
+
+def jouer(jeu, reponses=(), photos=None, journal=None):
+    """Joue tout ce qui se presente jusqu'au retour a l'exploration : boites (A pour continuer, bas puis A pour repondre),
+    carton, ecran de fin de mission, coffre, ecran de fin d'episode. `photos` : {evenement: nom de capture}."""
+    j = journal or Journal()
+    photos = photos or {}
+    faits = 0
+    dans_un_coffre = False
+    jeu.attendre(3)
+    for _ in range(9000):
+        e = jeu.lire("hEtat")
+        if e != ETATS["ETAT_COFFRE"]:
+            dans_un_coffre = False
+        if e == ETAT_EXPLORATION:
+            break
+        if e == ETATS["ETAT_CARTON"]:
+            if jeu.lire("wEcPhase") == ECE["ECE_ATTENTE"]:
+                j.evenements.append("carton")
+                jeu.attendre(ECE["ECE_GARDE"] + 4)
+                while jeu.lire("wEcVisible") != 1:
+                    jeu.attendre(1)
+                if "carton" in photos:
+                    photo(jeu, photos["carton"])
+                jeu.tenir("a", 3)
+        elif e == ETATS["ETAT_FIN_MISSION"]:
+            if jeu.lire("wFmPhase") == tm.FM_ATTENTE and jeu.lire("wFmGarde") == 0:
+                j.evenements.append("fin_mission")
+                if "fin_mission" in photos and photos["fin_mission"] and len(j.evenements) <= 3:
+                    photo(jeu, photos["fin_mission"])
+                    photos["fin_mission"] = None
+                jeu.tenir("a", 3)
+        elif e == ETATS["ETAT_COFFRE"]:
+            sorte = jeu.lire("wCoffreSorte")
+            if jeu.lire("wCoffrePhase") in (COF["COF_ATTENDRE"], COF["COF_FIN"]) and jeu.lire("wCoffreGardeA") == 0:
+                if not dans_un_coffre:                  # un coffre = une fois, meme s'il attend A pendant plusieurs phases
+                    dans_un_coffre = True
+                    j.evenements.append("coffre")
+                    j.coffres.append(sorte)
+                if "coffre" in photos and photos["coffre"] and sorte == COF["COFFRE_BOIS"]:
+                    photo(jeu, photos["coffre"])
+                    photos["coffre"] = None
+                if "coffre_dore" in photos and sorte == COF["COFFRE_DORE"]:
+                    photo(jeu, photos["coffre_dore"])
+                jeu.tenir("a", 2)
+        elif e == ETATS["ETAT_FIN_EPISODE"]:
+            if jeu.lire("wEcPhase") == ECE["ECE_ATTENTE"]:
+                j.evenements.append("fin_episode")
+                jeu.attendre(ECE["ECE_GARDE"] + 4)
+                while jeu.lire("wEcVisible") != 1:
+                    jeu.attendre(1)
+                if "fin_episode" in photos:
+                    photo(jeu, photos["fin_episode"])
+                jeu.tenir("a", 3)
+        elif e == ETAT_SCRIPT and jeu.lire("hBoite") == 1 and jeu.lire("wDlgPhase") in (DLG["DLG_ATTENTE"], DLG["DLG_CHOIX"]):
+            lu = [l for l in tc.lignes(jeu) if l]
+            if lu and (not j.boites or j.boites[-1] != lu):
+                j.boites.append(lu)
+                if "boite" in photos and photos["boite"] == len(j.boites):
+                    photo(jeu, photos["nom_boite"])
+            if jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"]:
+                jeu.attendre(tm.tc.GARDE + 3)
+                for _ in range(reponses[faits]):
+                    tm.tc.presser(jeu, "down")
+                tm.tc.presser(jeu, "a")
+                faits += 1
+                j.choix += 1
+            else:
+                jeu.tenir("a", 2)
+        jeu.attendre(2)
+    assert jeu.lire("hEtat") == ETAT_EXPLORATION, f"le jeu ne revient pas a l'exploration (hEtat={jeu.lire('hEtat')})"
+    jeu.attendre(5)
+    return j
+
+
+def aborder(jeu, col, ligne):
+    """Comme dd.parler (se tient contre le personnage dont le coin haut gauche est (col, ligne), le regarde, tape A), mais le script
+    peut demarrer par un ecran plein cadre (le carton de l'episode) : on accepte aussi ETAT_CARTON."""
+    x0, y0, t = col * 8, ligne * 8, 16
+    candidats = [((x0 + t - 4, y0), GAUCHE), ((x0 - 12, y0), DROITE), ((x0, y0 + t - 8), HAUT), ((x0, y0 - 16), BAS)]
+    coll = dd.collision(jeu)
+    for but, regard in candidats:
+        dx, dy = dd.DELTA[regard]
+        avant = (but[0] - 4 * dx, but[1] - 4 * dy)
+        if dd.libre(coll, *but) and dd.chemin(coll, jeu.position(), avant) is not None:
+            assert dd.marcher(jeu, avant)
+            assert dd.marcher(jeu, but)
+            tc.ts.appuyer_a(jeu)
+            jeu.attendre(5)
+            assert jeu.lire("hEtat") in (ETAT_SCRIPT, ETATS["ETAT_CARTON"]), f"le personnage ({col}, {ligne}) n'a pas parle"
+            return
+    raise AssertionError(f"personne ne peut etre approche en ({col}, {ligne})")
+
+
+def parler_a(jeu, perso, reponses=(), photos=None):
+    aborder(jeu, *perso)
+    return jouer(jeu, reponses, photos)
+
+
+def lire_a(jeu, a_pied, d, reponses=(), photos=None):
+    """Se tient sur `a_pied`, regarde vers d, tape A : un panneau ou le plan (declencheur mode=a) se lit."""
+    tc.lire_zone(jeu, a_pied, d)
+    return jouer(jeu, reponses, photos)
+
+
+def boites(nom):
+    return tc.attendues(nom)
+
+
+def commence_par(j, *noms):
+    """Les boites vues commencent par celles des textes `noms`, dans l'ordre (un texte a choix : sa derniere boite est suivie
+    de la boite des reponses, qu'on saute). Rend les boites qui restent."""
+    reste = list(j.boites)
+    for nom in noms:
+        voulu = boites(nom)
+        assert reste[:len(voulu)] == voulu, f"{nom} : on attendait {voulu}, on a vu {reste[:len(voulu)]}"
+        reste = reste[len(voulu):]
+        if TEXTES.par_nom[nom].boites[-1].choix:
+            reste = reste[1:]
+    return reste
+
+
+def propre(jeu, nom):
+    return tc.drapeau(jeu, nom)
+
+
+def etat_mission(jeu, m):
+    return tm.lire_tab(jeu, "wMissionEtapes", m)
+
+
+def eleve_chez_maman():
+    """Un jeu neuf ou l'on joue Timothee, a SA place de depart (T72 : sa chambre chez maman). Les drapeaux sont ceux d'une partie neuve.
+    On fait comme choix.asm : HerosPoser, puis ChgPoserRetour (la place), puis on charge l'ecran par une vraie transition."""
+    jeu = tt_.demarrer()
+    appeler(jeu, "HerosPoser", A=HEROS["HEROS_ELEVE"])
+    appeler(jeu, "ChgPoserRetour")      # pose hJoueurX, hJoueurY et le regard ; A = l'ecran (INT-10 chez maman)
+    x, y = jeu.position()
+    col, ligne = (x + 4) // 8, (y + 8) // 8
+    tc.aller_dans(jeu, "INT_10", col, ligne)
+    assert jeu.lire("hEtat") == ETAT_EXPLORATION
+    assert jeu.lire("wHerosJoue") == HEROS["HEROS_ELEVE"]
+    return jeu
+
+
+def aller_au_parvis(jeu):
+    """De la chambre chez maman au parvis (MOU-05), a pied : la porte de la chambre, la piece de vie, la porte, le square, la rue."""
+    tc.par_la_porte(jeu, tc.pos(9, 15), BAS, "INT_09")
+    tc.par_la_porte(jeu, tc.pos(9, 15), BAS, "MOU_02")
+    tc.par_le_bord(jeu, GAUCHE, 8, "MOU_03")
+    tc.par_le_bord(jeu, HAUT, 68, "MOU_05")
+
+
+def vers_la_cour(jeu):
+    tc.par_le_bord(jeu, HAUT, 68, "MOU_06")
+    tc.par_le_bord(jeu, HAUT, 68, "MOU_07")
+
+
+def au_hall(jeu):
+    tc.par_la_porte(jeu, tc.pos(4, 5), HAUT, "MOU_08")
+
+
+def du_hall_a_la_cour(jeu):
+    tc.par_la_porte(jeu, tc.pos(9, 15), BAS, "MOU_07")
+
+
+def au_self(jeu):
+    tc.par_la_porte(jeu, tc.pos(14, 5), HAUT, "MOU_11")
+
+
+def du_self_a_la_cour(jeu):
+    tc.par_la_porte(jeu, tc.pos(9, 15), BAS, "MOU_07")
+
+
+# ------------------------------------------------------------------ le grand test : tout l'episode
+def test_l_episode_se_joue_en_entier(v):
+    jeu = eleve_chez_maman()
+    v.verifier("on commence chez maman, dans la chambre", jeu.lire("wEcranNum"), E["INT_10"])
+    v.verifier("aucun episode en cours au depart", jeu.lire("wEpisodeEnCours"), te.EPISODE_AUCUN)
+    aller_au_parvis(jeu)
+    v.verifier("on est sur le parvis", jeu.lire("wEcranNum"), E["MOU_05"])
+
+    # --- le panneau d'abord : la mission n'est pas commencee, c'est le panneau ordinaire (sans point)
+    j = lire_a(jeu, tc.pos(9, 9), HAUT)
+    v.verifier("avant l'episode, le panneau est l'ordinaire (rien n'est commence)", etat_mission(jeu, M1), 0)
+
+    # --- Louane ouvre l'episode : carton, puis ses boites, puis la mission 1
+    j = parler_a(jeu, LOUANE, photos={"carton": "T77-carton", "boite": 3, "nom_boite": "T77-parvis-louane"})
+    v.verifier("Louane : le carton s'est montre", "carton" in j.evenements, True)
+    v.verifier("Louane : ses quatre boites", commence_par(j, "visite_louane_debut"), [])
+    v.verifier("l'episode est en cours", jeu.lire("wEpisodeEnCours"), EP)
+    v.verifier("la mission 1 est a l'etape 1", etat_mission(jeu, M1), 1)
+    v.verifier("la mission 1 est commencee (drapeau)", propre(jeu, "visite_grille_pris"), True)
+
+    # --- Ryan decouvre aussi
+    j = parler_a(jeu, RYAN)
+    v.verifier("Ryan decouvre le college lui aussi", commence_par(j, "visite_ryan"), [])
+
+    # --- le panneau : un point, l'etape 2
+    j = lire_a(jeu, tc.pos(9, 9), HAUT, photos={"boite": 1, "nom_boite": "T77-parvis-panneau"})
+    v.verifier("le panneau", commence_par(j, "visite_panneau"), [])
+    v.verifier("panneau lu", propre(jeu, "visite_panneau"), True)
+    v.verifier("etape 2 apres le panneau", etat_mission(jeu, M1), 2)
+    v.verifier("un point apres le panneau", jeu.lire("wPointsMission"), 1)
+    j = lire_a(jeu, tc.pos(9, 9), HAUT)
+    v.verifier("relire le panneau ne redonne aucun point", jeu.lire("wPointsMission"), 1)
+
+    # --- Samia, a la grille
+    vers_la_cour_depuis_parvis = tc.par_le_bord(jeu, HAUT, 68, "MOU_06")
+    j = parler_a(jeu, SAMIA, photos={"boite": 1, "nom_boite": "T77-grille-samia"})
+    v.verifier("Samia", commence_par(j, "visite_samia"), [])
+    v.verifier("etape 3 apres Samia", etat_mission(jeu, M1), 3)
+    v.verifier("deux points apres Samia", jeu.lire("wPointsMission"), 2)
+
+    # --- Malo, dans la cour : une question (la reponse 1, « deux portes »), la fin de la mission 1, le coffre de bois
+    tc.par_le_bord(jeu, HAUT, 68, "MOU_07")
+    j = parler_a(jeu, MALO, reponses=[1], photos={"boite": 3, "nom_boite": "T77-cour-malo", "fin_mission": "T77-fin-mission-1",
+                                                  "coffre": "T77-coffre-mission-1"})
+    v.verifier("Malo : la question, la reponse, la fin, puis « Partie gardee. »",
+               commence_par(j, "visite_malo_cour", "visite_cour_portes", "visite_cour_fin"), [["Partie gardée."]])
+    v.verifier("la mission 1 est finie", etat_mission(jeu, M1), FINIE)
+    v.verifier("mission 1 : niveau 3 (trois points donnes, aucun retire)", tm.lire_tab(jeu, "wMissionNiveaux", M1), 3)
+    v.verifier("l'ecran de fin de mission puis le coffre", [e for e in j.evenements if e != "carton"][:2], ["fin_mission", "coffre"])
+    v.verifier("le coffre de la mission est de bois", j.coffres, [COF["COFFRE_BOIS"]])
+
+    # --- Malo donne la mission 2
+    j = parler_a(jeu, MALO)
+    v.verifier("Malo donne les cinq lieux", commence_par(j, "visite_malo_lieux"), [])
+    v.verifier("la mission 2 est commencee, etape 1", (etat_mission(jeu, M2), propre(jeu, "visite_lieux_pris")), (1, True))
+    v.verifier("les points de la mission 2 repartent de zero", jeu.lire("wPointsMission"), 0)
+    v.verifier("l'episode attend la mission 2", jeu.lire("wEpisodeAttendue"), M2)
+
+    # --- le hall : Karim (vie scolaire), puis le plan, avec UNE erreur (se tromper ne coute que du temps)
+    au_hall(jeu)
+    j = parler_a(jeu, KARIM, photos={"boite": 1, "nom_boite": "T77-hall-karim"})
+    v.verifier("Karim", commence_par(j, "visite_karim"), [])
+    v.verifier("lieu 1 : la vie scolaire", propre(jeu, "visite_vs"), True)
+    # le plan : infirmerie (mauvaise reponse puis bonne), CDI (bonne), toilettes (bonne)
+    j = lire_a(jeu, tc.pos(12, 10), HAUT, reponses=[1, 0, 0, 0], photos={"boite": 3, "nom_boite": "T77-hall-plan"})
+    v.verifier("le plan : la lecture, la question, la mauvaise reponse, la question revient, puis tout le reste",
+               commence_par(j, "visite_plan", "visite_q_infirmerie", "visite_non_infirmerie", "visite_q_infirmerie",
+                            "visite_ok_infirmerie", "visite_q_cdi", "visite_ok_cdi", "visite_q_toilettes",
+                            "visite_ok_toilettes"), [])
+    v.verifier("les trois lieux du plan", [propre(jeu, n) for n in ("visite_infirmerie", "visite_cdi", "visite_toilettes")],
+               [True, True, True])
+    v.verifier("se tromper n'a retire aucun point : 4 points (vie scolaire + 3 lieux du plan)", jeu.lire("wPointsMission"), 4)
+    v.verifier("il reste le self : la mission n'est pas encore a l'etape 2", propre(jeu, "visite_lieux_tout"), False)
+
+    # --- le self : Lila, lieu 5
+    du_hall_a_la_cour(jeu)
+    au_self(jeu)
+    j = parler_a(jeu, LILA, photos={"boite": 1, "nom_boite": "T77-self-lila"})
+    v.verifier("Lila decouvre aussi", commence_par(j, "visite_lila", "visite_tout_trouve"), [])
+    v.verifier("les cinq lieux sont trouves", propre(jeu, "visite_lieux_tout"), True)
+    v.verifier("cinq points", jeu.lire("wPointsMission"), 5)
+    v.verifier("etape 2 : retrouver Malo", etat_mission(jeu, M2), 2)
+
+    # --- retour a Malo : le plan plie, la fin de mission, le coffre de bois, la scene du bus, la fin d'episode, le coffre DORE
+    du_self_a_la_cour(jeu)
+    j = parler_a(jeu, MALO, photos={"fin_mission": "T77-fin-mission-2", "coffre": "T77-coffre-mission-2",
+                                    "fin_episode": "T77-fin-episode", "coffre_dore": "T77-coffre-dore",
+                                    "boite": 5, "nom_boite": "T77-cour-bus"})
+    v.verifier("Malo : le plan plie, puis la scene du bus", commence_par(j, "visite_malo_fin", "visite_fin_bus"), [])
+    v.verifier("l'ordre : fin de mission, coffre, (scene du bus), fin d'episode, coffre",
+               j.evenements, ["fin_mission", "coffre", "fin_episode", "coffre"])
+    v.verifier("le premier coffre est de bois, le dernier est DORE", j.coffres, [COF["COFFRE_BOIS"], COF["COFFRE_DORE"]])
+    v.verifier("la mission 2 est finie", etat_mission(jeu, M2), FINIE)
+    v.verifier("mission 2 : niveau 3 (cinq points, une erreur au plan n'en a retire aucun)",
+               tm.lire_tab(jeu, "wMissionNiveaux", M2), 3)
+    v.verifier("l'episode est termine : plus d'episode en cours", jeu.lire("wEpisodeEnCours"), te.EPISODE_AUCUN)
+    v.verifier("l'episode est marque termine (le bit de son rang)", te.termines(jeu), te.bits_du_rang(1))
+    v.verifier("le jeu est revenu a l'exploration", jeu.lire("hEtat"), ETAT_EXPLORATION)
+    # la partie est gardee : on eteint comme une vraie console et on relit la memoire de sauvegarde
+    ram = jeu.eteindre()
+    jeu2 = Jeu(ram=ram)
+    jeu2.attendre(10)
+    jeu2.fin()
+    v.verifier("la memoire de sauvegarde n'est pas vide", any(ram), True)
+    jeu.fin()
+
+
+# ------------------------------------------------------------------ se tromper, et l'ordre libre
+def etat_apres_la_mission_1(jeu):
+    """Pose, sans jouer, ce que la mission 1 laisse derriere elle : ses drapeaux, sa mission finie, l'episode en cours."""
+    for n in DRAPEAUX_M1:
+        tc.fixer(jeu, n)
+    m = jeu.pb.memory
+    m[jeu.adresse("wMissionEtapes") + M1] = FINIE
+    m[jeu.adresse("wMissionNiveaux") + M1] = 3
+    m[jeu.adresse("wEpisodeEnCours")] = EP
+
+
+def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_quel_ordre(v):
+    jeu = eleve_chez_maman()
+    tc.aller_dans(jeu, "MOU_07", 9, 14)
+    etat_apres_la_mission_1(jeu)
+    j = parler_a(jeu, MALO)
+    v.verifier("Malo donne la mission 2 meme sans avoir rejoue la mission 1", commence_par(j, "visite_malo_lieux"), [])
+    v.verifier("mission 2 commencee", (etat_mission(jeu, M2), jeu.lire("wEpisodeAttendue")), (1, M2))
+    j = parler_a(jeu, MALO)
+    v.verifier("Malo redit ou est le plan tant que tout n'est pas trouve", commence_par(j, "visite_malo_rappel"), [])
+    # le self D'ABORD
+    au_self(jeu)
+    j = parler_a(jeu, LILA)
+    v.verifier("Lila", commence_par(j, "visite_lila"), [])
+    j = parler_a(jeu, LILA)
+    v.verifier("Lila, une 2e fois : elle ne redonne rien", commence_par(j, "visite_lila_deja"), [])
+    v.verifier("un seul point pour le self", jeu.lire("wPointsMission"), 1)
+    du_self_a_la_cour(jeu)
+    au_hall(jeu)
+    # le plan AVANT Karim, avec des erreurs a chaque question : 2 mauvaises reponses, puis la bonne
+    j = lire_a(jeu, tc.pos(12, 10), HAUT, reponses=[2, 1, 0, 1, 2, 0, 2, 1, 0])
+    reste = commence_par(j, "visite_plan",
+                         "visite_q_infirmerie", "visite_non_infirmerie", "visite_q_infirmerie", "visite_non_infirmerie",
+                         "visite_q_infirmerie", "visite_ok_infirmerie",
+                         "visite_q_cdi", "visite_non_cdi", "visite_q_cdi", "visite_non_cdi", "visite_q_cdi", "visite_ok_cdi",
+                         "visite_q_toilettes", "visite_non_toilettes", "visite_q_toilettes", "visite_non_toilettes",
+                         "visite_q_toilettes", "visite_ok_toilettes")
+    v.verifier("six erreurs au plan, une phrase qui aide a chaque fois, rien d'autre", reste, [])
+    v.verifier("quatre points : le self et les trois lieux du plan, aucune erreur n'en a retire", jeu.lire("wPointsMission"), 4)
+    v.verifier("il manque Karim : la mission attend encore", (propre(jeu, "visite_lieux_tout"), etat_mission(jeu, M2)), (False, 1))
+    j = lire_a(jeu, tc.pos(12, 10), HAUT)
+    v.verifier("relire le plan : la lecture seulement, plus aucune question", commence_par(j, "visite_plan"), [])
+    v.verifier("... et aucun point de plus", jeu.lire("wPointsMission"), 4)
+    # Karim EN DERNIER : les cinq sont trouves
+    j = parler_a(jeu, KARIM)
+    v.verifier("Karim, puis « tout est trouve »", commence_par(j, "visite_karim", "visite_tout_trouve"), [])
+    v.verifier("les cinq lieux : cinq points, etape 2", (jeu.lire("wPointsMission"), etat_mission(jeu, M2)), (5, 2))
+    j = parler_a(jeu, KARIM)
+    v.verifier("Karim, une 2e fois : rien de plus", commence_par(j, "visite_karim_deja"), [])
+    v.verifier("toujours cinq points", jeu.lire("wPointsMission"), 5)
+    jeu.fin()
+
+
+def test_un_personnage_croise_avant_louane_ouvre_la_visite_et_l_ordre_est_libre(v):
+    jeu = eleve_chez_maman()
+    tc.aller_dans(jeu, "MOU_07", 9, 14)
+    j = parler_a(jeu, MALO)
+    v.verifier("Malo, croise le premier, ouvre l'episode : le carton se montre", "carton" in j.evenements, True)
+    v.verifier("... puis il demande le panneau (pas de question avant)", commence_par(j, "visite_malo_manque_panneau"), [])
+    v.verifier("l'episode et la mission 1 sont commences", (jeu.lire("wEpisodeEnCours"), etat_mission(jeu, M1)), (EP, 1))
+    tc.par_le_bord(jeu, BAS, 68, "MOU_06")
+    j = parler_a(jeu, SAMIA)
+    v.verifier("Samia, avant le panneau : son texte, un point, etape 3", (commence_par(j, "visite_samia"), jeu.lire("wPointsMission"),
+                                                                        etat_mission(jeu, M1)), ([], 1, 3))
+    tc.par_le_bord(jeu, HAUT, 68, "MOU_07")
+    j = parler_a(jeu, MALO)
+    v.verifier("Malo : toujours le panneau d'abord", commence_par(j, "visite_malo_manque_panneau"), [])
+    tc.par_le_bord(jeu, BAS, 68, "MOU_06")
+    tc.par_le_bord(jeu, BAS, 68, "MOU_05")
+    j = lire_a(jeu, tc.pos(9, 9), HAUT)
+    v.verifier("le panneau, apres Samia : deux points, l'etape ne recule pas", (jeu.lire("wPointsMission"), etat_mission(jeu, M1)), (2, 3))
+    tc.par_le_bord(jeu, HAUT, 68, "MOU_06")
+    tc.par_le_bord(jeu, HAUT, 68, "MOU_07")
+    j = parler_a(jeu, MALO, reponses=[2])
+    v.verifier("Malo : la question, la 3e reponse, la fin", commence_par(j, "visite_malo_cour", "visite_cour_grand", "visite_cour_fin"),
+               [["Partie gardée."]])
+    v.verifier("mission 1 finie, niveau 3", (etat_mission(jeu, M1), tm.lire_tab(jeu, "wMissionNiveaux", M1)), (FINIE, 3))
+    jeu.fin()
+
+
+# ------------------------------------------------------------------ un ecran, plusieurs epoques
+def test_la_visite_finie_les_personnages_reprennent_leurs_textes_de_la_rentree(v):
+    jeu = eleve_chez_maman()
+    for n in DRAPEAUX_M1 + DRAPEAUX_M2:
+        tc.fixer(jeu, n)
+    m = jeu.pb.memory
+    for k in (M1, M2):
+        m[jeu.adresse("wMissionEtapes") + k] = FINIE
+    tc.aller_dans(jeu, "MOU_05", 9, 13)
+    tc.dit(v, "apres la visite : Louane", jeu, LOUANE[0], LOUANE[1], "college_louane_parvis", reponse=0, suite="college_louane_moi_aussi")
+    tc.dit(v, "apres la visite : Ryan", jeu, RYAN[0], RYAN[1], "college_ryan_parvis")
+    tc.lu_a_la_zone(v, "apres la visite : le panneau", jeu, tc.pos(9, 9), HAUT, "college_panneau")
+    tc.aller_dans(jeu, "MOU_06", 9, 15)
+    tc.dit(v, "apres la visite : Samia", jeu, SAMIA[0], SAMIA[1], "college_samia_grille")
+    tc.aller_dans(jeu, "MOU_07", 9, 14)
+    tc.dit(v, "apres la visite : Malo", jeu, MALO[0], MALO[1], "college_malo_cour")
+    tc.aller_dans(jeu, "MOU_08", 9, 15)
+    tc.dit(v, "apres la visite : Karim", jeu, KARIM[0], KARIM[1], "college_karim_hall")
+    tc.lu_a_la_zone(v, "apres la visite : le plan", jeu, tc.pos(12, 10), HAUT, "college_plan")
+    tc.aller_dans(jeu, "MOU_11", 9, 15)
+    tc.dit(v, "apres la visite : Lila", jeu, LILA[0], LILA[1], "college_lila_self")
+    v.verifier("aucun episode ne s'est ouvert tout seul", jeu.lire("wEpisodeEnCours"), te.EPISODE_AUCUN)
+    jeu.fin()
+
+
+# ------------------------------------------------------------------ les textes
+def test_les_textes_de_la_visite_respectent_les_regles_d_ecriture(v):
+    mes_textes = [t for t in TEXTES.par_nom if t.startswith("visite_")]
+    v.verifier("les textes de la visite existent", len(mes_textes) >= 30, True)
+    medicaux = []
+    chronos = []
+    for nom in mes_textes:
+        for b in TEXTES.par_nom[nom].boites:
+            plat = " ".join(b.lignes)
+            if MOTS_INTERDITS.search(plat):
+                medicaux.append((nom, plat))
+            if re.search(r"vite|d[ée]p[êe]che|chrono|temps limit|secondes", plat, re.I):
+                chronos.append((nom, plat))
+    v.verifier("aucun mot medical, aucun service, aucune question sur le suivi", medicaux, [])
+    v.verifier("aucun chronometre, aucune pression", chronos, [])
+    # « tous les CM2 decouvrent » : Louane, Ryan, Lila le disent, pas Timothee seul
+    for nom in ("visite_louane_debut", "visite_ryan", "visite_lila"):
+        plat = " ".join(" ".join(b.lignes) for b in TEXTES.par_nom[nom].boites).lower()
+        v.verifier(f"{nom} : un autre CM2 decouvre aussi", bool(re.search(r"jamais|premi[èe]re fois|tout le monde|personne", plat)), True)
+    # une seule question par texte, et chaque question a sa phrase de reprise (se tromper ne ferme rien)
+    for nom in mes_textes:
+        if nom.startswith("visite_q_"):
+            v.verifier(f"{nom} : une phrase aide apres une mauvaise reponse", ("visite_non_" + nom[len("visite_q_"):]) in TEXTES.par_nom, True)
+
+
+# ------------------------------------------------------------------ « Refaire une journee »
+def test_refaire_la_visite_la_remet_au_depart_et_se_rejoue_avec_les_memes_scripts(v):
+    """Une visite finie se rejoue : « Rejouer » baisse les drapeaux des deux missions, pose le heros a leur `depart`, et Louane
+    recommence la mission 1 par le MEME script (les drapeaux seuls disent ou l'on en est : aucun drapeau « a part »)."""
+    jeu = eleve_chez_maman()
+    for n in DRAPEAUX_M1 + DRAPEAUX_M2:
+        tc.fixer(jeu, n)
+    m = jeu.pb.memory
+    for k in (M1, M2):
+        m[jeu.adresse("wMissionEtapes") + k] = FINIE
+        m[jeu.adresse("wMissionNiveaux") + k] = 3
+    m[jeu.adresse("wEpisodesTermines")] |= 1                    # le rang 1 : l'episode est fini
+    r = appeler(jeu, "RejouerEpisode", A=EP)
+    v.verifier("l'episode se rejoue", r["carry"], False)
+    for _ in range(600):
+        if jeu.lire("hEtat") == ETAT_EXPLORATION:
+            break
+        jeu.pb.tick(1)
+    jeu.attendre(8)
+    v.verifier("tous les drapeaux des deux missions sont tombes",
+               [propre(jeu, n) for n in DRAPEAUX_M1 + DRAPEAUX_M2], [False] * (len(DRAPEAUX_M1) + len(DRAPEAUX_M2)))
+    v.verifier("on recommence sur le parvis, a la case de depart de la mission 1 (donnees/missions/visite.txt)",
+               (jeu.lire("wEcranNum"), jeu.position()), (E["MOU_05"], tc.pos(9, 12)))
+    j = parler_a(jeu, LOUANE)
+    v.verifier("Louane recommence la mission 1 comme la premiere fois", commence_par(j, "visite_louane_debut"), [])
+    v.verifier("la mission 1 est de nouveau en cours", (etat_mission(jeu, M1), propre(jeu, "visite_grille_pris")), (1, True))
+    jeu.fin()

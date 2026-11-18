@@ -39,7 +39,7 @@ porte 14 4 vers MOU-11 9 15
 porte 15 4 vers MOU-11 10 15
 
 ; Malo (4e) accueille les nouveaux ; Agathe (5e) connait deja tout le monde (scripts : src/scripts_college.asm, T69).
-perso malo 6 6 regard=bas script=CollegeMalo
+perso malo 6 6 regard=bas script=VisiteMalo
 perso agathe 11 7 regard=gauche script=CollegeAgathe
 
 ; L'enseigne SELF (T69) : A devant le mur a droite de la porte du self la lit.

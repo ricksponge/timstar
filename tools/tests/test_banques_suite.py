@@ -193,17 +193,21 @@ def test_l_adresse_des_textes_a_son_bit_15_leve_si_et_seulement_si_ils_sont_en_b
     rom, sym, _, _ = cartouche_d_essai()
     s = lire_symboles(sym)
     table = mots_de_la_table(rom, sym)
-    numeros = {m.nom: m.numero for m in missions.charger_missions(DONNEES)}
+    liste = {m.nom: m for m in missions.charger_missions(DONNEES)}
     mauvais = []
-    for nom, n in numeros.items():
+    for nom, m in liste.items():
+        n = m.numero
         banque, adr = s["Mission_" + nom]
         script, textes_ = table[n]
         attendu = adr | (SUITE_DRAPEAU if banque == BANQUE_MISSIONS_SUITE else 0)
         if textes_ != attendu:
             mauvais.append((nom, banque, hex(textes_), hex(attendu)))
-        if script & SUITE_DRAPEAU:
-            mauvais.append((nom, "script avec le bit 15 alors qu'il est en banque 9", hex(script)))
-    v.verifier("MI_TEXTES : adresse (+ bit 15 en banque 32), MI_SCRIPT : adresse seule (banque 9)", mauvais, [])
+        # T77 : un script de mission peut etre en banque 9 (adresse seule) OU en banque 33 (bit 15 leve : « La visite »)
+        banque_s, adr_s = s["Script_" + m.script]
+        attendu_s = adr_s | (SUITE_DRAPEAU if banque_s == BANQUE_SCRIPTS_SUITE else 0)
+        if script != attendu_s:
+            mauvais.append((nom, f"script en banque {banque_s}", hex(script), hex(attendu_s)))
+    v.verifier("MI_TEXTES : adresse (+ bit 15 en banque 32), MI_SCRIPT : adresse (+ bit 15 en banque 33)", mauvais, [])
     v.verifier("au moins une adresse de textes a le bit 15", any(t & SUITE_DRAPEAU for _, t in table.values()), True)
     # le jeu normal n'a jamais le bit
     table_normale = mots_de_la_table(os.path.join(RACINE, "gendarme.gbc"), os.path.join(RACINE, "build", "gendarme.sym"))

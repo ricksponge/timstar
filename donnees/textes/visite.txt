@@ -1,0 +1,318 @@
+; Textes de l'episode 1 de Timothee, « La visite » (ticket T77). Scripts : src/scripts_visite.asm. Missions : donnees/missions/visite.txt.
+; Juin, en CM2. TOUTE la classe decouvre le college ce jour-la : Louane, Ryan, Lila le disent aussi (docs/v2/20, ligne 278).
+; Les regles de confort (une consigne par boite, aucun chrono, se tromper ne coute jamais de points, B pour relire) sont celles de
+; donnees/textes/college.txt. Aucun mot medical : l'infirmerie est un LIEU, on dit sa porte et son couloir, rien de plus.
+; Le college n'a aucun service qui « suive » Timothee : personne ne pose la question (docs/v2/20, ligne 426).
+
+; ============================================================
+;  MOU-05 : le parvis. Louane lance l'episode (apres le carton), Ryan decouvre aussi, le panneau se lit.
+; ============================================================
+[visite_louane_debut] Louane
+Salut Timothée !
+Regarde : c'est le
+collège !
+---
+Toute la classe de
+CM2 vient le voir
+aujourd'hui.
+---
+Je n'y suis jamais
+entrée. C'est la
+première fois.
+---
+Lis le grand
+panneau, devant
+nous.
+
+[visite_louane_panneau] Louane
+Lis le grand
+panneau, devant
+nous.
+
+[visite_louane_grille] Louane
+Maintenant, la
+grille est tout
+droit.
+---
+Je reste près de
+toi. Ici, tout le
+monde découvre.
+
+[visite_louane_apres] Louane
+Malo, un grand de
+4e, nous guide
+dans la cour.
+
+[visite_ryan] Ryan
+Waouh ! C'est bien
+plus grand que
+l'école !
+---
+Personne ici ne
+l'a vu de près.
+C'est une visite.
+
+[visite_panneau]
+@
+COLLÈGE
+ROMAIN ROLLAND
+Plessis-Robinson
+---
+@
+C'est un vrai
+collège. Et on y
+entre aujourd'hui.
+
+; ============================================================
+;  MOU-06 : la grille. Samia accueille les CM2.
+; ============================================================
+[visite_samia] Samia
+Bonjour les CM2 !
+Bienvenue !
+---
+Moi, c'est Samia.
+Je suis à la vie
+scolaire.
+---
+Aujourd'hui, c'est
+la visite. Rien ne
+presse.
+---
+Entrez dans la
+cour. Un grand de
+4e vous attend.
+
+[visite_samia_apres] Samia
+Bonne visite !
+Je reste ici, à la
+grille.
+
+; ============================================================
+;  MOU-07 : la cour. Malo guide la visite : une question, puis les cinq lieux.
+; ============================================================
+[visite_malo_manque_panneau] Malo
+Salut ! Moi, c'est
+Malo, en 4e. Je
+guide la visite.
+---
+D'abord, le grand
+panneau, sur le
+parvis.
+
+[visite_malo_manque_samia] Malo
+Salut ! Moi, c'est
+Malo, en 4e. Je
+guide la visite.
+---
+D'abord, dis
+bonjour à Samia, à
+la grille.
+
+[visite_malo_cour] Malo
+Salut ! Moi, c'est
+Malo, en 4e. Je
+guide la visite.
+---
+Au début, tout le
+monde découvre.
+C'est normal.
+---
+Regarde la cour.
+Qu'est-ce que tu
+vois ?
+{choix}
+> Du monde
+> Deux portes
+> C'est grand
+
+[visite_cour_monde] Malo
+Oui ! Plein
+d'élèves. On s'y
+fait peu à peu.
+
+[visite_cour_portes] Malo
+Oui : deux portes.
+À gauche, le hall.
+À droite, le self.
+
+[visite_cour_grand] Malo
+Oui, c'est grand.
+Il y a de la
+place pour tous.
+
+[visite_cour_fin] Malo
+Voilà : tu es
+dans la cour. Le
+collège est réel.
+---
+Reviens me voir :
+je te montre cinq
+lieux utiles.
+
+; apres la visite de la cour, avant les cinq lieux (Malo n'a plus rien a dire de neuf)
+[visite_malo_lieux] Malo
+Cinq lieux sont
+utiles tout de
+suite.
+---
+La vie scolaire,
+l'infirmerie,
+le CDI.
+---
+Le self, et les
+toilettes.
+---
+Le plan est au mur
+du hall. Va le
+lire !
+
+[visite_malo_rappel] Malo
+Cinq lieux à
+trouver. Le plan
+est dans le hall.
+
+[visite_malo_fin] Malo
+Tu as trouvé les
+cinq lieux !
+---
+Tiens, le plan du
+collège, plié.
+Garde-le.
+---
+En septembre, tu
+sauras où aller.
+
+[visite_fin_bus]
+@
+Dans le bus du
+retour, Timothée
+plie le plan.
+---
+@
+Il le glisse dans
+sa poche. Le
+collège est réel.
+
+; ============================================================
+;  MOU-08 : le hall. Karim (vie scolaire) et le plan, trois questions.
+; ============================================================
+[visite_karim] Karim
+Bonjour ! Ici,
+c'est la vie
+scolaire.
+---
+Perdu ? Un souci ?
+Venez me voir.
+Je suis là.
+---
+Retenez ce
+guichet : il ne
+bouge jamais.
+
+[visite_karim_deja] Karim
+Le guichet est
+ici, toujours au
+même endroit.
+
+[visite_plan]
+@
+LE PLAN
+À gauche : A03,
+l'infirmerie
+---
+@
+À droite : A04,
+le CDI, et les
+toilettes
+---
+@
+Le self : la cour,
+à droite. Ici : la
+vie scolaire.
+
+[visite_q_infirmerie]
+@
+Sur le plan : où
+est l'infirmerie ?
+{choix}
+> Porte A03
+> Porte A12
+> Dans la cour
+
+[visite_ok_infirmerie]
+@
+Oui : la porte
+A03, dans le
+couloir de gauche.
+
+[visite_non_infirmerie]
+@
+Pas tout à fait.
+Regarde bien :
+elle est à gauche.
+
+[visite_q_cdi]
+@
+Sur le plan : où
+est le CDI ?
+{choix}
+> Porte A04
+> Porte A03
+> Au self
+
+[visite_ok_cdi]
+@
+Oui : la porte
+A04, dans le
+couloir de droite.
+
+[visite_non_cdi]
+@
+Pas celle-là.
+Le CDI est dans le
+couloir de droite.
+
+[visite_q_toilettes]
+@
+Sur le plan : où
+sont les
+toilettes ?
+{choix}
+> À droite
+> À gauche
+> Dans la cour
+
+[visite_ok_toilettes]
+@
+Oui : dans le
+couloir de droite,
+près du CDI.
+
+[visite_non_toilettes]
+@
+Pas tout à fait.
+Elles sont près du
+CDI, à droite.
+
+[visite_tout_trouve]
+@
+Tout est trouvé !
+Va voir Malo,
+dans la cour.
+
+; ============================================================
+;  MOU-11 : le self. Lila decouvre aussi.
+; ============================================================
+[visite_lila] Lila
+Voilà le self !
+On y mangera
+l'an prochain.
+---
+Moi aussi, c'est
+ma première fois.
+Je regarde tout !
+
+[visite_lila_deja] Lila
+Je regarde encore
+les tables. C'est
+grand !

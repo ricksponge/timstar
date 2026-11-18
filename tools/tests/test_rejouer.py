@@ -73,7 +73,10 @@ def plage_de(nom_mission):
 
 def test_outil_les_deux_missions_declarent_leur_plage_et_leur_depart(v):
     lignes = episodes.table_rejouer(MISSIONS, te.TOUS, DONNEES, ecrans())
-    v.verifier("les deux missions se rejouent", sorted(lignes), sorted([M_PANNEAU, M_DOUDOU]))
+    # T77 : chaque mission qui declare une plage se rejoue (« La visite » en ajoute deux : test_visite.py les joue)
+    v.verifier("les missions qui declarent leur plage se rejouent, et elles seules", sorted(lignes),
+               sorted(m.numero for m in MISSIONS if m.drapeaux))
+    v.verifier("... dont le panneau et le doudou", {M_PANNEAU, M_DOUDOU} <= set(lignes), True)
     for nom, num, e_attendu in (("panneau_ecole", M_PANNEAU, E06), ("doudou_perdu", M_DOUDOU, E04)):
         nb, moitie, debut, ecran, col, ligne = lignes[num]
         plage = plage_de(nom)
