@@ -278,12 +278,14 @@ CoffreOuvrir:
 ;   elle-meme l'ecran d'exploration et rend la main au script, comme FmTerminer (ETAT_SCRIPT, plus d'attente ni
 ;   de parleur : voir plus bas). On ne repasse donc PAS par l'ecran de fin. Modifie tout.
 ;   Le bonus du niveau 3 compte pour le gendarme et l'educatrice (wMissionNiveau) ; l'eleve et Rouxy avancent toujours de 2.
-;   PROVISOIRE T37 : « rejouer » ne doit donner qu'un jeton ; il devra le dire ici avant l'appel (aujourd'hui : un vrai coffre).
+;   T37 : une mission REJOUEE ne donne qu'un jeton : RejouerFinMission (rejouer.asm) le fait avant le tirage.
 CoffreFinMission:
     xor a                       ; SCA_RIEN : comme FmTerminer, rangee des maintenant (le script ne tourne pas pendant la scene)
     ld [wScriptAttente], a
     ld a, SCRIPT_RIEN
     ld [wScriptParleur], a
+    call RejouerFinMission      ; T37 : une mission REJOUEE ne donne qu'un jeton (rejouer.asm) ; retenue 1 = c'est fait
+    ret c
     ld a, [wMissionNiveau]
     cp 3
     ld e, 0

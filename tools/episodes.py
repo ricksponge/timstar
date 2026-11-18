@@ -28,6 +28,15 @@ Ce que l'outil ECRIT dans le dossier de sortie (jamais suivi par git) :
                          en tete de src/episode.asm) et les textes (titre, saison), chacun fini par 0 ; les deux
                          lignes d'un titre sont separees par TXT_LIGNE.
 
+T37 (REJOUER). Une mission finie peut etre rejouee (src/rejouer.asm). Pour cela chaque mission DECLARE sa plage de drapeaux
+(« drapeaux premier dernier » dans donnees/missions/*.txt) et, si elle en a un, son point de depart (« depart ECRAN col ligne »).
+L'outil en fait TableRejouer (dans episodes_donnees.inc, banque BANQUE_EPISODES) : RJ_TAILLE octets par numero de mission,
++0 nombre de drapeaux (0 = la mission ne se rejoue pas), +1 moitie (0 communs, 1 propres), +2 decalage du premier dans sa moitie,
++3 ecran de depart (E_AUCUN : on reste ou l'on est), +4 colonne, +5 ligne. Il REFUSE : un drapeau inconnu, le premier apres le
+dernier, une plage a cheval sur les deux moities ou sur deux personnages ou sur les drapeaux du moteur, une plage d'une mission
+qui touche celle d'une autre, un drapeau propre d'un autre personnage que celui de l'episode, un depart sur un ecran inconnu, sur
+une case hors de l'ecran, bloquee ou occupee, un depart sans plage.
+
 Il REFUSE (message en francais : fichier, ligne, limite) : un episode mal forme (ligne inconnue, ligne en double,
 rubrique absente), un nom deja pris, un heros inconnu, un rang hors de 1 a 32, un heros et un rang deja pris, un
 titre ou une saison trop long ou avec un caractere absent de la police, plus de deux lignes de titre, une mission
@@ -39,6 +48,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dessins  # noqa: E402
+import drapeaux as drapeaux_mod  # noqa: E402
 import missions as missions_mod  # noqa: E402
 import police as police_mod  # noqa: E402
 from dessins import ErreurDessin, Source  # noqa: E402
@@ -54,6 +64,10 @@ TXT_LIGNE = dict(police_mod.CONTROLES)["LIGNE"]
 RE_BLOC = re.compile(r"^\[([^\]]*)\]\s*$")
 RE_NUMERO = re.compile(r"^\d+$")
 RUBRIQUES = ("heros", "rang", "titre", "saison", "missions")
+
+
+LARGEUR, HAUTEUR = 20, 18     # les cases d'un ecran (les memes que tools/cartes.py)
+E_AUCUN = 255                 # pas d'ecran de depart (le meme que E_AUCUN de ecrans.inc)
 
 
 def lire_def(nom, chemin):
@@ -235,6 +249,98 @@ def charger_episodes(donnees, dossier=None, police=None, dossier_src=None, liste
     return liste
 
 
+# ---------------------------------------------------------------- rejouer (T37)
+def table_rejouer(liste_missions, liste_episodes, donnees, ecrans=None):
+    """{numero de mission: (nombre de drapeaux, moitie, decalage, ecran, colonne, ligne)} pour les missions qui se rejouent.
+    `ecrans` : ce que rend cartes.charger_ecrans (None = le lire, seulement si une mission a un depart)."""
+    drap = drapeaux_mod.charger(donnees)
+    mat, _ = drapeaux_mod.plages()
+    moitie_propre = mat["MOITIE_PROPRE_DEBUT"]
+    heros_de_mission = {}
+    for ep in liste_episodes:
+        for nom_m, _ in ep.missions:
+            heros_de_mission[nom_m] = ep.heros
+    lignes, pris = {}, {}                         # pris : numero de drapeau -> nom de la mission
+    for m in liste_missions:
+        if m.depart is not None and m.drapeaux is None:
+            raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : une ligne « depart » sans ligne « drapeaux » "
+                                                "(une mission qui ne se rejoue pas n'a pas de départ)")
+        if m.drapeaux is None:
+            continue
+        premier, dernier = m.drapeaux
+        for nom_d in (premier, dernier):
+            if nom_d not in drap:
+                raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : le drapeau « {nom_d} » n'existe pas "
+                                                    f"(donnees/{drapeaux_mod.FICHIER})")
+        a, b = drap[premier], drap[dernier]
+        if a.numero > b.numero:
+            raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : « {premier} » vient après « {dernier} » dans "
+                                                f"donnees/{drapeaux_mod.FICHIER} (écrire le premier, puis le dernier)")
+        if a.propre != b.propre or a.qui != b.qui:
+            raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : « {premier} » et « {dernier} » ne sont pas de la même "
+                                                "moitié (communs d'un côté, propres à un personnage de l'autre)")
+        if a.qui == drapeaux_mod.QUI_TOUS:
+            raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : « {premier} » est un drapeau du moteur "
+                                                "(@propre tous) : une mission n'en prend pas")
+        heros = heros_de_mission.get(m.nom)
+        if a.propre and heros is not None and a.qui != heros:
+            raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : ses drapeaux sont propres à « {a.qui} », "
+                                                f"mais son épisode est celui de « {heros} »")
+        for k in range(a.numero, b.numero + 1):
+            if k in pris:
+                raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : le drapeau numéro {k} est déjà dans la plage de "
+                                                    f"la mission « {pris[k]} » (deux missions ne se partagent aucun drapeau)")
+            pris[k] = m.nom
+        nb = b.numero - a.numero + 1
+        debut = a.numero - (moitie_propre if a.propre else 0)
+        ecran = E_AUCUN
+        col = ligne = 0
+        if m.depart is not None:
+            ident, col, ligne = m.depart
+            import cartes as cartes_mod   # (lourd : seulement si un depart est ecrit)
+            if ecrans is None:
+                ecrans = cartes_mod.charger_ecrans(donnees)
+            tous, _, _, persos = ecrans
+            ecran = cartes_mod.numero_ecran(ident)
+            if ident not in tous:
+                raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : l'écran « {ident} » du départ n'existe pas "
+                                                    "(donnees/ecrans/)")
+            if not (0 <= col < LARGEUR and 0 <= ligne < HAUTEUR):
+                raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : départ en colonne {col}, ligne {ligne} : "
+                                                    f"hors de l'écran ({LARGEUR} colonnes × {HAUTEUR} lignes)")
+            if cartes_mod.collision(tous[ident], persos)[ligne][col]:
+                raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : la case de départ (colonne {col}, ligne {ligne}) "
+                                                    f"de {ident} est bloquée (un bloc solide ou un personnage)")
+            if any(q["col"] == col and q["ligne"] == ligne for q in tous[ident].portes):
+                raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : la case de départ est une porte de {ident}")
+        lignes[m.numero] = (nb, 1 if a.propre else 0, debut, ecran, col, ligne)
+    return lignes
+
+
+def asm_rejouer(liste_missions, lignes, taille):
+    """TableRejouer : une entree de `taille` octets par numero de mission (a zero : cette mission ne se rejoue pas)."""
+    nb = (liste_missions[-1].numero + 1) if liste_missions else 0
+    par_numero = {m.numero: m for m in liste_missions}
+    o = ["", "; --- T37 : rejouer. Une entree par numero de mission (RJ_xxx de src/rejouer.asm) :",
+         ";   +0 nombre de drapeaux (0 = ne se rejoue pas)  +1 moitie (0 communs, 1 propres)  +2 decalage du premier",
+         ";   +3 ecran de depart (E_AUCUN : on reste ou l'on est)  +4 colonne  +5 ligne", "",
+         'SECTION "Episode_rejouer", ROMX, BANK[BANQUE_EPISODES]', "",
+         "EXPORT TableRejouer, TableRejouerFin   ; visibles dans le fichier .sym (tests)",
+         "TableRejouer:"]
+    for k in range(nb):
+        m = par_numero.get(k)
+        r = lignes.get(k)
+        if r is None:
+            o.append(f"    ds RJ_TAILLE, 0                 ; {k} : {m.nom if m else '(aucune mission)'} : ne se rejoue pas")
+        else:
+            n_dr, moitie, debut, ecran, col, ligne = r
+            ec = "E_AUCUN" if ecran == E_AUCUN else "E_" + m.depart[0].replace("-", "_")
+            o.append(f"    db {n_dr}, {moitie}, {debut}, {ec}, {col}, {ligne}"
+                     f"       ; {k} : {m.nom} (drapeaux, moitie, premier, depart)")
+    o += ["TableRejouerFin:", f"ASSERT TableRejouerFin - TableRejouer == {nb} * RJ_TAILLE", ""]
+    return "\n".join(o)
+
+
 # ---------------------------------------------------------------- assembleur
 def _octets_asm(octets):
     return ["    db " + ", ".join(f"${b:02X}" for b in octets[i:i + 16]) for i in range(0, len(octets), 16)]
@@ -294,18 +400,23 @@ def asm_donnees(liste):
 
 
 def fabriquer(donnees, sortie, dossier_src=None):
-    liste = charger_episodes(donnees, dossier_src=dossier_src)
+    police = police_mod.charger_police(donnees)
+    liste_missions = missions_mod.charger_missions(donnees, police=police)
+    liste = charger_episodes(donnees, dossier_src=dossier_src, police=police, liste_missions=liste_missions)
+    lignes = table_rejouer(liste_missions, liste, donnees)
+    taille = lire_def("RJ_TAILLE", os.path.join(dossier_src or SRC, "rejouer.asm"))
     os.makedirs(sortie, exist_ok=True)
     with open(os.path.join(sortie, "episodes.inc"), "w", encoding="utf-8") as f:
         f.write(asm_constantes(liste))
     with open(os.path.join(sortie, "episodes_donnees.inc"), "w", encoding="utf-8") as f:
-        f.write(asm_donnees(liste))
+        f.write(asm_donnees(liste) + asm_rejouer(liste_missions, lignes, taille))
     par_heros = {}
     for e in liste:
         par_heros.setdefault(e.heros, []).append(e)
     detail = ", ".join(f"{h} {len(v)}" for h, v in sorted(par_heros.items()))
     nb_missions = sum(len(e.missions) for e in liste)
-    print(f"episodes : {len(liste)} episode(s) ({detail or 'aucun'}), {nb_missions} mission(s) placee(s)")
+    print(f"episodes : {len(liste)} episode(s) ({detail or 'aucun'}), {nb_missions} mission(s) placee(s), "
+          f"{len(lignes)} mission(s) qui se rejouent")
     return liste
 
 

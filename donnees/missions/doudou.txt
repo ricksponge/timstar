@@ -11,6 +11,8 @@ numero 2
 titre Le doudou perdu
 points 6
 script Bourg04Lea
+drapeaux doudou_pris doudou_fini
+depart BOURG-04 6 8
 etape 1 Écouter Léa
 etape 2 Trouver 3 témoins
 etape 3 Chercher Pompon

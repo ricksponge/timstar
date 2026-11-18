@@ -72,9 +72,10 @@
 ;
 ;  CE QUI N'EST PAS ENCORE BRANCHE (dit dans la demande de fusion de T35)
 ;  - EpisodeMissionPermise dit si une mission est bien celle que l'episode attend. PROVISOIRE : personne ne
-;    l'appelle encore. `mission N` (CmdMission, missions.asm) ne lui demande pas la permission : c'est le ticket
-;    qui touchera missions.asm (T37, « rejouer ») qui branchera le refus. Aujourd'hui, un script qui lance une
-;    mission hors de l'ordre n'est pas arrete, mais il ne fait pas avancer l'episode et `fin_episode` refuse.
+;    l'appelle encore. `mission N` (CmdMission, missions.asm) ne lui demande pas la permission. T37 (rejouer) NE l'a PAS
+;    branche : une mission rejouee n'est jamais « celle que l'episode attend » (elle est finie), le refus la bloquerait ;
+;    il faudrait lui apprendre a laisser passer wRejouerMission. A decider avec la session principale. Aujourd'hui, un
+;    script qui lance une mission hors de l'ordre n'est pas arrete, mais il ne fait pas avancer l'episode et `fin_episode` refuse.
 ;  - EpisodeEmpaqueter ecrit les octets de l'episode dans le bloc de personnage de la sauvegarde : le carton et
 ;    l'ecran de fin (T36) l'appellent avant SauverPartie, donc un episode termine SE GARDE. EpisodeDepaqueter les
 ;    relit. PROVISOIRE T28 : personne ne l'appelle encore, la reprise (ReprendreOuCommencer, sauvegarde.asm) ne
@@ -164,7 +165,7 @@ InitEpisode:
     ld [hli], a
     dec b
     jr nz, .vider
-    ret
+    jp RejouerInit              ; T37 : aucun rejeu en route (rejouer.asm)
 
 ; EtatCarton, EtatFinEpisode (T36)
 ;   Le carton d'episode et l'ecran de fin d'episode : DEUX etats, UNE seule routine (le mode, wEcMode, dit lequel).
@@ -301,7 +302,7 @@ EpisodeMettreAJour:
     jp AppelLointain            ; et on revient a l'appelant
 
 ; EpisodeMissionPermise : cette mission est-elle celle que l'episode attend maintenant ?
-;   PROVISOIRE T37 : personne ne l'appelle encore (voir l'en-tete du fichier).
+;   PROVISOIRE (ticket a decider, voir l'en-tete du fichier : T37 ne l'a pas branche) : personne ne l'appelle encore.
 ;   Entree : A = numero de mission.
 ;   Sortie : retenue 0 = permise (hors episode, ou episode sans mission restante : tout est permis) ;
 ;            retenue 1 = ce n'est pas son tour. Modifie tout.
@@ -1173,6 +1174,9 @@ wEcI:               ds 1        ; ecran de fin : la place dans la liste des miss
 wEcMission:         ds 1        ; ecran de fin : le numero de la mission en cours d'ecriture
 wEcTampon:          ds 20       ; « Episode N »
 wEcTitreMission:    ds ECE_TITRE_MAX + 1   ; le titre de la mission en cours d'ecriture
+
+; T37 : rejouer une mission ou un episode fini (src/rejouer.asm : son CONTRAT, ses entrees, ses variables)
+INCLUDE "rejouer.asm"
 
 ; TableEpisodes et les textes (titre, saison), en banque BANQUE_EPISODES : ce fichier ouvre sa propre section,
 ; il reste donc a la FIN (fabrique par tools/episodes.py depuis donnees/episodes/*.txt).

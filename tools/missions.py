@@ -18,6 +18,14 @@ L'auteur ecrit dans donnees/missions/*.txt (un fichier par chapitre ou par theme
     bilan 3 Tout est juste ! | Un compte rendu | comme on les aime.
                                      la phrase de bilan de Marchand pour chaque niveau (1, 2 et 3, obligatoires) :
                                      1 a 3 lignes separees par « | », 18 caracteres au plus par ligne
+    drapeaux panneau_pris panneau_rendu
+                                     (T37, facultatif) la PLAGE de drapeaux de la mission : le premier et le dernier, par leur
+                                     nom (donnees/drapeaux.txt). « Rejouer » les baisse tous, et seulement ceux-la. Sans cette
+                                     ligne la mission ne peut pas etre rejouee. L'outil des episodes (tools/episodes.py) verifie
+                                     que la plage se suit dans une meme moitie du fichier des drapeaux et que deux missions ne
+                                     se partagent aucun drapeau.
+    depart BOURG-06 12 10            (T37, facultatif) ou l'on reprend la mission en la rejouant : l'ecran, puis la colonne et la
+                                     ligne de la case des pieds du heros (une case libre, a cote de qui donne la mission)
 
 Les trois textes d'appreciation (« Excellent travail », « Bon travail », « Travail correct ») sont les memes pour toutes
 les missions : ils sont dans src/fin_mission.asm.
@@ -58,6 +66,8 @@ ENTETE = "; Fichier fabrique par tools/missions.py - ne pas modifier a la main.\
 
 RE_BLOC = re.compile(r"^\[([^\]]*)\]\s*$")
 RE_NUMERO = re.compile(r"^\d+$")
+RE_ECRAN = re.compile(r"^[A-Z][A-Z0-9]*-\d\d$")
+NOM_DRAPEAU = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
 class Mission:
@@ -71,6 +81,8 @@ class Mission:
         self.etapes = {}              # numero -> (texte, ligne du fichier)
         self.notes = {}
         self.bilans = {}              # niveau -> liste de lignes
+        self.drapeaux = None          # T37 : (nom du premier drapeau, nom du dernier) ou None
+        self.depart = None            # T37 : (identifiant d'ecran, colonne, ligne) ou None
 
     @property
     def constante(self):
@@ -175,7 +187,7 @@ def lire_fichier(chemin, police, racine):
             raise src.erreur(n, f"« {ligne} » : du texte avant le premier « [nom] » (chaque mission commence par une ligne [nom_de_la_mission])")
         mots = ligne.split(None, 1)
         cle, reste = mots[0].lower(), (mots[1].strip() if len(mots) > 1 else "")
-        if cle in ("numero", "titre", "points", "seuils", "script"):
+        if cle in ("numero", "titre", "points", "seuils", "script", "drapeaux", "depart"):
             if cle in vus:
                 raise src.erreur(n, f"la ligne « {cle} » est écrite deux fois dans la mission « {m.nom} »")
             vus.add(cle)
@@ -199,6 +211,18 @@ def lire_fichier(chemin, police, racine):
             if not re.fullmatch(r"[A-Z][A-Za-z0-9_]*", reste):
                 raise src.erreur(n, f"script « {reste} » : le nom après « Script_ », en lettres et chiffres (par exemple Bourg06Nadia)")
             m.script = reste
+        elif cle == "drapeaux":
+            noms = reste.split()
+            if len(noms) != 2 or not all(NOM_DRAPEAU.match(x) for x in noms):
+                raise src.erreur(n, "drapeaux : deux noms de drapeau, « drapeaux premier dernier » (le premier et le dernier de la "
+                                    "mission, tels qu'ils sont dans donnees/drapeaux.txt)")
+            m.drapeaux = (noms[0], noms[1])
+        elif cle == "depart":
+            vals = reste.split()
+            if len(vals) != 3 or not (RE_ECRAN.match(vals[0]) and RE_NUMERO.match(vals[1]) and RE_NUMERO.match(vals[2])):
+                raise src.erreur(n, "depart : « depart ECRAN colonne ligne », par exemple « depart BOURG-06 12 10 » "
+                                    "(l'identifiant de l'écran, puis la case des pieds du héros)")
+            m.depart = (vals[0], int(vals[1]), int(vals[2]))
         elif cle in ("etape", "note"):
             mots2 = reste.split(None, 1)
             if len(mots2) != 2 or not RE_NUMERO.match(mots2[0]):
@@ -223,7 +247,7 @@ def lire_fichier(chemin, police, racine):
                 raise src.erreur(n, f"bilan {k} : {len(lignes)} lignes, le maximum est {BILAN_LIGNES_MAX}")
             m.bilans[k] = [(x, _texte(police, x, src, n, f"ligne du bilan {k}", LIGNE_MAX)) for x in lignes]
         else:
-            raise src.erreur(n, f"ligne incomprise : « {ligne} » (rubriques : numero, titre, points, seuils, script, etape, note, bilan)")
+            raise src.erreur(n, f"ligne incomprise : « {ligne} » (rubriques : numero, titre, points, seuils, script, etape, note, bilan, drapeaux, depart)")
     fermer(len(brutes))
     return missions
 

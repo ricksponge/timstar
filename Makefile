@@ -81,3 +81,7 @@ $(SAISONS_INC): $(shell find donnees/saisons -type f) tools/saisons.py src/saiso
 	mkdir -p build/donnees
 	python3 tools/saisons.py donnees build/donnees src
 $(ROM): $(SAISONS_INC)
+
+# T37 : rejouer. tools/episodes.py lit aussi les drapeaux (donnees/drapeaux.txt), les ecrans (departs des missions) et RJ_TAILLE
+# (src/rejouer.asm) : la table de rejeu se refabrique quand l'un d'eux change.
+$(EPISODES_INC): donnees/drapeaux.txt $(wildcard donnees/ecrans/*.txt) tools/drapeaux.py tools/cartes.py src/rejouer.asm

@@ -10,6 +10,8 @@ titre Le panneau tombé
 points 4
 seuils 2 3
 script PanneauNadia
+drapeaux panneau_pris panneau_rendu
+depart BOURG-06 12 10
 etape 1 Écouter Nadia
 etape 2 Aller voir Sophie
 etape 3 Questionner Sophie
