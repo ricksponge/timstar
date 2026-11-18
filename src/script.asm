@@ -413,8 +413,7 @@ EssayerParler_corps:
     scf                         ; un script a demarre
     ret
 .rien
-    and a                       ; retenue a 0
-    ret
+    jp EssayerSeReposer         ; T53 : personne a qui parler : A sur le point de retour = se reposer (retenue 1 si fait, sinon 0)
 
 ; ------------------------------------------------------------
 ; TrouverParleur : qui est devant le gendarme ? On prend un point SCRIPT_PORTEE pixels devant ses

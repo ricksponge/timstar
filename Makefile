@@ -61,7 +61,7 @@ $(ROM): $(COLLECTION_INC)
 # dans src/ (les HEROS_ de heros.asm, les limites d'episode.asm) et les missions de donnees/missions/.
 EPISODES_INC = build/donnees/episodes.inc
 $(EPISODES_INC): $(shell find donnees/episodes donnees/missions -type f) tools/episodes.py tools/missions.py \
-                 tools/police.py tools/dessins.py src/heros.asm src/episode.asm
+                 tools/police.py tools/dessins.py src/heros.asm src/episode.asm tools/saisons.py src/saisons.inc
 	mkdir -p build/donnees
 	python3 tools/episodes.py donnees build/donnees src
 $(ROM): $(EPISODES_INC)

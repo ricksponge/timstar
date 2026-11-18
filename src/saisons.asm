@@ -31,6 +31,21 @@
 ;      personnages : une couleur citee en exception est remplacee ou gardee, sinon chaque composante passe par une
 ;      table de 32 octets. Une nuit d'hiver : la saison d'abord, la formule ensuite.
 ;
+;  LE REPOS ET LE JOUR DE LA SEMAINE (T53)
+;   - SeReposer : l'ENTREE du repos. Entree : aucune. Sortie : retenue 0 = fait, retenue 1 = REFUSE (un episode ou une
+;     mission est en cours : rien n'est touche). Fait : le moment avance d'un cran (matin, jour, soir, nuit) ; apres la
+;     nuit on passe au MATIN du jour suivant (le compteur de jour, SVC_JOUR, avance d'un cran et boucle sur JOUR_NB = 7).
+;     Le moment est gardé aux deux endroits (wCroisementsMoment et wSauvePerso + SVP_SAISON + 1), l'ecran est
+;     RECHARGE sur place par un fondu (les personnages croises changent avec le moment, les couleurs aussi), puis la
+;     partie est gardee (SauverPartie : le jour et le moment se retrouvent apres extinction). Dure environ 25 images, sans
+;     rendre la main. Hors episode seulement : « le compteur n'avance qu'en promenade libre ».
+;   - EssayerSeReposer : la FACON de l'appeler. A, en exploration, sur la case du point de retour du personnage joue
+;     (TablePointsRetour de changement.asm, a moins d'une case pres) et sans habitant a qui parler : SeReposer. Appelee
+;     par EssayerParler (fin de EssayerParler_corps, script.asm : UNE ligne). Sortie : retenue 1 = on s'est repose.
+;   - JourCourant : A = le jour de la semaine (JOUR_) : celui que l'episode en cours impose (TableEpisodesJour, fabriquee
+;     par tools/episodes.py depuis la ligne `jour` de donnees/episodes/), sinon le compteur commun SVC_JOUR.
+;     Le compteur n'est JAMAIS change par un episode : c'est la lecture qui choisit.
+;
 ;  Ses variables : une SECTION a la fin. Ses numeros : saisons.inc. Sa banque : BANQUE_TEMPS (materiel.inc).
 ;  Banque 0 : seulement les quatre entrees ; le reste est en banque BANQUE_TEMPS.
 ; ============================================================
@@ -44,6 +59,7 @@ SECTION "Saisons_banque0", ROM0
 
 EXPORT InitTemps, CmdMoment, CmdSaison, AppliquerTemps
 EXPORT wTempsArg, wTempsPret, wTempsBase
+EXPORT SeReposer, EssayerSeReposer, JourCourant, TempsReposer, TempsSurRetour, wTempsRefus, wTempsJour, wTempsRetour
 
 ; InitTemps
 ;   Entree : aucune (une fois, au demarrage : ecran eteint, interruptions coupees, avant le premier ChargerEcran).
@@ -55,6 +71,8 @@ InitTemps:
     ld [wTempsPret], a
     ld [wTempsHeros], a
     ld [wTempsArg], a
+    ld [wTempsRefus], a
+    ld [wTempsJour], a
     ret
 
 ; AppliquerTemps : appelee par ChargerEcran apres la copie des palettes. Entree : aucune. Sortie : ret ; modifie tout.
@@ -86,12 +104,80 @@ CmdSaison:
     and a                   ; retenue 0
     ret
 
+; SeReposer : voir « LE REPOS » en tete de fichier. Sortie : retenue 0 = fait, retenue 1 = refuse. Modifie tout.
+; (AppelLointain ne rend pas la retenue : la reponse passe par wTempsRefus.)
+SeReposer:
+    ld a, BANQUE_TEMPS
+    ld hl, TempsReposer
+    call AppelLointain
+    ld a, [wTempsRefus]
+    and a
+    ret z                       ; retenue 0
+    scf
+    ret
+
+; EssayerSeReposer : la touche A pres du point de retour. Sortie : retenue 1 = on s'est repose. Modifie tout.
+EssayerSeReposer:
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_A, a
+    jr z, .non
+    ld a, BANQUE_TEMPS
+    ld hl, TempsSurRetour
+    call AppelLointain
+    ld a, [wTempsRefus]
+    and a
+    jr nz, .non                 ; pas sur le point de retour
+    call SeReposer
+    ccf                         ; fait (0) -> retenue 1 ; refuse (1) -> retenue 0
+    ret
+.non
+    and a                       ; retenue 0
+    ret
+
+; JourCourant : A = le jour de la semaine (JOUR_). Modifie A, B, HL.
+JourCourant:
+    ld a, BANQUE_TEMPS
+    ld hl, TempsJour
+    call AppelLointain
+    ld a, [wTempsJour]
+    ret
+
+; TempsPointRetour : wTempsRetour = ecran, X, Y, regard du point de retour du personnage joue (la table est en banque
+; BANQUE_EPISODES : on la regarde d'ici, en banque 0, sans y toucher). Modifie tout.
+TempsPointRetour:
+    ld a, [wHerosJoue]
+    cp HEROS_NB
+    jr c, .bon
+    xor a
+.bon
+    add a
+    add a                       ; PR_TAILLE = 4 (changement.asm)
+    ld e, a
+    ld d, 0
+    ld hl, TablePointsRetour
+    add hl, de
+    ldh a, [hBanque]
+    push af
+    ld a, BANQUE_EPISODES
+    call ChangerBanque
+    ld de, wTempsRetour
+    ld b, 4
+.octet
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .octet
+    pop af
+    jp ChangerBanque
+
 ; ------------------------------------------------------------
 ;  Le corps, en banque BANQUE_TEMPS
 ; ------------------------------------------------------------
 SECTION "Saisons_corps", ROMX, BANK[BANQUE_TEMPS]
 
 INCLUDE "saisons_donnees.inc"       ; TableSaisons, TableMoments (fabriques par tools/saisons.py)
+INCLUDE "episodes_jours.inc"        ; T53 : TableEpisodesJour (fabriquee par tools/episodes.py)
 
 ; TempsChargement : voir AppliquerTemps. Garde la copie de jour (wTempsBase), puis calcule.
 TempsChargement:
@@ -415,6 +501,184 @@ TempsTableC:
     ld a, [hl]
     ret
 
+; ------------------------------------------------------------
+;  T53 : le repos et le jour de la semaine
+; ------------------------------------------------------------
+
+; TempsJour : le jour de la semaine -> wTempsJour. Modifie tout.
+TempsJour:
+    ld a, [wEpisodeEnCours]
+    cp EPISODE_AUCUN
+    jr z, .libre
+    cp NB_EPISODES
+    jr nc, .libre               ; numero inconnu : le compteur
+    ld e, a
+    ld d, 0
+    ld hl, TableEpisodesJour
+    add hl, de
+    ld a, [hl]
+    jr .borne
+.libre
+    ld a, [wSauveCommun + SVC_JOUR]
+.borne
+    cp JOUR_NB
+    jr c, .range
+    xor a                       ; hors limites (sauvegarde abimee) : lundi
+.range
+    ld [wTempsJour], a
+    ret
+
+; TempsSurRetour : le personnage joue est-il sur son point de retour (meme ecran, a moins d'une case pres) ?
+; Sortie : wTempsRefus = 0 si oui, 1 sinon. Modifie tout.
+TempsSurRetour:
+    ld a, 1
+    ld [wTempsRefus], a
+    call TempsPointRetour
+    ld a, [wEcranNum]
+    ld b, a
+    ld a, [wTempsRetour]
+    cp b
+    ret nz
+    ldh a, [hJoueurX]
+    ld b, a
+    ld a, [wTempsRetour + 1]
+    call TempsEcart
+    ret nc
+    ldh a, [hJoueurY]
+    ld b, a
+    ld a, [wTempsRetour + 2]
+    call TempsEcart
+    ret nc
+    xor a
+    ld [wTempsRefus], a
+    ret
+
+; TempsEcart : retenue 1 si |A - B| < 8 (la meme case, a un pixel pres de la grille de 8). Modifie A.
+TempsEcart:
+    sub b
+    jr nc, .positif
+    cpl
+    inc a
+.positif
+    cp 8                        ; retenue 1 si A < 8
+    ret
+
+; TempsReposer : le corps de SeReposer. Sortie : wTempsRefus (0 = fait, 1 = refuse). Modifie tout.
+TempsReposer:
+    ld a, 1
+    ld [wTempsRefus], a
+    ld a, [wEpisodeEnCours]
+    cp EPISODE_AUCUN
+    ret nz                      ; pendant un episode, c'est lui qui impose le jour
+    ld a, [wMissionEnCours]
+    cp MISSION_AUCUNE
+    ret nz                      ; pendant une mission, on ne se repose pas
+    ld a, [wCroisementsMoment]
+    cp MOMENT_NB
+    jr c, .connu
+    xor a
+.connu
+    inc a
+    cp MOMENT_NB
+    jr c, .memeJour
+    ld a, [wSauveCommun + SVC_JOUR] ; apres la nuit : le matin du jour suivant
+    inc a
+    cp JOUR_NB
+    jr c, .jour
+    xor a                       ; apres le dimanche : le lundi
+.jour
+    ld [wSauveCommun + SVC_JOUR], a
+    xor a                       ; le matin
+.memeJour
+    ld [wCroisementsMoment], a
+    ld [wSauvePerso + SVP_SAISON + 1], a
+    call TempsRecharger         ; les couleurs et les personnages croises du nouveau moment
+    call SauverPartie
+    xor a
+    ld [wTempsRefus], a
+    ret
+
+; TempsRecharger : recharge l'ecran courant, a la meme place, entre deux fondus (comme ChgCorps, changement.asm).
+; Modifie tout.
+TempsRecharger:
+    ld hl, wPalDecor
+    ld de, wPalSauve
+    ld bc, 128
+    call Copier
+    xor a
+    ld [wTrNiveau], a
+.sortie
+    ld a, [wTrNiveau]
+    inc a
+    ld [wTrNiveau], a
+    call TempsPasFondu
+    ld a, [wTrNiveau]
+    cp TR_NIVEAUX
+    jr nz, .sortie
+    di
+.finDImage
+    ldh a, [rLY]
+    cp 144
+    jr c, .finDImage
+    xor a
+    ldh [rLCDC], a
+    ldh [hFileLec], a
+    ldh [hFileEcr], a
+    ldh [hPalettes], a
+    ld a, [wEcranNum]
+    call ChargerEcran           ; la place du joueur (hJoueurX, hJoueurY, hDirection) ne bouge pas
+    call AfficherEcranEteint
+    ld hl, wPalDecor
+    ld de, wPalSauve
+    ld bc, 128
+    call Copier
+    ld a, TR_NIVEAUX
+    ld [wTrNiveau], a
+    call FondrePalettes
+    call EnvoyerPalettes        ; tout blanc
+    xor a
+    ldh [hImage], a
+    ldh [hAnim], a
+    ldh [rSCX], a
+    ldh [rSCY], a
+    call PreparerPersonnages
+    call hCopieOAM              ; ecran eteint : copie directe permise
+    xor a
+    ldh [rIF], a
+    ld a, %10010011             ; decor et personnages
+    ldh [rLCDC], a
+    ei
+.entree
+    ld a, [wTrNiveau]
+    dec a
+    ld [wTrNiveau], a
+    call TempsPasFondu
+    ld a, [wTrNiveau]
+    and a
+    jr nz, .entree
+    xor a
+    ldh [hTouches], a
+    ldh [hTouchesNouvelles], a  ; la touche A qui a lance le repos ne sert pas deux fois
+    ret
+
+; TempsPasFondu : un pas du fondu au niveau wTrNiveau, puis CHG_PAS_IMAGES images d'attente (la boucle ne tourne pas :
+; la fin d'image fait seule son travail). Modifie tout.
+TempsPasFondu:
+    call FondrePalettes
+    call DemanderPalettes
+    ld b, CHG_PAS_IMAGES
+.image
+    halt
+    nop
+    ldh a, [hVBlank]
+    and a
+    jr z, .image
+    xor a
+    ldh [hVBlank], a
+    dec b
+    jr nz, .image
+    ret
+
 SECTION "Saisons_variables", WRAM0
 wTempsBase:       ds 128        ; les palettes de l'ecran, de jour et d'automne (decor 64, personnages 64)
 wTempsPret:       ds 1          ; 1 = wTempsBase est remplie (un ecran a ete charge)
@@ -430,3 +694,6 @@ wTempsBloc:       ds 2          ; le bloc en cours d'utilisation
 wTempsR:          ds 1
 wTempsG:          ds 1
 wTempsB:          ds 1
+wTempsRefus:      ds 1          ; T53 : reponse de SeReposer / TempsSurRetour (0 = oui, 1 = non)
+wTempsJour:       ds 1          ; T53 : reponse de JourCourant
+wTempsRetour:     ds 4          ; T53 : le point de retour du personnage joue : ecran, X, Y, regard

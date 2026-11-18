@@ -20,3 +20,14 @@ DEF MOMENT_JOUR  EQU 1
 DEF MOMENT_SOIR  EQU 2
 DEF MOMENT_NUIT  EQU 3
 DEF MOMENT_NB    EQU 4
+
+; les jours de la semaine (T53). SVC_JOUR (sauvegarde.inc) en garde un, commun aux quatre personnages ; un episode peut
+; en imposer un (ligne `jour` de donnees/episodes/*.txt). Les noms sont ceux de JOURS dans tools/saisons.py.
+DEF JOUR_LUNDI    EQU 0
+DEF JOUR_MARDI    EQU 1
+DEF JOUR_MERCREDI EQU 2
+DEF JOUR_JEUDI    EQU 3
+DEF JOUR_VENDREDI EQU 4
+DEF JOUR_SAMEDI   EQU 5
+DEF JOUR_DIMANCHE EQU 6
+DEF JOUR_NB       EQU 7

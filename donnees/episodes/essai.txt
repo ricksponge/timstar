@@ -12,4 +12,5 @@ heros gendarme
 rang 32
 titre Épisode d'essai
 saison essai
+jour samedi
 missions panneau_ecole, doudou_perdu

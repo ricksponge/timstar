@@ -12,6 +12,11 @@ import re
 import sys
 
 
+# T53 : les noms des jours, dans l'ordre des JOUR_ de src/saisons.inc (lundi = 0). Ce sont eux que `jour` d'un episode
+# (donnees/episodes/*.txt) accepte ; le test verifie l'accord avec saisons.inc.
+JOURS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+
+
 def lire_constantes(chemin, prefixe):
     out = {}
     with open(chemin, encoding="utf-8") as f:

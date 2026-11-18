@@ -14,6 +14,8 @@ aventure). Un episode = un bloc :
     titre Premier jour               le titre, 18 caracteres au plus par ligne ; deux lignes au plus,
                                      separees par « | » (comme un bilan de mission)
     saison debut septembre           le moment de l'annee, 18 caracteres au plus : le carton l'affiche (T36)
+    jour samedi                      (facultatif, T53) le jour de la semaine que l'episode IMPOSE tant qu'il se joue :
+                                     lundi, mardi, mercredi, jeudi, vendredi, samedi ou dimanche. Sans cette ligne : lundi.
     missions panneau_ecole, doudou_perdu
                                      (facultatif) les missions de l'episode, DANS L'ORDRE, 4 au plus. Ce sont les
                                      noms de donnees/missions/*.txt. Sans cette ligne : aucune mission encore ecrite
@@ -24,6 +26,8 @@ ecrit par l'auteur : il se calcule, « heros x 32 + rang - 1 ». Deux episodes n
 
 Ce que l'outil ECRIT dans le dossier de sortie (jamais suivi par git) :
   episodes.inc           NB_EPISODES et les constantes EP_xxx (aucun octet : inclus en banque 0)
+  episodes_jours.inc     (T53) TableEpisodesJour : un octet par numero d'episode, le jour qu'il impose (JOUR_ de saisons.inc),
+                         inclus en banque BANQUE_TEMPS par src/saisons.asm
   episodes_donnees.inc   TableEpisodes (banque BANQUE_EPISODES : EPISODE_TAILLE octets par numero, voir les EPI_xxx
                          en tete de src/episode.asm) et les textes (titre, saison), chacun fini par 0 ; les deux
                          lignes d'un titre sont separees par TXT_LIGNE.
@@ -51,6 +55,7 @@ import dessins  # noqa: E402
 import drapeaux as drapeaux_mod  # noqa: E402
 import missions as missions_mod  # noqa: E402
 import police as police_mod  # noqa: E402
+import saisons as saisons_mod  # noqa: E402  (T53 : les noms des jours)
 from dessins import ErreurDessin, Source  # noqa: E402
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -63,7 +68,7 @@ TXT_LIGNE = dict(police_mod.CONTROLES)["LIGNE"]
 
 RE_BLOC = re.compile(r"^\[([^\]]*)\]\s*$")
 RE_NUMERO = re.compile(r"^\d+$")
-RUBRIQUES = ("heros", "rang", "titre", "saison", "missions")
+RUBRIQUES = ("heros", "rang", "titre", "saison", "missions", "jour")
 
 
 LARGEUR, HAUTEUR = 20, 18     # les cases d'un ecran (les memes que tools/cartes.py)
@@ -104,6 +109,7 @@ class Episode:
         self.saison = None
         self.saison_octets = None
         self.missions = []          # [(nom, numero)] dans l'ordre
+        self.jour = 0               # T53 : le jour impose (JOUR_LUNDI = 0 par defaut)
 
     @property
     def constante(self):
@@ -198,6 +204,10 @@ def lire_fichier(chemin, police, racine, regl, missions_par_nom):
         elif cle == "saison":
             e.saison = reste
             e.saison_octets = _texte(police, reste, src, n, "saison")
+        elif cle == "jour":
+            if reste.lower() not in saisons_mod.JOURS:
+                raise src.erreur(n, f"jour « {reste} » inconnu : " + ", ".join(saisons_mod.JOURS))
+            e.jour = saisons_mod.JOURS.index(reste.lower())
         elif cle == "missions":
             noms = [x.strip() for x in reste.split(",") if x.strip()]
             if len(noms) > regl["missions_max"]:
@@ -399,6 +409,20 @@ def asm_donnees(liste):
     return "\n".join(o)
 
 
+def asm_jours(liste):
+    """T53 episodes_jours.inc : le jour impose par chaque episode, un octet par numero (lundi si pas d'episode)."""
+    nb = (liste[-1].numero + 1) if liste else 0
+    par_numero = {e.numero: e for e in liste}
+    o = [ENTETE, "; Le jour de la semaine que chaque episode impose (JOUR_ de src/saisons.inc), un octet par numero d'episode.",
+         "; Inclus en banque BANQUE_TEMPS par src/saisons.asm. NB_EPISODES entrees.", "",
+         "TableEpisodesJour:"]
+    for k in range(nb):
+        e = par_numero.get(k)
+        o.append(f"    db {e.jour if e else 0}                           ; {k} : " + (e.nom if e else "(aucun episode)"))
+    o += ["TableEpisodesJourFin:", f"ASSERT TableEpisodesJourFin - TableEpisodesJour == {nb}", ""]
+    return "\n".join(o)
+
+
 def fabriquer(donnees, sortie, dossier_src=None):
     police = police_mod.charger_police(donnees)
     liste_missions = missions_mod.charger_missions(donnees, police=police)
@@ -410,6 +434,8 @@ def fabriquer(donnees, sortie, dossier_src=None):
         f.write(asm_constantes(liste))
     with open(os.path.join(sortie, "episodes_donnees.inc"), "w", encoding="utf-8") as f:
         f.write(asm_donnees(liste) + asm_rejouer(liste_missions, lignes, taille))
+    with open(os.path.join(sortie, "episodes_jours.inc"), "w", encoding="utf-8") as f:
+        f.write(asm_jours(liste))
     par_heros = {}
     for e in liste:
         par_heros.setdefault(e.heros, []).append(e)

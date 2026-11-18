@@ -21,6 +21,7 @@ def test_touches(v):
     # Pour ne mesurer que la lecture des touches, on essaie Start dans l'etat « carnet » (hCarnet = 0 :
     # rien n'est dessine), qui lit la manette a chaque image et revient a l'exploration.
     ETAT_CARNET = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_CARNET")["ETAT_CARNET"]
+    jeu.pb.memory[jeu.adresse("hJoueurX")] += 40       # T53 : A sur le point de retour (le depart) fait se reposer : on s'en eloigne
     for touche, bit in BITS.items():
         attendu = 1 << bit
         if touche == "start":
