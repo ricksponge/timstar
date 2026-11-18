@@ -272,6 +272,19 @@ AfficherLigne:
 ;  Le curseur demarre sur la premiere reponse. Pendant DLG_CHOIX_GARDE images apres l'apparition des
 ;  reponses, les touches sont ignorees (pour qu'un A tape trop vite ne valide pas a l'aveugle).
 ;  A la validation : wDlgReponse = 0, 1 ou 2 ; wDlgResultat = DLG_FINI_CHOIX ; la boite se ferme.
+;
+;  RELIRE (ticket T68)
+;  B remonte d'une boite (phases DLG_ECRIT, DLG_ATTENTE et DLG_CHOIX), A redescend. Rien n'est copie : le
+;  texte est en ROM, on garde seulement ou commencait chaque boite lue (wDlgHist : DLG_HIST_NB places de
+;  2 octets, une de plus que les 3 boites precedentes d'un texte de 4 boites). Remonter relit le texte
+;  tel quel, boite pleine d'un coup (sans la lenteur ni les pauses), et rien d'autre.
+;  AUCUNE CONSEQUENCE REJOUEE : ce fichier ne touche ni drapeau, ni mission, ni objet, ni wDlgResultat,
+;  ni wDlgReponse (seul DlgChoix valide les ecrit, une seule fois, et ferme la boite). Les consequences
+;  sont des commandes de SCRIPT, lues apres la fin du dialogue (DLG_FINI) : un texte n'en a pas.
+;  Apres la reponse a une question la boite est fermee : on ne peut plus remonter. Pas de remontee avant
+;  la premiere boite. Le repere : sur une boite deja lue, le coin bas gauche du cadre montre le symbole B.
+;  Le choix sur un ecran a part (question puis reponses) : B revient a la question ; question et
+;  reponses ensemble : B remonte a la boite d'avant.
 ; ============================================================
 
 DEF DLG_RYTHME   EQU 2    ; images par lettre au lancement (1 = tres vite ; 3 = lent)
@@ -283,6 +296,8 @@ DEF DLG_NETTOIE  EQU 0
 DEF DLG_ECRIT    EQU 1
 DEF DLG_ATTENTE  EQU 2
 DEF DLG_CHOIX    EQU 3      ; les reponses sont a l'ecran, le curseur bouge (T18)
+
+DEF DLG_HIST_NB EQU 4       ; T68 : boites precedentes gardees (3 suffisent : un texte a 4 boites au plus)
 
 DEF DLG_CHOIX_GARDE EQU 10  ; images pendant lesquelles les touches sont ignorees a l'apparition des reponses
 
@@ -322,12 +337,19 @@ wChoixLigne:   ds 1    ; ligne de la boite (0-2) de la premiere reponse
 wChoixCurseur: ds 1    ; reponse pointee par le curseur (0 a nb - 1)
 wChoixGarde:   ds 1    ; images restantes pendant lesquelles les touches sont ignorees
 wChoixIdx:     ds 1    ; (ecriture des reponses) numero en cours
+; --- relire (T68) ---
+wDlgDebut:     ds 2    ; debut (en-tete) de la boite en cours
+wDlgHist:      ds DLG_HIST_NB * 2   ; debuts des boites d'avant (la derniere en bas de la pile)
+wDlgHistN:     ds 1    ; nombre de boites d'avant
+wDlgAvance:    ds 1    ; boites deja lues plus loin que la boite en cours
+wDlgRelit:     ds 1    ; 1 = la boite en cours a deja ete lue (repere dans le cadre)
 
 SECTION "DialogueTextes", ROM0
 
 EXPORT LancerTexte, EtatDialogue, wDlgPhase, wDlgSortie, wDlgResultat, wDlgRythme, wDlgFleche
 EXPORT wDlgPtr, wDlgBanque, wDlgNomLen
 EXPORT wDlgReponse, wChoixNb, wChoixLigne, wChoixCurseur, wChoixGarde
+EXPORT wDlgHist, wDlgHistN, wDlgAvance, wDlgRelit, wDlgDebut
 
 ; ------------------------------------------------------------
 ; LireEntreeTexte (T64) : donne la banque et l'adresse du texte numero bc. La table des textes
@@ -389,6 +411,9 @@ LancerTexte:
     ld a, DLG_EN_COURS
     ld [wDlgResultat], a
     xor a
+    ld [wDlgHistN], a           ; T68 : rien a relire au debut
+    ld [wDlgAvance], a
+    ld [wDlgRelit], a
     ldh [hImage], a             ; le gendarme se tient immobile pendant tout le dialogue
     ldh [hAnim], a
     call OuvrirBoite
@@ -463,12 +488,24 @@ DlgNettoie:
     ld e, ATTR_BOITE
     call DemanderCase
     ret c
+    ld a, [wDlgRelit]           ; T68 : coin bas gauche : le symbole B si on relit, le bord sinon
+    and a
+    ld d, TUILE_CADRE_B
+    jr z, .repere
+    ld d, SYMBOLE_BOUTON_B
+.repere
+    ld b, 1
+    ld c, BOITE_LIGNE0 + 4
+    ld e, ATTR_BOITE
+    call DemanderCase
+    ret c
     xor a
     ld [wDlgLigne], a
     ld [wDlgDelai], a
-    ld [wDlgRapide], a
     ld [wDlgFleche], a
-    inc a
+    ld a, [wDlgRelit]
+    ld [wDlgRapide], a          ; on relit : la boite se remplit d'un coup
+    ld a, 1
     ld [wDlgCol], a
     ld a, DLG_ECRIT
     ld [wDlgPhase], a
@@ -523,6 +560,10 @@ DlgAvancer:
 ; La banque du texte doit etre visible.
 DlgLireEntete:
     call DlgLirePtr
+    ld a, l                     ; T68 : on retient ou commence cette boite
+    ld [wDlgDebut], a
+    ld a, h
+    ld [wDlgDebut + 1], a
     ld de, wDlgNom
     ld b, 0                     ; longueur
 .nom
@@ -558,6 +599,8 @@ DlgLireEntete:
 ; a l'image suivante.
 DlgEcrit:
     ldh a, [hTouchesNouvelles]
+    bit TOUCHE_B, a
+    jp nz, DlgBoitePrecedente   ; T68 : B = relire la boite d'avant
     bit TOUCHE_A, a
     jr z, .pasA
     ld a, 1
@@ -727,13 +770,15 @@ DlgAttente:
     cp [hl]
     call nz, DlgEcrireFleche    ; (si la file etait pleine, on reessaie a l'image suivante)
     ldh a, [hTouchesNouvelles]
+    bit TOUCHE_B, a
+    jp nz, DlgBoitePrecedente   ; T68 : B = relire la boite d'avant
     bit TOUCHE_A, a
     ret z
     ld a, BRUIT_VALIDER         ; T61 : on valide la boite
     call DemanderBruitage
     ld a, [wDlgSortie]
     and a                       ; DLG_SORTIE_SUITE ?
-    jp z, DlgLireEntete         ; oui : boite suivante
+    jp z, DlgBoiteSuivante      ; oui : boite suivante
     cp DLG_SORTIE_CHOIX
     jp z, DlgChoixApresA        ; fin sur un choix : les reponses remplacent le texte
     ld a, DLG_FINI
@@ -892,6 +937,8 @@ DlgChoix:
 .pret
     ldh a, [hTouchesNouvelles]
     ld b, a
+    bit TOUCHE_B, b
+    jr nz, .recule             ; T68 : B relit (la reponse n'est pas encore donnee)
     bit TOUCHE_A, b
     jr nz, .valide
     bit TOUCHE_BAS, b
@@ -932,6 +979,73 @@ DlgChoix:
     ld a, ETAT_EXPLORATION
     ldh [hEtat], a
     ret
+
+; T68 : B pendant le choix. Reponses sur un ecran a part (wChoixLigne = 0) : on revient a la question
+; (la boite en cours) ; question et reponses ensemble : on remonte a la boite d'avant.
+.recule
+    ld a, [wChoixLigne]
+    and a
+    jp nz, DlgBoitePrecedente
+    ld hl, wDlgDebut
+    ld a, [hli]
+    ld [wDlgPtr], a
+    ld a, [hl]
+    ld [wDlgPtr + 1], a
+    jr DlgRelue
+
+; ------------------------------------------------------------
+;  Relire (T68). Seul le pointeur du texte et le repere changent : aucune consequence.
+; ------------------------------------------------------------
+
+; A redescend : garde le debut de la boite qu'on quitte, puis lit la suivante. Elle est « relue » si on
+; etait remonte (wDlgAvance > 0).
+DlgBoiteSuivante:
+    ld a, [wDlgHistN]
+    cp DLG_HIST_NB
+    jr nc, .lire                ; pile pleine (impossible : 4 boites au plus) : on n'empile pas
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, wDlgHist
+    add hl, de
+    ld a, [wDlgDebut]
+    ld [hli], a
+    ld a, [wDlgDebut + 1]
+    ld [hl], a
+    ld hl, wDlgHistN
+    inc [hl]
+.lire
+    xor a
+    ld [wDlgRelit], a
+    ld hl, wDlgAvance
+    ld a, [hl]
+    and a
+    jp z, DlgLireEntete         ; boite jamais vue
+    dec [hl]
+    jr DlgRelue
+
+; B remonte : reprend le debut de la boite d'avant. Rien a faire avant la premiere boite.
+DlgBoitePrecedente:
+    ld a, [wDlgHistN]
+    and a
+    ret z
+    dec a
+    ld [wDlgHistN], a
+    add a
+    ld e, a
+    ld d, 0
+    ld hl, wDlgHist
+    add hl, de
+    ld a, [hli]
+    ld [wDlgPtr], a
+    ld a, [hl]
+    ld [wDlgPtr + 1], a
+    ld hl, wDlgAvance
+    inc [hl]
+DlgRelue:
+    ld a, 1
+    ld [wDlgRelit], a
+    jp DlgLireEntete
 
 ; DlgCaseCurseur : A = numero de la reponse, d = tuile -> l'ecrit en colonne 1 de sa ligne.
 DlgCaseCurseur:
