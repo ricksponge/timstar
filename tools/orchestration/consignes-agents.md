@@ -38,7 +38,7 @@ Applique le skill `chantier-parallele` (`.claude/skills/chantier-parallele/SKILL
 - Tu prends les numéros (état, commande de script, banque, octet de sauvegarde) que ta mission te donne. Tu n'en inventes pas.
 - Un test ne recopie jamais un numéro du jeu : il le lit à la source (`lire_constantes` dans `tools/tests/outils.py`).
 - Un test attend un état du jeu avec une limite courte, jamais un nombre d'images au jugé.
-- Lance les tests avec `timeout 300 make test` (ils durent environ 1 minute : bien plus, c'est une panne), puis
+- Lance les tests avec `timeout 1500 make test` (environ 2 min 30 au repos : 505 tests, 18 novembre. Bien plus long vient presque toujours de plusieurs chantiers qui testent en meme temps, pas d une panne : mesure avec `uptime` avant de conclure, et ne tue jamais les tests d un voisin), puis
   `python3 -I .claude/skills/chantier-parallele/verifier.py`, qui doit finir par `NUMEROS COHERENTS`.
 
 ## Changement visible à l'écran
