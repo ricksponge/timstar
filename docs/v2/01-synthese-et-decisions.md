@@ -504,6 +504,8 @@ Mesuré sur `main` après T42 : 505 tests, 0 échec, 151 secondes ; `NUMEROS COH
 
 ### 8.4 La suite : cinq petits tickets de moteur avant les aventures
 
+**Mis à jour le 18 novembre en fin de matinée : trois de ces tickets sont faits, voir la partie 9.**
+
 Les mesures montrent que la cartouche a la place, mais que cinq limites écrites dans les outils seront touchées dès les premières missions. Dans cet ordre :
 
 | Ticket | Quoi |
@@ -516,3 +518,58 @@ Les mesures montrent que la cartouche a la place, mais que cinq limites écrites
 | #137 | Une palette à lui pour le héros joué (suite de T49). |
 
 Le contenu (écrans, textes, dessins dans `donnees/`) peut avancer à côté, avec la règle de budget par mission de `08-plan-jalon-2.md`, partie 8.3 B.
+
+---
+
+## 9. État au 18 novembre 2026, fin de matinée
+
+### 9.1 Ce qui a été fusionné dans la matinée
+
+| Ticket | Ce que ça apporte |
+|---|---|
+| #139 (T63) | Le plafond passe de 25 à 40 missions. La taille de la sauvegarde ne change pas. |
+| #140 (T64) | La table des textes quitte la banque 0 (elle vit en banque 11). |
+| #137 (suite de T49) | L'accessoire ne teinte plus que le héros joué. |
+| #142 (T66) | La fin de mission garde la partie ; la reprise relit l'épisode, les missions finies et un rejeu en cours ; le temps de jeu compte ; l'ordre des missions d'un épisode est imposé. |
+| #150 | Les derniers objets de la collection, choisis par l'auteur (autre session). |
+| #149 | La lettre des parents, à la fin de l'aventure de Timothée (autre session). |
+| #151 (T68) | Relire un dialogue : B remonte d'une boîte, A redescend (autre session). |
+| #152 | Les banques 32 et 33 sont réservées à T65 (titres de mission et scripts, suite). |
+
+Mesuré sur `main` après toutes ces fusions : **539 tests, 0 échec, 3 min 56 s** sur une machine à 2 cœurs ; `NUMEROS COHERENTS` ;
+banque 0 : **3 111 octets libres** (seuil 2 048) ; 46 lignes `PROVISOIRE` dans `src/` (55 avant).
+
+### 9.2 Les arbitrages pris par le chef de projet (à confirmer par l'auteur)
+
+1. **`SAUVE_VERSION` passe de 2 à 3** (T63) : la place des niveaux de mission bouge dans le bloc. Une sauvegarde d'essai d'avant repart en partie neuve.
+2. **La table des textes va en banque 11**, la première des textes, plutôt que dans une banque nouvelle (T64).
+3. **Le héros joué reçoit, à chaque écran, des emplacements de palette que personne d'autre n'utilise** (#137). Mesuré : au plus 5 des 8 emplacements sont pris par écran.
+4. **Deux des quatre octets de réserve du bloc d'un personnage servent au rejeu en cours** (`SVP_REJEU_MISSION`, `SVP_REJEU_EPISODE`). Il en reste 2. La version reste 3 (T66).
+5. **Une mission hors de l'ordre de l'épisode est refusée sans bruit** : aucun texte, aucun reproche. Règle pour le contenu : un script ne propose une mission que quand c'est son tour.
+6. **`src/prenom.asm` reste**, avec sa routine vide : la table des états, gelée, la cite.
+7. **Le nom « T68 » a servi deux fois** : pour #137 (commit et captures `T68-avant-*`, `T68-apres-*`) et pour #151 (relire un dialogue). T68 désigne #151.
+
+### 9.3 Deux sessions ont travaillé en même temps
+
+Le 18 novembre, deux sessions ont pris les mêmes tickets (#149, #150, #151) sans le savoir. Le travail en double a été jeté, rien n'a été cassé.
+La règle « une branche `ticket/...` poussée depuis moins d'une heure = on s'arrête » ne l'a pas vu : l'autre session poussait des branches
+`contenu/...` et ne poussait qu'à la fin. **Règle proposée** : avant de prendre un ticket, poser un commentaire « pris » sur sa fiche GitHub,
+et ne jamais prendre une fiche qui en porte un de moins de deux heures.
+
+### 9.4 Ce qui n'est pas vérifié
+
+- Toujours aucun essai hors de PyBoy.
+- Le plafond de la collection est **255 objets**, pas 256 (mesuré à l'assemblage) : elle est pleine. Un objet de plus demande un ticket de moteur.
+- Rien n'appelle encore la lettre des parents : le dernier épisode de Timothée n'existe pas.
+- Éteindre pile entre le bilan d'un rejeu et son coffre : non testé.
+- Le test `test_hasard_tire_sous_la_borne_et_ne_s_arrete_jamais` dépend du hasard avec 255 objets : il a échoué une fois (#156) et passe sur `main` aujourd'hui. À rendre sûr.
+- `docs/v2/02`, partie 10, ne nomme pas encore les deux octets du rejeu.
+
+### 9.5 La suite
+
+| Ticket | Quoi |
+|---|---|
+| #141 (T65) | Élargir les banques des textes (11 à 20), des titres de mission (banque 32) et des scripts (banque 33). **Le prochain à faire** : c'est le dernier verrou avant d'écrire les missions. |
+| #143 (T67) | Relire les 46 lignes `PROVISOIRE` ; corriger le commentaire de `src/choix.asm` sur `SVP_EPISODE_NUM` et celui de `donnees/collection/tenues.txt`. |
+| à ouvrir | Une commande de script pour donner un objet (la lettre en a besoin). |
+| à ouvrir | Rendre sûr le test de hasard de la collection. |

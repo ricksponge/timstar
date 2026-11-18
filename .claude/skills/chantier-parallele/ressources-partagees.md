@@ -145,6 +145,11 @@ partie 10 : un bloc commun de 112 octets (`SVC_...`), un bloc de 158 octets par 
 744 octets. Chaque champ a son nom, sa place, sa taille et le ticket qui l'écrit. **T27 met ce format en service**
 (le code lit encore l'ancien) ; personne d'autre n'ajoute un octet dans un bloc.
 
+**Depuis le 18 novembre (T63, T64, T66)** : `MISSIONS_MAX` = 40 et `SAUVE_VERSION` = 3 ; les deux tables des missions (2 × 40 octets) remplissent
+`SVP_ETAPES` + `SVP_APPRECIATIONS` et sont rangées par la sauvegarde elle-même ; deux octets de `SVP_RESERVE` sont pris par le rejeu en cours
+(`SVP_REJEU_MISSION`, `SVP_REJEU_EPISODE`), il en reste 2. `TableTextes` vit en banque 11 : on la lit par `LireEntreeTexte` (`src/dialogue.asm`,
+bc = numéro, rend a = banque et hl = adresse), jamais en direct. La collection est pleine : 255 objets, le plafond du tirage.
+
 **Points d'accroche** (tous en banque 0, tous vides, tous marqués `PROVISOIRE` avec le ticket qui les remplit).
 
 | Routine | Appelée par | Entrée | Sortie | Ticket |
