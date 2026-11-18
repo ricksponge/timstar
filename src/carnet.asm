@@ -220,7 +220,7 @@ TablePagesTouches:
     ASSERT @ - TablePagesTouches == CARNET_PAGE_COLLECTION * 2
     dw CarnetPage4Touches           ; Collection (page4.asm, T48)
     ASSERT @ - TablePagesTouches == CARNET_PAGE_EPISODES * 2
-    dw CarnetPasDeTouches           ; Episodes
+    dw CarnetPage5Touches          ; Episodes (page5.asm, T42)
     ASSERT @ - TablePagesTouches == CARNET_PAGE_PERSONNAGES * 2
     dw CarnetPage6Touches           ; Personnages (page6.asm)
     ASSERT @ - TablePagesTouches == CARNET_NB_PAGES * 2
