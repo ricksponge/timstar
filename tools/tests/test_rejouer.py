@@ -94,7 +94,7 @@ def test_la_table_fabriquee_est_dans_la_cartouche(v):
     v.verifier("la table est dans la banque des episodes", banque, MAT["BANQUE_EPISODES"])
     base = banque * 0x4000 + (adr - 0x4000)
     v.verifier("une entree par numero de mission (jusqu'au dernier)", sym["TableRejouerFin"][1] - adr,
-               (max(M_PANNEAU, M_DOUDOU) + 1) * RJ["RJ_TAILLE"])
+               (max(m.numero for m in MISSIONS) + 1) * RJ["RJ_TAILLE"])
     lignes = episodes.table_rejouer(MISSIONS, te.TOUS, DONNEES, ecrans())
     for num, (nb, moitie, debut, ecran, col, ligne) in lignes.items():
         e = base + RJ["RJ_TAILLE"] * num

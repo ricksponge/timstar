@@ -120,7 +120,7 @@ ASSERT SVC_TAILLE + SVP_NB_PERSONNAGES * SVP_TAILLE == SAUVE_TAILLE
 ; ---------- la place des deux copies dans la memoire de la cartouche ($A000-$BFFF, 8 Ko) ----------
 ; On ecrit la copie A puis la copie B ; a la lecture on prend la premiere valable. Les deux copies sont
 ; espacees de 1 024 octets (744 aujourd'hui) : de la place pour grandir sans deplacer la copie B.
-DEF SAUVE_VERSION   EQU 2     ; version 1 = l'ancien format de T21 (51 octets) : il n'est plus relu
+DEF SAUVE_VERSION   EQU 3     ; v1 = ancien format de T21 ; v2 : niveaux a +25 dans les tables de missions (T63 : +40) : plus relues
 DEF SAUVE_COPIE_A   EQU $A000
 DEF SAUVE_COPIE_B   EQU $A400
 ASSERT SAUVE_COPIE_A + SAUVE_TAILLE <= SAUVE_COPIE_B

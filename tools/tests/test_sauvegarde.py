@@ -476,6 +476,7 @@ def test_deux_copies_abimees_partie_neuve_sans_planter(v):
                 ("Y hors de l'ecran", copie_simple(0, 72, Y_MAX + 1, DIR_BAS)),
                 ("regard impossible", copie_simple(0, 72, 78, DIR_DROITE + 1)),
                 ("version du format inconnue", copie_simple(0, 72, 78, DIR_BAS, version=VERSION + 1)),
+                ("version precedente du format (T63 : les niveaux de mission ont bouge)", copie_simple(0, 72, 78, DIR_BAS, version=VERSION - 1)),
                 ("etat de bloc impossible", copie_simple(0, 72, 78, DIR_BAS, etat=SV["SVP_FINI"] + 1)),
                 ("personnage jamais joue", copie_simple(0, 72, 78, DIR_BAS, etat=SV["SVP_JAMAIS"])),
                 ("copie entierement a zero", bytes(TAILLE))]

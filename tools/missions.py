@@ -37,7 +37,7 @@ Ce que l'outil ECRIT dans le dossier de sortie (jamais suivi par git) :
                  titre, bilans, etapes, notes, tous finis par 0 (les lignes d'un bilan sont separees par TXT_LIGNE).
 
 Il REFUSE (message en francais : fichier, ligne, limite) : une mission mal formee (ligne inconnue, ligne en double,
-rubrique absente), un nom ou un numero deja pris, un numero hors de 0 a 24, un titre, une etape, une note ou une ligne de
+rubrique absente), un nom ou un numero deja pris, un numero hors de 0 a 39, un titre, une etape, une note ou une ligne de
 bilan trop longue, un nombre de points hors de 4 a 8, des seuils qui ne vont pas de 1 jusqu'au nombre de points,
 des etapes qui ne se suivent pas, un niveau de bilan manquant, un caractere absent de la police, un script
 dont le label n'existe pas.
@@ -52,7 +52,7 @@ import dessins  # noqa: E402
 import police as police_mod  # noqa: E402
 from dessins import ErreurDessin, Source  # noqa: E402
 
-MISSIONS_MAX = 25            # missions du jeu : numeros 0 a 24 (doc 02 : 25 missions, doc 07 : sauvegarde)
+MISSIONS_MAX = 40            # missions du jeu : numeros 0 a 39 (T63 ; la sauvegarde en garde 2 x 40 octets)
 TITRE_MAX = 18               # caracteres du titre, d'une etape, d'une note, d'une ligne de bilan
 LIGNE_MAX = 18
 POINTS_MIN, POINTS_MAX = 4, 8

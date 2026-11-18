@@ -34,6 +34,7 @@ FM_SORTIE, FM_CHARGE, FM_ENTREE, FM_ETOILES, FM_TEXTE, FM_ATTENTE, FM_FERME = (
 FM_RECHARGE, FM_REENTREE = _FM["FM_RECHARGE"], _FM["FM_REENTREE"]
 _SC = lire_constantes(os.path.join(SRC, "script.inc"), r"SC_[A-Z]+")
 SC_FIN, SC_POINTS = _SC["SC_FIN"], _SC["SC_POINTS"]
+MISSIONS_MAX = lire_constantes(os.path.join(SRC, "script.inc"), r"MISSIONS_MAX")["MISSIONS_MAX"]
 SC_MISSION, SC_ETAPE, SC_NOTE, SC_FINMISSION = (_SC[n] for n in ("SC_MISSION", "SC_ETAPE", "SC_NOTE", "SC_FINMISSION"))
 AUCUNE, FINIE = 0xFF, 0xFF
 RANGEE_ENTETE, RANGEE_TITRE, RANGEE_ETOILES, RANGEE_NIVEAU, RANGEE_NOM, RANGEE_BILAN, RANGEE_INVITE = 1, 3, 5, 8, 10, 11, 16
@@ -130,7 +131,7 @@ def test_outil_refuse_une_mission_mal_formee(v):
     refus(v, "seuil 3 au dessus des points", BASE + "seuils 2 5\n", "seuils 2 et 5", "4 points")
     refus(v, "seuil 2 au dessus du seuil 3", BASE + "seuils 4 3\n", "seuils 4 et 3")
     refus(v, "seuils mal ecrits", BASE + "seuils 2\n", "deux nombres")
-    refus(v, "numero 25", BASE.replace("numero 3", "numero 25"), "numéro", "0 à 24")
+    refus(v, f"numero {MISSIONS_MAX}", BASE.replace("numero 3", f"numero {MISSIONS_MAX}"), "numéro", f"0 à {MISSIONS_MAX - 1}")
     refus(v, "numero absent", sans("numero"), "il manque la ligne « numero »")
     refus(v, "titre absent", sans("titre"), "il manque la ligne « titre »")
     refus(v, "points absents", sans("points"), "il manque la ligne « points »")
@@ -267,14 +268,15 @@ def test_mission_commence_la_mission(v):
 def test_au_demarrage_aucune_mission(v):
     jeu = demarrer()
     v.verifier("aucune mission en cours, etape 0, pas de note", etat_mission(jeu), {"en_cours": AUCUNE, "etape": 0, "notes": 0, "points": 0})
-    v.verifier("les 25 etapes et les 25 niveaux sont a zero",
-               [lire_tab(jeu, "wMissionEtapes", i) for i in range(25)] + [lire_tab(jeu, "wMissionNiveaux", i) for i in range(25)], [0] * 50)
+    v.verifier("toutes les etapes et tous les niveaux sont a zero",
+               [lire_tab(jeu, "wMissionEtapes", i) for i in range(MISSIONS_MAX)] + [lire_tab(jeu, "wMissionNiveaux", i) for i in range(MISSIONS_MAX)],
+               [0] * (2 * MISSIONS_MAX))
     jeu.fin()
 
 
 def test_mission_hors_limites_ne_change_rien(v):
-    # 23 : un numero sans mission ; 25 et 200 : hors de la table
-    for n in (23, 25, 200):
+    # 23 : un numero sans mission ; MISSIONS_MAX et 200 : hors de la table
+    for n in (23, MISSIONS_MAX, 200):
         e = essai(SC_MISSION, n, SC_POINTS, 2, SC_FIN)
         e.jeu.attendre(20)
         v.verifier(f"mission {n} : rien en cours, le script continue", (e.jeu.lire("wMissionEnCours"), e.jeu.lire("wPointsMission"),

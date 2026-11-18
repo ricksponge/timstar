@@ -158,7 +158,7 @@ ENDM
 
 ; --- T19 : les missions ---
 ; Les donnees d'une mission sont dans donnees/missions/*.txt (tools/missions.py) : M_xxx, NB_MISSIONS, TableMissions.
-DEF MISSIONS_MAX     EQU 25     ; numeros de mission 0 a 24 (la taille des tables de la sauvegarde)
+DEF MISSIONS_MAX     EQU 40     ; numeros de mission 0 a 39 (la taille des tables de la sauvegarde)
 DEF MISSION_AUCUNE   EQU $FF    ; wMissionEnCours : pas de mission en cours
 DEF MISSION_FINIE    EQU $FF    ; wMissionEtapes : la mission est finie (0 = pas encore ouverte, 1 a 8 = etape en cours)
 DEF MISSION_ETAPES_MAX EQU 8
@@ -179,7 +179,7 @@ DEF MT_ETAPES      EQU 8        ; 8 dw : le texte du carnet de chaque etape (eta
 DEF MT_NOTES       EQU 24       ; 4 dw : les notes (0 = pas de note)
 
 MACRO mission           ; mission M_xxx : commence la mission (les points repartent de zero, etape 1)
-    ASSERT (\1) >= 0 && (\1) < MISSIONS_MAX, "mission : numero de mission de 0 a 24 (M_xxx de donnees/missions)"
+    ASSERT (\1) >= 0 && (\1) < MISSIONS_MAX, "mission : numero de mission de 0 a 39 (M_xxx de donnees/missions)"
     db SC_MISSION, \1
 ENDM
 

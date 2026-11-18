@@ -26,8 +26,8 @@
 ;  apres la reprise. SauverPartie recopie les tampons tels quels et refait les deux sommes : il n'efface
 ;  jamais le champ d'un autre. wSauveNum dit de quel personnage est le bloc qui est dans wSauvePerso.
 ;
-;  LA VERSION 1 (T21 : 51 octets, signature « BRIG », version 1) N'EST PLUS RELUE : SAUVE_VERSION vaut 2 et
-;  une sauvegarde de version 1 est refusee sans bruit (partie neuve). Le format change avant toute diffusion
+;  LA VERSION 1 (T21 : 51 octets, signature « BRIG », version 1) N'EST PLUS RELUE : SAUVE_VERSION vaut 3 (T63 : les niveaux de mission passent de +25 a +40) et
+;  une sauvegarde de version 1 ou 2 est refusee sans bruit (partie neuve). Le format change avant toute diffusion
 ;  (docs/v2/02-systemes-communs.md, partie 10).
 ;
 ;  ROUTINES (toutes dans la banque 0)

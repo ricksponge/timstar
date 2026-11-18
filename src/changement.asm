@@ -28,13 +28,13 @@
 ;    elle, la partie lancee depuis l'ecran de choix a un episode et un compteur de coffres a zero, et la garder ECRASERAIT
 ;    ceux de la cartouche.
 ;
-;  PROVISOIRE T37 : les deux tables de missions (wMissionEtapes, wMissionNiveaux) sont rangees ici dans SVP_ETAPES (25
-;    octets chacune, l'une apres l'autre : 50 octets sur les 64 de la place). T37 les rangera a leur vraie place
+;  PROVISOIRE T37 : les deux tables de missions (wMissionEtapes, wMissionNiveaux) sont rangees ici dans SVP_ETAPES + SVP_APPRECIATIONS (40
+;    octets chacune, l une apres l autre : 80 octets = 64 + 16, toute la place). T37 les rangera a leur vraie place
 ;    (SVP_APPRECIATIONS, 2 bits chacune) et retirera ces deux copies.
 ; ============================================================
 
 DEF CHG_PAS_IMAGES   EQU 2     ; images entre deux pas du fondu (comme TR_PAUSE + 1, transition.asm)
-ASSERT SVP_ETAPES + 2 * MISSIONS_MAX <= SVP_APPRECIATIONS, "les deux tables de missions ne tiennent plus dans SVP_ETAPES"
+ASSERT SVP_ETAPES + 2 * MISSIONS_MAX <= SVP_EPISODES, "les deux tables de missions ne tiennent plus dans SVP_ETAPES + SVP_APPRECIATIONS"
 
 SECTION "VariablesChangement", WRAM0
 wChgCible:   ds 1       ; le personnage voulu (HEROS_...)

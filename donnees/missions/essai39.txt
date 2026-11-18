@@ -1,0 +1,16 @@
+; Mission d'essai du ticket T63 : la derniere place de la table (numero 39, MISSIONS_MAX - 1).
+; Elle ne sert qu'aux tests (jouer, finir et relire apres extinction une mission de numero 39).
+; Elle reutilise le script de la mission d'essai du panneau : les tests envoient leurs propres octets de script.
+; PROVISOIRE T63 : a retirer quand la vraie 40e mission existera.
+[derniere_place]
+numero 39
+titre Derniere place
+points 4
+seuils 2 3
+script PanneauNadia
+etape 1 Premiere etape
+etape 2 Deuxieme etape
+note 1 Une note
+bilan 3 Tres bien !
+bilan 2 Pas mal.
+bilan 1 A refaire.
