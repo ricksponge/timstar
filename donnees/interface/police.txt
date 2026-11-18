@@ -76,3 +76,10 @@ tuile etoile_hg 19
 tuile etoile_hd 1A
 tuile etoile_bg 1B
 tuile etoile_bd 1C
+
+; --- la carte du carnet (T41) : un trait horizontal, un trait vertical, un lieu, et « vous etes ici » (le lieu du heros,
+; qui clignote entre ces deux dessins). Dans les cases libres de la zone de controle ($1D, $1E, $1F) et de la zone des signes.
+tuile carte_trait_h 1D
+tuile carte_trait_v 1E
+tuile carte_lieu 1F
+symbole carte_ici 23

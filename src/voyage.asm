@@ -4,8 +4,8 @@
 ;
 ;  CONTRAT
 ;    - Entree : `VoyageOuvrir`, appelee depuis l'EXPLORATION (hEtat = ETAT_EXPLORATION, boite et carnet fermes).
-;      Qui l'appelle ? PROVISOIRE T41 / ticket du « P » : aujourd'hui personne dans le jeu. Deux appelants prevus :
-;      la page Carte du carnet (T41, apres avoir ferme le carnet) et l'action A devant la voiture (une commande de
+;      Qui l'appelle ? La page Carte du carnet (T41) : A ferme le carnet, puis appelle `VoyageOuvrir`.
+;      PROVISOIRE (ticket du « P ») : l'action A devant la voiture n'appelle pas encore la routine (une commande de
 ;      script a demander a T25, ou une ligne dans EssayerParler). Rien n'est gele de ce cote : la routine est prete.
 ;    - Sortie : retenue 1 = le voyage est parti (hEtat = ETAT_TRANSITION, phase PH_CHARGER : le fondu, l'arrivee et le
 ;      retour a l'exploration sont ceux de transition.asm, le heros arrive pieds sur la case voulue, regard vers le bas).
@@ -15,9 +15,8 @@
 ;      aucune fenetre. Touches : haut / bas = choisir, A = partir, B = annuler. Rien n'est laisse derriere soi.
 ;    - Les lieux : la liste n'offre que les points DECOUVERTS. La sauvegarde commune garde 128 bits, un par ecran
 ;      (SVC_LIEUX, sauvegarde.inc) : le bit n = l'ecran numero n, bit 0 de l'octet en premier. `VoyageLieuConnu` le
-;      lit, `VoyageNoterLieu` le leve (A = le numero d'ecran, E_...). A l'ouverture, l'ecran ou l'on se tient est note.
-;      PROVISOIRE T41 : T41 doit appeler `VoyageNoterLieu` a CHAQUE arrivee dans un ecran (c'est la carte du carnet qui
-;      s'en sert aussi). En attendant, seul l'ecran ou l'on ouvre la liste est note, plus ceux du voyage.
+;      lit, `VoyageNoterLieu` le leve (A = le numero d'ecran, E_...). `ChargerEcran` (ecran.asm, T41) le note a CHAQUE
+;      arrivee dans un ecran ; l'ouverture de la liste et celle de la page Carte notent aussi l'ecran ou l'on se tient.
 ;    - Les points : la table `TablePointsVoyage` ci-dessous, une ligne par point et par personnage. Pour en ajouter
 ;      un : une ligne VOYAGE_POINT, rien d'autre (ni numero, ni table de sauts).
 ; ============================================================

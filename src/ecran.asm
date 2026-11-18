@@ -121,6 +121,7 @@ ChargerEcran:
     ld d, a                 ; de = adresse de l'ecran dans sa banque
     ld a, b
     ld [wEcranNum], a
+    call VoyageNoterLieu    ; T41 : l'ecran ou l'on arrive devient un lieu decouvert (rend BC, DE, HL ; modifie AF)
     ld a, c
     ld [wEcranBanque], a
 

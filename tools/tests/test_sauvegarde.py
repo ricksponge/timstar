@@ -109,11 +109,21 @@ def copie(commun, persos):
     return c
 
 
-def copie_simple(ecran, x, y, regard, points=0, drapeaux=(0,) * 32, dernier=0, version=VERSION, **kw):
-    """Une copie ou seul le personnage `dernier` a une aventure ; les trois autres n'ont jamais ete joues."""
+def lieux_notes(*ecrans, base=None):
+    """T41 : les 16 octets de SVC_LIEUX quand ces ecrans ont ete charges (ChargerEcran note chaque arrivee : bit n = ecran n)."""
+    o = list(base or [0] * 16)
+    for n in ecrans:
+        o[n // 8] |= 1 << (n % 8)
+    return o
+
+
+def copie_simple(ecran, x, y, regard, points=0, drapeaux=(0,) * 32, dernier=0, version=VERSION, lieux=(), **kw):
+    """Une copie ou seul le personnage `dernier` a une aventure ; les trois autres n'ont jamais ete joues.
+    `lieux` : les ecrans charges pendant la partie (T41 : ils sont notes dans SVC_LIEUX)."""
     persos = [bloc_vide()] * NB_PERSOS
     persos[dernier] = bloc_perso(ecran, x, y, regard, points=points, **kw)
-    return copie(bloc_commun(dernier=dernier, drapeaux=drapeaux, version=version), persos)
+    motif = {SV["SVC_LIEUX"]: lieux_notes(*lieux)} if lieux else None
+    return copie(bloc_commun(dernier=dernier, drapeaux=drapeaux, version=version, motif=motif), persos)
 
 
 def deux_copies(c):
@@ -252,7 +262,8 @@ def test_sauver_puis_reprendre_a_l_identique(v):
     v.verifier("avant l'extinction : en exploration (la boite s'est fermee)", avant["etat"], ETAT_EXPLORATION)
     v.verifier("les drapeaux sont ceux du test", avant["drapeaux"], DRAPEAUX)
     # le format, octet par octet : le bloc commun, le bloc du gendarme, les trois autres jamais touches
-    attendue = copie_simple(avant["ecran"], *avant["pos"], avant["dir"], points=POINTS, drapeaux=DRAPEAUX)
+    attendue = copie_simple(avant["ecran"], *avant["pos"], avant["dir"], points=POINTS, drapeaux=DRAPEAUX,
+                            lieux=(E_BOURG_01, E_BOURG_02))     # T41 : les deux ecrans traverses sont notes
     v.verifier("copie A : le bloc commun et le bloc du personnage joue", ram[COPIE_A:COPIE_A + T_COMMUN + T_PERSO],
                attendue[:T_COMMUN + T_PERSO])
     v.verifier("copie B : identique a la copie A", ram[COPIE_B:COPIE_B + T_COMMUN + T_PERSO],
@@ -285,7 +296,7 @@ def test_sauver_puis_reprendre_a_l_identique(v):
     v.verifier("resauver apres la reprise : copie A (position = celle d'apres la marche)",
                ram2[COPIE_A:COPIE_A + T_COMMUN + T_PERSO],
                copie_simple(avant["ecran"], *pos2, ram2[COPIE_A + place_perso(0, "REGARD")],
-                            points=POINTS, drapeaux=DRAPEAUX)[:T_COMMUN + T_PERSO])
+                            points=POINTS, drapeaux=DRAPEAUX, lieux=(E_BOURG_01, E_BOURG_02))[:T_COMMUN + T_PERSO])
     v.verifier("resauver apres la reprise : la position a bien change", pos2 != avant["pos"], True)
     v.verifier("resauver apres la reprise : A = B", ram2[COPIE_A:COPIE_A + TAILLE] == ram2[COPIE_B:COPIE_B + TAILLE], True)
 
@@ -296,7 +307,7 @@ def test_un_bloc_ecrit_puis_relu_a_l_identique(v):
     les 8 octets gardes de l'ancien prenom."""
     motif_c = {place_commun("OPTIONS"): [0x5A], place_commun("JOUR"): [4], place_commun("GRAINE"): [0x12, 0x34],
                place_commun("COLLECTION"): [(7 * i + 1) & 0xFF for i in range(32)],
-               place_commun("LIEUX"): [(3 * i + 9) & 0xFF for i in range(16)],
+               place_commun("LIEUX"): lieux_notes(E_BOURG_02, base=[(3 * i + 9) & 0xFF for i in range(16)]),   # T41 : l'ecran charge est note
                place_commun("MINIJEUX"): [(5 * i + 2) & 0xFF for i in range(9)],
                place_commun("JETONS"): [11], place_commun("TEMPS"): [1, 2, 3, 4],
                place_commun("RESERVE"): [0] * 6}
@@ -563,7 +574,8 @@ def test_la_mission_en_cours_est_sauvee_et_reprise(v):
                [MISSION + 1, 3, POINTS, 0b0101])
     v.verifier("copie A : le bloc commun et le bloc du personnage", ram[COPIE_A:COPIE_A + T_COMMUN + T_PERSO],
                copie_simple(E_BOURG_01, *DEPART, DIR_BAS, points=POINTS, drapeaux=DRAPEAUX,
-                            mission=MISSION + 1, etape=3, notes=0b0101)[:T_COMMUN + T_PERSO])
+                            mission=MISSION + 1, etape=3, notes=0b0101,
+                            lieux=(E_BOURG_01,))[:T_COMMUN + T_PERSO])
     v.verifier("copie B : identique", ram[COPIE_B:COPIE_B + TAILLE], ram[COPIE_A:COPIE_A + TAILLE])
     jeu2 = Console(ram=ram)
     jeu2.demarrer()
