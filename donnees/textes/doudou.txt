@@ -1,5 +1,5 @@
 ; Textes de la mission « Le doudou perdu » (ticket T22). Scripts : src/scripts_doudou.asm. Donnees : donnees/missions/doudou.txt.
-; Ton : calme, bienveillant, phrases courtes (doc 03, section 6). Les adultes vouvoient le gendarme, Lea (8 ans) le tutoie.
+; Ton : calme, bienveillant, phrases courtes (doc 03, section 6). Les adultes vouvoient le gendarme, Lea (8 ans), sa niece, l'appelle « tonton » et le tutoie (decision de l'auteur, 17 nov.).
 ; Textes neutres : ni « monsieur » ni « madame » pour le gendarme (decision 4 du README).
 ; L'histoire : ce matin, Lea est passee a 8 h devant la boulangerie avec son ours rouge « Pompon », a pris du pain a
 ; 8 h 10, puis a file vers l'ecole PAR LA BRIGADE (le sentier). A l'ecole, a 8 h 25, elle n'avait plus Pompon.
@@ -9,8 +9,9 @@
 ;  BOURG-04 : Lea (la mission commence)
 ; ============================================================
 [doudou_lea_a] Léa
-Snif... Tu es de
-la brigade ?
+Snif... Tonton !
+J'ai besoin de
+toi.
 ---
 J'ai perdu Pompon,
 mon doudou. Un
@@ -102,7 +103,7 @@ que Pompon est là.
 [doudou_lea_fini] Léa
 Pompon est avec
 moi. Merci,
-gendarme !
+tonton !
 
 ; ============================================================
 ;  BOURG-04 : Sophie Garnier, la factrice (temoin : l'heure)
