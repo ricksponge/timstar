@@ -1,0 +1,38 @@
+; INT-07 : chez papa, la piece de vie (rue Paul Rivet) (ticket #166)
+; Timothee a deux maisons : celle-ci et celle de maman (INT-09). Ici, c'est une piece comme une autre : un coin cuisine,
+; une table, un canape, un tapis. La porte du fond (colonnes 14-15) mene a la chambre de Timothee (INT-11).
+; Les deux paillassons du bas ramenent dans la rue Paul Rivet (MOU-01), devant la porte de l'immeuble.
+
+ecran INT-07
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhwWhhhhhhd_
+_lmxXmAmkmxXmm12mmr_
+_Lpppppppppppp34ppR_
+_[CDDEQoooooooooZZ]_
+_[FGGHq,,,,,:,,,zz]_
+_[,,,,,s,,s,:,,,,,]_
+_[.....ВГВГ.......]_
+_[,,,,,S,,S,,,:,,,]_
+_[..:..........:..]_
+_[,,,,,,,,:,,,,,,,]_
+_[......:yY.......]_
+_[P..:..uUUv....:P]_
+_[V,,,,,tTTe,,,,,V]_
+_[..:...fiij...:..]_
+_[,,,,,,,:,,,,,,,,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers MOU-01 4 8
+porte 10 16 vers MOU-01 5 8
+porte 14 3 vers INT-11 9 15
+porte 15 3 vers INT-11 10 15

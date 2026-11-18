@@ -6,7 +6,7 @@ Version 2, jeu à quatre personnages. Document de pré-production.
 **Mis à jour le 17 novembre 2026.** Le héros est **une éducatrice**, avec une apparence fixe et **aucun prénom à saisir** (décision de l'auteur) : un seul dessin. Le service est en ville, au **Plessis-Robinson** ; le village de la version 1 n'est plus que la brigade du gendarme, où elle se rend en sortie.
 **Troisième mise à jour du 17 novembre 2026, le soir.** Dans les boîtes, on dit **« maman » et « papa »** : Timothée dit « maman » à Émilie. Les prénoms restent pour les écrans. Voir `00-cadre.md`, « Les six décisions du soir ».
 
-**Seconde mise à jour du 17 novembre 2026.** L'éducatrice s'appelle **Émilie**. Elle vit impasse du Verger avec **Maximilien** (le gendarme), **Timothée** (son fils, en 6e) et **Rouxy** (le chien) : les quatre héros sont une famille (`00-cadre.md`). **Son métier ne change pas d'une ligne**, et une règle neuve le protège : sa famille n'entre jamais dans son travail (partie 6). Elle n'accompagne pas son fils, elle ne parle d'aucun jeune à la maison, et elle ne passe jamais par son mari pour son travail.
+**Seconde mise à jour du 17 novembre 2026.** L'éducatrice s'appelle **Émilie**. Elle est la mère de **Timothée** (en 6e) : **Maximilien** (le gendarme) est son père, **Rouxy** (le chien) vit chez elle. **Mise à jour du 18 novembre : Émilie vit square François Rude** (maison C), où Timothée a une chambre (INT-25) : les quatre héros sont une famille (`00-cadre.md`). **Son métier ne change pas d'une ligne**, et une règle neuve le protège : sa famille n'entre jamais dans son travail (partie 6). Elle n'accompagne pas son fils, elle ne parle d'aucun jeune à la maison, et elle ne passe jamais par le père de Timothée pour son travail.
 Tout est fictif. Aucune recherche en ligne n'a été faite pour ce document : il n'y a pas de liste de sources. Les lieux sont calés sur `04-monde.md` (« le monde commun ») : ses identifiants d'écran sont entre parenthèses.
 
 ---
@@ -305,7 +305,7 @@ Mécaniques : **A** aider à faire seul, **O** observer, **P** préparer, **C** 
 
 ## 7. Quand on ne joue pas l'éducatrice
 
-Elle suit une table de présence (règle commune 4.1). Sa place dépend de la période du personnage joué. Elle est toujours en mouvement, un sac sur l'épaule. Elle n'est jamais montrée en séance avec un jeune reconnaissable : on la voit seule, avec Mehdi, ou de loin avec un petit groupe. Le soir, on la voit **à la maison** (INT-24), impasse du Verger : c'est le seul endroit où elle n'a pas son sac.
+Elle suit une table de présence (règle commune 4.1). Sa place dépend de la période du personnage joué. Elle est toujours en mouvement, un sac sur l'épaule. Elle n'est jamais montrée en séance avec un jeune reconnaissable : on la voit seule, avec Mehdi, ou de loin avec un petit groupe. Le soir, on la voit **chez elle** (INT-24), square François Rude : c'est le seul endroit où elle n'a pas son sac.
 
 | Période | Matin | Après-midi | Soir |
 |---|---|---|---|
@@ -315,7 +315,7 @@ Elle suit une table de présence (règle commune 4.1). Sa place dépend de la p�
 | Mars, avril | Place, un jour de marché | Station du tramway | Jardin |
 | Mai, juin | Gymnase | Bord de l'étang | Bord de l'étang, avec les ados |
 | Juillet, août | Lac, près de la base | Jardin : les potirons | Maison bleue |
-| Le soir, toute l'année | - | - | À la maison, impasse du Verger : une boîte, jamais deux |
+| Le soir, toute l'année | - | - | Chez elle, square François Rude : une boîte, jamais deux |
 | Septembre (fête de la ville) | Place : elle monte le stand | Place : au stand | Place : elle regarde de loin |
 
 Quelques phrases (lignes de 18 caractères au plus) :

@@ -4,7 +4,7 @@ Version 2, jeu à quatre personnages. Ce document adapte l'histoire de la versio
 **Mis à jour le 17 novembre 2026.** Le jeu se passe au Plessis-Robinson, une vraie ville. Cette ville est en zone de police nationale : **l'aventure du gendarme reste au village**, Saint-Aubin-sur-Vère, qui est inventé et qui garde la carte de la version 1. Le gendarme **habite la ville** et rentre chez lui le soir. Il n'y est jamais en service. Partie 4 bis : ce que cela oblige à revoir.
 **Troisième mise à jour du 17 novembre 2026, le soir.** Léa l'appelle **« tonton »** ; un gendarme peut servir dans la commune où vit son frère (aucune réserve) ; dans les boîtes, ses proches disent « papa » (Timothée) et le prénom entre adultes. Voir `00-cadre.md`, « Les six décisions du soir ».
 
-**Seconde mise à jour du 17 novembre 2026.** Le gendarme s'appelle **Maximilien**. Il habite avec **Émilie** (l'éducatrice), **Timothée** (l'élève de 6e) et **Rouxy** (le cocker) : les quatre héros sont une famille (`00-cadre.md`). Il n'habite plus seul dans un appartement : il rentre dans **la maison de la famille** (INT-24, impasse du Verger). Son frère **tonton Mathieu** et sa nièce **Léa** vivent au village. Rien de son enquête ni de ses missions ne change.
+**Seconde mise à jour du 17 novembre 2026.** Le gendarme s'appelle **Maximilien**. Il est le père de **Timothée** (l'élève de 6e) ; **Émilie** (l'éducatrice) est sa mère et **Rouxy** (le cocker) vit chez elle : les quatre héros sont une famille (`00-cadre.md`). **Mise à jour du 18 novembre : Maximilien vit chez lui, rue Paul Rivet** (maison H, pièce de vie INT-34), où Timothée a une chambre (INT-35). Il n'habite plus un appartement à part : l'ancien logement INT-29 reste libéré. Son frère **tonton Mathieu** et sa nièce **Léa** vivent au village. Rien de son enquête ni de ses missions ne change.
 
 Tout est fictif, sauf le nom de la ville. Aucun insigne officiel. « (à vérifier) » signale un point sur la gendarmerie réelle dont nous ne sommes pas sûrs. Aucune recherche en ligne n'a été faite pour ce document : il n'y a donc pas de liste de sources.
 
@@ -140,7 +140,7 @@ Types : ceux du game design (`02-game-design.md`, section 4), ses deux variantes
 
 | N° | Moment | Côté gendarme | Côté de l'autre personnage | Façon |
 |---|---|---|---|---|
-| 1 | Le soir, à la maison (épisode 4) | Rentre de son travail, en civil, un sac de courses à la main. Il pose ses clés dans la pièce de vie (INT-24), caresse Rouxy, demande à Timothée comment c'était. Deux boîtes, aucun enjeu | **Timothée** : son père rentre. Répondre n'est jamais obligatoire. **Rouxy** : il l'entend arriver avant tout le monde | Chez lui |
+| 1 | Le soir, à la maison (épisode 4) | Rentre de son travail, en civil, un sac de courses à la main. Il pose ses clés dans la pièce de vie de chez lui (INT-34) et demande à Timothée comment c'était. Deux boîtes, aucun enjeu | **Timothée** : son père rentre. Répondre n'est jamais obligatoire. **Rouxy** : absent (il vit chez maman) | Chez lui |
 | 2 | Le samedi au marché (épisode 12) | En civil, fait son marché avec sa famille. Mamie Claudine est aux étals, avec son panier | **Timothée** et **Émilie** : sont sur la place avec lui. Il ne parle jamais de son travail | Chez lui |
 | 3 | La sortie scolaire au lac (épisode 17) | En service, passe en patrouille près de la base de loisirs. Dit un mot à l'enseignante | **Timothée** : sortie scolaire au lac (son lot 5). Il voit un gendarme en uniforme, pour la première fois | Visite |
 | 4 | La visite de la brigade (épisode 13 de `22`) | En service, reçoit le groupe à l'accueil, montre la voiture devant la brigade, répond aux questions | **Éducatrice** : prépare les questions avec le groupe, les amène en minibus | Visite |
@@ -186,9 +186,9 @@ Les trois autres vivent **en ville**, et c'est sa famille : ils ne le voient don
 | Période | Où on le voit, en ville et en civil | Ce qu'il fait |
 |---|---|---|
 | Septembre | Place du Marché, Grande Rue | Fait ses courses, salue |
-| Octobre | Impasse du Verger, devant la maison | Rentre de son travail, un sac à la main |
+| Octobre | Rue Paul Rivet, devant chez lui | Rentre de son travail, un sac à la main |
 | Novembre, décembre | Boulangerie, place un samedi matin | Attend son tour, parle de la pluie |
-| Janvier, février | Impasse du Verger, devant la maison | Gratte le pare-brise de sa voiture, part travailler |
+| Janvier, février | Rue Paul Rivet, devant chez lui | Gratte le pare-brise de sa voiture, part travailler |
 | Mars, avril | Marché du samedi, médiathèque | Rapporte un livre |
 | Mai, juin | Parc, bord de l'étang | Passe le soir, dit bonjour aux jeunes |
 | Juillet, août | Parc, entrée du bois | Promène Rouxy, en short, méconnaissable |
@@ -302,7 +302,7 @@ Un coffre par mission (règle commune). La pioche du gendarme compte **48 objets
 |---|---|---|
 | Extérieurs, au village | Brigade (déjà fait), rue principale, place de la Mairie, école des Tilleuls, arrivée au lac, maison Fournier | 6, dont 5 à faire |
 | Intérieurs, au village | Accueil, bureau, garage de la brigade | 3 |
-| Intérieur, en ville | La pièce de vie de la maison (INT-24), **partagée avec Rouxy et Timothée** : plus besoin d'un logement à lui. La scène du soir : il rentre, il pose ses clés, Rouxy lui saute dessus. Deux boîtes | 1, déjà demandé par `23` |
+| Intérieur, en ville | La pièce de vie de chez lui (INT-34, rue Paul Rivet), où Timothée a aussi sa chambre. La scène du soir : il rentre, il pose ses clés, il demande à Timothée comment c'était. Deux boîtes | 1 (INT-34), à lui seul depuis le 18 nov. |
 | Trajet | Aucun écran : un carton, un bruit de moteur, un fondu (`04`, partie 2.8) | 0 |
 | Écrans spéciaux | Carton d'épisode, fin de mission avec coffre, tableau d'enquête (1 carte), carton « À suivre » | 4 |
 | Communs aux quatre aventures | Titre, choix du personnage, carnet | Voir le document des systèmes communs |
@@ -386,7 +386,7 @@ Liste des points à reprendre, sans réécriture. `05`, `06`, `07` et `09` n'ont
 10. **Deux fêtes** : il y en a bien deux maintenant, et ce n'est pas la même chose qu'avant. La **fête de la ville** (place du Marché, en septembre) est l'événement commun aux quatre : il y est en civil. La **fête du village** (mission N21, en service) est la sienne, un autre week-end. D'accord, ou faut-il n'en garder qu'une ?
 11. **La prévention à l'école plutôt qu'au collège.** Le collège est en ville, hors de sa zone : ses missions N7 et N9 passent donc à l'école du village, en CM2. D'accord ? Sinon, il faut inventer une raison pour qu'il entre dans un collège de zone police (partenariat, intervenant invité : à vérifier).
 
-12 bis. **Le trajet et le logement.** *Réglée.* Il rentre dans la maison de la famille (INT-24, impasse du Verger), qui est déjà demandée par Rouxy : la scène du soir ne coûte donc aucun écran, et l'appartement INT-29 n'est plus le sien.
+12 bis. **Le trajet et le logement.** *Réglée, corrigée le 18 novembre.* Il rentre chez lui, rue Paul Rivet (INT-34, MOU-01), et non plus dans une maison partagée avec Rouxy : la scène du soir coûte **un écran** (INT-34) qui ne sert qu'à lui et à Timothée. L'appartement INT-29 n'est pas le sien.
 13 bis. **Ses collègues.** Habitent-ils la ville comme lui, ou le village ? Rien n'est écrit, et rien ne doit l'être tant que l'auteur n'a pas choisi. Le croisement du marché n'a plus besoin de Petit : Maximilien y est avec sa famille.
 14 bis. **Léa l'appelle « tonton ».** *Réglée par l'auteur (17 novembre, soir).* La mission « Le doudou perdu » reste **rigoureusement la même** : même histoire, mêmes témoins, mêmes étapes. Seules changent les répliques de Léa dans `donnees/textes/doudou.txt` (par exemple, elle n'a plus besoin de demander « Tu es de la brigade ? » : elle reconnaît son oncle). C'est un petit ticket de contenu, ouvert à part ; ce document ne touche pas au texte déjà codé.
 15 bis. **Son frère au village.** *Réglée par l'auteur (17 novembre, soir) : oui.* Un gendarme peut servir dans la commune où vit son frère. Tonton Mathieu travaille à la base de loisirs du lac (épisode 17), sans aucune réserve.

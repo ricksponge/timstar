@@ -1,0 +1,39 @@
+; MOU-01 : la rue Paul Rivet, devant chez papa (ticket #166)
+; Le chemin de Timothee vers le college quand il part de chez papa : il sort par la porte (colonnes 4-5, ligne 7),
+; descend sur le trottoir, passe a droite de l'immeuble, puis monte le passage entre les deux immeubles
+; (colonnes 8 a 11) jusqu'a la rue du college (MOU-03) et au passage pieton. Le nom de la rue est ecrit sur la plaque.
+; Le haut est ferme par une haie, sauf le passage : la ligne 0 doit etre bloquee partout ailleurs, comme la derniere
+; ligne de MOU-03 (les passages d'un ecran a l'autre se jugent ensemble).
+
+ecran MOU-01
+zone interieur
+
+nord MOU-03
+est aucun
+sud aucun
+ouest aucun
+
+grille
+ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
+ÀÀÃÀÀÃÀÀÈÈÈÈÀÀÃÀÀÃÀÀ
+ÀÀÅÀÀÅÀÀÇÇÇÇÀÀÅÀÀÅÀÀ
+ÓÓÓÓÓÓÓÓÈÈÈÈÓÓÓÓÓÓÓÓ
+ÔÔÔÔÔÔÔÔÇÇÇÇÔÔÔÔÔÔÔÔ
+ÕÙÚÕÕÕÙÚÉÈÇÇèЗàîДÝЗä
+ÕÛÜÕ12ÛÜÇÉÈÇîèãêàЖîî
+ÖÖÖÖ34ÖÖÈÇÇÉÖÖÖÖÖÖÖÖ
+ÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇ
+ÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉ
+ÉÈÐÑÇÉÈÇÇÇÉÈÇÇÇÉÐÑÇÇ
+ÇÇÒÇÉÈÇÇÇÉÈÇÇÇÉÈÇÒÇÇ
+ËËËËËËËËËËËËËËËËËËËË
+ÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊ
+ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ
+ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ
+ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ
+ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ
+fin
+
+; La porte de chez papa (immeuble de gauche) : on arrive dans la piece de vie, en bas, devant le paillasson.
+porte 4 7 vers INT-07 9 15
+porte 5 7 vers INT-07 10 15

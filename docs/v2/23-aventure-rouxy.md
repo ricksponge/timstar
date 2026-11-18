@@ -14,7 +14,7 @@ Tout est fictif, sauf le nom de la ville. Aucune recherche en ligne n'a servi à
 
 ## 1. L'aventure en dix lignes
 
-1. Rouxy est un cocker roux aux longues oreilles. Il vit au Plessis-Robinson, impasse du Verger, dans une maison à jardin, avec sa famille : Maximilien, Émilie et Timothée.
+1. Rouxy est un cocker roux aux longues oreilles. Il vit au Plessis-Robinson, **chez maman** (Émilie), square François Rude, dans une maison avec son panier. Timothée y a sa chambre ; Maximilien, lui, vit ailleurs (rue Paul Rivet) et Rouxy ne s'y rend pas.
 2. Chaque épisode est une sortie : il passe par la chatière et suit sa truffe.
 3. Il suit des odeurs, rapporte des objets, creuse, se faufile là où personne ne passe.
 4. Il se fait des amis : un chat, des canards, une poule, une vieille chienne, un écureuil.
@@ -135,7 +135,7 @@ Elle remplace le carnet. Trois pages, sans un mot.
 | Amis | Les portraits des amis, avec 0 à 3 cœurs. | Un cœur par épisode partagé. Jamais de cœur perdu. |
 
 Les pages communes (collection, changer de personnage) viennent des systèmes communs (à caler).
-Le panier de Rouxy, à la maison, est son point de sauvegarde : il s'y couche, « zzz ».
+Le panier de Rouxy, chez maman, est son point de sauvegarde : il s'y couche, « zzz ».
 
 ---
 
@@ -155,7 +155,7 @@ Cocker roux, longues oreilles qui traînent, queue toujours en mouvement. Joyeux
 |---|---|---|
 | **Timothée** | Le cartable et le tapis de la chambre. Il part le matin, il revient l'après-midi : c'est pour cela que Rouxy va l'attendre au coin de la rue | Cartable, cœur |
 | **Émilie** | Le sac qui sent le pain d'épices et la terre du jardin. Elle dit « toi encore ? » et elle ouvre quand même | Main, cœur |
-| **Maximilien** | La voiture qui démarre tôt, les clés qui tombent dans la coupelle le soir. Rouxy l'entend arriver avant tout le monde | Clés, « ! » puis cœur |
+| **Maximilien** | La voiture qui s'arrête devant le square, les clés. Maximilien passe déposer Timothée : Rouxy l'entend arriver avant tout le monde | Clés, « ! » puis cœur |
 
 Règle de ton : **aucun des trois ne gronde**. Au pire, un doigt levé et le paillasson (partie 1). La maison reste le lieu calme où l'épisode commence et finit.
 
@@ -196,7 +196,7 @@ Règle de ton : **aucun des trois ne gronde**. Au pire, un doigt levé et le pai
 ## 4. Les épisodes (12)
 
 Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 missions en tout, donc 39 coffres.
-« Maison » : la maison de Rouxy est l'une des maisons A à C du monde commun (`04`, partie 2.3) : la pièce du panier, le jardin et la chatière. La lettre est une donnée, pas un écran neuf.
+« Maison » : la maison de Rouxy est **la maison C, chez maman** (`04`, partie 2.4) : la pièce du panier (INT-24, donnée INT-09). **Le jardin et la chatière ne sont pas dessinés** (la zone des intérieurs n'a pas de passage bas) : ils attendent un ticket, et le panier suffit pour décembre. La lettre est une donnée, pas un écran neuf.
 
 ### Épisode 1 - « La truffe au vent » (centre-ville, septembre)
 
@@ -257,7 +257,7 @@ Chaque épisode dure 15 à 30 minutes. Il commence et finit dans le panier. 39 m
 | Le torchon | Rapporte à tata Virginie le torchon tombé devant la boulangerie | Porter, donner |
 | Le scooter | Suit le bruit d'un scooter de livraison jusqu'à l'arrière-cour | Piste bleue |
 
-**Fin.** Deux yeux brillent sous un ponton, puis « plouf » (3/6). Croissant tiède, retour au panier avant le réveil de la maison. Maximilien, lui, est déjà parti travailler.
+**Fin.** Deux yeux brillent sous un ponton, puis « plouf » (3/6). Croissant tiède, retour au panier avant le réveil de la maison.
 
 ### Épisode 7 - « Le marché du samedi » (place du Marché, mars)
 
@@ -339,7 +339,7 @@ Règle : chaque côté se joue seul et se termine seul. Si l'autre côté a déj
 | 6 | Tous | Il attend, assis au coin de la rue, à l'heure de la sortie. | **Timothée** : on peut le caresser en rentrant. Un moment calme, sans enjeu. |
 | 7 | 7 | Il rapporte un trousseau de clés tombé au marché, jusqu'à une porte qu'il ne connaît pas (la Maison bleue est à l'angle de la place). | **Émilie** : ses clés sont sur le seuil de son lieu de travail. |
 | 8 | 10 | Il pose sa balle aux pieds d'un jeune assis à l'écart, et attend. | **Émilie** : au bord de l'étang, le jeune lance la balle, puis invite les autres à jouer. Elle dit en une boîte que c'est son chien, et rien de plus. |
-| 9 | 4, et tous les soirs | Il entend la voiture, court à la porte, saute sur **Maximilien** qui rentre et pose ses clés. Une bulle, deux images. | **Maximilien** (21, n° 1) : il rentre chez lui, en civil. Le chien le repère avant tout le monde. |
+| 9 | 4, et tous les soirs | Il entend la voiture devant le square, court à la porte, saute sur **Maximilien** qui dépose Timothée. Une bulle, deux images. | **Maximilien** (21, n° 1) : il passe, en civil, avant de rentrer chez lui, rue Paul Rivet. Le chien le repère avant tout le monde. |
 | 10 | Libre | Il rencontre un chien perdu, sans collier, et le conduit jusqu'à sa propre porte, où son humain le prend en charge. | **Maximilien** (21, n° 8, mission libre L4) : en civil, devant chez lui, il conduit le chien trouvé à la mairie. |
 
 Rouxy ne comprend rien de tout cela. Il voulait une caresse ou un croûton. C'est ce qui est drôle. **Il ne va jamais au village** : même quand son humain y travaille toute la journée, le chien reste en ville (`04`, partie 4.2, raison 12).
@@ -492,13 +492,13 @@ L'aventure de Timothée passe en premier dans la fabrication (cadre). L'auteur a
 ## Questions ouvertes pour l'auteur
 
 1. **Le nom.** *Réglée.* La gendarme de la version 1 s'appelait Roux, trop proche de « Rouxy ». Elle devient **Hélène Lacroix** dans les documents de la version 2. Rouxy garde son nom.
-2. **Ses humains.** *Réglée.* C'est la famille : Maximilien, Émilie et Timothée, impasse du Verger (maison C, `04` partie 2.4). Les trois sont déjà dessinés ; les deux dessins neutres sont supprimés.
+2. **Ses humains.** *Réglée, corrigée le 18 novembre.* Rouxy vit chez Émilie, square François Rude (maison C, `04` partie 2.4) ; Timothée y vit aussi, à son tour ; Maximilien vit chez lui. **Sa maison de départ est celle de la mère** : INT-24 (donnée : INT-09), avec le panier. Les trois humains sont déjà dessinés ; les deux dessins neutres sont supprimés.
 3. **Le fil rouge.** L'odeur inconnue mène à une loutre amie. **Une loutre dans un étang de banlieue est peu vraisemblable (à vérifier)** : le ton du jeu est réaliste. Trois possibilités : garder la loutre quand même (c'est un jeu) ; la remplacer par un animal crédible en ville (un hérisson, un héron, une famille de canards sauvages, une chatte et ses petits) ; ou un trésor à déterrer.
 4. **Zéro texte ou presque ?** Ici, les humains ont une phrase courte, jamais nécessaire. Faut-il aller jusqu'à aucun mot du tout ?
 5. **Pas de note.** *Réglée.* L'appréciation disparaît pour Rouxy (comme pour l'élève) : seul le coffre récompense.
 6. **Les saisons.** *Réglée.* Chaque aventure garde son calendrier ; seuls les événements communs sont datés pour tous (la fête de la ville, la rentrée : septembre).
 7. **Les intérieurs.** Rouxy entre-t-il dans les commerces (boulangerie, mairie), ou reste-t-il sur le seuil ? Ici : sur le seuil, sauf à la maison.
-8. **Les croisements.** *Réglée.* Il en a maintenant **huit** : trois avec Timothée, trois avec Émilie, et deux avec Maximilien **en ville, hors service** — le soir où il rentre (n° 9) et le chien perdu conduit jusqu'à sa porte (n° 10). Au village, il n'y en a toujours aucun : Rouxy n'y va jamais.
+8. **Les croisements.** *Réglée.* Il en a maintenant **huit** : trois avec Timothée, trois avec Émilie, et deux avec Maximilien **en ville, hors service** — le soir où il passe déposer Timothée (n° 9) et le chien perdu conduit jusqu'à sa porte (n° 10). Au village, il n'y en a toujours aucun : Rouxy n'y va jamais.
 9. **Le doudou.** Dans le croisement 1, c'est Rouxy qui a déplacé le doudou d'un petit du service. Drôle, ou gênant ? (Ce n'est plus le doudou de la mission du gendarme, qui se passe au village, et ce n'est pas celui de Lola : on ne mélange pas la famille et le travail d'Émilie.)
 10. **L'eau.** Rouxy ne nage pas dans ce document (plus simple). Un cocker qui ne va pas à l'eau, est-ce acceptable ?
 11. **La collection.** 44 objets, tous obtenables. Assez, trop ?

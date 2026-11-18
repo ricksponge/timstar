@@ -1,0 +1,36 @@
+; INT-10 : la chambre de Timothee chez maman (ticket #166)
+; Un lit jaune, un bureau, une armoire, une etagere, un tapis. Pas la meme piece que chez papa (INT-11) : chacune a
+; ses couleurs et ses meubles, comme deux chambres. Les deux paillassons du bas ramenent dans la piece de vie
+; (INT-09), devant la porte de la chambre.
+
+ecran INT-10
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhwWhhhhhhd_
+_lmxXmcmkmxXmAmmmmr_
+_LppppppppppppppppR_
+_[NNBJooooooooZZНО]_
+_[nnKM,,,,,,,,zzПР]_
+_[..S.............]_
+_[,,,,,,,,,:,,,,,,]_
+_[..:.............]_
+_[,,,,,,uUUv,,,,,,]_
+_[....:.tTTe......]_
+_[,,,,,,fiij,,,,,,]_
+_[..:............P]_
+_[,,,,,,,,,,,,,,,V]_
+_[................]_
+_[,,,,,,,,,,,,,,,,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers INT-09 3 4
+porte 10 16 vers INT-09 4 4

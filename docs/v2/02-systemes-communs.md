@@ -9,7 +9,7 @@ Aucune recherche en ligne n'a été utilisée : tout vient des documents du dép
 
 ## 1. Le jeu en dix lignes
 
-1. Une ville, Le Plessis-Robinson, et quatre personnages jouables, **qui sont une famille** : Timothée (élève de 6e), Émilie (sa mère, éducatrice), Maximilien (son père, gendarme) et Rouxy (leur cocker). Maximilien travaille dans un village voisin, inventé (`04`).
+1. Une ville, Le Plessis-Robinson, et quatre personnages jouables, **qui sont une famille** : Timothée (élève de 6e), Émilie (sa mère, éducatrice), Maximilien (son père, gendarme) et Rouxy (leur cocker). Maximilien travaille dans un village voisin, inventé (`04`). Timothée a deux maisons : chez son père et chez sa mère, où vit Rouxy.
 2. Chaque personnage a sa propre aventure, découpée en épisodes de 15 à 30 minutes.
 3. On choisit son personnage au départ. On en change quand on veut, hors mission, depuis le carnet.
 4. Les quatre aventures avancent chacune de leur côté. Aucune n'attend une autre.
@@ -70,7 +70,7 @@ L'écran 3 ne s'affiche que la première fois qu'on lance un personnage.
 4. Fondu. Carton : le portrait, le nom, « Épisode 2 ».
 5. Fondu inverse. On joue l'autre personnage.
 
-**Où on le retrouve.** Sur l'écran et la case où on l'avait laissé. Chaque personnage a aussi un **point de retour** (son bureau, sa chambre, son panier... fixé par `04`, partie 4). Le jeu y replace le personnage si l'endroit gardé n'est plus accessible.
+**Où on le retrouve.** Sur l'écran et la case où on l'avait laissé. Chaque personnage a aussi un **point de retour** (son bureau, sa chambre, son panier... fixé par `04`, partie 4 ; Timothée en a deux : sa chambre chez papa et sa chambre chez maman). Le jeu y replace le personnage si l'endroit gardé n'est plus accessible.
 
 | Partagé | Pas partagé |
 |---|---|

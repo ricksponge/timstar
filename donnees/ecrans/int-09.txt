@@ -1,0 +1,39 @@
+; INT-09 : chez maman, la piece de vie (square Francois Rude) (ticket #166)
+; La deuxieme maison de Timothee : ici vit aussi Rouxy. Son panier est en haut a droite, avec sa gamelle. Un cahier
+; est reste sur la table (voir donnees/textes/deux_maisons.txt). La porte en haut a gauche (colonnes 3-4) mene a la
+; chambre de Timothee (INT-10). Les deux paillassons du bas ramenent sur le square (MOU-02).
+; Le panier est LIBRE : Rouxy peut y etre pose au depart d'un episode (ligne « depart » d'une mission).
+
+ecran INT-09
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghhhhhwWhhhwWhhhhd_
+_lm12mmxXmkmxXmcmmr_
+_Lp34pppppppppppppR_
+_[ooooCDDEQooooСТo]_
+_[,,,,FGGHq,,,,УФ,]_
+_[.......:....Х...]_
+_[,,,,,,,,,:,,,,,,]_
+_[,,,,,s,,s,,,:,,,]_
+_[.....ЧГВГ.......]_
+_[,,,,,S,,S,,,:,,,]_
+_[P..:..uUUv....:P]_
+_[V,,,,,tTTe,,,,,V]_
+_[..:...fiij...:..]_
+_[,,,,,,,:,,,,,,,,]_
+_[,,,,,,,,,,,,,,,,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers MOU-02 5 9
+porte 10 16 vers MOU-02 6 9
+porte 3 3 vers INT-10 9 15
+porte 4 3 vers INT-10 10 15

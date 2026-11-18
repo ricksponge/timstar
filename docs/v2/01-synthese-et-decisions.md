@@ -40,7 +40,9 @@ On joue **quatre personnages**, chacun avec sa propre aventure. On choisit au d�
 5. La factrice s'appelle **Josiane**.
 6. **On entre chez les grands-parents** : 2 écrans d'intérieur, INT-20 et INT-29. **Coût : 0 écran de plus pour le jeu complet** (ils sont déjà dans les 127). **Pour le 15 décembre : 0 obligatoire** (aucun épisode n'y entre) ; +1 (INT-20) tient dans la marge de la cible de 41 ; +2 donne 42. On recommande de n'en faire aucun avant le 15 décembre : le compte de tuiles n'a jamais été mesuré. Le plancher (34) ne change pas. Voir `04`, parties 2.4 et 3.3.
 
-**Mise à jour du 17 novembre 2026, le soir : les quatre héros sont une famille.** L'auteur a donné les prénoms de ses personnages, et le lien est maintenant fixé (`00-cadre.md`, partie « Qui est qui ») : **Maximilien** et **Émilie** sont les parents de **Timothée**, et **Rouxy** est leur chien. Ils habitent la maison C, impasse du Verger. Autour d'eux : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines, et deux copains de 6e. Le métier reste séparé de la famille : Émilie n'accompagne pas son fils, Maximilien n'est jamais en service en ville, et personne ne parle de son travail à la maison. **Ce sont des personnages de jeu** : aucun document ne dit qu'une personne réelle porte l'un de ces prénoms.
+**Mise à jour du 17 novembre 2026, le soir : les quatre héros sont une famille.** L'auteur a donné les prénoms de ses personnages, et le lien est fixé (`00-cadre.md`, partie « Qui est qui ») : **Maximilien** et **Émilie** sont les parents de **Timothée**, et **Rouxy** est leur chien. Autour d'eux : deux couples de grands-parents, trois oncles et tantes, sept cousins et cousines, et deux copains de 6e. Le métier reste séparé de la famille : Émilie n'accompagne pas son fils, Maximilien n'est jamais en service en ville, et personne ne parle de son travail à la maison. **Ce sont des personnages de jeu** : aucun document ne dit qu'une personne réelle porte l'un de ces prénoms.
+
+**Mise à jour du 18 novembre 2026 : Timothée a deux maisons.** L'auteur corrige un fait que les documents avaient écrit de travers (les quatre héros sous le même toit, `00-cadre.md` lignes 72 et 137). **Timothée vit chez son père, rue Paul Rivet, et chez sa mère, square François Rude** (vrais noms, écrits dans le jeu). **Rouxy vit chez sa mère.** Le jeu le montre comme un fait ordinaire : sans explication, sans drame, sans personne qui plaigne Timothée. Deux apports de jeu : **deux trajets différents vers le collège** (savoir d'où l'on part le matin, une vraie compétence de 6e) et **les affaires oubliées à l'autre maison**, toujours réparables, jamais punies. **Coût en écrans pour le 15 décembre : +3, soit 43 pour une cible de 41** (deux pièces de vie et deux chambres au lieu de deux écrans ; trois extérieurs au lieu de deux). Détail dans `04`, partie 3.3.
 
 Console : Game Boy Color, assembleur, vue de dessus, écrans fixes, dialogues de 3 lignes de 18 caractères. Aucune violence, tout public.
 
@@ -52,12 +54,12 @@ Console : Game Boy Color, assembleur, vue de dessus, écrans fixes, dialogues de
 
 | Aventure | Épisodes | Missions | Missions libres | Écrans qui lui sont propres | Objets de collection |
 |---|---|---|---|---|---|
-| Timothée (`20`) | 23 | 58 | 10 scènes d'imprévus rejouables | 36 (collège 34, maisons 2) | 73 |
-| Gendarme (`21`) | 21 | 47 | 6 | 1 (son logement en ville ; au village, il reprend les 56 écrans de la version 1) | 48 (chiffré dans `21`, 6.1) |
+| Timothée (`20`) | 23 | 58 | 10 scènes d'imprévus rejouables | 38 (collège 34, maisons 4 : deux pièces de vie, deux chambres) | 73 |
+| Gendarme (`21`) | 21 | 47 | 6 | 1 (sa pièce de vie chez lui, rue Paul Rivet ; au village, il reprend les 56 écrans de la version 1) | 48 (chiffré dans `21`, 6.1) |
 | Éducatrice (`22`) | 18 | 48 | 4 | 9 (Service 6, maisons E et F 2, salle de l'école 1) | 54 |
 | Rouxy (`23`) | 12 | 39 | 4 mini-jeux | 12 (parc 3, coulée verte 3, arrière-cours 3, maison et cachette 3) | 44 |
-| Communs à la ville | - | - | - | 12 (centre-ville 3 ext. et 3 int., quartier 3 ext., école 1 int., jardins partagés 3 ext. pour plus tard) | - |
-| **Total** | **74** | **192** | **24** | **127 écrans en tout** (65 ext., 62 int.), dont 71 pour la ville et 56 pour le village. **`04`, partie 3.3, fait seul foi sur ce compte** : la colonne ci-dessus répartit à titre indicatif | **219** (hors badges d'épisode des trois autres) |
+| Communs à la ville | - | - | - | 14 (centre-ville 3 ext. et 3 int., quartier 3 ext. + 2 ext. pour les deux adresses de Timothée, école 1 int., jardins partagés 3 ext. pour plus tard) | - |
+| **Total** | **74** | **192** | **24** | **131 écrans en tout** (67 ext., 64 int.), dont 75 pour la ville et 56 pour le village. **`04`, partie 3.3, fait seul foi sur ce compte** : la colonne ci-dessus répartit à titre indicatif | **219** (hors badges d'épisode des trois autres) |
 
 Durée : 4 à 6 heures par aventure, soit 16 à 24 heures en tout. C'est cohérent avec le cadre.
 
@@ -67,11 +69,11 @@ Durée : 4 à 6 heures par aventure, soit 16 à 24 heures en tout. C'est cohére
 
 | Aventure | Épisodes | Missions | Écrans demandés | Tickets moteur | Tickets contenu |
 |---|---|---|---|---|---|
-| Timothée (`20`, partie 13) | 1 à 6 | 16 | 14 (COL-01, 02, 03, A0H, A0E, A1H, A1O, VS, A04, A11, A12, SELF, WC, 1 chambre) | 9 | 18 |
-| Gendarme (`21`, partie 7) | 1 et 2 | 6 | 10 : 9 au village (6 ext., 3 int.), dont le lac et la maison Fournier, plus son logement en ville | 0 (plus le reste du jalon 2) | ~6 |
+| Timothée (`20`, partie 13) | 1 à 6 | 16 | 16 (COL-01, 02, 03, A0H, A0E, A1H, A1O, VS, A04, A11, A12, SELF, WC, 2 chambres ; les pièces de vie et les trajets sont comptés à part) | 9 | 18 |
+| Gendarme (`21`, partie 7) | 1 et 2 | 6 | 10 : 9 au village (6 ext., 3 int.), dont le lac et la maison Fournier, plus sa pièce de vie chez lui, en ville | 0 (plus le reste du jalon 2) | ~6 |
 | Éducatrice (`22`, partie 10) | 1 à 3 | 9 | 6 (Service 5 + place du Marché) | 6 | 9 |
 | Rouxy (`23`, partie 10) | 1 à 3 | 9 | 9 (centre-ville 3, parc 2, arrière-cours 4) + maison + cachette | 9 | 9 |
-| **Total décidé** | **14** | **40** | **41** (`04`, partie 3.3 ; plancher ~34) | **24** | **~42** |
+| **Total décidé** | **14** | **40** | **43** (`04`, partie 3.3 ; cible de l'auteur 41 ; plancher ~36) | **24** | **~42** |
 
 À quoi s'ajoutent, pour tout le monde :
 
@@ -104,7 +106,7 @@ Dessins : environ **300 tuiles de décor** si l'on ne dessine que ce que montren
 | Gendarme | **épisodes 1 et 2** (6 missions) | épisode 1 seul (3 missions) ; le lac et la maison Fournier sautent, 3 écrans de moins |
 | Éducatrice | **épisodes 1 à 3** (9 missions) | épisodes 1 et 2 (6 missions) ; aucun écran hors du Service |
 | Rouxy | **épisodes 1 à 3** (9 missions) | épisodes 1 et 2 (6 missions) ; la cachette passe dans l'épisode 2 |
-| **Total** | **14 épisodes, 40 missions, 41 écrans** | 11 épisodes, 31 missions, ~34 écrans |
+| **Total** | **14 épisodes, 40 missions, 43 écrans (cible 41)** | 11 épisodes, 31 missions, ~36 écrans |
 
 Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier moment, et aucune décision nouvelle ne sera nécessaire ce jour-là.
 
@@ -136,8 +138,8 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 | 3.7 n° 8 Passage de la berge | RÉGLÉ | BRG-01, mise à jour 3 |
 | 3.7 n° 9 BOURG-08 | RÉGLÉ | Reste dans le lot de décembre |
 | 3.7 n° 10 Lot 1 du gendarme | RÉGLÉ | Épisodes 1 et 2 : l'auteur a choisi 14 épisodes |
-| 3.7 n° 11 Cible d'écrans | RÉGLÉ | 41 écrans pour décembre, plancher ~34 (`04`, partie 3.3) |
-| 3.7 n° 12 Chambres de décembre | RÉGLÉ | Un écran par maison utilisée |
+| 3.7 n° 11 Cible d'écrans | RÉGLÉ, dépassée de 2 le 18 nov. | Cible 41 ; le plan en demande 43 depuis les deux maisons ; plancher ~36 (`04`, partie 3.3) |
+| 3.7 n° 12 Chambres de décembre | RÉGLÉ | Pour Timothée : une chambre par maison (chez papa, chez maman) |
 | 3.7 n° 13 Mini-jeux | RÉGLÉ | Une liste de 13 |
 | 3.7 n° 14 Pioches de coffres | RÉGLÉ | Gendarme 48, éducatrice 54 |
 | 3.7 n° 15 Pictogrammes | OUVERT | Attend le document de direction artistique v2 |
@@ -145,7 +147,7 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 | 3.7 n° 17 Palette d'accent | RÉGLÉ | Par écran ; ticket de l'outil à créer |
 | 3.7 n° 18 Sourire du jeune | RÉGLÉ | Formule de `22` |
 | 3.7 n° 19 Noms de lieux | RÉGLÉ | « Service de l'Étang », collège sans nom ; homonymie à vérifier dans une vraie ville |
-| 3.7 n° 20 Maisons de départ | RÉGLÉ | Les quatre héros sont une famille : tous partent de la maison C. Les six autres maisons sont attribuées à la famille élargie (`04`, partie 2.4) |
+| 3.7 n° 20 Maisons de départ | RÉGLÉ, corrigé le 18 nov. | Timothée a deux maisons : C (chez maman, avec Émilie et Rouxy) et H (chez papa, avec Maximilien). Les six autres maisons vont à la famille élargie (`04`, partie 2.4) |
 | 3.8 Lieu du jeu | RÉGLÉ | Le Plessis-Robinson (réel) pour trois personnages ; le village inventé pour le gendarme |
 | 3.9 Héros fixes | RÉGLÉ | Timothée, l'éducatrice, le gendarme : un nom, un dessin, aucune saisie |
 | 3.10 Croisements avec le gendarme | RÉGLÉ, à valider | Six croisements tombent ou changent : il n'est pas en service en ville (`21`, partie 4 bis) |
@@ -269,7 +271,7 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 | 9 | **BOURG-08 est à la fois nécessaire et sacrifiable** | `04` partie 3 : si le temps manque, on retire « BOURG-05 et BOURG-08 ». Or `23` épisode 3 y place la cachette et la première bouffée d'odeur violette, dans le lot de décembre. | BOURG-08 reste dans le lot de décembre. La liste des coupes devient : l'arrière-cour, le jardin du Service, une maison, le CDI, BOURG-05. | `04` partie 3, la liste des coupes | **RÉGLÉ** : `04` partie 3 (BOURG-08 reste, nouvelle liste des coupes). |
 | 10 | **Le lot 1 du gendarme demande des écrans non prévus** | `21` partie 7 demande le lac (L1) et la maison Fournier. L'ancienne version de `04` n'en prévoyait aucun. | **RÉGLÉ par l'auteur : lot 1 = épisodes 1 et 2**, avec le lac et la maison Fournier. `04` partie 3.3 les compte maintenant dans les 41 écrans. | `04` partie 3.3, `21` question 9 | **RÉGLÉ.** |
 | 11 | **La cible d'écrans** | L'ancienne version de `04` visait 37, puis 38 écrans ; la somme des quatre lots en demandait 41. | **RÉGLÉ : la cible est 41**, puisque l'auteur garde 14 épisodes. Le plancher de repli est d'environ 34. | `04` parties 3.3 et 10 (question 4) | **RÉGLÉ.** |
-| 12 | **Les chambres de décembre** | `04` partie 3 : « une pièce pour A, B et C ». `20` : le héros part de **sa chambre**. `23` : Rouxy part de **son panier**. | En décembre, chaque maison utilisée n'a qu'**un** écran : pour l'élève c'est la chambre, pour Rouxy la pièce où est le panier. La pièce de vie attend. | `04` partie 3 | **RÉGLÉ** : `04` partie 3 (un seul écran par maison utilisée). |
+| 12 | **Les chambres de décembre** | `04` partie 3 : « une pièce pour A, B et C » (depuis le 18 nov. : pour C et H, deux chambres). `20` : le héros part de **sa chambre**. `23` : Rouxy part de **son panier**. | En décembre, chaque maison utilisée n'a qu'**un** écran : pour l'élève c'est la chambre, pour Rouxy la pièce où est le panier. La pièce de vie attend. | `04` partie 3 | **RÉGLÉ** : `04` partie 3 (un seul écran par maison utilisée). |
 | 13 | **La liste des mini-jeux n'est pas la même partout** | `02` partie 9.1 : 8 mini-jeux, dont « La piste du jour (Rouxy) ». `23` partie 7 : 4 mini-jeux de Rouxy, tous autres (balle, creuser, muret, canards). `20` partie 4.6 ajoute « la respiration ». `22` ajoute « assembler » et le jeu de l'oie de Noé. | Une seule liste : les 7 mini-jeux communs de `02` (sans « la piste du jour »), les 4 de Rouxy, la respiration, le jeu de l'oie, soit **13**. Les deux premiers à coder restent « Mon sac » et « le muret ». | `02` partie 9.1 et question 14, chantier N (de 9 à 14 tickets : 1 cadre commun + 13 mini-jeux) | **RÉGLÉ** : `02` (9.1 : 13 mini-jeux, chantier N à 14 tickets, question 14). |
 | 14 | **Les pioches de coffres sont trop justes** | `02` partie 6.4 : chaque pioche doit compter au moins autant d'objets que de missions. `22` : 48 objets pour 48 missions, dont 18 réservés aux coffres d'épisode. Le gendarme : 47 missions et aucune pioche chiffrée. | Écrire la pioche du gendarme (48 objets proposés, partie 3.3), et porter celle de l'éducatrice à 54. L'outil vérifie le compte. | `21` (nouvelle partie), `22` partie 8 | **RÉGLÉ** : pioche du gendarme écrite (`21` 6.1, 48 objets), éducatrice portée à 54 (`22` partie 8). |
 | 15 | **Les pictogrammes sont comptés trois fois** | `20` : 30 pictogrammes. `23` : 30. `22` : « une quinzaine, à partager avec ceux de l'élève ». Plusieurs sont les mêmes (main, cœur, flèche, maison, cartable). | Une **seule planche commune** de pictogrammes, tenue dans un fichier unique, chargée une fois. Estimation après fusion : environ 55, non 75. | Un document de direction artistique v2 (voir partie 7) | **OUVERT.** La planche unique demande le document de direction artistique v2, qui n'existe pas encore (7.1). |
@@ -277,7 +279,7 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 | 17 | **La palette d'accent par écran** | `04` partie 8 : une couleur par bâtiment, mais l'outil n'autorise qu'une palette d'accent par zone. `04` question 8. | Faire évoluer l'outil de dessin : une palette d'accent **par écran**. C'est un ticket moyen, et il est nécessaire au collège de décembre. | `tools/dessins.py`, `04` question 8 répondue | **RÉGLÉ** : `04` (partie 8, question 8). Le ticket de l'outil de dessin reste à créer. |
 | 18 | **Le sourire du jeune au lac** | `23` croisement 8 : « le jeune sourit pour la première fois ». `22` propose à la place : « lance la balle, puis invite les autres » (pas de pitié). | La formule de `22`. Elle respecte son garde-fou 11. | `23` partie 5, croisement 8 | **RÉGLÉ** : `23` (croisement 8) et `22`. |
 | 19 | **Les noms de lieux ne sont pas choisis** | `04` question 1 : nom du collège et du Service. `22` proposait « Service de la Vère » et « la Maison bleue ». `20` question 14 : le collège reste « le collège ». | Pour le collège : **aucun nom dans les textes** ; le nom vit dans `textes.txt`. Pour le Service : **« Service de l'Étang »** — « de la Vère » ne va plus, la Vère étant la rivière du village. | `04` question 1, `22` question 2 | **RÉGLÉ**, avec une vérification plus sérieuse qu'avant : la ville est réelle, donc aucun nom inventé du jeu ne doit désigner un lieu réel du Plessis-Robinson (7.3). |
-| 20 | **Les maisons de départ** | `04` question 3, `20` question 5, `23` question 2 : personne ne décidait, et le choix touchait aux liens entre les quatre. | L'auteur a tranché les liens : **les quatre sont une famille et partent tous de la maison C** (impasse du Verger, QUA-02), qui a le jardin et la haie trouée dont Rouxy a besoin. Les six autres maisons vont à la famille élargie : A les parents de Maximilien, B tonton Jean-Claude, D tata Virginie, G les parents d'Émilie ; E et F restent les deux familles visitées par Émilie. | `04` parties 2.4 et 10, `20` partie 2, `23` partie 3 | **RÉGLÉ.** Une maison au lieu de trois : **un écran de moins** pour le 15 décembre (`04`, partie 3.3), et l'appartement INT-29 libéré. |
+| 20 | **Les maisons de départ** | `04` question 3, `20` question 5, `23` question 2 : personne ne décidait, et le choix touchait aux liens entre les quatre. | L'auteur a d'abord tranché que les quatre partaient de la maison C ; **le 18 novembre il a corrigé : Timothée a deux maisons**, chez son père (rue Paul Rivet, maison H) et chez sa mère (square François Rude, maison C), et **Rouxy vit chez sa mère**. Les six autres maisons vont à la famille élargie : A les parents de Maximilien, B tonton Jean-Claude, D tata Virginie, G les parents d'Émilie ; E et F restent les deux familles visitées par Émilie. | `04` parties 2.4 et 10, `20` partie 2, `23` partie 3 | **RÉGLÉ.** **+3 écrans** pour le 15 décembre (`04`, partie 3.3), et l'appartement INT-29 reste libéré. |
 
 ---
 
@@ -289,7 +291,7 @@ Les quatre documents décrivent chacun son repli : il ne s'emploie qu'au dernier
 
 | N° | La question | Venue de | Ma recommandation |
 |---|---|---|---|
-| 1 | Quelle maison de départ pour Timothée, l'éducatrice et Rouxy ? | `04` q. 3, `20` q. 5, `23` q. 2 | **B, D, C** (et G pour le gendarme). Cela ne dit rien des liens entre eux |
+| 1 | Quelle maison de départ pour Timothée, l'éducatrice et Rouxy ? | `04` q. 3, `20` q. 5, `23` q. 2 | **B, D, C** (et G pour le gendarme). Cela ne dit rien des liens entre eux. Corrigé le 18 nov. : voir l'écart n° 20 |
 | 2 | **Nouveau.** Les croisements avec le gendarme sont refaits : il n'est pas en service en ville. Six tombent ou changent (`21`, partie 4 bis). Accepté ? | `21`, `20`, `22`, `23` | **Accepter.** Deux croisements neufs et faciles les remplacent (le voisin, le marché), et la visite de la brigade devient le moment fort entre deux aventures |
 | 3 | **Nouveau.** Les habitants de la ville que Rouxy connaît restent à écrire (une dizaine de noms et de rôles). Qui les écrit, et quand ? | `23` q. 13 | **Un seul ticket de contenu**, avant les textes de ses épisodes 1 à 3. Les 12 habitants de la bible restent au village |
 
@@ -447,7 +449,7 @@ Les trois questions de la partie 4.1. Plus rien ne bloque l'écran titre (TIMSTA
 | Une relecture par un professeur principal de 6e ou un CPE | `20` |
 | Une relecture par une éducatrice ou un éducateur en exercice | `22` et `11` |
 | Les points « (à vérifier) » sur la gendarmerie (21 questions dans `21` partie 9), sur le collège (`10` partie 10) et sur le métier d'éducateur (`11` partie 9) | les trois documents |
-| **Que les noms inventés du jeu ne désignent aucun lieu réel du Plessis-Robinson** : « Service de l'Étang », « la Maison bleue », rue des Jardins, impasse du Verger, rue de l'École, parc de l'Étang. La ville est réelle : cette vérification compte plus qu'avant | `04` question 1, `00-cadre.md` |
+| **Que les noms inventés du jeu ne désignent aucun lieu réel du Plessis-Robinson** : « Service de l'Étang », « la Maison bleue », rue des Jardins, rue de l'École, parc de l'Étang (la rue Paul Rivet et le square François Rude sont réels, et nommés exprès). La ville est réelle : cette vérification compte plus qu'avant | `04` question 1, `00-cadre.md` |
 | Que la ville est bien en zone de police nationale, et qu'un gendarme qui y habite n'y a aucune mission (décision de l'auteur, non vérifiée par une source) | `21` question 22 |
 | Les chiffres et les traits de la ville marqués « (à vérifier) » dans `04` : 30 000 habitants, pas de gare, la liste des équipements publics, les limites des quartiers et du bois, la durée du trajet jusqu'au village | `04`, sources |
 | Qu'une loutre ne vit pas dans un étang de banlieue (`23` question 3), et plus généralement que les animaux de Rouxy sont crédibles en ville | `23` |

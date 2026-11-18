@@ -1,0 +1,107 @@
+; Les deux maisons de Timothee (ticket #166) : chez papa (rue Paul Rivet) et chez maman (square Francois Rude).
+; Ecrans : MOU-01, MOU-02, MOU-03 (les deux trajets), INT-07 a INT-10 (les maisons et les chambres).
+; Rien ici ne s'affiche encore dans le jeu : les scripts qui les disent sont a ecrire dans src/ (un ticket de moteur).
+;
+; Regle d'ecriture : deux maisons, c'est la vie ordinaire. Personne ne l'explique, personne ne s'en desole, personne
+; ne plaint Timothee. Pas de « pourquoi », pas de comparaison. « Tu dors ou ce soir ? » est une question
+; de copains, comme une autre.
+; Regle de jeu : on oublie parfois une affaire a l'autre maison. Ca se repare toujours (on prete, on demande, on
+; s'arrange) et ca ne coute jamais de points.
+
+; ============================================================
+;  LES PLAQUES (on lit le nom de la rue, une boite)
+; ============================================================
+[plaque_rue_paul_rivet]
+@
+RUE PAUL RIVET
+
+[plaque_square_francois_rude]
+@
+SQUARE
+FRANÇOIS RUDE
+
+; ============================================================
+;  LE MATIN : D'OU ON PART, QUEL CHEMIN
+; ============================================================
+[matin_papa] Papa
+Bonne journée !
+Tu pars d'ici ce
+matin.
+---
+Chemin : la rue,
+puis le passage
+entre les maisons.
+
+[matin_maman] Maman
+Bonne journée !
+Tu pars d'ici ce
+matin.
+---
+Chemin : le
+square, puis à
+gauche.
+
+; Un indice pour le jeu « Le chemin de demain » : on se demande « je pars d'où ? » avant de marcher.
+[chemin_carrefour] Timothée
+Chez papa, je
+viens du bas.
+---
+Chez maman, je
+viens de droite.
+---
+Après, c'est
+toujours tout
+droit, au collège.
+
+; ============================================================
+;  ENTRE COPAINS
+; ============================================================
+[ryan_ou_dors] Ryan
+Tu dors où ce
+soir ?
+{choix}
+> Chez papa
+> Chez maman
+
+[ryan_ou_dors_papa] Ryan
+Chez papa ? Cool.
+Moi, chez mamie.
+---
+À demain !
+
+[ryan_ou_dors_maman] Ryan
+Chez maman ? Cool.
+Moi, chez mamie.
+---
+À demain !
+
+; ============================================================
+;  UNE AFFAIRE OUBLIEE (toujours reparable, jamais de point perdu)
+; ============================================================
+[oubli_sac_sport] Papa
+Ton sac de sport
+est resté ici.
+---
+Pas grave. On
+s'arrange pour
+aujourd'hui.
+---
+Demande un tee-
+shirt au prof.
+
+[oubli_cahier] Maman
+Ton cahier est
+resté sur la
+table.
+---
+Pas grave. Ryan
+peut te prêter
+une feuille.
+
+[oubli_college_feuille] Ryan
+Pas de cahier ?
+Tiens, une
+feuille.
+---
+Tu me la rends
+quand tu veux.

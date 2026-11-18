@@ -17,7 +17,7 @@ Le jeu n'est plus seulement la vie d'un gendarme. C'est un grand jeu d'aventure,
 | **Maximilien**, le gendarme | La vie d'une brigade : missions du quotidien et enquête. Reprend la version 1. |
 | **Rouxy**, le cocker | Un chien roux aux longues oreilles, qui vit sa propre aventure à travers la ville. |
 
-Les quatre sont **une famille** : Maximilien et Émilie sont les parents de Timothée, et Rouxy est leur chien. Ils habitent la même maison (`04`, partie 2.4).
+Les quatre sont **une famille** : Maximilien et Émilie sont les parents de Timothée, et Rouxy est leur chien. Timothée a **deux maisons** : celle de son père (rue Paul Rivet) et celle de sa mère (square François Rude). Rouxy vit chez sa mère (`04`, partie 2.4).
 
 ## Décisions de l'auteur
 
@@ -52,8 +52,8 @@ Les quatre sont **une famille** : Maximilien et Émilie sont les parents de Timo
 **Comment on écrit une vraie ville.**
 
 - Le nom de la ville est réel, et l'allure générale aussi : cité-jardin, façades colorées, étang, bois tout près, tramway.
-- **Tous les lieux précis du jeu sont inventés** : noms de rues, de places, de parcs, du service, des commerces. Le collège reste **fictif et sans nom**.
-- **Aucune adresse, aucun nom d'établissement réel, aucune personne réelle.** Aucun bâtiment réel n'est reconnaissable.
+- **Les lieux précis du jeu sont inventés** (rues, places, parcs, service, commerces), **sauf ceux que l'auteur a décidé de nommer vraiment** : le collège Romain Rolland (écrit sur son panneau) et, depuis le 18 novembre, **la rue Paul Rivet et le square François Rude**, où habitent les parents de Timothée. Leurs vrais noms sont écrits dans le jeu ; rien d'autre n'est reconnaissable.
+- **Aucun numéro de rue, aucune personne réelle** : les personnages sont des personnages de jeu. Les trois noms réels ci-dessus sont les seules exceptions (décisions de l'auteur).
 - Ce qui vient d'une recherche est reformulé, avec ses sources, et marqué « (à vérifier) » quand il n'a pas pu être confirmé.
 
 ## Qui est qui
@@ -64,12 +64,12 @@ Les quatre sont **une famille** : Maximilien et Émilie sont les parents de Timo
 
 | Prénom | Qui c'est | Où on le trouve | En un mot |
 |---|---|---|---|
-| **Maximilien** | Le gendarme. Père de Timothée | Au village, en service (brigade, BOURG-01) ; en ville, en civil, à la maison | Calme, méthodique, explique avant de sanctionner |
-| **Émilie** | L'éducatrice spécialisée. Mère de Timothée | Le Service (« la Maison bleue », SRV-01), et partout dans la ville | Chaleureuse, drôle, sait attendre |
-| **Timothée** | L'élève de 6e | Le collège, la maison, le parc | Appliqué, inquiet de la nouveauté, content d'y arriver |
-| **Rouxy** | Le cocker de la famille | Toute la ville, par les passages bas | Gourmand, curieux, toujours content |
+| **Maximilien** | Le gendarme. Père de Timothée | Au village, en service (brigade, BOURG-01) ; en ville, en civil, chez lui (rue Paul Rivet) | Calme, méthodique, explique avant de sanctionner |
+| **Émilie** | L'éducatrice spécialisée. Mère de Timothée | Le Service (« la Maison bleue », SRV-01), partout dans la ville, et chez elle (square François Rude) | Chaleureuse, drôle, sait attendre |
+| **Timothée** | L'élève de 6e | Le collège, ses deux maisons (chez papa, chez maman), le parc | Appliqué, inquiet de la nouveauté, content d'y arriver |
+| **Rouxy** | Le cocker de la famille | Toute la ville, par les passages bas ; vit chez maman | Gourmand, curieux, toujours content |
 
-Ils habitent tous les quatre la **maison C**, impasse du Verger (QUA-02) : pièce de vie et panier de Rouxy (INT-24), chambre de Timothée (INT-25), jardin avec une chatière et une haie trouée.
+**Deux maisons pour Timothée** (décision de l'auteur, 18 novembre) : **chez papa**, rue Paul Rivet (maison H : pièce de vie INT-34, chambre INT-35), et **chez maman**, square François Rude (maison C : pièce de vie et panier de Rouxy INT-24, chambre INT-25). **Maximilien vit chez papa. Émilie et Rouxy vivent chez maman.** Timothée a une chambre dans chacune, comme deux brosses à dents. C'est un fait ordinaire : le jeu ne l'explique pas, ne le justifie pas, et aucun personnage ne plaint Timothée (règle 3 de la partie « Décisions de travail »).
 
 ### Les grands-parents
 
@@ -134,10 +134,11 @@ Les six autres camarades récurrents de la 6e 2 (Lila, Hugo, Awa, Kévin, Nour, 
 
 - **Changer de personnage** : depuis le carnet (Start), quand aucune mission n'est en cours. On retrouve l'autre personnage là où on l'avait laissé. Chaque personnage a sa progression dans la sauvegarde.
 - **Les personnages se croisent** : on voit les autres vivre leur journée quand on joue l'un d'eux. Le gendarme, lui, ne se croise en ville que **hors service**, en civil : son uniforme reste dans son village (voir `21`).
-- **Les liens entre les quatre personnages sont fixés** (décision de l'auteur, et non plus une question ouverte) : Maximilien et Émilie sont les parents de Timothée, Rouxy est leur chien, et les quatre partagent la maison C (`04`, partie 2.4). Les documents peuvent donc écrire « sa mère », « son père », « son chien », « à la maison ». Trois règles encadrent ce lien :
+- **Les liens entre les quatre personnages sont fixés** (décision de l'auteur, et non plus une question ouverte) : Maximilien et Émilie sont les parents de Timothée, Rouxy est leur chien, et Timothée a deux maisons : chez son père (maison H) et chez sa mère (maison C), où vit aussi Rouxy (`04`, partie 2.4). Les documents peuvent donc écrire « sa mère », « son père », « son chien », « chez papa », « chez maman ». Trois règles encadrent ce lien :
   1. **Le métier reste le métier.** Émilie n'accompagne jamais Timothée dans son travail, et Timothée n'est pas suivi par son service. Maximilien n'est jamais en service en ville, donc jamais au collège de son fils.
   2. **Rien de la vie privée ne passe dans le travail.** Émilie ne parle d'aucun jeune à la maison. Maximilien ne parle pas de son enquête.
-  3. **Aucune histoire de famille.** Pas de dispute, pas de séparation, pas de deuil, pas de santé. La maison est un lieu calme où l'on rentre le soir.
+  3. **Aucune histoire de famille, et deux maisons comme un fait ordinaire.** Pas de dispute, pas de deuil, pas de santé. Les deux maisons sont des lieux calmes où l'on rentre le soir. **Dans les textes du jeu**, personne n'explique pourquoi il y en a deux, personne ne s'en désole, personne ne plaint Timothée. Mots interdits : « divorce », « séparation », « garde », « week-end sur deux », « ta vraie maison », et toute phrase qui ferait de deux maisons un problème. « Tu dors où ce soir ? » est une question de copains, et elle est permise.
+  4. **Les affaires oubliées à l'autre maison** (un sac de sport, un cahier) sont un ressort de jeu honnête : ça se répare toujours (un copain prête, un adulte aide, on s'arrange), et **ça ne coûte jamais de points**.
 - **On ne peut pas perdre.** Une mission se termine toujours. Il y a donc un coffre à chaque mission ; la surprise est dans ce qu'il contient.
 - **Les coffres** donnent des objets à collectionner (visibles dans le carnet), des accessoires pour les personnages, et parfois un coffre rare qui ouvre un mini-jeu ou un lieu secret.
 - **Découpage en épisodes** : chaque aventure est une suite d'épisodes courts (15 à 30 minutes), jouables dans l'ordre. Cible à terme : 4 à 6 heures par aventure. La version du 15 décembre contient les premiers épisodes de chaque aventure, avec un début et une fin.

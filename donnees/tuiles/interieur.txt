@@ -179,3 +179,30 @@ j  tapis_bd       70  5  libre
 Б  f_foule_b      154 4  solide
 В  t_table_g      155 4  solide
 Г  t_table_d      156 4  solide
+
+; ================================================================================
+; Les deux maisons de Timothee (ticket #166). Tuiles 160 a 179, ajoutees en bas de la planche (qui passe a 12 lignes).
+; Plaques de rue : lettres p, q, t, u et c cedille, dessinees comme les p_ plus haut (palette 5, blanc sur marine).
+; Les lits : bleu pour la chambre chez papa (palette 5), jaune et bois pour la chambre chez maman (palette 4).
+; Le panier de Rouxy est LIBRE (comme le tapis) : Rouxy s'y couche, et un episode peut le faire partir de la.
+; ================================================================================
+Д  p_p            160 5  solide
+Е  p_q            161 5  solide
+Ж  p_t            162 5  solide
+З  p_u            163 5  solide
+И  p_cedille      164 5  solide
+Й  lit_bleu_hg    165 5  solide
+К  lit_bleu_hd    166 5  solide
+Л  lit_bleu_bg    167 5  solide
+М  lit_bleu_bd    168 5  solide
+Н  lit_jaune_hg   169 4  solide
+О  lit_jaune_hd   170 4  solide
+П  lit_jaune_bg   171 4  solide
+Р  lit_jaune_bd   172 4  solide
+С  panier_hg      173 6  libre
+Т  panier_hd      174 6  libre
+У  panier_bg      175 6  libre
+Ф  panier_bd      176 6  libre
+Х  gamelle        177 6  solide
+Ц  sac_sport      178 6  solide
+Ч  cahier         179 4  solide

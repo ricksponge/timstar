@@ -1,0 +1,39 @@
+; MOU-02 : le square Francois Rude, devant chez maman (ticket #166)
+; Le chemin de Timothee vers le college quand il part de chez maman : il sort par la porte (colonnes 5-6, ligne 8),
+; traverse le square, passe a droite de la maison, monte sur le trottoir (lignes 2-3) et file vers la gauche,
+; jusqu'a la rue du college (MOU-03). Autre chemin que chez papa : on arrive par la DROITE de MOU-03, pas par le bas.
+; Le nom du square est ecrit sur la plaque, au milieu. Les deux premieres colonnes sont fermees par la haie (elles
+; doivent l'etre partout sauf sur la route et le trottoir, qui continuent ceux de MOU-03).
+
+ecran MOU-02
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest MOU-03
+
+grille
+ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ
+ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ
+ÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊ
+ËËËËËËËËËËËËËËËËËËËË
+ÆÆÓÓÓÓÓÓÓÓÀÀÀÀÀÀÀÀÀÀ
+ÆÆÔÔÔÔÔÔÔÔÀÀÀÃÀÀÀÃÀÀ
+ÆÆÕÙÚÕÕÙÚÕÀÀÀÅÀÀÀÅÀÀ
+ÆÆÕÛÜ12ÛÜÕÀÀÀÀÀÀÀÀÀÀ
+ÆÆÖÖÖ34ÖÖÖÀÀÀÀÀÀÀÀÀÀ
+ÆÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
+ÆÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇ
+ÆÀÀîîîîéЕЗÝèàîîîîîÀÀ
+ÆÀÀîáèÝæИçãéîèЗßàîÀÀ
+ÆÀÀÀúÀÀÀÀÀÀÀÀÀúÀÀÀÀÀ
+ÆÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀ
+ÆÀÀÀÀÀÐÑÀÀÀÀÐÑÀÀÀÀÀÀ
+ÆÀÀÀÃÀÀÀÀÀÀÀÀÀÀÀÃÀÀÀ
+ÆÀÀÀÅÀÀÀÀÀÀÀÀÀÀÀÅÀÀÀ
+fin
+
+; La porte de chez maman (la maison de gauche) : on arrive dans la piece de vie, en bas, devant le paillasson.
+porte 5 8 vers INT-09 9 15
+porte 6 8 vers INT-09 10 15

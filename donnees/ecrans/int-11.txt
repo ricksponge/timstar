@@ -1,0 +1,37 @@
+; INT-11 : la chambre de Timothee chez papa (ticket #166)
+; Un lit bleu, un bureau sous la fenetre, une armoire, une etagere. Le sac de sport est reste par terre, pres du lit :
+; chez papa comme chez maman, on oublie parfois une affaire a l'autre maison, et ca se repare toujours (un copain
+; prete, un adulte aide). Voir donnees/textes/deux_maisons.txt.
+; Les deux paillassons du bas ramenent dans la piece de vie (INT-07), devant la porte de la chambre.
+
+ecran INT-11
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhwWhhhhhhd_
+_lmxXmAmkmxXmmcmmmr_
+_LppppppppppppppppR_
+_[ЙКNNooooooooBJZZ]_
+_[ЛМnn,,,,,,,,KMzz]_
+_[.....:......S...]_
+_[,,,,,,,,,:,,,,,,]_
+_[..Ц.............]_
+_[,,,,,,uUUv,,,,,,]_
+_[....:.tTTe......]_
+_[,,,,,,fiij,,,,,,]_
+_[..:............P]_
+_[,,,,,,,,,,,,,,,V]_
+_[..:.............]_
+_[,,,,,,,,,,,,,,,,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers INT-07 14 4
+porte 10 16 vers INT-07 15 4
