@@ -160,7 +160,7 @@ def test_les_vrais_drapeaux(v):
     d = drapeaux.charger(DONNEES)
     v.verifier("les drapeaux du bourg existent", {"bourg01_habitant_vu", "bourg04_lea_vue", "bourg04_girard_venu"}
                <= set(d), True)
-    communs = [x for x in d.values() if not x.propre]
+    communs = [x for x in d.values() if not x.propre and not x.evenement]     # T51 : un evenement a son octet dans PLAGE_EVENEMENTS
     v.verifier("numéros des communs = rang dans le fichier", [x.numero for x in communs], list(range(len(communs))))
     v.verifier("les constantes fabriquées sont les octets de l'outil", {x.symbole: x.octet for x in d.values()}, DR)
     v.verifier("DR_NB fabriqué", DR_NB, len(d))

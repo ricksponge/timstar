@@ -40,10 +40,17 @@ UNE AVENTURE NE LIT PAS CELLE D'UN AUTRE : un fichier de src/ (script de mission
 personnage doit porter, dans un commentaire, la ligne `; AVENTURE: gendarme` (le meme personnage). Un fichier d'une
 autre aventure, ou sans cette ligne, est refuse. Les drapeaux communs et les `@propre tous` sont permis partout.
 
+T51 : LES EVENEMENTS COMMUNS (un moment que plusieurs personnages peuvent vivre, chacun de son cote). Une ligne
+`@evenement <nom> <commentaire>` dans donnees/drapeaux.txt reserve UN OCTET entier de PLAGE_EVENEMENTS (8 numeros
+communs qui se suivent, dans l'ordre des declarations : le 1er evenement a PLAGE_EVENEMENTS_DEBUT) et fabrique ses 8 bits :
+DR_<NOM>_VU_<PERSONNAGE> (« vecu par », un par personnage : gendarme, eleve, educatrice, rouxy) et DR_<NOM>_DETAIL0 a 3.
+La convention est ecrite en tete de donnees/drapeaux.txt ; l'outil la fait respecter (voir verifier_evenements).
+
 Ce que l'outil ECRIT dans le dossier de sortie (jamais suivi par git) :
   drapeaux.inc   DEF DR_<NOM> EQU numero pour chaque drapeau, et DR_NB (leur nombre)
 
-Il REFUSE (message en francais : fichier, ligne) : un nom invalide, un nom en double, un nom reserve
+Il REFUSE (message en francais : fichier, ligne) : (T51) un evenement sans octet commun libre, un 11e evenement (voir
+Evenements.nommables), un script qui EXIGE un evenement vecu par un autre ; un nom invalide, un nom en double, un nom reserve
 (toujours, aucun, nb), un drapeau sans commentaire, plus de 128 drapeaux communs, plus de places propres que
 la plage (voir plus haut), un `@propre` sans personnage ou avec un personnage inconnu, et, quand on lui donne le
 dossier des sources, un symbole DR_xxx ecrit dans un fichier de src/ qui n'est pas un drapeau declare.
@@ -66,6 +73,9 @@ RESERVES = ("toujours", "aucun", "nb", "max")
 NOM_DRAPEAU = re.compile(r"^[a-z][a-z0-9_]*$")
 # les symboles DR_ qui existent sans etre des drapeaux (definis dans ecrans.inc ou ici)
 SYMBOLES_SPECIAUX = ("DR_TOUJOURS", "DR_AUCUN", "DR_NB", "DR_MAX")
+# T51 : un script ne nomme que les communs 0 a 127 : les evenements nommables sont ceux dont l'octet tient avant 128
+# (NB_MAX - PLAGE_EVENEMENTS_DEBUT) // 8 = 10 : les 6 derniers octets de la plage ne s'atteignent que par l'assembleur
+DETAILS = 4                      # bits de detail d'un evenement ; les 4 autres sont les « vecu par » (un par personnage)
 ENTETE = "; Fichier fabrique par tools/drapeaux.py - ne pas modifier a la main.\n"
 
 
@@ -103,6 +113,7 @@ class Drapeau:
         self.ligne = ligne
         self.qui = qui
         self.octet = numero if octet is None else octet
+        self.evenement = None    # T51 : (nom de l'evenement, « vu » ou « detail », personnage ou rang du detail)
 
     @property
     def propre(self):
@@ -131,6 +142,7 @@ def charger(donnees):
     qui = None
     nb_communs = 0
     out = {}
+    evenements = Evenements(mat, personnages)       # T51
     with open(chemin, encoding="utf-8") as f:
         for n, ligne in enumerate(f, 1):
             ligne = ligne.strip()
@@ -142,6 +154,8 @@ def charger(donnees):
                 reste = mots[1].split() if len(mots) > 1 else []
                 if nom == "@commun" and not reste:
                     qui = None
+                elif nom == "@evenement":
+                    declarer_evenement(evenements, out, mots[1] if len(mots) > 1 else "", qui, nb_communs, src, n)
                 elif nom == "@propre":
                     if len(reste) != 1:
                         raise src.erreur(n, "« @propre » veut un mot : « tous » (drapeaux du moteur) ou un personnage ("
@@ -151,7 +165,7 @@ def charger(donnees):
                                             + ", ".join(personnages) + ")")
                     qui = reste[0]
                 else:
-                    raise src.erreur(n, f"directive « {ligne} » inconnue : « @commun » ou « @propre <qui> »")
+                    raise src.erreur(n, f"directive « {ligne} » inconnue : « @commun », « @propre <qui> » ou « @evenement <nom> <commentaire> »")
                 continue
             if not NOM_DRAPEAU.match(nom):
                 raise src.erreur(n, f"drapeau « {nom} » : lettres minuscules sans accent, chiffres et _ seulement, "
@@ -168,6 +182,10 @@ def charger(donnees):
                     raise src.erreur(n, f"trop de drapeaux communs : {NB_MAX} au plus (numéros 0 à {NB_MAX - 1} : "
                                         "l'octet d'une commande de script ne va pas plus loin ; les numéros 128 à 255 sont "
                                         "ceux des événements et des coffres, qu'on atteint depuis l'assembleur)")
+                if nb_communs in evenements.numeros:
+                    raise src.erreur(n, f"le drapeau commun « {nom} » aurait le numéro {nb_communs}, déjà réservé à l'événement "
+                                        f"« {evenements.numeros[nb_communs]} » (PLAGE_EVENEMENTS) : les drapeaux communs "
+                                        "ordinaires tiennent avant la plage des événements, ou après la fin de la plage")
                 out[nom] = Drapeau(nom, nb_communs, mots[1].strip(), n)
                 nb_communs += 1
             else:
@@ -181,6 +199,226 @@ def charger(donnees):
                 prochain[qui] = decalage + 1
                 out[nom] = Drapeau(nom, moitie_propre + decalage, mots[1].strip(), n, qui, BIT_PROPRE + decalage)
     return out
+
+
+class Evenements:
+    """T51 : l'etat des evenements pendant la lecture de donnees/drapeaux.txt. numeros = {numero commun: nom de l'evenement}."""
+    def __init__(self, mat, personnages):
+        self.debut = mat["PLAGE_EVENEMENTS_DEBUT"]
+        self.places = mat["PLAGE_EVENEMENTS_NB"] // 8            # 16 octets
+        self.nommables = max(0, (NB_MAX - self.debut) // 8)       # 10 : l'octet de drapeau d'une commande va jusqu'a 127
+        self.personnages = personnages
+        self.noms = []
+        self.numeros = {}
+
+
+def declarer_evenement(ev, out, reste, qui, nb_communs, src, n):
+    """`@evenement <nom> <commentaire>` : reserve un octet commun et fabrique ses 8 drapeaux (dans `out`)."""
+    if qui is not None:
+        raise src.erreur(n, "« @evenement » : un événement est COMMUN (les quatre aventures le partagent) : "
+                            "l'écrire sous « @commun », pas sous « @propre »")
+    mots = reste.split(None, 1)
+    if len(mots) < 2:
+        raise src.erreur(n, "« @evenement » veut un nom puis un commentaire : « @evenement fete_ecole Ce qui se passe… »")
+    nom, commentaire = mots[0], mots[1].strip()
+    if not NOM_DRAPEAU.match(nom) or nom in RESERVES:
+        raise src.erreur(n, f"événement « {nom} » : lettres minuscules sans accent, chiffres et _ seulement, "
+                            "en commençant par une lettre")
+    if nom in ev.noms:
+        raise src.erreur(n, f"l'événement « {nom} » est déjà déclaré")
+    rang = len(ev.noms)
+    if rang >= ev.nommables:
+        raise src.erreur(n, f"trop d'événements : {ev.nommables} au plus. L'octet d'une commande de script ne va pas "
+                            f"au-delà de {NB_MAX - 1} (T29) : les {ev.nommables} premiers octets de la plage "
+                            f"(numéros {ev.debut} à {NB_MAX - 1}) se nomment dans un script ; les {ev.places - ev.nommables} "
+                            "derniers ne s'atteignent que par l'assembleur (TesterDrapeau avec le numéro), "
+                            "l'outil ne les déclare pas")
+    debut = ev.debut + 8 * rang
+    if nb_communs > debut:
+        raise src.erreur(n, f"événement « {nom} » : pas d'octet commun libre : les drapeaux communs ordinaires vont déjà "
+                            f"jusqu'au numéro {nb_communs - 1}, et l'octet de cet événement est {debut} à {debut + 7} "
+                            f"(PLAGE_EVENEMENTS commence à {ev.debut}). Il faut moins de {ev.debut} drapeaux communs "
+                            "ordinaires avant la plage")
+    bits = [("vu", p, f"{nom}_vu_{p}", f"vécu par {p}") for p in ev.personnages]
+    bits += [("detail", i, f"{nom}_detail{i}", f"détail {i}") for i in range(DETAILS)]
+    if len(bits) != 8:
+        raise src.erreur(n, f"{len(ev.personnages)} personnages + {DETAILS} détails ne tiennent pas dans un octet")
+    for k, (genre, qui_ou_rang, nom_bit, quoi) in enumerate(bits):
+        if nom_bit in out:
+            raise src.erreur(n, f"« {nom_bit} » (bit de l'événement « {nom} ») est déjà déclaré ligne {out[nom_bit].ligne}")
+        d = Drapeau(nom_bit, debut + k, f"[événement {nom}] {quoi} : {commentaire}", n)
+        d.evenement = (nom, genre, qui_ou_rang)
+        out[nom_bit] = d
+        ev.numeros[debut + k] = nom
+    ev.noms.append(nom)
+
+
+# Les commandes de script qui font AVANCER l'histoire : les deux versions d'une variante doivent en faire autant
+AVANCEMENT = ("poser", "oter", "mission", "etape", "note", "points", "fin_mission", "episode", "fin_episode", "coffre")
+SAUTS = ("si", "sinon")
+MARQUE_SUITE = re.compile(r";\s*SUITE\s*:\s*(\.?[A-Za-z_][A-Za-z0-9_]*)")
+
+
+def _analyser_script(texte):
+    """[(ligne, etiquette ou None, commande ou None, [arguments], commentaire)] d'un fichier d'assembleur ; une etiquette
+    locale « .x » est rangee sous « <global>.x »."""
+    out, global_ = [], ""
+    for n, brut in enumerate(texte.split("\n"), 1):
+        code, _, com = brut.partition(";")
+        if not code.strip():
+            continue
+        if not code[0].isspace():
+            m = re.match(r"(\.?[A-Za-z_][A-Za-z0-9_]*)", code)
+            if not m or m.group(1).upper() in ("SECTION", "INCLUDE", "MACRO", "DEF", "ENDM", "ASSERT", "EXPORT"):
+                continue
+            nom = m.group(1)
+            if nom.startswith("."):
+                nom = global_ + nom
+            else:
+                global_ = nom
+            out.append((n, nom, None, [], com))
+            code = " " + code[m.end():].lstrip(":").strip()
+            if not code.strip():
+                continue
+        mots = code.strip().split(None, 1)
+        args = [a.strip() for a in mots[1].split(",")] if len(mots) > 1 else []
+        out.append((n, None, mots[0].lower(), args, com))
+    return out
+
+
+def _etiquette(nom, instr, i):
+    """Le nom complet d'une etiquette citee a l'instruction i : « .x » est local au dernier global avant i."""
+    if not nom.startswith("."):
+        return nom
+    for _, e, _, _, _ in reversed(instr[:i]):
+        if e and not e.startswith("."):
+            return e.split(".")[0] + nom
+    return nom
+
+
+def _atteint(instr, depart, but, bits_evenements):
+    """Toutes les routes depuis `depart` (indice) arrivent-elles a l'etiquette `but` ? Rend (oui, ensemble des
+    commandes d'avancement croisees en route, ligne ou la route s'arrete)."""
+    index = {e: k for k, (_, e, _, _, _) in enumerate(instr) if e}
+    vus, avance, pile = set(), set(), [depart]
+    while pile:
+        k = pile.pop()
+        while True:
+            if k >= len(instr):
+                return False, avance, instr[-1][0]
+            if k in vus:
+                break
+            vus.add(k)
+            ligne, etiq, cmd, args, _ = instr[k]
+            if etiq:
+                if etiq == but:
+                    break
+                k += 1
+                continue
+            if cmd in AVANCEMENT and not (cmd in ("poser", "oter") and args and args[0] in bits_evenements):
+                avance.add((cmd, tuple(args)))
+            if cmd in ("fin", "ret", "reti"):
+                return False, avance, ligne
+            if cmd == "aller":
+                cible = _etiquette(args[0], instr, k)
+                if cible == but:
+                    break
+                if cible not in index:
+                    return False, avance, ligne
+                k = index[cible]
+                continue
+            if cmd in SAUTS:
+                cible = _etiquette(args[1], instr, k)
+                if cible in index and cible != but:
+                    pile.append(index[cible])
+                elif cible not in index:
+                    return False, avance, ligne
+            k += 1
+    return True, avance, 0
+
+
+def verifier_evenements(drapeaux, dossier_src, racine=None):
+    """T51 : la regle des evenements dans les scripts de src/. Rend le nombre de lectures verifiees.
+
+    REGLE. Un script peut lire un bit d'evenement (`si` / `sinon` sur DR_<EV>_VU_<autre personnage> ou DR_<EV>_DETAIL<i>)
+    SEULEMENT pour choisir une VARIANTE : la ligne porte la marque `; SUITE: .etiquette`, et les DEUX versions (celle
+    qui saute, celle qui continue) doivent arriver a cette etiquette sans passer par `fin`, en faisant les memes
+    commandes d'avancement (poser, oter, mission, etape, note, points, fin_mission, episode, fin_episode, coffre ; les
+    bits d'evenement eux-memes sont exceptes). Ainsi la version par defaut (personne n'a vecu l'evenement) mene au
+    meme endroit que la variante : un personnage ne peut jamais rester bloque parce qu'un autre n'a pas joue.
+    Un personnage lit librement son PROPRE « vu » (fichier `; AVENTURE: <lui>`), et ne pose que le sien.
+    LIMITES : seules les commandes de script sont lues (une lecture ecrite en assembleur par TesterDrapeau n'est pas
+    vue) ; la regle controle la forme (les deux versions se rejoignent et avancent pareil), pas le sens du texte ;
+    un texte de variante qui dirait « je t'attends » sans bloquer ne serait pas refuse.
+    """
+    par_symbole = {d.symbole: d for d in drapeaux.values() if d.evenement}
+    if not par_symbole:
+        return 0
+    _, personnages = plages(dossier_src)
+    nb = 0
+    if not os.path.isdir(dossier_src):
+        return nb
+    fichiers = sorted(os.path.relpath(os.path.join(r, f), dossier_src)
+                      for r, _, noms in os.walk(dossier_src) for f in noms if f.endswith(".asm"))
+    for f in fichiers:
+        chemin = os.path.join(dossier_src, f)
+        with open(chemin, encoding="utf-8") as fh:
+            texte = fh.read()
+        if "DR_" not in texte:
+            continue
+        src = Source(chemin, racine)
+        aventure = None
+        for ligne in texte.split("\n"):
+            m = MARQUE_AVENTURE.match(ligne)
+            if m:
+                aventure = m.group(1).lower()
+                break
+        instr = _analyser_script(texte)
+        index = {e: j for j, (_, e, _, _, _) in enumerate(instr) if e}
+        for k, (n, etiq, cmd, args, com) in enumerate(instr):
+            if etiq or cmd not in ("poser", "oter") + SAUTS:
+                continue
+            d = par_symbole.get(args[0]) if args else None
+            if d is None:
+                continue
+            _, genre, qui_bit = d.evenement
+            if cmd in ("poser", "oter"):
+                if genre == "vu" and qui_bit != aventure:
+                    ou = f"de l'aventure « {aventure} »" if aventure else "sans ligne « ; AVENTURE: <qui> »"
+                    raise src.erreur(n, f"{d.symbole} dit « vécu par {qui_bit} » : seul un script de {qui_bit} "
+                                        f"(« ; AVENTURE: {qui_bit} » en tête du fichier) le pose ou le baisse ; ce fichier est {ou}")
+                continue
+            nb += 1
+            if genre == "vu" and qui_bit == aventure:
+                continue                               # son propre « vu » : libre
+            regle = ("un script ne peut lire un événement vécu par un autre personnage que pour choisir une VARIANTE, "
+                     "avec une version par défaut qui se joue quand personne ne l'a vécu : écrire sur cette ligne "
+                     "« ; SUITE: .etiquette » (l'endroit où les deux versions se rejoignent)")
+            m = MARQUE_SUITE.search(";" + com)
+            if not m:
+                raise src.erreur(n, f"{cmd} {d.symbole} : {regle}")
+            suite = _etiquette(m.group(1), instr, k)
+            if suite not in index:
+                raise src.erreur(n, f"{cmd} {d.symbole} : l'étiquette « {m.group(1)} » de « ; SUITE: » n'existe pas dans ce fichier")
+            cible = _etiquette(args[1], instr, k)
+            if cible not in index:
+                raise src.erreur(n, f"{cmd} {d.symbole} : l'étiquette « {args[1]} » est inconnue dans ce fichier")
+            if cible == suite:
+                raise src.erreur(n, f"{cmd} {d.symbole} : la variante saute directement à « {m.group(1)} » : une variante "
+                                    "doit jouer quelque chose avant de rejoindre la suite")
+            bits = set(par_symbole)
+            ok1, av1, l1 = _atteint(instr, k + 1, suite, bits)
+            ok2, av2, l2 = _atteint(instr, index[cible], suite, bits)
+            for ok, quelle, ligne in ((ok1, "la version qui continue", l1), (ok2, f"la version « {args[1]} »", l2)):
+                if not ok:
+                    raise src.erreur(n, f"{cmd} {d.symbole} : {quelle} n'arrive pas à « {m.group(1)} » (elle s'arrête "
+                                        f"ligne {ligne}, par fin ou sans étiquette) : le script EXIGE que l'événement ait "
+                                        f"été vécu. Règle : {regle}")
+            if av1 != av2:
+                txt = ", ".join(c + " " + ", ".join(a) for c, a in sorted(av1 ^ av2))
+                raise src.erreur(n, f"{cmd} {d.symbole} : les deux versions ne font pas avancer pareil ({txt}) : "
+                                    "la version par défaut doit poser les mêmes drapeaux, étapes, notes et points que la variante")
+    return nb
 
 
 def verifier_nom(drapeaux, nom, src, n, quoi="drapeau"):
@@ -252,11 +490,14 @@ def fabriquer(donnees, sortie, dossier_src=None):
     racine = os.path.dirname(os.path.abspath(donnees))
     if dossier_src:
         verifier_sources(drapeaux, dossier_src, racine)
+        verifier_evenements(drapeaux, dossier_src, racine)      # T51
     os.makedirs(sortie, exist_ok=True)
     with open(os.path.join(sortie, "drapeaux.inc"), "w", encoding="utf-8") as f:
         f.write(asm_drapeaux(drapeaux))
     propres = sum(1 for d in drapeaux.values() if d.propre)
-    print(f"drapeaux : {len(drapeaux) - propres} commun(s) sur {NB_MAX} possibles, {propres} propre(s)")
+    bits_ev = sum(1 for d in drapeaux.values() if d.evenement)
+    suite = f" (dont {bits_ev // 8} événement(s) de 8 bits)" if bits_ev else ""
+    print(f"drapeaux : {len(drapeaux) - propres} commun(s) sur {NB_MAX} possibles{suite}, {propres} propre(s)")
     return drapeaux
 
 

@@ -1,5 +1,18 @@
 ; Les drapeaux d'avancement : ce que le jeu retient (ticket T17).
 ;
+; CONVENTION DES EVENEMENTS COMMUNS (T51) : un moment que plusieurs personnages peuvent vivre, chacun de son cote.
+;   - `@evenement <nom> <commentaire>` (dans la partie commune, voir plus bas) reserve UN OCTET de PLAGE_EVENEMENTS
+;     (src/materiel.inc, numeros 48 a 175 : 8 numeros qui se suivent, dans l'ordre des declarations) et fabrique ses
+;     8 bits : DR_<NOM>_VU_GENDARME / _ELEVE / _EDUCATRICE / _ROUXY (« vecu par », chacun ne pose que le sien) et
+;     DR_<NOM>_DETAIL0 a 3 (quatre bits libres pour retenir un detail du moment).
+;   - LIMITE : un script ne nomme que les numeros communs 0 a 127 : 10 evenements (octets 48 a 127). L'outil refuse le
+;     11e. Les 6 derniers octets (128 a 175) ne s'atteignent que depuis l'assembleur (TesterDrapeau avec le numero).
+;   - REGLE : chaque cote se joue seul et ne bloque jamais l'autre. Un script ne lit un evenement « vecu par un autre »
+;     que pour choisir une VARIANTE (un petit plus, une replique). Le `si` / `sinon` porte la marque `; SUITE: .etiquette`,
+;     la version par defaut (personne ne l'a vecu) et la variante arrivent a cette etiquette et font avancer pareil
+;     (memes poser, etape, note, points). L'outil refuse sinon. Il ne lit que les scripts, pas l'assembleur ecrit a la main.
+;   - Un evenement ne se declare qu'AVANT d'avoir 48 drapeaux communs ordinaires (le numero d'un commun est son rang).
+;
 ; UNE LIGNE PAR DRAPEAU : le nom, puis un commentaire (obligatoire) qui dit ce que le drapeau retient.
 ;   - Le nom : lettres minuscules sans accent, chiffres et _ ; il devient la constante DR_<NOM>
 ;     (DR_BOURG04_LEA_VUE) dans les scripts (poser, oter, si, sinon), et s'ecrit sans le DR_ dans un
@@ -61,6 +74,9 @@ coll_photo_commun         Toutes les photos (communes aux quatre).
 coll_recette_commun       Toutes les recettes (communes aux quatre).
 coll_graine_commun        Toutes les graines (communes aux quatre).
 coll_jouet_commun         Tous les jouets (communs aux quatre).
+
+; Evenements communs (T51) : voir la convention en tete de fichier. L'evenement d'essai sert aux tests (tools/tests/test_evenements.py).
+@evenement evenement_essai   Evenement d'essai : plusieurs personnages peuvent le vivre, chacun de son cote (tests de T51 ; aucun ecran ne s'en sert).
 
 ; T29 : les drapeaux se coupent en deux moities (voir tools/drapeaux.py). Tout ce qui est au-dessus est COMMUN (les jalon 1 y
 ; restent, a leur numero). Ce qui suit @propre est garde dans le bloc du personnage joue : un autre personnage le voit baisse.

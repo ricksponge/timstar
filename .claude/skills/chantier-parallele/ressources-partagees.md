@@ -130,6 +130,14 @@ chevauchement. Les 4 aventures ont chacune **les mêmes** numéros propres 256 �
 | 256 à 287 | `PLAGE_MOTEUR_PROPRE` | moteur et essais propres au personnage (épisode d'essai, rejouer) |
 | 288 à 511 | `PLAGE_AVENTURE` | l'aventure du personnage : **une plage par mission**, que la mission déclare (T37) |
 
+**Événements communs (T51).** `@evenement <nom> <commentaire>` dans `donnees/drapeaux.txt` réserve **un octet** de
+`PLAGE_EVENEMENTS` (8 numéros de suite, dans l'ordre des déclarations) et fabrique `DR_<NOM>_VU_GENDARME / _ELEVE /
+_EDUCATRICE / _ROUXY` (chacun ne pose que le sien) et `DR_<NOM>_DETAIL0 à 3`. **Limite** : un script ne nomme que les
+communs 0 à 127, donc **10 événements** (octets 48 à 127) ; l'outil refuse le 11e, les 6 derniers octets (128 à 175) ne
+s'atteignent que par l'assembleur (`TesterDrapeau` avec le numéro). **Règle** : un script ne lit « vécu par un autre »
+que pour choisir une **variante** : `si` / `sinon` portant `; SUITE: .etiquette`, version par défaut et variante qui se
+rejoignent et font avancer pareil (`tools/drapeaux.py`, `verifier_evenements` ; la lecture en assembleur n'est pas vue).
+
 **Octets de sauvegarde** : voir `src/sauvegarde.inc`, qui recopie à la lettre les deux tableaux de `docs/v2/02`,
 partie 10 : un bloc commun de 112 octets (`SVC_...`), un bloc de 158 octets par personnage (`SVP_...`), une copie =
 744 octets. Chaque champ a son nom, sa place, sa taille et le ticket qui l'écrit. **T27 met ce format en service**
