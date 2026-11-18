@@ -330,6 +330,38 @@ EXPORT wDlgPtr, wDlgBanque, wDlgNomLen
 EXPORT wDlgReponse, wChoixNb, wChoixLigne, wChoixCurseur, wChoixGarde
 
 ; ------------------------------------------------------------
+; LireEntreeTexte (T64) : donne la banque et l'adresse du texte numero bc. La table des textes
+; (TableTextes) n'est plus en banque 0 : elle est au debut de la premiere banque des textes. Cette routine,
+; seule a la lire, va la chercher puis remet la banque d'avant. Appelee par LancerTexte et CofLireTexte.
+;   Entree : bc = numero (deja controle : < NB_TEXTES). Sortie : a = banque du texte, hl = adresse du texte.
+;   Modifie AF, BC, DE, HL. Doit rester en banque 0 (elle change de banque).
+; ------------------------------------------------------------
+EXPORT LireEntreeTexte          ; visible dans le fichier .sym (tests)
+LireEntreeTexte:
+    ld h, b
+    ld l, c
+    add hl, hl
+    add hl, bc                  ; 3 x numero
+    ld de, TableTextes
+    add hl, de
+    ldh a, [hBanque]
+    push af                     ; la banque d'avant
+    ld a, BANK(TableTextes)
+    call ChangerBanque
+    ld a, [hli]
+    ld e, a                     ; e = la banque du texte
+    ld a, [hli]
+    ld c, a
+    ld a, [hl]
+    ld b, a                     ; bc = l'adresse du texte
+    pop af
+    call ChangerBanque          ; ne change aucun registre
+    ld a, e
+    ld h, b
+    ld l, c
+    ret
+
+; ------------------------------------------------------------
 ; LancerTexte : lance le texte numero bc (TEXTE_... de textes.inc).
 ;   Entree : bc = numero. Sortie : retenue a 0 = lance ; retenue a 1 = numero
 ;   inconnu, rien n'est change.   Modifie tout.
@@ -346,17 +378,11 @@ LancerTexte:
     scf                         ; inconnu : retenue a 1, rien lance
     ret
 .connu
-    ld h, b
-    ld l, c
-    add hl, hl
-    add hl, bc                  ; 3 x numero
-    ld de, TableTextes
-    add hl, de
-    ld a, [hli]
+    call LireEntreeTexte        ; a = banque du texte, hl = son adresse
     ld [wDlgBanque], a
-    ld a, [hli]
+    ld a, l
     ld [wDlgPtr], a
-    ld a, [hl]
+    ld a, h
     ld [wDlgPtr + 1], a
     ld a, DLG_RYTHME
     ld [wDlgRythme], a

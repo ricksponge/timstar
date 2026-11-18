@@ -1216,21 +1216,10 @@ CofCopierLigne:
 ; CofLireTexte : A = numero de texte (TEXTE_...) -> ses octets dans wCoffreTampon (le locuteur est saute).
 ; Modifie tout.
 CofLireTexte:
-    ld l, a
-    ld h, 0
-    ld c, l
-    ld b, h
-    add hl, hl
-    add hl, bc                  ; 3 octets par texte
-    ld de, TableTextes
-    add hl, de
-    ld a, [hli]
+    ld c, a
+    ld b, 0
+    call LireEntreeTexte        ; a = la banque, hl = l'adresse du texte (T64 : la table n'est plus en banque 0)
     ld [wCoffreTampon], a       ; la banque
-    ld a, [hli]
-    ld e, a
-    ld d, [hl]                  ; de = l'adresse du texte
-    ld h, d
-    ld l, e
     ld de, wCoffreTampon + 1
     ld bc, 31
     ld a, [wCoffreTampon]

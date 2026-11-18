@@ -510,10 +510,13 @@ def test_un_script_lance_sans_parleur_peut_poser_un_drapeau(v):
 def numero_du_texte_en_cours(jeu):
     """Quel texte la boite affiche-t-elle ? On compare banque et pointeur du dialogue a la table des textes."""
     sym = lire_symboles()
-    table = sym["TableTextes"][1]
+    banque_table, adr_table = sym["TableTextes"]
     nb = constantes(os.path.join(RACINE, "build", "donnees", "textes.inc"), r"NB_TEXTES")["NB_TEXTES"]
     m = jeu.pb.memory
-    entrees = [(m[table + 3 * n], m[table + 3 * n + 1] | (m[table + 3 * n + 2] << 8), n) for n in range(nb)]
+    with open(os.path.join(RACINE, "gendarme.gbc"), "rb") as f:   # T64 : la table est en banque 11, on la lit dans la cartouche
+        rom = f.read()
+    table = banque_table * 0x4000 + adr_table - 0x4000
+    entrees = [(rom[table + 3 * n], rom[table + 3 * n + 1] | (rom[table + 3 * n + 2] << 8), n) for n in range(nb)]
     banque = jeu.lire("wDlgBanque")
     ptr = m[jeu.adresse("wDlgPtr")] | (m[jeu.adresse("wDlgPtr") + 1] << 8)
     memes = sorted(e for e in entrees if e[0] == banque)

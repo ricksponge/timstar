@@ -30,7 +30,8 @@ Les numeros des textes suivent l'ordre : fichiers par ordre alphabetique, puis o
 Le nom d'un texte devient la constante TEXTE_<NOM> (en majuscules) dans textes.inc.
 
 Ce que l'outil ECRIT dans le dossier de sortie (jamais suivi par git) :
-  textes.inc   NB_TEXTES, les constantes TEXTE_xxx, la table des textes (banque 0) :
+  textes.inc   NB_TEXTES, les constantes TEXTE_xxx, la table des textes (en banque 11, la premiere des textes ;
+               on la lit par LireEntreeTexte, en banque 0) :
                TableTextes + 3 * numero = banque, adresse basse, adresse haute ; les textes,
                rangés dans les banques de ROM 11 a 15
 
@@ -378,7 +379,8 @@ def charger_textes(donnees, dossier=None, police=None):
             res.liste.append(t)
             res.par_nom[t.nom] = t
     # rangement dans les banques 11 a 15, dans l'ordre des numeros ; un texte ne coupe jamais une banque
-    banque, reste = BANQUE_PREMIERE, BANQUE_TAILLE
+    # T64 : la table (3 octets par texte) est rangee au debut de la premiere banque : elle compte dans son remplissage
+    banque, reste = BANQUE_PREMIERE, BANQUE_TAILLE - 3 * len(res.liste)
     for t in res.liste:
         if len(t.octets) > reste:
             banque += 1
@@ -407,9 +409,9 @@ def asm_textes(res):
          f"DEF BANQUE_TEXTES_DERNIERE EQU {BANQUE_DERNIERE}"]
     for t in res.liste:
         o.append(f"DEF TEXTE_{t.nom.upper()} EQU {t.numero}")
-    o += ["", 'SECTION "TableTextes", ROM0', "",
+    o += ["", f'SECTION "TableTextes", ROMX, BANK[{BANQUE_PREMIERE}]', "",
           "; Table des textes : 3 octets par numero (banque, adresse basse, adresse haute).",
-          "; Entree du texte n : TableTextes + 3 * n.",
+          "; Entree du texte n : TableTextes + 3 * n. Elle est en banque BANQUE_TEXTES_PREMIERE : on la lit par LireEntreeTexte (banque 0).",
           "EXPORT TableTextes, TableTextesFin   ; visibles dans le fichier .sym (tests)",
           "TableTextes:"]
     for t in res.liste:

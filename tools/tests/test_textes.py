@@ -147,11 +147,12 @@ def test_les_textes_sont_dans_la_cartouche(v):
     """Chaque texte est range dans une banque de textes, a l'adresse de la table, octet pour octet."""
     res = textes.charger_textes(DONNEES)
     sym = lire_symboles()
-    table = sym["TableTextes"][1]
+    banque_table, adr_table = sym["TableTextes"]
+    table = banque_table * 0x4000 + adr_table - 0x4000
     with open(ROM, "rb") as f:
         rom = f.read()
-    v.verifier("la table est en banque 0", sym["TableTextes"][0], 0)
-    v.verifier("la table fait 3 octets par texte", sym["TableTextesFin"][1] - table, 3 * len(res.liste))
+    v.verifier("T64 : la table n'est plus en banque 0 : elle est dans la premiere banque des textes", banque_table, textes.BANQUE_PREMIERE)
+    v.verifier("la table fait 3 octets par texte", sym["TableTextesFin"][1] - adr_table, 3 * len(res.liste))
     v.verifier("4 textes d'essai au moins", len(res.liste) >= 4, True)
     for t in res.liste:
         e = rom[table + 3 * t.numero: table + 3 * t.numero + 3]
