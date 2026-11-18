@@ -3,7 +3,7 @@ et les trois bruitages de T56 n'etaient branches nulle part).
 
 Ici on MESURE avec le son emule (Jeu(son=True) = PyBoy(sound_emulated=True)) : les 4 bits bas de rNR52 disent
 quelles voies sonnent vraiment. Aucun numero du jeu n'est recopie : tout est lu dans les sources.
-  - la vraie partie, depuis le titre (Start, A, A) : une voie sonne au titre, au choix et en exploration ;
+  - la vraie partie, depuis le titre (Start) : une voie sonne au titre et en exploration ;
   - un bruitage sort quand on valide un dialogue, quand on ouvre le carnet, quand on ouvre un coffre
     (les bruitages prennent les voies 2 et 4 ; la musique, les voies 1 et 3 : on coupe la musique avant).
 """
@@ -77,7 +77,7 @@ def jeu_en_exploration():
 
 
 def test_la_vraie_partie_fait_du_bruit_du_titre_a_l_exploration(v):
-    """Titre, Start, A (choisir), A (Oui) : a chaque etape une voie sonne, et la musique ne s'arrete pas."""
+    """Titre, Start (T80 : plus de choix de personnage) : a chaque etape une voie sonne, et la musique ne s'arrete pas."""
     jeu = Jeu(depart="titre", son=True)
     jusqu_a_l_ecran_titre(jeu, _Echec())
     vues = {"titre": 0}
@@ -86,20 +86,11 @@ def test_la_vraie_partie_fait_du_bruit_du_titre_a_l_exploration(v):
         jeu.attendre(1)
     v.verifier("au titre : une voie sonne (4 bits bas de rNR52 non nuls)", vues["titre"] != 0, True)
 
-    jeu.tenir("start", 3)
-    attendre_etat(jeu, ETAT["ETAT_CHOIX"], "Start mene au choix")
-    jeu.attendre(60)
-    choix = 0
-    for _ in range(60):
-        choix |= voies(jeu)
-        jeu.attendre(1)
-    v.verifier("au choix du personnage : la musique continue", choix != 0, True)
-
-    for _ in range(LIMITE):                     # A choisit, A confirme (Oui) : on laisse le jeu demander
+    jeu.tenir("start", 3)                       # T80 : Start mene droit a la partie (plus d'ecran de choix)
+    for _ in range(LIMITE):
         if jeu.lire("hEtat") == ETAT["ETAT_EXPLORATION"]:
             break
-        jeu.tenir("a", 3)
-        jeu.attendre(20)
+        jeu.attendre(1)
     v.verifier("on arrive en exploration", jeu.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
     jeu.attendre(60)
     expl = 0

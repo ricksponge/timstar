@@ -58,8 +58,7 @@ InitChangement:
     ld [wChgCible], a
     ld [wChgRetour], a
     ld [wChgRefus], a
-    inc a
-    ld [wP6Cur], a              ; le menu de la page Personnages s'ouvre sur « Garder » (ligne 1), pas sur « Changer »
+    ld [wP6Cur], a              ; le menu de la page Personnages s'ouvre sur « Garder » (T80 : ligne 0)
     ret
 
 ; ------------------------------------------------------------

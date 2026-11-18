@@ -1,6 +1,6 @@
 """T40 : la page « Personnages » du carnet (src/carnet/page6.asm).
 
-On verifie : le menu s'affiche (prenom du heros joue, ligne « Changer » inactive, curseur sur « Garder ») ;
+On verifie : le menu s'affiche (prenom du heros joue, curseur sur « Garder » ; T80 : plus de ligne « Changer ») ;
 « Garder » ecrit la sauvegarde hors mission et la refuse pendant une mission ; effacer demande DEUX confirmations,
 curseur sur « Non » chaque fois, et n'efface jamais la collection (ni les autres personnages quand on en efface un) ;
 une option changee (son, eclairs) est relue apres extinction ; le bit des eclairs reste le bit 2 (T45) ;
@@ -146,11 +146,11 @@ def test_le_menu_s_affiche(v):
     jeu = demarrer()
     v.verifier("page 6 affichee", lu(jeu, "wCarnetPage"), NUMEROS_DE_PAGE["CARNET_PAGE_PERSONNAGES"])
     v.verifier("le prenom du heros joue", ligne(jeu, 2).strip(), "Tu es Maximilien")
-    v.verifier("« Changer » est la, en haut de la liste", ligne(jeu, 4)[2:], "Changer")
-    v.verifier("Garder", ligne(jeu, 6)[2:], "Garder la partie")
-    v.verifier("Options", ligne(jeu, 8)[2:], "Options")
-    v.verifier("Effacer", ligne(jeu, 10)[2:], "Effacer")
-    v.verifier("le curseur est sur « Garder », pas sur « Changer »", curseur(jeu), [6])
+    v.verifier("Garder, en haut de la liste (T80 : plus de « Changer »)", ligne(jeu, 4)[2:], "Garder la partie")
+    v.verifier("Options", ligne(jeu, 6)[2:], "Options")
+    v.verifier("Effacer", ligne(jeu, 8)[2:], "Effacer")
+    v.verifier("« Changer » n'est plus affiche", [ligne(jeu, r)[2:] for r in range(4, 12)].count("Changer"), 0)
+    v.verifier("le curseur est sur « Garder »", curseur(jeu), [4])
     copier_capture(jeu, "T40-carnet-personnages-menu")
     jeu.fin()
 
@@ -158,16 +158,13 @@ def test_le_menu_s_affiche(v):
 def test_les_touches_du_menu(v):
     jeu = demarrer()
     toucher(jeu, "BAS")
-    v.verifier("le curseur descend sur Options", curseur(jeu), [8])
+    v.verifier("le curseur descend sur Options", curseur(jeu), [6])
     toucher(jeu, "HAUT")
-    v.verifier("haut revient a Garder", curseur(jeu), [6])
+    v.verifier("haut revient a Garder", curseur(jeu), [4])
     toucher(jeu, "HAUT")
-    v.verifier("haut depuis Garder : « Changer » (T38)", curseur(jeu), [4])
-    toucher(jeu, "HAUT")
-    v.verifier("haut depuis Changer : on boucle sur Effacer", curseur(jeu), [10])
+    v.verifier("haut depuis Garder : on boucle sur Effacer (T80 : plus de « Changer »)", curseur(jeu), [8])
     toucher(jeu, "BAS")
-    toucher(jeu, "BAS")
-    v.verifier("bas depuis Effacer : on boucle sur Changer, puis Garder", curseur(jeu), [6])
+    v.verifier("bas depuis Effacer : on boucle sur Garder", curseur(jeu), [4])
     page = lu(jeu, "wCarnetPage")
     toucher(jeu, "GAUCHE")
     v.verifier("au menu, gauche tourne la page (charpente)", lu(jeu, "wCarnetPage"), page - 1)
@@ -221,7 +218,7 @@ def _aller_a(jeu, cible):
 
 def _vers_effacer(jeu, cible):
     """Du menu : Effacer, puis le personnage `cible`, jusqu'a la premiere confirmation."""
-    _aller_a(jeu, 3)                        # la ligne « Effacer » (T38 : Changer est la ligne 0)
+    _aller_a(jeu, 2)                        # la ligne « Effacer » (T80 : Garder 0, Options 1, Effacer 2)
     toucher(jeu, "A")
     _aller_a(jeu, cible)
     toucher(jeu, "A")
@@ -230,7 +227,7 @@ def _vers_effacer(jeu, cible):
 def test_effacer_demande_deux_confirmations_curseur_sur_non(v):
     ram = _sauvegarde_riche()
     jeu = demarrer(ram=ram)
-    _aller_a(jeu, 3)
+    _aller_a(jeu, 2)
     toucher(jeu, "A")
     v.verifier("« Effacer lequel ? »", ligne(jeu, 2).strip(), "Effacer lequel ?")
     v.verifier("le curseur part sur le personnage joue", lu(jeu, "wP6Cur"), HEROS_JOUE_DEFAUT)
@@ -252,7 +249,7 @@ def test_effacer_demande_deux_confirmations_curseur_sur_non(v):
     copier_capture(jeu, "T40-carnet-personnages-confirmation-2")
     toucher(jeu, "A")           # Non
     v.verifier("Non : retour au menu", lu(jeu, "wP6Mode"), OPT["P6_MENU"])
-    v.verifier("... sur la ligne Effacer", curseur(jeu), [10])
+    v.verifier("... sur la ligne Effacer", curseur(jeu), [8])
     ram2 = jeu.eteindre()
     v.verifier("rien n'a ete efface (copie A)", bytes(ram2[COPIE_A:COPIE_A + SV["SAUVE_TAILLE"]]),
                ram[COPIE_A:COPIE_A + SV["SAUVE_TAILLE"]])
@@ -393,7 +390,7 @@ def test_les_options_ne_cassent_pas_les_autres_bits_et_retour_revient_au_menu(v)
     toucher(jeu, "BAS")
     v.verifier("Retour : le curseur y est", curseur(jeu), [9])
     toucher(jeu, "A")
-    v.verifier("A sur Retour : le menu, sur la ligne Options", (lu(jeu, "wP6Mode"), curseur(jeu)), (OPT["P6_MENU"], [8]))
+    v.verifier("A sur Retour : le menu, sur la ligne Options", (lu(jeu, "wP6Mode"), curseur(jeu)), (OPT["P6_MENU"], [6]))
     _page_options(jeu)
     v.verifier("B dans les options : le menu", (_b(jeu), lu(jeu, "wP6Mode")), (True, OPT["P6_MENU"]))
     jeu.fin()
@@ -406,14 +403,14 @@ def test_start_ferme_toujours_le_carnet_et_la_page_repart_du_menu(v):
             _aller_a(jeu, 1)
             toucher(jeu, "A")
         elif etape in ("choix", "confirmation"):
-            _aller_a(jeu, 3)
+            _aller_a(jeu, 2)
             toucher(jeu, "A")
             if etape == "confirmation":
                 toucher(jeu, "A")
         mode = lu(jeu, "wP6Mode")
         toucher(jeu, "START")
         v.verifier(f"Start ferme le carnet ({etape}, mode {mode})", ouvert(jeu), False)
-        v.verifier(f"la page est remise au menu ({etape})", (lu(jeu, "wP6Mode"), lu(jeu, "wP6Cur")), (OPT["P6_MENU"], 1))   # T38 : ligne 1 = « Garder » (« Changer » est la ligne 0)
+        v.verifier(f"la page est remise au menu ({etape})", (lu(jeu, "wP6Mode"), lu(jeu, "wP6Cur")), (OPT["P6_MENU"], 0))   # T80 : ligne 0 = « Garder »
         ouvrir_page(jeu)
     jeu.fin()
 

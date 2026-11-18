@@ -107,10 +107,10 @@ def test_l_indice_n_apparait_pas_tant_que_l_eleve_n_a_pas_fini(v):
     # le menu de la page Personnages n'a pas la ligne « Tresor »
     ouvrir(jeu)
     toucher(jeu, "GAUCHE")      # de la page 1 on passe a la derniere : Personnages
-    v.verifier("menu : rien sur la rangee 12", rangee(jeu, 12)[3:19].strip(), "")
+    v.verifier("menu : rien sur la rangee 10 (T80 : la ligne Tresor)", rangee(jeu, 10)[3:19].strip(), "")
     for _ in range(5):
         toucher(jeu, "BAS")
-    v.verifier("le curseur ne va jamais sur une 5e ligne", jeu.lire("wP6Cur") < 4, True)
+    v.verifier("le curseur ne va jamais sur une 4e ligne (T80 : 3 lignes sans le tresor)", jeu.lire("wP6Cur") < 3, True)
     toucher(jeu, "A")
     v.verifier("A sur la ligne courante n'ouvre pas le tresor", jeu.lire("wP6Mode") != 7, True)
     jeu.fin()
@@ -180,17 +180,17 @@ def test_il_se_relit_par_le_menu_et_apres_extinction_avec_un_autre_personnage(v)
     jeu2.pb.memory[jeu2.adresse("wHerosJoue")] = HEROS["HEROS_ROUXY"]     # un autre personnage que l'eleve
     ouvrir(jeu2)
     toucher(jeu2, "GAUCHE")
-    v.verifier("le menu montre « Tresor » sur la 5e ligne", rangee(jeu2, 12)[3:12].strip(), "Trésor")
+    v.verifier("le menu montre « Tresor » sur la 4e ligne (T80)", rangee(jeu2, 10)[3:12].strip(), "Trésor")
     copier_capture(jeu2, "T76-menu-tresor")
     for _ in range(3):
         toucher(jeu2, "BAS")
-    v.verifier("curseur sur la ligne Tresor", jeu2.lire("wP6Cur"), 4)
+    v.verifier("curseur sur la ligne Tresor", jeu2.lire("wP6Cur"), 3)
     toucher(jeu2, "A")
     v.verifier("A ouvre le tresor : boite 1 du fichier", lignes_ecran(jeu2), TEXTE_AUTEUR[0])
     for _ in range(8):
         toucher(jeu2, "A")
     v.verifier("apres la derniere boite : retour au menu, sur la ligne Tresor",
-               (jeu2.lire("wP6Mode"), jeu2.lire("wP6Cur"), jeu2.lire("hCarnet")), (0, 4, 1))
+               (jeu2.lire("wP6Mode"), jeu2.lire("wP6Cur"), jeu2.lire("hCarnet")), (0, 3, 1))
     v.verifier("la palette 7 est remise", palette7(jeu2), avant)
     jeu2.fin()
 

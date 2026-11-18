@@ -1,7 +1,9 @@
-"""T38 : changer de personnage en cours de jeu (src/changement.asm, ligne « Changer » de src/carnet/page6.asm).
+"""T38 : changer de personnage en cours de jeu (src/changement.asm ; page Personnages de src/carnet/page6.asm).
 
-On joue avec les VRAIES touches : Start ouvre le carnet, gauche va a la page Personnages (la derniere), haut / bas
-choisissent la ligne, A valide. Rien n'est appele a la main, sauf pour LIRE (EstLibre).
+T80 : la ligne « Changer » n'est plus au menu du carnet (un seul personnage jouable), mais son mecanisme reste : c'est celui
+des scenes d'empathie. Le test pose donc la page dans l'etat ou « Changer » la mettait (ouvrir_la_liste) ; tout le reste se
+joue avec les VRAIES touches : Start ouvre le carnet, gauche va a la page Personnages (la derniere), haut / bas choisissent,
+A valide. Rien n'est appele a la main, sauf pour LIRE (EstLibre).
 
 On verifie :
  - l'aller-retour gendarme -> Rouxy -> gendarme : chacun retrouve SA place, SON episode, SES coffres, SES etapes de
@@ -31,6 +33,7 @@ SAUVE = lire_constantes(os.path.join(SRC, "sauvegarde.asm"), r"DEPART_[XY]")
 COPIE_A = SV["SAUVE_COPIE_A"] - 0xA000
 COPIE_B = SV["SAUVE_COPIE_B"] - 0xA000
 GENDARME, ELEVE, EDUCATRICE, ROUXY = (HEROS[n] for n in ("HEROS_GENDARME", "HEROS_ELEVE", "HEROS_EDUCATRICE", "HEROS_ROUXY"))
+SV_NB_HEROS = HEROS["HEROS_NB"]
 PAGE6 = NUMEROS_DE_PAGE["CARNET_PAGE_PERSONNAGES"]
 
 
@@ -79,13 +82,19 @@ def attendre_fin(jeu, limite=150):
     raise AssertionError(f"le changement n'est pas fini apres {limite} images (hEtat = {lu(jeu, 'hEtat')}, hCarnet = {lu(jeu, 'hCarnet')})")
 
 
+def ouvrir_la_liste(jeu):
+    """T80 : la ligne « Changer » n'est plus au menu (un seul personnage jouable). Son mecanisme reste (scenes d'empathie) :
+    le test met la page dans l'etat ou « Changer » la mettait (liste des personnages, curseur sur un AUTRE que le joueur)
+    puis joue avec les vraies touches."""
+    assert lu(jeu, "wP6Mode") == P6["P6_MENU"]
+    pose(jeu, "wP6Mode", P6["P6_QUI"])
+    pose(jeu, "wP6Cur", (lu(jeu, "wHerosJoue") + 1) & (SV_NB_HEROS - 1))
+
+
 def changer_vers(jeu, cible):
-    """Du jeu en exploration : le carnet, la page Personnages, « Changer », le personnage `cible`, Oui."""
+    """Du jeu en exploration : le carnet, la page Personnages, la liste (T80 : posee a la main), le personnage `cible`, Oui."""
     vers_la_page(jeu)
-    appuyer(jeu, "up")                                  # de « Garder » a « Changer »
-    assert lu(jeu, "wP6Cur") == 0, "le curseur n'est pas sur Changer"
-    appuyer(jeu, "a")
-    assert lu(jeu, "wP6Mode") == P6["P6_QUI"], "la liste des personnages ne s'est pas ouverte"
+    ouvrir_la_liste(jeu)
     for _ in range(4):
         if lu(jeu, "wP6Cur") == cible:
             break
@@ -232,8 +241,9 @@ def test_le_changement_est_refuse_pendant_une_mission(v):
     jeu.attendre(200)
     poser_mission(jeu, 0, 1, 0)
     vers_la_page(jeu)
-    appuyer(jeu, "up")
-    appuyer(jeu, "a")
+    ouvrir_la_liste(jeu)
+    appuyer(jeu, "a")                                   # la liste : un autre personnage
+    appuyer(jeu, "a")                                   # « Jouer avec » : Oui (curseur pose sur Oui par le jeu)
     v.verifier("on reste au menu", lu(jeu, "wP6Mode"), P6["P6_MENU"])
     v.verifier("le message", (texte(jeu, 13, 1).strip(), texte(jeu, 14, 1).strip()), ("Finis d'abord", "ta mission."))
     v.verifier("le personnage ne change pas", lu(jeu, "wHerosJoue"), GENDARME)
@@ -255,8 +265,7 @@ def test_on_ne_change_pas_pour_soi_meme(v):
     jeu = Jeu()
     jeu.attendre(200)
     vers_la_page(jeu)
-    appuyer(jeu, "up")
-    appuyer(jeu, "a")
+    ouvrir_la_liste(jeu)
     v.verifier("le curseur part sur un AUTRE personnage", lu(jeu, "wP6Cur") != GENDARME, True)
     while lu(jeu, "wP6Cur") != GENDARME:
         appuyer(jeu, "down")
@@ -264,15 +273,15 @@ def test_on_ne_change_pas_pour_soi_meme(v):
     v.verifier("A sur soi-meme : retour au menu, rien ne change", (lu(jeu, "wP6Mode"), lu(jeu, "wHerosJoue"), lu(jeu, "hEtat")),
                (P6["P6_MENU"], GENDARME, ETATS["ETAT_CARNET"]))
     # B revient d'un cran
-    appuyer(jeu, "a")                                   # Changer
+    ouvrir_la_liste(jeu)                                # (T80 : la liste est posee a la main)
     appuyer(jeu, "down")
     appuyer(jeu, "a")                                   # un autre personnage : « Jouer avec »
     v.verifier("« Jouer avec »", lu(jeu, "wP6Mode"), P6["P6_JOUER"])
     appuyer(jeu, "b")
     v.verifier("B : la liste, sur le personnage choisi", (lu(jeu, "wP6Mode"), lu(jeu, "wP6Cur")), (P6["P6_QUI"], lu(jeu, "wP6Cible")))
     appuyer(jeu, "b")
-    v.verifier("B : le menu, sur « Changer »", (lu(jeu, "wP6Mode"), lu(jeu, "wP6Cur")), (P6["P6_MENU"], 0))
-    appuyer(jeu, "a")
+    v.verifier("B : le menu, sur sa premiere ligne (« Garder »)", (lu(jeu, "wP6Mode"), lu(jeu, "wP6Cur")), (P6["P6_MENU"], 0))
+    ouvrir_la_liste(jeu)
     appuyer(jeu, "down")
     appuyer(jeu, "a")
     appuyer(jeu, "up")                                  # « Non »

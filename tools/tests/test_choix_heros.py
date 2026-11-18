@@ -36,13 +36,14 @@ def attendre_phase(jeu, phase, quoi):
 
 
 def ouvrir_choix(ram=None):
-    """Lance le jeu, passe le titre (Start) et attend que le choix soit ouvert."""
+    """Lance le jeu, passe le titre (Start) et attend que le choix soit ouvert (T80 : en rallumant l'ecran, wChMontrer = 1)."""
     j = Jeu(ram=ram, depart="titre")
 
     class V:
         def verifier(self, nom, obtenu, attendu):
             assert obtenu == attendu, nom
     jusqu_a_l_ecran_titre(j, V())
+    j.pb.memory[j.adresse("wChMontrer")] = 1    # T80 : par defaut l'ecran n'est plus montre ; ces tests sont ceux de l'ecran, qu'on rallume
     j.tenir("start", 3)
     assert attendre_phase(j, CH["CH_CHOIX"], "choix ouvert"), f"le choix ne s'ouvre pas (etat {j.lire('hEtat')}, phase {j.lire('wChPhase')})"
     return j

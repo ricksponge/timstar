@@ -2,7 +2,7 @@
 
 - le jeu COMMENCE par l'ecran titre (ETAT_TITRE), et y revient apres une remise a zero ;
 - l'ecran montre le lettrage TIMSTAR, la mention de fiction et « Appuie sur Start » ;
-- Start mene a l'ecran de choix (ETAT_CHOIX), la touche A aussi, B ne fait rien ;
+- Start sort du titre par ETAT_CHOIX (T80 : l'ecran de choix n'est plus dessine, le jeu va droit a Timothee : voir test_depart.py), la touche A aussi, B ne fait rien ;
 - l'invite clignote (seule sa palette change : l'image du reste ne bouge pas) ;
 - le dessin du lettrage dans la cartouche est bien celui de donnees/interface/titre/lettrage.txt,
   et les textes affiches sont bien ceux de donnees/interface/titre/textes.txt ;

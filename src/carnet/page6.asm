@@ -159,7 +159,7 @@ P6Touches:
 ; Les ecrans : premiere rangee du curseur, nombre de lignes. Une ligne tous les 2 rangees.
 P6TableEcrans:
     ASSERT @ - P6TableEcrans == P6_MENU * 2
-    db 4, 4         ; Changer, Garder, Options, Effacer
+    db 4, 3         ; Garder, Options, Effacer (T80 : plus de ligne « Changer » : un seul personnage jouable)
     ASSERT @ - P6TableEcrans == P6_OPTIONS * 2
     db 5, 3         ; Son, Eclairs, Retour
     ASSERT @ - P6TableEcrans == P6_CHOIX * 2
@@ -312,13 +312,14 @@ P6CorpsMenu:
     ld b, 8
     ld c, 2
     call CarnetTexte
-    CTEXTE P6TxtChanger, 3, 4
-    CTEXTE P6TxtGarder, 3, 6
-    CTEXTE P6TxtOptions, 3, 8
-    CTEXTE P6TxtEffacer, 3, 10
+    ; T80 : la ligne « Changer » n'est plus affichee (un seul personnage jouable). Son code (P6_QUI, P6_JOUER, ChangerHeros)
+    ; reste : c'est le mecanisme des scenes d'empathie. Pour la remettre : une ligne ici et la ligne 0 de P6MenuA.
+    CTEXTE P6TxtGarder, 3, 4
+    CTEXTE P6TxtOptions, 3, 6
+    CTEXTE P6TxtEffacer, 3, 8
     call TresorPret_corps       ; T76 : debloque seulement quand l'aventure de l'eleve est finie
     ret c
-    CTEXTE P6TxtTresor, 3, 12
+    CTEXTE P6TxtTresor, 3, 10
     ret
 
 P6CorpsOptions:
@@ -482,8 +483,8 @@ P6Touches0:
     xor a                       ; la page est quittee (page tournee ou carnet ferme) : menu, curseur sur « Garder »
     ld [wP6Mode], a
     ld [wP6Msg], a
-    inc a
-    ld [wP6Cur], a              ; (ligne 1 : « Changer » est la ligne 0)
+    xor a
+    ld [wP6Cur], a              ; (ligne 0 : « Garder » ; T80 : « Changer » n'est plus dans le menu)
     xor a
 .rien
     and a                       ; retenue 0
@@ -510,15 +511,13 @@ P6Touches0:
     ret
 
 ; ------------------------------------------------------------
-; A au menu. La ligne 0 = Changer, 1 = Garder, 2 = Options, 3 = Effacer.
+; A au menu. T80 : la ligne 0 = Garder, 1 = Options, 2 = Effacer, 3 = Tresor.
 ; ------------------------------------------------------------
 P6MenuA:
     xor a
     ld [wP6Msg], a
     ld a, [wP6Cur]
     and a
-    jp z, .changer
-    dec a
     jr z, .garder
     dec a
     jr z, .options
@@ -586,14 +585,14 @@ P6Retour:
     ld [wP6Cur], a
     jr P6Change
 .pasJouer
-    ld b, 3                     ; effacer et ses confirmations : la ligne « Effacer »
+    ld b, 2                     ; effacer et ses confirmations : la ligne « Effacer »
     cp P6_OPTIONS
     jr nz, .pasOptions
-    ld b, 2                     ; la ligne « Options »
+    ld b, 1                     ; la ligne « Options »
 .pasOptions
     cp P6_QUI
     jr nz, .menu
-    ld b, 0                     ; la liste des personnages : la ligne « Changer »
+    ld b, 0                     ; la liste des personnages (plus atteinte depuis T80) : la premiere ligne
 .menu
     xor a
     ld [wP6Mode], a
@@ -644,7 +643,7 @@ P6A:
     call P6Effacer
     xor a
     ld [wP6Mode], a
-    ld a, 2
+    ld a, 1                     ; T80 : la ligne « Options » (c'etait 2 avec « Changer » en ligne 0)
     ld [wP6Cur], a
     ld a, P6_MSG_EFFACE
     ld [wP6Msg], a
@@ -672,15 +671,13 @@ P6A:
     ld [wP6Msg], a
     xor a
     ld [wP6Mode], a
-    inc a
-    ld [wP6Cur], a
+    ld [wP6Cur], a              ; T80 : « Garder » est la ligne 0
     jp P6Change
 .change
     xor a
     ld [wP6Mode], a             ; la page est remise au menu pour la prochaine ouverture
     ld [wP6Msg], a
-    inc a
-    ld [wP6Cur], a
+    ld [wP6Cur], a              ; T80 : « Garder » est la ligne 0
     and a                       ; retenue 0 : le carnet est ferme, rien a recomposer
     ret
 .choix
@@ -922,10 +919,10 @@ P6TresorSortir:
     ld [wP6Direct], a
     ld [wP6Mode], a
     ld [wP6Boite], a
-    ld a, 4                     ; la ligne « Tresor » ; apres LancerTresor : « Garder », comme a chaque ouverture
+    ld a, 3                     ; la ligne « Tresor » (T80 : 4 avant) ; apres LancerTresor : « Garder », comme a chaque ouverture
     bit 0, b
     jr z, .curseur
-    ld a, 1
+    xor a                       ; (T80 : « Garder » est la ligne 0)
 .curseur
     ld [wP6Cur], a
     ret

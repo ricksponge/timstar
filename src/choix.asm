@@ -48,6 +48,12 @@
 ;    T72 : chacun commence a SA place (le point de retour de changement.asm, TablePointsRetour) : Maximilien devant la brigade,
 ;    Timothee dans sa chambre (chez maman, ou chez papa si le drapeau maison_papa est leve), Rouxy dans son panier, Emilie PROVISOIRE
 ;    (ticket du Service, SRV-01 : l'ecran n'existe pas) dans la ville, devant chez elle.
+;
+;  T80 : l'auteur a decide qu'il n'y aurait qu'UN personnage jouable (Timothee). Le titre rend toujours la main a
+;  ETAT_CHOIX, mais ChCharger (phase CH_CHARGE) ne dessine plus l'ecran quand wChMontrer vaut 0 (sa valeur normale) :
+;  il lit la sauvegarde (ChLireTout), pose wChHeros = HEROS_ELEVE et saute a CH_LANCE. Tout ce qui suit (ChLancer,
+;  ChPreparerPartie, ChgApresLecture, fondu d'entree, hEtat = ETAT_EXPLORATION) est inchange. L'ecran et son code
+;  restent, pour quand l'auteur ouvrira d'autres personnages : mettre wChMontrer a 1 avant le titre le fait revenir.
 ; ============================================================
 
 ; les phases
@@ -101,6 +107,7 @@ wChSlot:     ds 1       ; la place du curseur : 0 haut gauche, 1 haut droit, 2 b
 wChHeros:    ds 1       ; le personnage choisi (HEROS_...)
 wChOui:      ds 1       ; pendant la confirmation : 0 = Oui, 1 = Non
 wChSortie:   ds 1       ; 0 = on joue, 1 = on revient au titre
+wChMontrer:  ds 1       ; T80 : 0 (normal) = l'ecran n'est PAS montre, le titre mene a Timothee ; 1 = l'ecran est montre (les tests d'ecran l'ecrivent a 1)
 wChCopies:   ds 1       ; bit 0 : la copie A de la sauvegarde est valable ; bit 1 : la copie B l'est
 ; les quatre tables ci-dessous se suivent (4 octets chacune) : ChLireTout les remet a zero d'un coup
 wChEtat:     ds 4       ; par personnage (HEROS_...) : SVP_JAMAIS, SVP_EN_COURS ou SVP_FINI
@@ -119,7 +126,7 @@ wChDejaChiffre: ds 1
 SECTION "Choix_banque0", ROM0
 
 EXPORT EtatChoix, InitChoix
-EXPORT wChPhase, wChSlot, wChHeros, wChOui, wChSortie, wChCopies, wChEtat, wChEpisode, wChCoffres, wChCopie
+EXPORT wChMontrer, wChPhase, wChSlot, wChHeros, wChOui, wChSortie, wChCopies, wChEtat, wChEpisode, wChCoffres, wChCopie
 
 ; ------------------------------------------------------------
 ; InitChoix : appelee par InitAccueil (titre.asm) au demarrage et quand on revient au titre.
@@ -182,6 +189,20 @@ ChoixTour:
 ; ------------------------------------------------------------
 ChCharger:
     call ChLireTout
+    ld a, [wChMontrer]
+    and a
+    jr nz, .montrer
+    ; T80 : un seul personnage jouable. On ne dessine rien : le titre (ecran allume, tout blanc) mene droit a la partie
+    ; de Timothee. On fait ce que faisait le choix d'un personnage (ChLireTout ci-dessus : les etats et les copies ;
+    ; wChHeros ; puis ChLancer : HerosPoser, ChPreparerPartie, ChgApresLecture, ChargerEcran, SauverPartie si neuf).
+    ld a, HEROS_ELEVE
+    ld [wChHeros], a
+    xor a
+    ld [wChSortie], a
+    ld a, CH_LANCE
+    ld [wChPhase], a
+    ret
+.montrer
     call ChPlacerCurseur
     call FermerBoite            ; par surete : la fenetre reste eteinte pendant tout l'ecran
     call ChEteindre

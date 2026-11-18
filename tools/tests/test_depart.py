@@ -1,5 +1,7 @@
 """T72 : les quatre heros commencent (et reviennent) chacun a SA place.
 
+T80 : un seul personnage jouable. Timothee commence par titre + Start, SANS ecran de choix (test_start_mene_droit_...). Les trois
+autres ne se choisissent plus que si l'on rallume l'ecran (wChMontrer = 1, tc.ouvrir_choix) : le code reste pour les scenes d'empathie.
 On joue avec les VRAIES touches : titre (Start), choix (croix, A, « Oui »). On lit ensuite OU l'on arrive :
   - Maximilien devant la brigade (BOURG-01) ;
   - Timothee dans sa chambre : chez maman (INT-10) par defaut, chez papa (INT-11) quand le drapeau propre maison_papa est leve ;
@@ -53,8 +55,21 @@ def libre(j, x, y):
     return not appeler(j, "EstLibre", B=x, C=y)["nz"]
 
 
+def commencer_direct():
+    """T80 : du titre au premier ecran de jeu, sans sauvegarde : Start, et rien d'autre (Timothee, le seul personnage jouable)."""
+    j = Jeu(depart="titre")
+    tc.jusqu_a_l_ecran_titre(j, _Echec())
+    j.tenir("start", 3)
+    assert tc.attendre_etat(j, ETAT["ETAT_EXPLORATION"], "l'exploration commence", _Echec()), "le jeu ne commence pas"
+    j.attendre(20)
+    return j
+
+
 def commencer(heros, nom_capture):
-    """Du titre au premier ecran de jeu avec ce personnage, sans sauvegarde : touches, confirmation « Oui »."""
+    """Du titre au premier ecran de jeu avec ce personnage, sans sauvegarde. Timothee : Start seul (T80). Les autres : l'ecran
+    de choix est rallume (wChMontrer = 1 dans ouvrir_choix) ; touches, confirmation « Oui »."""
+    if heros == ELEVE:
+        return commencer_direct()
     j = tc.ouvrir_choix()
     for touche in PLACE_CHOIX[heros]:
         j.tenir(touche, 3)
@@ -169,3 +184,62 @@ def test_les_autres_reviennent_chacun_a_sa_place(v):
         tch.changer_vers(j, heros)
         v.verifier(f"{OU[heros][3]} : ecran, X, Y, regard du retour", lire_pos(j), attendu(heros))
         j.fin()
+
+
+# ------------------------------------------------------------------ T80 : titre, Start, la chambre
+def test_start_mene_droit_a_la_chambre_sans_ecran_de_choix(v):
+    """De l'allumage : titre, Start, la chambre de Timothee. L'ecran « Qui veux-tu etre ? » n'est jamais montre."""
+    j = Jeu(depart="titre")
+    tc.jusqu_a_l_ecran_titre(j, _Echec())
+    j.tenir("start", 3)
+    vues = set()
+    for _ in range(tc.LIMITE):
+        j.attendre(1)
+        if j.lire("hEtat") == ETAT["ETAT_CHOIX"]:
+            vues.add(j.lire("wChPhase"))
+        if j.lire("hEtat") == ETAT["ETAT_EXPLORATION"]:
+            break
+    v.verifier("on arrive en exploration", j.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
+    montre = {tc.CH["CH_ENTREE"], tc.CH["CH_CHOIX"], tc.CH["CH_CONFIRME"]}
+    v.verifier("l'ecran de choix n'est jamais dessine (aucune de ses phases visibles)", vues & montre, set())
+    j.attendre(30)
+    v.verifier("c'est Timothee", j.lire("wHerosJoue"), ELEVE)
+    v.verifier("dans sa chambre, a sa place", lire_pos(j), attendu(ELEVE))
+    v.verifier("le heros n'est pas pose sur une case bloquee", libre(j, lire_pos(j)[1], lire_pos(j)[2]), True)
+    copier_capture(j, "T80-titre-start-chambre")
+    j.fin()
+
+
+def _ram_eleve(dernier):
+    """Une sauvegarde d'AVANT T80 : Timothee a une aventure (episodes termines, coffres) et `dernier` est le dernier joue."""
+    ram = tch.ram_de_depart()
+    tch.ecrire_bloc(ram, ELEVE, ecran=tm.numero_ecran("INT_10"), x=case(8, 6)[0], y=case(8, 6)[1], regard=DIR["DIR_GAUCHE"],
+                    episodes=(0x21, 0, 0, 0), coffres=6)
+    for c in (tch.COPIE_A, tch.COPIE_B):
+        ram[c + SV["SVC_DERNIER"]] = dernier
+        n = SV["SVC_SOMME"]
+        somme = sum(ram[c:c + n]) & 0xFFFF
+        ram[c + n], ram[c + n + 1] = somme & 0xFF, somme >> 8
+    return bytes(ram)
+
+
+def test_une_sauvegarde_d_avant_se_relit_sans_l_ecran_de_choix(v):
+    """Le travail de ChLancer (relire l'episode, les coffres, la place) continue sans l'ecran : on lit l'etat apres Start,
+    que le dernier joue soit Timothee ou Maximilien (ancienne sauvegarde)."""
+    for dernier, quoi in ((ELEVE, "dernier joue = Timothee"), (GENDARME, "dernier joue = Maximilien")):
+        j = Jeu(depart="titre", ram=_ram_eleve(dernier))
+        tc.jusqu_a_l_ecran_titre(j, _Echec())
+        j.tenir("start", 3)
+        assert tc.attendre_etat(j, ETAT["ETAT_EXPLORATION"], "l'exploration reprend", _Echec()), "le jeu ne reprend pas"
+        j.attendre(20)
+        v.verifier(f"{quoi} : c'est Timothee qui joue", j.lire("wHerosJoue"), ELEVE)
+        v.verifier(f"{quoi} : il est la ou il etait (ecran, X, Y, regard)", lire_pos(j),
+                   (tm.numero_ecran("INT_10"), *case(8, 6), DIR["DIR_GAUCHE"]))
+        v.verifier(f"{quoi} : ses episodes termines sont relus", tch.lu(j, "wEpisodesTermines", 0), 0x21)
+        v.verifier(f"{quoi} : ses coffres sont relus", tch.lu(j, "wCollCoffres", ELEVE), 6)
+        # garder la partie ne doit pas ecraser ce qui est dans la cartouche
+        appeler(j, "SauverPartie")
+        ram = j.eteindre()
+        b = tch.COPIE_A + SV["SVC_TAILLE"] + ELEVE * SV["SVP_TAILLE"]
+        v.verifier(f"{quoi} : la cartouche garde ses coffres apres Garder", ram[b + SV["SVP_COFFRES"]], 6)
+        v.verifier(f"{quoi} : et le dernier joue est Timothee", ram[tch.COPIE_A + SV["SVC_DERNIER"]], ELEVE)

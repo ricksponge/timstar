@@ -5,6 +5,8 @@
 ;  Le jeu commence ici : Demarrage charge l'ecran de jeu, puis EtatDeDepart rend ETAT_TITRE.
 ;  L'ecran titre montre le lettrage TIMSTAR, la mention de fiction et « Appuie sur Start ».
 ;  Start ou A font un fondu vers le blanc et passent a ETAT_CHOIX (ecran « Qui veux-tu etre ? », T33).
+;  T80 : l'ecran de choix n'est plus montre (un seul personnage jouable) : ETAT_CHOIX lance tout de suite la partie de
+;  Timothee (voir choix.asm, wChMontrer). Le contrat ci-dessous dit ce que l'etat suivant recoit : il n'a pas change.
 ;
 ;  CONTRAT (ce dont T33 a besoin)
 ;    - Entree : hEtat = ETAT_TITRE, au demarrage seulement. Aucune boite, aucun carnet ouvert.
