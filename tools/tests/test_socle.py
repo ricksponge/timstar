@@ -119,7 +119,7 @@ def test_les_banques_reservees_sont_dans_la_cartouche(v):
     """Les numeros de banque des chantiers sont ceux de materiel.inc, distincts, et tiennent dans
     la cartouche de 1 Mo (banques 0 a 63 ; la banque 63 est la fin de cartouche, la 31 est libre)."""
     singles = {n: b for n, b in BANQUES.items() if not n.endswith(("_PREMIERE", "_DERNIERE"))}
-    v.verifier("12 banques de chantier reservees (une par chantier de code)", len(singles), 12)
+    v.verifier("14 banques reservees (une par chantier de code, et 2 pour T65 : missions et scripts, suite)", len(singles), 14)
     v.verifier("distinctes", len(set(singles.values())), len(singles))
-    v.verifier("toutes entre 2 et 30 (ni moteur, ni fin de cartouche)", all(2 <= b <= 30 for b in singles.values()), True)
+    v.verifier("toutes entre 2 et 62 (ni moteur, ni fin de cartouche)", all(2 <= b <= 62 for b in singles.values()), True)
     v.verifier("la suite des textes est derriere les banques 11 a 15", (BANQUES["BANQUE_TEXTES_SUITE_PREMIERE"], BANQUES["BANQUE_TEXTES_SUITE_DERNIERE"]), (16, 20))

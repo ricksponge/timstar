@@ -26,7 +26,7 @@ Banques prises : 0 le moteur · 1 fin de mission et textes des missions · 3 pol
 4 tuiles des zones (`tools/dessins.py` : `BANQUE_TUILES_FIXES`, `BANQUE_ZONES_PREMIERE` à `BANQUE_ZONES_DERNIERE`, 4 et 5) ·
 6 à 8 les écrans (`tools/cartes.py`) · 9 les scripts (`BANQUE_SCRIPTS`) · 11 à 15 les textes (`tools/textes.py`) ·
 63 la fin de cartouche (un octet, pour que le fichier fasse 1 Mo : `src/banques.asm`) · **et, depuis T25, toutes les autres jusqu'à 30** (tableau de la section 1 bis).
-Depuis T26 (cartouche de 1 Mo, 64 banques), **les banques 31 à 62 sont libres** : à demander (petit ticket qui modifie T25), jamais à prendre. La 31, qui servait de bourrage à 512 Ko, ne sert plus.
+Depuis T26 (cartouche de 1 Mo, 64 banques), **les banques 31 et 34 à 62 sont libres** (32 et 33 réservées à T65 le 18 novembre) : à demander (petit ticket qui modifie T25), jamais à prendre. La 31, qui servait de bourrage à 512 Ko, ne sert plus.
 Seule la banque 5 n'est à personne (« tant que la zone suivante n'y est pas » : `tools/dessins.py` la prend si besoin).
 
 **Place en banque 0** (T23) : `tools/budget.py` la mesure dans `build/gendarme.map`, `tools/tests/test_budget.py` échoue sous
@@ -115,6 +115,8 @@ Un nom de commande n'a que des lettres (`SC_FINEPISODE`, pas `SC_FIN_EPISODE`) :
 | 28 | `BANQUE_MUSIQUE` | S : moteur de musique, morceaux | T57 |
 | 29 | `BANQUE_SAUVEGARDE` | A : sauvegarde (corps : écriture, lecture, sommes, `EffacerSauvegarde`), `InitMissions` et `CmdFinMission` | T27, T28, T62 |
 | 30 | `BANQUE_HEROS` | E : les quatre héros ; depuis T62 aussi les corps du déplacement du joueur (`joueur.asm`), des transitions (`transition.asm`) et de la recherche du parleur (`script.asm`) | T30, T31, T62 |
+| 32 | `BANQUE_MISSIONS_SUITE` | seconde banque des titres, notes et textes de mission (réservée le 18 novembre, avant le lancement de T65) | T65 |
+| 33 | `BANQUE_SCRIPTS_SUITE` | seconde banque des scripts (réservée le 18 novembre, avant le lancement de T65) | T65 |
 
 **Plages de drapeaux** (512 numéros : 256 communs, puis 256 propres au personnage joué). Ce sont des réservations :
 rien ne les fait respecter avant T29 (l'outil), mais `verifier.py` contrôle qu'elles se suivent sans trou ni
