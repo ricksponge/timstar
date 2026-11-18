@@ -299,13 +299,14 @@ co_ballon       jouet        courant  commun     : Le ballon
 co_yoyo         jouet        rare      commun     : Le yoyo doré
 
 ; ===== Les 16 dernieres places (ticket #150) : les objets de la vraie vie, choisis par l'auteur =====
-; 15 objets (la crepe est sortie : « Les crepes » existe deja, co_rec_crepes). Une place reste pour « La lettre ».
+; 14 objets. Deux sont sortis : la crepe (« Les crepes » existe deja, co_rec_crepes) et la carte a echanger
+; (la famille « carte » est deja fournie). Le vrai plafond est 255, pas 256 : voir l'ASSERT de
+; src/collection.asm, le tirage compte les objets dans un seul octet. La derniere place va a « La lettre ».
 ; Rien n'est tire d'une marque : la figurine et la BD sont inventees.
 ; Repas
 co_pizza        recette      courant  commun     : La part de pizza | Le fromage file | jusqu'au menton. | Une part de plus ?
 co_gnocchis     recette      courant  commun     : Les gnocchis | Petits nuages de | pomme de terre qui | fondent en bouche.
 ; Collections
-co_carte_echange jouet       courant  commun     : Carte à échanger | Celle qui manque | à la collection ! | On échange ?
 co_figurine_hibou jouet      rare     commun     : Hibou à lunettes | Une figurine de | hibou savant avec | ses lunettes.
 co_bd_taupe     jouet         courant commun     : Taupe astronaute | Une BD : une taupe | part voir les | étoiles. Tome 3 !
 co_manga        jouet         courant commun     : Le manga | Se lit de droite à | gauche. Dur de le | poser avant la fin
@@ -321,6 +322,10 @@ ge_kepi_papa    accessoire   courant  gendarme   : Le képi de papa | Bleu fonc�
 ge_ecusson_papa accessoire   courant  gendarme   : L'écusson de papa | Cousu sur la | manche, il montre | où papa travaille.
 ed_sac_maman    accessoire   courant  educatrice : Le sac de maman | Il y a de tout | dedans, surtout ce | qu'on cherche.
 co_carte_mediatheque carte       courant commun     : Carte médiathèque | Pour emprunter des | livres, à rendre | avant la date !
+
+; ===== La lettre des parents (#149) : la derniere page de l'aventure de l'eleve =====
+; Fixe : jamais tire au sort, seul src/scripts_lettre.asm (LancerLettre) la donne. Texte : donnees/textes/lettre.txt.
+el_lettre      trophee      tresor   eleve      fixe : La lettre
 
 ; ===== Garde-fou : pioche minimale par heros (nombre de missions des documents 20 a 23) =====
 @missions gendarme 47

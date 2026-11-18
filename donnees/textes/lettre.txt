@@ -1,0 +1,27 @@
+; La lettre cachee des parents (ticket #149). Script : src/scripts_lettre.asm.
+; CE TEXTE A ETE ECRIT PAR L'AUTEUR LUI-MEME, MOT POUR MOT. On ne le change pas : ni un mot, ni une virgule, ni un accent.
+; Six boites, en deux textes de trois boites (un texte en tient quatre au plus). Personne ne parle : pas de nom en haut.
+
+[lettre_a]
+Loulou,
+tu es arrivé au
+bout. Bravo !
+---
+On est très fiers
+de toi, chaque
+jour.
+---
+Le collège, tu
+es prêt. Tu l'as
+prouvé ici.
+
+[lettre_b]
+Si un jour c'est
+dur, on sera là.
+Toujours.
+---
+On t'aime très
+fort.
+---
+Ta maman
+et ton papa
