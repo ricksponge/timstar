@@ -2,6 +2,7 @@
 ; Le chemin de Timothee vers le college quand il part de chez maman : il sort par la porte (colonnes 5-6, ligne 8),
 ; traverse le square, passe a droite de la maison, monte sur le trottoir (lignes 2-3) et file vers la gauche,
 ; jusqu'a la rue du college (MOU-03). Autre chemin que chez papa : on arrive par la DROITE de MOU-03, pas par le bas.
+; T91 : le dallage devant la porte se prolonge a GAUCHE jusqu'au bord (lignes 9-10) : on sort tout droit a gauche, sans detour. Le chemin par le trottoir du haut marche toujours.
 ; Le nom du square est ecrit sur la plaque, au milieu. Les deux premieres colonnes sont fermees par la haie (elles
 ; doivent l'etre partout sauf sur la route et le trottoir, qui continuent ceux de MOU-03).
 
@@ -23,8 +24,8 @@ grille
 ÆÆÕÙÚÕÕÙÚÕÀÀÀÅÀÀÀÅÀÀ
 ÆÆÕÛÜ12ÛÜÕÀÀÀÀÀÀÀÀÀÀ
 ÆÆÖÖÖ34ÖÖÖÀÀÀÀÀÀÀÀÀÀ
-ÆÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
-ÆÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇ
+ÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
+ÈÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇ
 ÆÀÀîîîîéЕЗÝèàîîîîîÀÀ
 ÆÀÀîáèÝæИçãéîèЗßàîÀÀ
 ÆÀÀÀúÀÀÀÀÀÀÀÀÀúÀÀÀÀÀ

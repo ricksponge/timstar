@@ -2,7 +2,7 @@
 ; Le carrefour des deux trajets. En haut, la rue et le passage pieton qui monte au parvis du college (MOU-05).
 ; Depuis chez papa, on arrive par le BAS (le passage de MOU-01, colonnes 8 a 11, derniere ligne).
 ; Depuis chez maman, on arrive par la DROITE (le trottoir de MOU-02, lignes 2 et 3).
-; La colonne de droite est fermee par une haie, sauf sur la route et le trottoir (ils continuent dans MOU-02).
+; La colonne de droite est fermee par une haie, sauf sur la route, le trottoir (lignes 2-3) et, T91, la sortie du square (lignes 9-10, dallage ; les deux bancs sont montes a la ligne 7 pour ne pas barrer la sortie) : elle continue la sortie de MOU-02.
 
 ecran MOU-03
 zone interieur
@@ -20,10 +20,10 @@ grille
 ÀÀÀÀÀÀÀÀÈÈÇÇÀÀÀÀÀÀÀÆ
 ÀÀÀÃÀÀÀÀÇÇÈÈÀÀÀÃÀÀÀÆ
 ÀÀÀÅÀÀÀÀÈÈÇÇÀÀÀÅÀÀÀÆ
-ÀÀÀÀÀÀÀÀÇÇÈÈÀÀÀÀÀÀÀÆ
-ÀÀÀÀÀÀÀÀÈÈÇÇÀÀÀÀÀÀÀÆ
 ÀÀÐÑÀÀÀÀÇÇÈÈÀÀÐÑÀÀÀÆ
 ÀÀÀÀÀÀÀÀÈÈÇÇÀÀÀÀÀÀÀÆ
+ÀÀÀÀÀÀÀÀÇÇÈÈÀÀÀÀÀÀÀÈ
+ÀÀÀÀÀÀÀÀÈÈÇÇÀÀÀÀÀÀÀÇ
 ÀÀÀÀÀÒÀÀÇÇÈÈÀÒÀÀÀÀÀÆ
 ÀÀÀÃÀÀÀÀÈÈÇÇÀÀÀÃÀÀÀÆ
 ÀÀÀÅÀÀÀÀÇÇÈÈÀÀÀÅÀÀÀÆ

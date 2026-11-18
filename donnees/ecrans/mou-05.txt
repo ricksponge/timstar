@@ -1,6 +1,8 @@
 ; MOU-05 : le parvis du college Romain Rolland (ticket #162)
-; On arrive de la rue (en bas, passage pieton). Le grand panneau porte le nom du college. Il bloque le milieu :
-; on passe a gauche ou a droite (deux cases), puis l'allee monte vers la grille (MOU-06, colonnes 8 a 11).
+; On arrive de la rue (en bas, passage pieton). Le nom du college est ecrit sur DEUX panneaux, un de chaque cote de l'allee :
+; le milieu (colonnes 8 a 11) est LIBRE, tout droit jusqu'a la grille (MOU-06, colonnes 8 a 11). T91 : avant, un seul grand
+; panneau barrait le milieu et Louane disait « la grille est tout droit » : la consigne etait fausse. Se lit : COLLEGE ROMAIN / ROLLAND.
+; Les panneaux touchent le bord de l'ecran (pas de cadre de ce cote) : ils continuent hors de l'image.
 ; Le premier jour, tout le monde regarde le panneau : Ryan et Louane aussi.
 
 ecran MOU-05
@@ -18,10 +20,10 @@ grille
 ÀÁÅÀÁÅÀÁÈÈÈÈÀÁÅÀÁÅÀÁ
 ÀÂÀÀÂÀÀÂÇÇÇÇÀÂÀÀÂÀÀÂ
 ÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇ
-ÇÇõññññññññññññññöÉÈ
-ÈÇóîîîÞçääïâàîîîîôÇÉ
-ÉÈóèçåÝãæîèçääÝæßôÇÇ
-ÇÉøòòòòòòòòòòòòòòùÇÇ
+ñññññññöÈÈÈÈõñññññññ
+ÞçääïâàôÇÇÇÇóèçåÝãæî
+îîîîîîîôÈÈÈÈóèçääÝæß
+òòòòòòòùÇÇÇÇøòòòòòòò
 ÇÇÉÈÇúÇÉÈÇÇÇÉÈúÇÇÉÈÇ
 ÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
 ÈÇÒÐÑÈÇÇÇÉÈÇÇÇÉÐÑÒÇÉ
@@ -38,8 +40,9 @@ fin
 perso ryan 6 10 regard=haut script=VisiteRyan
 perso louane 12 10 regard=haut script=VisiteLouane
 
-; Le grand panneau (T69) : A devant lui le lit (on le lit depuis la ligne 9, ou depuis les cotes).
-declencheur 2 5 16 4 mode=a script=VisitePanneau
+; Les panneaux (T69, coupes en deux par T91) : A les lit depuis la ligne 9, devant l'un des deux ou dans l'allee (colonnes 8 a 11 :
+; la case en face est le milieu du mur de panneaux, on lit le nom du college d'ou qu'on le regarde).
+declencheur 0 5 20 4 mode=a script=VisitePanneau
 
 ; L'arret de la ville (T69) : le banc de gauche ramene a la station du T10 (BOURG-12). On arrive devant lui, a la case pres.
 porte 3 11 vers BOURG-12 8 7
