@@ -26,7 +26,7 @@ Banques prises : 0 le moteur · 1 fin de mission et textes des missions · 3 pol
 4 tuiles des zones (`tools/dessins.py` : `BANQUE_TUILES_FIXES`, `BANQUE_ZONES_PREMIERE` à `BANQUE_ZONES_DERNIERE`, 4 et 5) ·
 6 à 8 les écrans (`tools/cartes.py`) · 9 les scripts (`BANQUE_SCRIPTS`) · 11 à 15 les textes (`tools/textes.py`) ·
 63 la fin de cartouche (un octet, pour que le fichier fasse 1 Mo : `src/banques.asm`) · **et, depuis T25, toutes les autres jusqu'à 30** (tableau de la section 1 bis).
-Depuis T26 (cartouche de 1 Mo, 64 banques), **les banques 31 et 34 à 62 sont libres** (32 et 33 réservées à T65 le 18 novembre) : à demander (petit ticket qui modifie T25), jamais à prendre. La 31, qui servait de bourrage à 512 Ko, ne sert plus.
+Depuis T26 (cartouche de 1 Mo, 64 banques), **les banques 31 et 34 à 62 sont libres** (32 et 33 prises par T65) : à demander (petit ticket qui modifie T25), jamais à prendre. La 31, qui servait de bourrage à 512 Ko, ne sert plus.
 Seule la banque 5 n'est à personne (« tant que la zone suivante n'y est pas » : `tools/dessins.py` la prend si besoin).
 
 **Place en banque 0** (T23) : `tools/budget.py` la mesure dans `build/gendarme.map`, `tools/tests/test_budget.py` échoue sous
@@ -35,6 +35,13 @@ fois en mémoire vidéo va en banque 3 à 5 et se copie avec `CopierLointain` (a
 
 Règle pour la sauvegarde : un champ nouveau prend une place gardée, sans changer la taille. Si la taille doit
 changer, `SAUVE_VERSION` monte, et c'est un ticket à lui seul.
+
+**Les trois banques élargies (T65, 18 novembre 2026).** Mesure avant : banque 0 3 111 libres, banque 1 14 463, banque 9 15 836, banque 11 9 411 ; 16 à 20, 32 et 33 vides.
+Mesure après : banque 0 **3 095** libres (MissionTextes : -16 octets), banque 1 14 441 (code de l'écran de fin : +22), le reste inchangé. La place gagnée : textes 5 banques (80 Ko), titres de mission 1 banque (16 Ko), scripts 1 banque (16 Ko).
+- **Textes** : 11 à 15, puis 16 à 20, dans l'ordre des numéros. Rien à changer pour écrire un texte.
+- **Titres et textes de mission** : `tools/missions.py` remplit la banque 1 jusqu'à `PLACE_BANQUE_PREMIERE` (14 336 octets : le code de l'écran de fin vit aussi en banque 1), puis la 32. Une mission ne coupe jamais une banque. **Le moteur ne lit plus jamais `MI_TEXTES` à la main** : `MissionTextes` (missions.asm, banque 0) rend HL et la banque. Son piège : une routine qui vit en banque 1 ne peut pas lire la banque 32. `fin_mission.asm` copie donc la table, le titre et le bilan dans la mémoire (`wFmTable`, `wFmTampon`, 69 octets) avant de les écrire ; le carnet garde la banque dans `wCarnetBanque`.
+- **Scripts** : un script va en banque 9 ou 33, selon la `SECTION` du fichier. L'adresse stockée dans l'écran (personnage) ou dans `TableMissions` a son **bit 15 levé** pour la banque 33 : l'outil écrit `dw Script_X + ((BANK(Script_X) == BANQUE_SCRIPTS_SUITE) * SUITE_DRAPEAU)`, l'éditeur de liens choisit, `EssayerParler` retire le bit. `LancerScript` prend toujours A = banque : tout appel écrit à la main (sauvegarde, lettre) reste en banque 9. Dans un script, `aller` ne sort pas de sa banque (ASSERT existant).
+- Un nouveau fichier de scripts n'a besoin que d'une ligne `INCLUDE` dans `main.asm` et de sa `SECTION`. Cartouche d'essai complète : `tools/tests/test_banques_suite.py`.
 
 **Place en banque 0 : le grand nettoyage (T62, 18 novembre 2026).** Mesure avant : **2 049 octets libres** (seuil 2 048 : un octet de marge).
 Mesure après : **4 145 octets libres**. Déplacé : `Sauvegarde` (870 → 175 octets restés), `Transition` (933 → 105), `joueur.asm` (314 → 18),
@@ -104,7 +111,7 @@ Un nom de commande n'a que des lettres (`SC_FINEPISODE`, pas `SC_FIN_EPISODE`) :
 |---:|---|---|---|
 | 2 | `BANQUE_ACCUEIL` | C : titre, choix, prénom | T32 à T34 |
 | 10 | `BANQUE_EPISODES` | G et D : épisodes, changement de personnage | T35 à T38 |
-| 16 à 20 | `BANQUE_TEXTES_SUITE_PREMIERE` à `_DERNIERE` | textes des aventures : `tools/textes.py` passera de « 11 à 15 » à « 11 à 20 » (une ligne de l'outil, au premier ticket qui en a besoin) | - |
+| 16 à 20 | `BANQUE_TEXTES_SUITE_PREMIERE` à `_DERNIERE` | textes des aventures : **depuis T65** `tools/textes.py` remplit 11 à 15, puis 16 à 20 (il lit 16 et 20 dans `materiel.inc`) | T65 |
 | 21 | `BANQUE_CARNET` | K : les six pages | T39 à T43, T48 |
 | 22 | `BANQUE_COFFRES` | I : coffre, hasard | T44 à T46 |
 | 23 | `BANQUE_COLLECTION` | J : collection | T47 à T49 |
@@ -115,8 +122,8 @@ Un nom de commande n'a que des lettres (`SC_FINEPISODE`, pas `SC_FIN_EPISODE`) :
 | 28 | `BANQUE_MUSIQUE` | S : moteur de musique, morceaux | T57 |
 | 29 | `BANQUE_SAUVEGARDE` | A : sauvegarde (corps : écriture, lecture, sommes, `EffacerSauvegarde`), `InitMissions` et `CmdFinMission` | T27, T28, T62 |
 | 30 | `BANQUE_HEROS` | E : les quatre héros ; depuis T62 aussi les corps du déplacement du joueur (`joueur.asm`), des transitions (`transition.asm`) et de la recherche du parleur (`script.asm`) | T30, T31, T62 |
-| 32 | `BANQUE_MISSIONS_SUITE` | seconde banque des titres, notes et textes de mission (réservée le 18 novembre, avant le lancement de T65) | T65 |
-| 33 | `BANQUE_SCRIPTS_SUITE` | seconde banque des scripts (réservée le 18 novembre, avant le lancement de T65) | T65 |
+| 32 | `BANQUE_MISSIONS_SUITE` | seconde banque des titres, notes et textes de mission (section `MissionsTextesSuite`, fabriquée par `tools/missions.py`) | T65 |
+| 33 | `BANQUE_SCRIPTS_SUITE` | seconde banque des scripts : un fichier de scripts écrit `SECTION ..., ROMX, BANK[BANQUE_SCRIPTS_SUITE]` | T65 |
 
 **Plages de drapeaux** (512 numéros : 256 communs, puis 256 propres au personnage joué). Ce sont des réservations :
 rien ne les fait respecter avant T29 (l'outil), mais `verifier.py` contrôle qu'elles se suivent sans trou ni

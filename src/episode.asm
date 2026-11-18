@@ -205,19 +205,15 @@ LancerEcranEpisode:
     ldh [hEtat], a
     ret
 
-; EpisodeTitreMission : le titre d'une mission, lu en banque MISSIONS_BANQUE (la banque 10 ne peut pas le lire).
+; EpisodeTitreMission : le titre d'une mission, lu dans sa banque (MISSIONS_BANQUE ou BANQUE_MISSIONS_SUITE : la banque 10 ne peut pas le lire).
 ;   Entree : A = numero de mission. Sortie : wEcTitreMission = le titre (octets de la police, ECE_TITRE_MAX au plus,
 ;   fini par 0 ; une ligne seulement). Rend la banque visible d'avant. Modifie tout.
 EpisodeTitreMission:
-    call MissionEntree
-    ld de, MI_TEXTES
-    add hl, de
-    ld a, [hli]
-    ld h, [hl]
-    ld l, a                     ; HL = les textes de la mission (banque MISSIONS_BANQUE)
+    call MissionTextes          ; T65 : HL = les textes de la mission, A = leur banque (MISSIONS_BANQUE ou la suite)
+    ld b, a
     ldh a, [hBanque]
     push af
-    ld a, MISSIONS_BANQUE
+    ld a, b
     call ChangerBanque
     ld a, [hli]
     ld h, [hl]

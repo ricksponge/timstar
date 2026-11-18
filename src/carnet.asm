@@ -64,7 +64,8 @@ wCarnetEtape:    ds CARNET_LIGNE * 2
 wCarnetNbNotes:  ds 1
 wCarnetNotes:    ds CARNET_LIGNE * 2 * CARNET_MAX_NOTES
 wCarnetTmp:      ds 1                                   ; petit compteur de travail
-wCarnetTextes:   ds 2                                   ; adresse des textes de la mission lue (banque MISSIONS_BANQUE)
+wCarnetTextes:   ds 2                                   ; adresse des textes de la mission lue (dans la banque wCarnetBanque)
+wCarnetBanque:   ds 1                                   ; T65 : la banque de ces textes (MISSIONS_BANQUE ou BANQUE_MISSIONS_SUITE)
 wCarnetImage:    ds CARNET_CASES                        ; le tampon : tuile de chaque case de la fenetre
 
 SECTION "Carnet", ROM0
@@ -507,7 +508,7 @@ CarnetCopierCoupe:
 ; wCarnetNotes d'apres la VRAIE mission en cours (missions.asm) :
 ;   - aucune mission en cours (wMissionEnCours = MISSION_AUCUNE) : wCarnetMission = 0, le carnet dit « Aucune mission » ;
 ;   - sinon : le titre, le texte de l'etape wMissionEtape et les notes dont le bit est leve dans wMissionNotes
-;     (dans l'ordre des numeros, 4 au plus) sont lus dans les textes de la mission (banque MISSIONS_BANQUE),
+;     (dans l'ordre des numeros, 4 au plus) sont lus dans les textes de la mission (banque wCarnetBanque : MISSIONS_BANQUE ou BANQUE_MISSIONS_SUITE),
 ;     chacun coupe sur deux lignes (CarnetCopierCoupe).
 ; Un numero de mission sans donnees (case vide de TableMissions) compte comme « aucune mission ». Modifie tout.
 ; ------------------------------------------------------------
@@ -532,22 +533,21 @@ CarnetChargerDonnees:
     ld a, [hl]                      ; MI_POINTS
     and a
     ret z                           ; case vide : pas de mission
-    ld de, MI_TEXTES
-    add hl, de
-    ld a, [hli]
-    ld h, [hl]
-    ld l, a                         ; hl = les textes de la mission (banque MISSIONS_BANQUE)
+    ld a, [wMissionEnCours]
+    call MissionTextes              ; T65 : hl = les textes de la mission, a = leur banque (MISSIONS_BANQUE ou la suite)
+    ld [wCarnetBanque], a
+    ld b, a
     ld a, 1
     ld [wCarnetMission], a
     ldh a, [hBanque]
     push af
-    ld a, MISSIONS_BANQUE
+    ld a, b
     call ChangerBanque
     call CarnetLireTextes
     pop af
     jp ChangerBanque
 
-; CarnetLireTextes : hl = les textes de la mission, banque MISSIONS_BANQUE visible. Modifie tout.
+; CarnetLireTextes : hl = les textes de la mission, leur banque (wCarnetBanque) visible. Modifie tout.
 CarnetLireTextes:
     ld a, l
     ld [wCarnetTextes], a

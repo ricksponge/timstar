@@ -711,19 +711,26 @@ def asm_ecran(e, zones, persos, banque):
     o += ["    db FIN", ".persos          ; qui, colonne, ligne, regard, attitude, drapeau de presence, script"]
     for p in e.persos:
         dr = "DR_TOUJOURS" if p["presence"] == "toujours" else "DR_" + p["presence"].upper()
-        sc = "0" if p["script"] is None else "Script_" + p["script"]
+        sc = "0" if p["script"] is None else _adresse_script(p["script"])
         o.append(f"    db P_{p['nom'].upper()}, {p['col']}, {p['ligne']}, REGARD_{p['regard'].upper()}, "
                  f"ATT_{p['attitude'].upper()}, {dr}")
         o.append(f"    dw {sc}")
     o += ["    db FIN", ".declencheurs    ; colonne, ligne, largeur, hauteur, mode, drapeau, script"]
     for d in e.declencheurs:
         dr = "DR_AUCUN" if d["drapeau"] is None else "DR_" + d["drapeau"].upper()
-        sc = "0" if d["script"] is None else "Script_" + d["script"]
+        sc = "0" if d["script"] is None else _adresse_script(d["script"])
         mode = "EN_MARCHANT" if d["mode"] == "marche" else "AVEC_A"
         o.append(f"    db {d['col']}, {d['ligne']}, {d['larg']}, {d['haut']}, {mode}, {dr}")
         o.append(f"    dw {sc}")
     o += ["    db FIN", ""]
     return o
+
+
+def _adresse_script(nom):
+    """T65 : l'adresse d'un script, avec le bit 15 leve s'il est dans la seconde banque des scripts (BANQUE_SCRIPTS_SUITE,
+    src/materiel.inc). Le choix est fait a l'edition de liens par BANK() : cet outil ne sait pas dans quelle banque il est."""
+    s = "Script_" + nom
+    return f"{s} + ((BANK({s}) == BANQUE_SCRIPTS_SUITE) * SUITE_DRAPEAU)"
 
 
 def interieurs_a_venir(ecrans):

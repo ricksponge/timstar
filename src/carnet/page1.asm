@@ -68,7 +68,7 @@ CarnetEtapeSuivante:
     ld b, a
     ldh a, [hBanque]
     push af
-    ld a, MISSIONS_BANQUE
+    ld a, [wCarnetBanque]           ; T65 : MISSIONS_BANQUE ou BANQUE_MISSIONS_SUITE
     call ChangerBanque
     ld a, b
     call CarnetPointeurA            ; hl = le texte (0 = pas de texte)

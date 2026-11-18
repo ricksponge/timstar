@@ -394,7 +394,13 @@ EssayerParler_corps:
     ld a, h
     or l
     jr z, .rien                 ; pas de script : il ne repond pas
+    ; T65 : le bit 15 de l'adresse dit « script de la seconde banque » (SUITE_DRAPEAU, materiel.inc) ; on le retire
+    bit 7, h
     ld a, BANQUE_SCRIPTS
+    jr z, .banqueScript
+    res 7, h
+    ld a, BANQUE_SCRIPTS_SUITE
+.banqueScript
     call LancerScript
     ld a, [wScriptIdx]
     ld [wScriptParleur], a

@@ -33,7 +33,7 @@ Ce que l'outil ECRIT dans le dossier de sortie (jamais suivi par git) :
   textes.inc   NB_TEXTES, les constantes TEXTE_xxx, la table des textes (en banque 11, la premiere des textes ;
                on la lit par LireEntreeTexte, en banque 0) :
                TableTextes + 3 * numero = banque, adresse basse, adresse haute ; les textes,
-               rangés dans les banques de ROM 11 a 15
+               rangés dans les banques de ROM 11 a 20 (T65 : 11 a 15, puis 16 a 20)
 
 Format d'une BOITE dans la ROM (lu par src/dialogue.asm) :
     nom du locuteur (octets de la police), TXT_FIN         (juste TXT_FIN s'il n'y a pas de nom)
@@ -47,7 +47,7 @@ Il REFUSE (message en francais : fichier, ligne, limite) : une ligne de plus de 
 lignes dans une boite, plus de 4 boites dans un texte, un nom de locuteur trop long, un caractere
 absent de la police, un texte ou une boite vide, un nom de texte en double, un nom de texte invalide,
 un code { } inconnu, un {choix} mal place ou sans 2 ou 3 reponses, une reponse de plus de 16 caracteres, du texte avant le premier [nom], un texte qui ne tient pas
-dans les banques 11 a 15.
+dans les banques 11 a 20.
 """
 import os
 import re
@@ -69,6 +69,23 @@ REPONSES_MIN, REPONSES_MAX = 2, 3
 LOCUTEUR_MAX = 16        # caracteres du nom du locuteur (cadre de 18 cases, une espace de chaque cote)
 PAUSE_MAX = 255
 BANQUE_PREMIERE, BANQUE_DERNIERE, BANQUE_TAILLE = 11, 15, 0x4000
+MATERIEL_INC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "materiel.inc")
+
+
+def _banques_suite():
+    """T65 : la suite des banques de textes (16 a 20) est reservee dans src/materiel.inc (BANQUE_TEXTES_SUITE_...) : un
+    numero n'existe qu'a un seul endroit, l'outil le LIT la."""
+    with open(MATERIEL_INC, encoding="utf-8") as f:
+        t = f.read()
+    try:
+        return tuple(int(re.search(r"DEF\s+BANQUE_TEXTES_SUITE_%s\s+EQU\s+(\d+)" % n, t).group(1)) for n in ("PREMIERE", "DERNIERE"))
+    except AttributeError:
+        raise ErreurDessin(f"{MATERIEL_INC} : BANQUE_TEXTES_SUITE_PREMIERE et _DERNIERE sont introuvables")
+
+
+BANQUE_SUITE_PREMIERE, BANQUE_SUITE_DERNIERE = _banques_suite()
+# Les banques des textes, dans l'ordre ou on les remplit : 11 a 15, puis 16 a 20 (T65). La table est dans la premiere.
+BANQUES_TEXTES = tuple(range(BANQUE_PREMIERE, BANQUE_DERNIERE + 1)) + tuple(range(BANQUE_SUITE_PREMIERE, BANQUE_SUITE_DERNIERE + 1))
 CODES = dict(police_mod.CONTROLES)       # FIN, LIGNE, ATTENTE, ... -> octet
 TXT_FIN, TXT_LIGNE, TXT_ATTENTE = CODES["FIN"], CODES["LIGNE"], CODES["ATTENTE"]
 TXT_PAUSE, TXT_CHOIX, TXT_PRENOM = CODES["PAUSE"], CODES["CHOIX"], CODES["PRENOM"]
@@ -378,18 +395,19 @@ def charger_textes(donnees, dossier=None, police=None):
             t.numero = len(res.liste)
             res.liste.append(t)
             res.par_nom[t.nom] = t
-    # rangement dans les banques 11 a 15, dans l'ordre des numeros ; un texte ne coupe jamais une banque
+    # rangement dans les banques 11 a 20, dans l'ordre des numeros ; un texte ne coupe jamais une banque
     # T64 : la table (3 octets par texte) est rangee au debut de la premiere banque : elle compte dans son remplissage
-    banque, reste = BANQUE_PREMIERE, BANQUE_TAILLE - 3 * len(res.liste)
+    # T65 : quand la banque 15 est pleine, on passe a la 16, jusqu'a la 20 (BANQUES_TEXTES)
+    rang, reste = 0, BANQUE_TAILLE - 3 * len(res.liste)
     for t in res.liste:
         if len(t.octets) > reste:
-            banque += 1
+            rang += 1
             reste = BANQUE_TAILLE
-        if banque > BANQUE_DERNIERE:
+        if rang >= len(BANQUES_TEXTES) or len(t.octets) > reste:
             total = sum(len(x.octets) for x in res.liste)
-            raise ErreurDessin(f"les textes ne tiennent pas dans les banques {BANQUE_PREMIERE} à {BANQUE_DERNIERE} "
+            raise ErreurDessin(f"les textes ne tiennent pas dans les banques {BANQUES_TEXTES[0]} à {BANQUES_TEXTES[-1]} "
                                f"({len(res.liste)} textes, {total} octets, {BANQUE_TAILLE} octets par banque)")
-        t.banque = banque
+        t.banque = BANQUES_TEXTES[rang]
         reste -= len(t.octets)
     return res
 
@@ -406,7 +424,7 @@ def asm_textes(res):
          "; puis chaque reponse suivie de TXT_FIN).", "",
          f"DEF NB_TEXTES EQU {len(res.liste)}",
          f"DEF BANQUE_TEXTES_PREMIERE EQU {BANQUE_PREMIERE}",
-         f"DEF BANQUE_TEXTES_DERNIERE EQU {BANQUE_DERNIERE}"]
+         f"DEF BANQUE_TEXTES_DERNIERE EQU {BANQUES_TEXTES[-1]}"]
     for t in res.liste:
         o.append(f"DEF TEXTE_{t.nom.upper()} EQU {t.numero}")
     o += ["", f'SECTION "TableTextes", ROMX, BANK[{BANQUE_PREMIERE}]', "",

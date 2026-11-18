@@ -63,6 +63,23 @@ MissionEntree:
     add hl, de
     ret
 
+; MissionTextes (T65) : A = numero de mission -> HL = l'adresse de ses textes, A = la banque ou ils sont (MISSIONS_BANQUE, ou
+; BANQUE_MISSIONS_SUITE quand le bit 15 de MI_TEXTES est leve : SUITE_DRAPEAU, materiel.inc). Le bit est retire de HL.
+; Ne change aucune banque. Modifie A, DE, HL. Un numero sans mission rend 0 dans HL (MissionEntree ne le verifie pas).
+MissionTextes:
+    call MissionEntree
+    ld de, MI_TEXTES
+    add hl, de
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    bit 7, h
+    ld a, MISSIONS_BANQUE
+    ret z
+    res 7, h
+    ld a, BANQUE_MISSIONS_SUITE
+    ret
+
 ; mission : db numero. Commence la mission.
 CmdMission:
     call ScriptOctet

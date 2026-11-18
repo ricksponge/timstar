@@ -169,8 +169,8 @@ DEF MI_SEUIL2      EQU 1        ; points qu'il faut pour le niveau 2 (« Bon tra
 DEF MI_SEUIL3      EQU 2        ; ... pour le niveau 3 (« Excellent travail »)
 DEF MI_NB_ETAPES   EQU 3
 DEF MI_NB_NOTES    EQU 4
-DEF MI_SCRIPT      EQU 5        ; dw : adresse du script qui prend la mission (banque BANQUE_SCRIPTS)
-DEF MI_TEXTES      EQU 7        ; dw : adresse des textes (banque MISSIONS_BANQUE)
+DEF MI_SCRIPT      EQU 5        ; dw : adresse du script qui prend la mission (banque BANQUE_SCRIPTS ; bit 15 leve = BANQUE_SCRIPTS_SUITE)
+DEF MI_TEXTES      EQU 7        ; dw : adresse des textes (banque MISSIONS_BANQUE ; bit 15 leve = BANQUE_MISSIONS_SUITE : lire par MissionTextes)
 DEF MISSION_TAILLE EQU 9
 ; les textes d'une mission (banque MISSIONS_BANQUE) : une table de pointeurs (dw), chaque texte fini par 0
 DEF MT_TITRE       EQU 0        ; dw : le titre

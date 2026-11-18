@@ -8,8 +8,9 @@ banque 0, LireEntreeTexte (src/dialogue.asm), la lit pour LancerTexte et CofLire
 2. LireEntreeTexte rend, pour chaque texte, la banque et l'adresse de la table, et remet hBanque.
 3. Les dialogues s'affichent a l'identique : trois captures faites AVANT le ticket (docs/captures/T64-avant-*.png)
    sont comparees pixel pour pixel.
-4. Un texte de la DERNIERE banque des textes s'affiche (cartouche d'essai : 900 textes en plus, la table
-   comprise dans le remplissage de la banque 11).
+4. Un texte de la DERNIERE banque des textes s'affiche (cartouche d'essai : 1900 textes en plus, la table
+   comprise dans le remplissage de la banque 11). T65 : les textes vont de la banque 11 a la banque 20 (11 a 15, puis la
+   suite 16 a 20 reservee dans src/materiel.inc) ; un texte de la premiere banque de la suite s'affiche aussi.
 """
 import atexit
 import os
@@ -138,11 +139,12 @@ def test_les_dialogues_s_affichent_a_l_identique(v):
 
 # ---------------------------------------------------------------- 4. la derniere banque des textes
 _ESSAI = {}
+NB_GROS = 1900     # chaque texte fait 78 octets : 1900 textes (148 Ko, la table comprise) passent la banque 19 et finissent en banque 20
 
 
 def cartouche_d_essai():
-    """Assemble le jeu avec 900 textes de plus : le dernier tombe dans la derniere banque des textes.
-    Rend (rom, sym, numero du dernier texte, sa banque)."""
+    """Assemble le jeu avec 1900 textes de plus (T65 : 11 a 20, soit 10 banques) : le dernier tombe dans la derniere banque
+    des textes. Rend (rom, sym, numero du dernier texte, sa banque, carte, numero du premier texte de la suite, sa banque)."""
     if _ESSAI:
         return _ESSAI["r"]
     tmp = tempfile.mkdtemp(prefix="t64-")
@@ -150,7 +152,7 @@ def cartouche_d_essai():
     donnees = os.path.join(tmp, "donnees")
     shutil.copytree(DONNEES, donnees)
     gros = "".join(f"[zz_{i:04d}]\n" + "x" * 18 + "\n" + "y" * 18 + "\n" + "z" * 18 + "\n---\n" + "w" * 18 + "\n"
-                   for i in range(900))
+                   for i in range(NB_GROS))
     gros += "[zz_dernier] Dernier\nLe dernier texte\nest dans la\ndernière banque.\n"
     with open(os.path.join(donnees, "textes", "zz_gros.txt"), "w", encoding="utf-8") as f:
         f.write(gros)
@@ -168,25 +170,48 @@ def cartouche_d_essai():
         assert r.returncode == 0, f"{cmd[0]} refuse : {r.stderr.strip()[:400]}"
     res = textes.charger_textes(donnees)
     dernier = res.par_nom["zz_dernier"]
-    _ESSAI["r"] = (rom, sym, dernier.numero, dernier.banque, os.path.join(tmp, "essai.map"))
+    suite = next(t for t in res.liste if t.banque == textes.BANQUE_SUITE_PREMIERE)
+    _ESSAI["r"] = (rom, sym, dernier.numero, dernier.banque, os.path.join(tmp, "essai.map"), suite.numero, suite.banque)
     return _ESSAI["r"]
 
 
 def test_un_texte_de_la_derniere_banque_s_affiche(v):
-    rom, sym, n, banque, carte = cartouche_d_essai()
-    v.verifier("le dernier texte est dans la derniere banque des textes", banque, textes.BANQUE_DERNIERE)
+    rom, sym, n, banque, carte, _, _ = cartouche_d_essai()
+    derniere = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"BANQUE_TEXTES_SUITE_DERNIERE")["BANQUE_TEXTES_SUITE_DERNIERE"]
+    v.verifier("T65 : la derniere banque des textes est celle de la suite reservee dans materiel.inc", textes.BANQUES_TEXTES[-1], derniere)
+    v.verifier("le dernier texte est dans la derniere banque des textes", banque, derniere)
     s = lire_symboles(sym)
     v.verifier("la table est restee dans la premiere banque", s["TableTextes"][0], textes.BANQUE_PREMIERE)
     c = budget.Carte(carte)
     v.verifier("la banque 11 (table + textes) ne deborde pas", c.utilise(textes.BANQUE_PREMIERE) <= 0x4000, True)
     v.verifier("la banque 0 n'a gagne aucun octet de textes", c.dans_banque0("textes"), 0)
+    v.verifier("budget.py classe aussi les banques 16 a 20 comme textes",
+               {budget.type_de(f"Textes_banque{b}") for b in textes.BANQUES_TEXTES}, {"textes"})
     jeu = demarrer(rom, sym)
     appeler(jeu, "LancerTexte", bc=n)
     v.verifier("etat DIALOGUE", jeu.lire("hEtat"), ETAT_DIALOGUE)
-    v.verifier("le dialogue lit la banque 15", jeu.lire("wDlgBanque"), textes.BANQUE_DERNIERE)
+    v.verifier(f"le dialogue lit la banque {derniere}", jeu.lire("wDlgBanque"), derniere)
     assert attendre_phase(jeu, DLG_ATTENTE), "la boite n'est jamais devenue pleine"
     jeu.pb.tick(2)
     v.verifier("ligne 1", ligne_boite(jeu, 0), "Le dernier texte".ljust(18))
     v.verifier("ligne 2", ligne_boite(jeu, 1), "est dans la".ljust(18))
     v.verifier("ligne 3", ligne_boite(jeu, 2), "dernière banque.".ljust(18))
+    jeu.fin()
+
+
+def test_un_texte_de_la_premiere_banque_de_la_suite_s_affiche(v):
+    """T65 : quand la banque 15 est pleine, le texte suivant va en banque 16 (et pas une erreur « ne tient pas »)."""
+    rom, sym, _, _, carte, n, banque = cartouche_d_essai()
+    suite = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"BANQUE_TEXTES_SUITE_PREMIERE")["BANQUE_TEXTES_SUITE_PREMIERE"]
+    v.verifier("le texte est dans la premiere banque de la suite (le texte qui vient apres la banque 15)", banque, suite)
+    v.verifier("les banques 11 a 15 sont pleines (le texte d'avant tient dans la banque 15)",
+               budget.Carte(carte).libre.get(textes.BANQUE_DERNIERE, 0) < 200, True)
+    jeu = demarrer(rom, sym)
+    appeler(jeu, "LancerTexte", bc=n)
+    v.verifier("etat DIALOGUE", jeu.lire("hEtat"), ETAT_DIALOGUE)
+    v.verifier("le dialogue lit la banque 16", jeu.lire("wDlgBanque"), suite)
+    assert attendre_phase(jeu, DLG_ATTENTE), "la boite n'est jamais devenue pleine"
+    jeu.pb.tick(2)
+    v.verifier("ligne 1", ligne_boite(jeu, 0), ("x" * 18))
+    v.verifier("ligne 3", ligne_boite(jeu, 2), ("z" * 18))
     jeu.fin()

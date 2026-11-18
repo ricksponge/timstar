@@ -104,6 +104,12 @@ DEF BANQUE_SAUVEGARDE       EQU 29   ; chantier A : format par blocs, copies, so
 DEF BANQUE_HEROS            EQU 30   ; chantier E : les quatre heros, action A, case bas (T30, T31)
 DEF BANQUE_MISSIONS_SUITE   EQU 32   ; T65 : seconde banque des titres, notes et textes de mission (la premiere : MISSIONS_BANQUE, banque 1)
 DEF BANQUE_SCRIPTS_SUITE    EQU 33   ; T65 : seconde banque des scripts (la premiere : BANQUE_SCRIPTS, banque 9)
+; T65 : comment une adresse dit dans quelle des deux banques elle est. Une adresse de banque ROM est toujours entre $4000 et
+; $7FFF : son bit 15 est libre. Il est leve quand l'objet (script d'un personnage, textes d'une mission) est dans la SECONDE
+; banque. L'outil ecrit `dw Script_X + ((BANK(Script_X) == BANQUE_SCRIPTS_SUITE) * SUITE_DRAPEAU)` (tools/cartes.py,
+; tools/missions.py) : le choix se fait a l'edition de liens, personne n'a besoin de savoir dans quelle banque est un script.
+; Le moteur retire le bit en lisant : EssayerParler (script.asm) pour les scripts, MissionTextes (missions.asm) pour les textes.
+DEF SUITE_DRAPEAU           EQU $8000
 
 ; --- T62 : une routine dont le corps vit hors de la banque 0 ---
 ; `entree_lointaine Nom` ecrit, en banque 0, la routine d'entree Nom (6 octets) ; le corps s'appelle Nom_corps et vit dans

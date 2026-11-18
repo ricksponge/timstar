@@ -60,6 +60,14 @@ ETAPES_MAX = 8
 NOTES_MAX = 4
 BILAN_LIGNES_MAX = 3
 MISSIONS_BANQUE = 1          # la banque 1 : « code moins pressé : titre, carnet, sauvegarde, fin de mission » (doc 07)
+# T65 : une SECONDE banque pour les textes des missions : BANQUE_MISSIONS_SUITE (src/materiel.inc, banque 32). Une mission est
+# rangee en entier dans une seule des deux. On remplit la banque 1 jusqu'a PLACE_BANQUE_PREMIERE octets (le reste de la banque
+# 1 est le code de l'ecran de fin de mission et de la demonstration : rgblink refuse un debordement), puis la suite.
+PLACE_BANQUE_PREMIERE = 14336    # octets de textes de mission dans la banque 1 (16 384 - 2 048 gardes pour son code)
+PLACE_BANQUE_SUITE = 16384       # octets de textes de mission dans la banque de la suite (elle ne contient rien d'autre)
+SUITE_DRAPEAU = 0x8000           # bit 15 d'une adresse de textes : « la mission est dans la seconde banque » (une adresse
+                                 # de banque ROM est toujours entre $4000 et $7FFF : ce bit est libre). Meme valeur que
+                                 # SUITE_DRAPEAU de src/materiel.inc ; le moteur le retire en lisant (MissionTextes).
 TXT_FIN = dict(police_mod.CONTROLES)["FIN"]
 TXT_LIGNE = dict(police_mod.CONTROLES)["LIGNE"]
 ENTETE = "; Fichier fabrique par tools/missions.py - ne pas modifier a la main.\n"
@@ -292,10 +300,12 @@ def _chaine(etiquette, octets, commentaire):
 
 def asm_missions(liste):
     nb = (liste[-1].numero + 1) if liste else 0
+    banque_de, tailles = rangement(liste)
     o = [ENTETE, "; Les missions (doc 02 3.4 et 3.5, doc 07 4.4).",
          "; TableMissions : 9 octets par numero de mission (une entree a zero = pas de mission a ce numero) :",
          ";   +0 points d'attention   +1 seuil du niveau 2   +2 seuil du niveau 3   +3 nombre d'etapes   +4 nombre de notes",
-         ";   +5 adresse du script (banque BANQUE_SCRIPTS)   +7 adresse des textes (banque MISSIONS_BANQUE)",
+         ";   +5 adresse du script (banque BANQUE_SCRIPTS ; bit 15 leve = banque BANQUE_SCRIPTS_SUITE)",
+         ";   +7 adresse des textes (banque MISSIONS_BANQUE ; bit 15 leve = banque BANQUE_MISSIONS_SUITE) : on lit par MissionTextes",
          "; Les textes d'une mission : 16 octets de pointeurs (voir MT_xxx dans src/script.inc), puis les chaines,",
          "; chacune finie par 0 ; les lignes d'un bilan sont separees par TXT_LIGNE.", "",
          f"DEF NB_MISSIONS EQU {nb}",
@@ -313,33 +323,76 @@ def asm_missions(liste):
         else:
             o.append(f"    db {m.points}, {m.seuils[0]}, {m.seuils[1]}, {len(m.etapes)}, {len(m.notes)}"
                      f"       ; {k} : {m.nom} (points, seuils 2 et 3, etapes, notes)")
-            o.append(f"    dw Script_{m.script}, Mission_{m.nom}")
-    o += ["TableMissionsFin:", "", f'SECTION "MissionsTextes", ROMX, BANK[{MISSIONS_BANQUE}]', ""]
-    for m in liste:
-        o.append(f"EXPORT Mission_{m.nom}")
-        o.append(f"; {m.nom} : numero {m.numero}, {_ascii(m.titre)}")
-        o.append(f"Mission_{m.nom}:")
-        o.append(f"    dw Mission_{m.nom}_titre")
-        for k in (1, 2, 3):
-            o.append(f"    dw Mission_{m.nom}_bilan{k}")
-        for k in range(1, ETAPES_MAX + 1):
-            o.append(f"    dw Mission_{m.nom}_etape{k}" if k in m.etapes else "    dw 0")
-        for k in range(1, NOTES_MAX + 1):
-            o.append(f"    dw Mission_{m.nom}_note{k}" if k in m.notes else "    dw 0")
-        o += _chaine(f"Mission_{m.nom}_titre", m.titre_octets, _ascii(m.titre))
-        for k in (1, 2, 3):
-            octets = bytearray()
-            for i, (_, oc) in enumerate(m.bilans[k]):
-                if i:
-                    octets.append(TXT_LIGNE)
-                octets += oc
-            o += _chaine(f"Mission_{m.nom}_bilan{k}", octets, "bilan " + str(k) + " : " + " / ".join(_ascii(t) for t, _ in m.bilans[k]))
-        for k, (t, oc) in sorted(m.etapes.items()):
-            o += _chaine(f"Mission_{m.nom}_etape{k}", oc, f"etape {k} : {_ascii(t)}")
-        for k, (t, oc) in sorted(m.notes.items()):
-            o += _chaine(f"Mission_{m.nom}_note{k}", oc, f"note {k} : {_ascii(t)}")
-        o.append("")
+            o.append(f"    dw Script_{m.script} + ((BANK(Script_{m.script}) == BANQUE_SCRIPTS_SUITE) * SUITE_DRAPEAU), "
+                     f"Mission_{m.nom} + ((BANK(Mission_{m.nom}) == BANQUE_MISSIONS_SUITE) * SUITE_DRAPEAU)")
+    o += ["TableMissionsFin:", ""]
+    for suite in (False, True):
+        ici = [m for m in liste if (banque_de[m.nom] == "suite") == suite]
+        if not ici:
+            continue
+        o += [f'SECTION "MissionsTextes{"Suite" if suite else ""}", ROMX, BANK[{"BANQUE_MISSIONS_SUITE" if suite else "MISSIONS_BANQUE"}]', ""]
+        for m in ici:
+            o += _asm_textes_mission(m)
     return "\n".join(o)
+
+
+def taille_textes(m):
+    """Octets que prennent en ROM les textes d'une mission : 16 pointeurs de 2 octets, puis chaque chaine et son 0 final."""
+    n = 2 * (1 + 3 + ETAPES_MAX + NOTES_MAX)
+    n += len(m.titre_octets) + 1
+    for k in (1, 2, 3):
+        n += sum(len(oc) for _, oc in m.bilans[k]) + max(0, len(m.bilans[k]) - 1) + 1
+    n += sum(len(oc) + 1 for _, oc in m.etapes.values())
+    n += sum(len(oc) + 1 for _, oc in m.notes.values())
+    return n
+
+
+def rangement(liste):
+    """T65 : {nom de mission: "premiere" ou "suite"}. Dans l'ordre des numeros, on remplit la banque MISSIONS_BANQUE jusqu'a
+    PLACE_BANQUE_PREMIERE octets, puis la banque de la suite (on ne revient jamais en arriere). Une mission ne coupe pas une
+    banque. Rend aussi {banque: octets pris}. Refuse ce qui ne tient pas dans les deux."""
+    banque_de, pris = {}, {"premiere": 0, "suite": 0}
+    place = {"premiere": PLACE_BANQUE_PREMIERE, "suite": PLACE_BANQUE_SUITE}
+    courante = "premiere"
+    for m in liste:
+        t = taille_textes(m)
+        if pris[courante] + t > place[courante] and courante == "premiere":
+            courante = "suite"
+        if pris[courante] + t > place[courante]:
+            raise ErreurDessin(f"les textes des missions ne tiennent pas dans les banques {MISSIONS_BANQUE} et BANQUE_MISSIONS_SUITE "
+                               f"({sum(pris.values()) + t} octets, la mission « {m.nom} » ne rentre plus : "
+                               f"{place['premiere']} + {place['suite']} octets de place)")
+        banque_de[m.nom] = courante
+        pris[courante] += t
+    return banque_de, pris
+
+
+def _asm_textes_mission(m):
+    o = []
+    o.append(f"EXPORT Mission_{m.nom}")
+    o.append(f"; {m.nom} : numero {m.numero}, {_ascii(m.titre)}")
+    o.append(f"Mission_{m.nom}:")
+    o.append(f"    dw Mission_{m.nom}_titre")
+    for k in (1, 2, 3):
+        o.append(f"    dw Mission_{m.nom}_bilan{k}")
+    for k in range(1, ETAPES_MAX + 1):
+        o.append(f"    dw Mission_{m.nom}_etape{k}" if k in m.etapes else "    dw 0")
+    for k in range(1, NOTES_MAX + 1):
+        o.append(f"    dw Mission_{m.nom}_note{k}" if k in m.notes else "    dw 0")
+    o += _chaine(f"Mission_{m.nom}_titre", m.titre_octets, _ascii(m.titre))
+    for k in (1, 2, 3):
+        octets = bytearray()
+        for i, (_, oc) in enumerate(m.bilans[k]):
+            if i:
+                octets.append(TXT_LIGNE)
+            octets += oc
+        o += _chaine(f"Mission_{m.nom}_bilan{k}", octets, "bilan " + str(k) + " : " + " / ".join(_ascii(t) for t, _ in m.bilans[k]))
+    for k, (t, oc) in sorted(m.etapes.items()):
+        o += _chaine(f"Mission_{m.nom}_etape{k}", oc, f"etape {k} : {_ascii(t)}")
+    for k, (t, oc) in sorted(m.notes.items()):
+        o += _chaine(f"Mission_{m.nom}_note{k}", oc, f"note {k} : {_ascii(t)}")
+    o.append("")
+    return o
 
 
 def fabriquer(donnees, sortie, dossier_src=None):

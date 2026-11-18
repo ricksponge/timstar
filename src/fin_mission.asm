@@ -82,6 +82,13 @@ DEF FM_PAL_INVITE  EQU 6
 DEF FM_PAL_TEXTE   EQU 7        ; l'interface : cadre, en-tete, titre
 DEF FM_ATTR_TEXTE  EQU %00001000 | FM_PAL_TEXTE    ; (bit 3 : tuile de la banque video 1)
 
+; T65 : ce code vit en banque 1 ; les textes d'une mission peuvent etre en banque 1 OU dans la seconde banque des missions. On ne
+; peut pas lire une autre banque que la sienne : les pointeurs, le titre et le bilan sont copies (CopierLointain, banque 0) dans
+; ces tampons, et c'est la copie que l'on ecrit sur l'ecran. Un titre fait 18 caracteres et un 0 ; un bilan 3 lignes de 18,
+; deux separateurs et un 0 : 57 octets ; le tampon en a 60.
+DEF FM_TABLE_TAILLE  EQU MT_ETAPES                   ; titre (2 octets) + 3 bilans (6) : le debut de la table des textes
+DEF FM_TAMPON_TAILLE EQU 60
+
 SECTION "VariablesFinMission", WRAM0
 wFmPhase:     ds 1       ; FM_...
 wFmAttente:   ds 1       ; images a attendre avant la prochaine action
@@ -91,7 +98,10 @@ wFmRevele:    ds 1       ; etape de l'apparition des textes (0 : niveau, 1 : bil
 wFmGarde:     ds 1       ; images a attendre avant d'accepter A
 wFmClignote:  ds 1       ; images avant le prochain changement de l'invite
 wFmVisible:   ds 1       ; 1 = l'invite est visible
-wFmTextes:    ds 2       ; adresse des textes de la mission (banque MISSIONS_BANQUE)
+wFmTextes:    ds 2       ; adresse des textes de la mission (dans la banque wFmBanque)
+wFmBanque:    ds 1       ; T65 : leur banque (MISSIONS_BANQUE ou BANQUE_MISSIONS_SUITE, MissionTextes)
+wFmTable:     ds FM_TABLE_TAILLE   ; T65 : copie des pointeurs de titre et de bilans (le code est en banque 1, les textes peuvent etre en banque 32)
+wFmTampon:    ds FM_TAMPON_TAILLE  ; T65 : copie du titre, puis du bilan, que FmEcrireCentre / FmEcrireChaine lisent
 
 SECTION "FinMissionLancer", ROM0
 
@@ -589,6 +599,18 @@ FmEcrireCentre:
     pop hl
     jr FmEcrireChaine
 
+; FmCopierTexte (T65) : HL = un pointeur (2 octets) de wFmTable. Copie le texte qu'il designe, pris dans la banque wFmBanque,
+; dans wFmTampon (FM_TAMPON_TAILLE octets : un texte plus court est suivi de ce qui le suit en ROM, sans importance : on s'arrete au 0).
+; Modifie tout.
+FmCopierTexte:
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    ld de, wFmTampon
+    ld bc, FM_TAMPON_TAILLE
+    ld a, [wFmBanque]
+    jp CopierLointain
+
 ; FmTextes : tout ce qui s'ecrit sur le cadre. Ecran eteint.
 FmTextes:
     ; l'en-tete
@@ -596,23 +618,21 @@ FmTextes:
     ld c, FM_RANGEE_ENTETE
     ld e, FM_ATTR_TEXTE
     call FmEcrireCentre
-    ; les textes de la mission : wFmTextes
+    ; les textes de la mission : wFmTextes, dans la banque wFmBanque (T65). On copie la table (titre et bilans), puis le titre.
     ld a, [wFmMission]
-    call MissionEntree
-    ld de, MI_TEXTES
-    add hl, de
-    ld a, [hli]
+    call MissionTextes          ; HL = les textes de la mission, A = leur banque
+    ld [wFmBanque], a
+    ld a, l
     ld [wFmTextes], a
-    ld a, [hl]
+    ld a, h
     ld [wFmTextes + 1], a
-    ; le titre
-    ld a, [wFmTextes]
-    ld l, a
-    ld a, [wFmTextes + 1]
-    ld h, a
-    ld a, [hli]
-    ld h, [hl]
-    ld l, a                     ; MT_TITRE : adresse du titre
+    ld a, [wFmBanque]
+    ld de, wFmTable
+    ld bc, FM_TABLE_TAILLE
+    call CopierLointain         ; wFmTable = MT_TITRE, MT_BILAN (les pointeurs, dans la banque des textes)
+    ld hl, wFmTable             ; MT_TITRE : adresse du titre
+    call FmCopierTexte          ; wFmTampon = le titre
+    ld hl, wFmTampon
     ld c, FM_RANGEE_TITRE
     ld e, FM_ATTR_TEXTE
     call FmEcrireCentre
@@ -668,20 +688,16 @@ FmTextes:
     ld c, FM_RANGEE_NOM
     ld e, %00001000 | FM_PAL_NOM
     call FmEcrireChaine
-    ld a, [wFmTextes]
-    ld l, a
-    ld a, [wFmTextes + 1]
-    ld h, a
     ld a, [wMissionNiveau]
     dec a
     add a
     add MT_BILAN
     ld e, a
     ld d, 0
-    add hl, de
-    ld a, [hli]
-    ld h, [hl]
-    ld l, a                     ; le bilan du niveau
+    ld hl, wFmTable
+    add hl, de                  ; le pointeur du bilan du niveau, dans la copie de la table
+    call FmCopierTexte          ; wFmTampon = le bilan du niveau
+    ld hl, wFmTampon
     ld c, FM_RANGEE_BILAN
 .ligneBilan
     ld b, 1

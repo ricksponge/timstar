@@ -32,7 +32,7 @@ TYPES = [
     ("ecrans", "Donnees d'ecran (grille, portes, personnages)", r"^(Ecran_.*|TableEcrans|EcranDepart|EcranProvisoire)$"),
     ("tuiles", "Tuiles (dessins : police, personnages, zones)", r"^(DessinsPolice|TuilesPersos|Zone[A-Z].*)$"),
     ("tables", "Tables du decor et des personnages (blocs, poses, palettes)", r"^(Blocs[A-Z].*|DessinsPersos|TablesMoteur)$"),
-    ("textes", "Textes (dialogues, titres et notes des missions)", r"^(Textes_banque\d+|TableTextes|MissionsTextes)$"),
+    ("textes", "Textes (dialogues, titres et notes des missions)", r"^(Textes_banque\d+|TableTextes|MissionsTextes|MissionsTextesSuite)$"),
     ("scripts", "Scripts et table des missions", r"^(Scripts.*|TableMissions)$"),
 ]
 LIBELLE_AUTRE = "Non classe"

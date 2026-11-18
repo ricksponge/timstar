@@ -26,7 +26,7 @@ INCLUDE "zone_bourg.inc"     ; tuiles et blocs de la zone bourg (fabrique par to
 INCLUDE "zone_interieur.inc" ; tuiles et blocs de la zone interieur (T10, fabrique par tools/dessins.py)
 INCLUDE "persos.inc"         ; tuiles et constantes des personnages (fabrique par tools/dessins.py)
 INCLUDE "ecrans.inc"         ; constantes, table des ecrans (banque 0) et ecrans (banques 6 a 8) (fabrique par tools/cartes.py)
-INCLUDE "textes.inc"         ; table des textes (banque 0) et textes (banques 11 a 15) (fabrique par tools/textes.py)
+INCLUDE "textes.inc"         ; table des textes (banque 11) et textes (banques 11 a 20) (fabrique par tools/textes.py)
 INCLUDE "ecran.asm"          ; charger un ecran depuis les donnees (grille, collisions, personnages, palettes)
 INCLUDE "jeux_persos.asm"    ; le jeu de tuiles de personnages de chaque ecran (T22)
 INCLUDE "drapeaux.asm"       ; drapeaux d'histoire, version provisoire (T12, repris par T17)

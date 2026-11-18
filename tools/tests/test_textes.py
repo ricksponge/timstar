@@ -125,8 +125,9 @@ def test_outil_deux_fichiers_meme_nom(v):
 
 def test_outil_trop_de_texte_pour_les_banques(v):
     gros = "".join(f"[t{i}]\n" + "x" * 18 + "\n" + "y" * 18 + "\n" + "z" * 18 + "\n---\n" + "w" * 18 + "\n"
-                   for i in range(2000))
-    refus(v, "plus de place dans les banques 11 a 15", gros, "ne tiennent pas dans les banques 11 à 15")
+                   for i in range(2400))
+    # T65 : 11 a 15, puis la suite 16 a 20 (10 banques, environ 2 000 textes de 78 octets) : 2 400 ne tiennent plus
+    refus(v, "plus de place dans les banques 11 a 20", gros, "ne tiennent pas dans les banques 11 à 20")
 
 
 def test_outil_en_ligne_de_commande_refuse_de_fabriquer(v):
