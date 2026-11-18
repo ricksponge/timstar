@@ -72,13 +72,23 @@ def couleur(octets, palette, n):
     return octets[palette * 8 + n * 2] | (octets[palette * 8 + n * 2 + 1] << 8)
 
 
-def attendu(heros, *objets):
-    """Les palettes de personnages d'un heros qui porte ces objets : l'origine, plus la couleur de chaque objet."""
-    pal = bytearray(palettes_d_origine())
+def attendu(heros, *objets, jeu=None):
+    """Les palettes de personnages d'un heros qui porte ces objets : l'origine, plus la couleur de chaque objet.
+    T68 : si `jeu` est donne, le heros joue est dans ses emplacements A LUI (wAccSlotTete, wAccSlotCorps) : ses couleurs
+    d'origine y sont copiees, et c'est la que chaque accessoire change une couleur. Sans `jeu` : ses emplacements d'origine
+    (le gendarme sur un ecran ou personne n'utilise les siens)."""
+    origine = palettes_d_origine()
+    pal = bytearray(origine)
+    prives = {0: RES.tenues[heros][0], 1: RES.tenues[heros][1]}
+    if jeu is not None:
+        prives = {0: jeu.lire("wAccSlotTete"), 1: jeu.lire("wAccSlotCorps")}
+        for zone in (0, 1):
+            nat = RES.tenues[heros][zone]
+            pal[prives[zone] * 8:prives[zone] * 8 + 8] = origine[nat * 8:nat * 8 + 8]
     for num in objets:
         x = RES.objets[num]
         zone, col, rgb = x.teinte
-        slot = RES.tenues[heros][zone]
+        slot = prives[zone]
         w = rgb555(rgb)
         pal[slot * 8 + col * 2], pal[slot * 8 + col * 2 + 1] = w & 255, w >> 8
     return bytes(pal)
@@ -350,12 +360,12 @@ def test_accessoire_seul_le_heros_joue_le_porte(v):
         v.verifier(f"{nom_j} joue : un autre heros est croise a l'ecran ({croise})", len(autres), 1)
         pal = lire(jeu, "wPalPersos", 64)
         origine = palettes_d_origine()
-        v.verifier(f"{nom_j} joue : ses palettes portent {len(objets)} accessoire(s)", pal, attendu(joueur, *objets))
+        v.verifier(f"{nom_j} joue : ses palettes portent {len(objets)} accessoire(s)", pal, attendu(joueur, *objets, jeu=jeu))
         nom_croise = croise.replace("P_CROISE_", "croise_").lower()
         slots = palettes_du_dessin(nom_croise)
         v.verifier(f"{nom_j} joue : le heros croise ({nom_croise}) garde les couleurs de ses palettes {slots}",
                    [pal[s * 8:s * 8 + 8] for s in slots], [origine[s * 8:s * 8 + 8] for s in slots])
-        changees = {RES.tenues[joueur][RES.objets[o].teinte[0]] for o in objets}
+        changees = {jeu.lire("wAccSlotTete") if RES.objets[o].teinte[0] == 0 else jeu.lire("wAccSlotCorps") for o in objets}
         v.verifier(f"{nom_j} joue : aucune palette changee par l'accessoire ({sorted(changees)}) n'est utilisee par le croise",
                    set(slots) & changees, set())
         if joueur == GEND:
@@ -373,10 +383,10 @@ def test_accessoire_chaque_heros_a_le_sien(v):
     jeu.attendre(10)
     v.verifier("on joue Emilie", jeu.lire("wHerosJoue"), EDUC)
     v.verifier("Emilie ne porte rien (c'est un autre bloc de sauvegarde)", porte(jeu), (0, 0))
-    v.verifier("... ses palettes sont celles d'origine, sans le gilet du gendarme", lire(jeu, "wPalPersos", 64), palettes_d_origine())
+    v.verifier("... ses palettes sont celles d'origine, sans le gilet du gendarme", lire(jeu, "wPalPersos", 64), attendu(EDUC, jeu=jeu))
     porter_par_le_carnet(jeu, "educatrice", TABLIER)
     v.verifier("Emilie porte le tablier", porte(jeu), (0, TABLIER + 1))
-    v.verifier("... ses palettes le montrent", lire(jeu, "wPalPersos", 64), attendu(EDUC, TABLIER))
+    v.verifier("... ses palettes le montrent", lire(jeu, "wPalPersos", 64), attendu(EDUC, TABLIER, jeu=jeu))
     fermer_le_carnet(jeu)
     tch.changer_vers(jeu, GEND)
     jeu.attendre(10)
@@ -385,7 +395,7 @@ def test_accessoire_chaque_heros_a_le_sien(v):
     v.verifier("... ses palettes le montrent, sans le tablier", lire(jeu, "wPalPersos", 64), attendu(GEND, GILET))
     tch.changer_vers(jeu, EDUC)
     jeu.attendre(10)
-    v.verifier("Emilie retrouve son tablier", (porte(jeu), lire(jeu, "wPalPersos", 64)), ((0, TABLIER + 1), attendu(EDUC, TABLIER)))
+    v.verifier("Emilie retrouve son tablier", (porte(jeu), lire(jeu, "wPalPersos", 64)), ((0, TABLIER + 1), attendu(EDUC, TABLIER, jeu=jeu)))
     jeu.fin()
 
 

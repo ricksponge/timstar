@@ -30,7 +30,8 @@ DessinerJoueur:
     ld e, a
     ld hl, wOAM
     call HerosPerso             ; T30 : A = le personnage du heros joue (il conserve BC, DE et HL)
-    ; ... et on enchaine sur DessinerPerso
+    call DessinerPerso
+    jp AccPaletteJoueur         ; T68 : sa palette a lui (accessoire.asm), au lieu de celle qu'il partage avec les habitants
 
 ; ------------------------------------------------------------
 ; DessinerPerso : dessine UN personnage de 16x16 (4 morceaux de 8x8) dans la table fantome.

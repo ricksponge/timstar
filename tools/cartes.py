@@ -825,6 +825,18 @@ def asm_moteur(palettes, zones, persos):
         for (r, c) in morceaux:
             tuile, slot = persos.numeros[(p.nom, r, c)]
             o.append(f"    db {r * 8}, {c * 8}, {tuile}, {slot}")
+    # T68 : les emplacements de palette que chaque personnage UTILISE (un bit par emplacement 0 a 7, dans l'ordre des
+    # numeros P_<NOM>). accessoire.asm s'en sert pour donner au heros joue un emplacement qui n'est qu'a lui sur l'ecran.
+    # Dans la banque de la collection (celle de accessoire.asm) : la banque 0 est comptee au plus juste.
+    o += ["", "; T68 : pour chaque personnage (P_<NOM>), les emplacements de palette qu'il utilise (bit n = emplacement n).",
+          "; Lu par accessoire.asm (palette privee du heros joue). Un octet par personnage.",
+          'SECTION "Collection_slots_persos", ROMX, BANK[BANQUE_COLLECTION]',
+          "EXPORT TableSlotsPerso", "TableSlotsPerso:"]
+    for p in persos.liste:
+        masque = 0
+        for (_, slot) in p.morceaux.values():
+            masque |= 1 << slot
+        o.append(f"    db %{masque:08b}   ; {p.nom}")
     o.append("")
     return "\n".join(o)
 
