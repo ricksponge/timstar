@@ -1,0 +1,10 @@
+; Agathe, cousine de Timothee, en 5e : couettes, robe rouge.
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « college » : un ecran n'en charge qu'un.
+perso agathe
+code AGAT
+planche agathe.png
+jeu college
+
+grille
+tete_brune tete_brune
+habit_rouge habit_rouge

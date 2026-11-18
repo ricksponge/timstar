@@ -363,10 +363,22 @@ def test_l_outil_refuse_une_arrivee_sur_un_personnage(v):
 
 
 def test_les_vraies_portes_passent_l_outil(v):
-    """Les vraies donnees : toutes les portes vers un ecran qui existe ont leur retour, devant elles."""
+    """Les vraies donnees : toutes les portes vers un ecran qui existe ont leur retour, devant elles.
+
+    On verifie des PROPRIETES, pas une liste figee : la liste des portes grandit a chaque batiment ajoute
+    (le college en a apporte dix), et la figer faisait echouer ce test sans qu'aucun defaut n'existe
+    (regle de CLAUDE.md : les tests lisent a la source, jamais en dur)."""
     ecrans, _, zones, persos = cartes.charger_ecrans(os.path.join(RACINE, "donnees"))
     v.verifier("aucun probleme de portes", cartes.valider_portes(ecrans, persos), [])
     actives = [(i, q["vers"]) for i, e in ecrans.items() for q in e.portes if q["vers"] in ecrans]
-    v.verifier("portes actives : brigade <> accueil <> bureau (deux cases par porte)", sorted(set(actives)),
-               [("BOURG-01", "INT-01"), ("INT-01", "BOURG-01"), ("INT-01", "INT-02"), ("INT-02", "INT-01")])
-    v.verifier("8 cases de porte actives", len(actives), 8)
+    v.verifier("il y a des portes actives", len(actives) > 0, True)
+    # chaque porte a son retour : A -> B implique B -> A
+    paires = set(actives)
+    sans_retour = sorted(p for p in paires if (p[1], p[0]) not in paires)
+    v.verifier("toute porte active a son retour", sans_retour, [])
+    # deux cases par porte : le compte total est pair, et chaque couple apparait deux fois
+    from collections import Counter
+    compte = Counter(actives)
+    pas_deux = sorted(p for p, n in compte.items() if n != 2)
+    v.verifier("deux cases pour chaque porte", pas_deux, [])
+    v.verifier("le compte total est coherent", len(actives), 2 * len(paires))

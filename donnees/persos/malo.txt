@@ -1,0 +1,10 @@
+; Malo, eleve de 4e : casquette bleue, tee-shirt blanc.
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « college » : un ecran n'en charge qu'un.
+perso malo
+code MALO
+planche malo.png
+jeu college
+
+grille
+tete_kepi tete_kepi
+habit_blanc_gris habit_blanc_gris

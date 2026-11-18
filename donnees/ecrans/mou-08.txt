@@ -1,0 +1,44 @@
+; MOU-08 : le hall du batiment A (ticket #162)
+; Sol en damier : on est en bas (a l'etage, le sol est uni). A gauche la vie scolaire (enseigne, guichet).
+; Au milieu le plan du college. A droite : la porte ouverte du bureau de Lise (son nom au-dessus) ; contre le mur, l'escalier (« 1 »).
+; Les deux paillassons du bas ramenent dans la cour (MOU-07, devant la porte du hall).
+
+ecran MOU-08
+zone interieur
+accent college
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghhhhhhhhhhhäãéàhd_
+_lêãàîéÞçäÝãèàφχmmr_
+_LppppppppppppψωppR_
+_[Pξνξνξνξνξνξνξνξ]_
+_[Vνξνξνξνξνξνξνξë]_
+_[νξCDDIDDEξνξνξικ]_
+_[ξνFGGGGGHνξνξνλμ]_
+_[νξνξνξνξνξûüνξνξ]_
+_[ξνξνξνξνξνýþξνξν]_
+_[νξνξνξνξνξνξνξνξ]_
+_[ξνξνξνξνξνξνξνξν]_
+_[νξyYνξνξνξνξyYνξ]_
+_[ξνξνξνξνξνξνξνξν]_
+_[νξνξνξνξνξνξνξνξ]_
+_[ξνξνξνξνξνξνξνξν]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers MOU-07 4 5
+porte 10 16 vers MOU-07 5 5
+porte 14 3 vers MOU-12 9 15
+porte 15 3 vers MOU-12 10 15
+porte 16 7 vers MOU-09 16 15
+porte 17 7 vers MOU-09 17 15
+
+; Karim, le surveillant, derriere le guichet de la vie scolaire. Muet pour l'instant.
+perso karim 6 4 regard=bas

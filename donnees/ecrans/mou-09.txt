@@ -1,0 +1,42 @@
+; MOU-09 : le couloir du batiment A, a l'etage (ticket #162)
+; Sol uni : on est en haut. Trois portes : A11, A12, A13 (la lettre = le batiment, le premier chiffre = l'etage, le second = le rang).
+; Seule A12 s'ouvre (MOU-10) ; les deux autres sont fermees : pousser dessus ne fait rien, sans message ni punition.
+; L'escalier qui descend est en bas a droite (MOU-08).
+
+ecran MOU-09
+zone interieur
+accent college
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghÝëëhhhÝëìhhhÝëíd_
+_lm12mamm12mcmm12mr_
+_Lp34pppp34pppp34pR_
+_[οποοοοοοοοοοποοο]_
+_[οοοοοοοοοοποοοοο]_
+_[οοοοοοοοποοοοοοP]_
+_[οοοοοοποοοοοοοοV]_
+_[οοοοποοοοοοοοοοπ]_
+_[οοπyYοοοοοοοοποο]_
+_[ποοοοοοοοοοποοοο]_
+_[οοοοοοοοοποyYοοο]_
+_[οοοοοοοποοοοοοοο]_
+_[οοοοοποοοοοοοοοο]_
+_[Pοοποοοοοοοοοοπο]_
+_[Vποοοοοοοοοοποοο]_
+_(bbbbbbbbbbbbbbλμ)_
+____________________
+fin
+
+porte 9 3 vers MOU-10 9 15
+porte 10 3 vers MOU-10 10 15
+porte 16 16 vers MOU-08 16 8
+porte 17 16 vers MOU-08 17 8
+
+; Hugo cherche sa salle : le premier jour on se perd, et tout le monde le voit. Muet pour l'instant.
+perso hugo 6 5 regard=haut

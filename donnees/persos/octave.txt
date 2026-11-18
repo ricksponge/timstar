@@ -1,0 +1,10 @@
+; Octave, copain de la 6e 2 : boucles, pull bleu.
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « college » : un ecran n'en charge qu'un.
+perso octave
+code OCTA
+planche octave.png
+jeu college
+
+grille
+tete_brune tete_brune
+uniforme uniforme

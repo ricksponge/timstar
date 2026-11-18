@@ -1,0 +1,40 @@
+; MOU-10 : la salle A12, une salle de classe (ticket #162)
+; Le tableau au fond, le bureau de la professeure, six doubles tables avec leurs chaises. On entre par le bas (MOU-09, porte A12).
+; Les chaises sont devant les tables, jamais derriere : on circule librement. Aucune place n'est attribuee a l'ecran.
+; Mme Chartier est la professeure principale : c'est elle que le texte appelle « Madame ».
+
+ecran MOU-10
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhhhhhhwWhd_
+_lmxXmmmαβγδmmmxXmr_
+_LppppppεζηθppppppR_
+_[N...:,...:BJ..:Z]_
+_[n...:,...:KM..:z]_
+_[,.yY:,.yY:,.yY:,]_
+_[,.SS:,.SS:,.SS:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,.yY:,.yY:,.yY:,]_
+_[,.SS:,.SS:,.SS:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers MOU-09 9 4
+porte 10 16 vers MOU-09 10 4
+
+; Mme Chartier, la professeure principale, accueille. Octave, de la 6e 2, est deja la. Muets pour l'instant.
+perso chartier 7 4 regard=bas
+perso octave 12 8 regard=gauche

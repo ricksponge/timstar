@@ -1,0 +1,325 @@
+; Textes du college Romain Rolland (ticket #162) : l'aventure de Timothee, de la visite a la rentree.
+; Les personnages sont dans donnees/persos/ (samia, karim, lise, chartier, malo, ryan, octave, louane, agathe, hugo, lila) ;
+; les ecrans sont MOU-05 a MOU-12 (donnees/ecrans/). Un texte = ce que dit un personnage quand on lui parle (touche A) ;
+; son script (src/) reste a ecrire : un ticket de moteur. Rien ici ne s'affiche encore dans le jeu.
+;
+; Les quatre regles de confort, pour chaque ligne :
+;   1. phrases courtes, UNE consigne par boite ;
+;   2. aucun chronometre, rien ne presse ;
+;   3. se tromper ne fait jamais perdre de points : on perd du temps dans l'histoire, et un adulte sourit ;
+;   4. on peut remonter d'une boite (touche B) : chaque boite se comprend seule.
+; Le premier jour, tous les eleves de 6e sont un peu perdus : Ryan, Louane, Hugo, Octave le disent aussi.
+; Les adultes disent « Madame » ou « Monsieur » : c'est un des changements de la 6e (docs/v2/20, partie 9).
+; Lise est un adulte qui travaille la, point : aucun mot medical, aucun sigle, aucune allusion a un dispositif.
+
+; ============================================================
+;  LE PARVIS (MOU-05) : on lit le panneau
+; ============================================================
+[college_panneau]
+@
+COLLÈGE
+ROMAIN ROLLAND
+Plessis-Robinson
+---
+@
+C'est bien ici.
+La grille est
+en haut.
+
+[college_ryan_parvis] Ryan
+Salut ! Moi, c'est
+Ryan, en 6e.
+---
+Je lis le panneau.
+Tout le monde est
+un peu perdu.
+---
+Allons-y !
+La grille est
+tout droit.
+
+[college_louane_parvis] Louane
+Coucou Timothée !
+Je suis en 6e,
+mais pas avec toi.
+---
+J'ai un peu peur.
+Et toi ?
+{choix}
+> Moi aussi
+> Un peu
+> Ça va
+
+[college_louane_moi_aussi] Louane
+Ah ! Ça me fait du
+bien de le savoir.
+---
+On est nombreux
+dans ce cas.
+C'est normal.
+
+[college_louane_un_peu] Louane
+Un peu, ça va.
+Ça veut dire qu'on
+fait attention.
+
+[college_louane_ca_va] Louane
+Tant mieux ! Je
+reste près de toi
+jusqu'à la grille.
+
+; ============================================================
+;  LA GRILLE ET LA LOGE (MOU-06) : on montre son carnet
+; ============================================================
+[college_samia_grille] Samia
+Bonjour. Ton
+carnet, s'il te
+plaît.
+---
+Merci. Entre, la
+cour est devant.
+
+[college_samia_grille_bis] Samia
+Moi, c'est Samia.
+Je suis à la vie
+scolaire.
+---
+Tu peux me
+demander
+de l'aide.
+
+; ============================================================
+;  LA COUR (MOU-07)
+; ============================================================
+[college_malo_cour] Malo
+Salut ! Moi, c'est
+Malo, en 4e.
+---
+Au début, tout le
+monde se perd.
+C'est normal.
+---
+Entre par la porte
+de gauche. Je te
+montre le hall.
+
+[college_malo_cour_bis] Malo
+La porte de gauche
+mène au hall.
+---
+La porte de droite
+mène au self.
+
+[college_agathe_cour] Agathe
+Timothée ! Je suis
+en 5e. Je connais
+tout le monde.
+---
+Mon conseil : lis
+bien les panneaux.
+---
+Et mange bien à
+la cantine ! Bon,
+j'arrête. Haha !
+
+[college_porte_self]
+SELF
+Le self, c'est
+la cantine.
+
+; ============================================================
+;  LE HALL, LA VIE SCOLAIRE, LE PLAN (MOU-08)
+; ============================================================
+[college_karim_hall] Karim
+Bonjour ! C'est la
+vie scolaire.
+---
+Perdu ? Viens me
+voir. Je montre
+le chemin.
+---
+Beaucoup d'élèves
+viennent me voir
+le premier jour.
+
+[college_karim_numeros] Karim
+Prenons la salle
+A12. A, c'est le
+bâtiment.
+---
+Le 1 dit l'étage :
+le premier étage.
+---
+Le 2, c'est la
+porte numéro 2
+du couloir.
+
+[college_plan]
+Le plan du
+collège.
+---
+@
+Le carré foncé
+montre où tu es.
+
+; ============================================================
+;  LE COULOIR (MOU-09)
+; ============================================================
+[college_hugo_couloir] Hugo
+Salut ! Je cherche
+ma salle. Je l'ai
+oubliée !
+---
+J'ai le numéro sur
+un papier. Mais il
+est dans mon sac.
+---
+Lis les plaques,
+au-dessus des
+portes.
+
+[college_lise_couloir] Lise
+Bonjour Timothée.
+Je m'appelle Lise.
+---
+Je peux t'aider à
+trouver ta salle ?
+{choix}
+> Oui, merci
+> Je regarde
+> Plus tard
+
+[college_lise_couloir_oui] Lise
+Viens. On y va
+ensemble.
+---
+La plaque dit A12.
+C'est ici.
+
+[college_lise_couloir_regarde] Lise
+D'accord. Prends
+ton temps.
+---
+Je reste à côté.
+
+[college_lise_couloir_plus_tard] Lise
+D'accord. Ma porte
+est ouverte.
+---
+Elle est dans le
+hall, avec une
+étoile au mur.
+
+; ============================================================
+;  LA SALLE A12 (MOU-10)
+; ============================================================
+[college_chartier_classe] Mme Chartier
+Bonjour Timothée.
+Je m'appelle
+Mme Chartier.
+---
+Je suis ta
+professeure
+principale.
+---
+Tu peux me voir
+quand tu veux.
+Je peux répéter.
+
+[college_octave_place] Octave
+Salut. Moi, c'est
+Octave.
+---
+Il reste une place
+à côté de moi.
+{choix}
+> Oui, merci
+> Plutôt devant
+> Je ne sais pas
+
+[college_octave_oui] Octave
+Chouette. Je suis
+content.
+
+[college_octave_devant] Octave
+D'accord. Je te
+garde la place
+pour demain.
+
+[college_octave_sais_pas] Octave
+Prends ton temps.
+
+; ============================================================
+;  LE SELF (MOU-11)
+; ============================================================
+[college_lila_self] Lila
+Salut ! Prends un
+plateau d'abord.
+---
+Ensuite, suis le
+comptoir, sans
+te presser.
+---
+Il y a de la place
+à ma table.
+
+; ============================================================
+;  LE BUREAU DE LISE (MOU-12) : la porte est ouverte
+; ============================================================
+; Quand elle est venue chercher Timothee, ou la premiere fois qu'il pousse sa porte.
+[college_lise_visite] Lise
+Bonjour Timothée.
+Je m'appelle Lise.
+Je travaille ici.
+---
+Ma porte est
+ouverte. Cherche
+l'étoile au mur.
+---
+Tu peux venir
+quand tu veux.
+
+[college_lise_bureau] Lise
+Timothée ! Entre.
+Je suis contente
+de te voir.
+---
+Assieds-toi, ou
+reste debout.
+Comme tu veux.
+---
+Tu veux me dire
+quelque chose ?
+{choix}
+> Je suis perdu
+> Il y a du bruit
+> Juste bonjour
+
+[college_lise_perdu] Lise
+Ça arrive à tous,
+le premier jour.
+---
+Ouvre ton agenda.
+On cherche ta
+salle ensemble.
+
+[college_lise_bruit] Lise
+Il y a beaucoup de
+bruit, oui.
+---
+Ici, c'est calme.
+Respire doucement.
+---
+Reste aussi
+longtemps que
+tu veux.
+
+[college_lise_bonjour] Lise
+Bonjour, alors !
+Ça me fait
+plaisir.
+
+[college_lise_bis] Lise
+Re-bonjour,
+Timothée. Ma porte
+est ouverte.

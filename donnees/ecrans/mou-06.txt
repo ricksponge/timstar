@@ -1,0 +1,37 @@
+; MOU-06 : la grille et la loge du college (ticket #162)
+; Le portail est grand ouvert (colonnes 8 a 11). La loge est a droite, derriere la grille, avec son enseigne LOGE.
+; La rue est en bas (MOU-05), la cour en haut (MOU-07) : l'allee garde les memes colonnes partout.
+; La porte de la loge est un decor : elle ne s'ouvre pas.
+
+ecran MOU-06
+zone interieur
+accent college
+
+nord MOU-07
+est aucun
+sud MOU-05
+ouest aucun
+
+grille
+ÆÆÆÆÆÆÆÆÈÈÈÈÆÓÓÓÓÓÓÓ
+ÀÀÀÀÀÀÀÀÇÇÇÇÀÔäçâàÔÔ
+ÀÀÀÀÀÀÀÀÈÈÈÈÀÕÙÚÕ12Õ
+ÀÀÃÀÀÃÀÀÇÇÇÇÀÕÛÜÕ34Õ
+ÀÀÅÀÀÅÀÀÈÈÈÈÀÖÖÖÖÖÖÖ
+ÀÀÀÀÀÀÀÀÇÇÇÇÀÀÀÀÀÀÀÀ
+ÀÀÀÀÀÀÀÀÈÈÈÈÀÀÀÀÀÀÀÀ
+ÎÎÎÎÎÎÎÏÇÇÇÇÏÎÎÎÎÎÎÎ
+ÍÍÍÍÍÍÍÏÇÇÇÇÏÍÍÍÍÍÍÍ
+ÀÀÀÀÀÀÀÀÇÇÇÇÀÀÀÀÀÀÀÀ
+ÀÀÀÀÀÀÀÀÈÈÈÈÀÀÀÀÀÀÀÀ
+ÀÀÀÀÀÀÀÀÇÇÇÇÀÀÀÀÀÀÀÀ
+ÀÀÀÀÀÀÀÀÈÈÈÈÀÀÀÀÀÀÀÀ
+ÀÁÀÃÁÀÀÀÇÇÇÇÀÀÁÀÃÁÀÀ
+ÀÀÀÅÀÀÀÀÈÈÈÈÀÀÀÀÅÀÀÀ
+ÀÀÀÀÀÀÀÀÇÇÇÇÀÀÀÀÀÀÀÀ
+ÆÆÀÀÀÀÀÀÈÈÈÈÀÀÀÀÀÀÆÆ
+ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
+fin
+
+; Samia accueille a la grille : elle regarde les carnets. Muette pour l'instant (son script est a ecrire dans src/).
+perso samia 13 10 regard=gauche

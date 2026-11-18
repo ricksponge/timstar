@@ -1,0 +1,10 @@
+; Louane, cousine de Timothee, autre classe de 6e : cheveux longs, robe verte.
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « college » : un ecran n'en charge qu'un.
+perso louane
+code LOUA
+planche louane.png
+jeu college
+
+grille
+tete_brune tete_brune
+habit_vert_jaune habit_vert_jaune

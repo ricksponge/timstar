@@ -1,0 +1,39 @@
+; MOU-11 : le self, la cantine (ticket #162)
+; On entre par le bas (MOU-07, la porte SELF) : le comptoir en haut, le menu en pictogrammes au mur, cinq tables.
+; Aucun chrono, aucune file qui presse : le sens ne change jamais (comptoir, table, sortie).
+; Les bancs et les tables bloquent leur case ; il reste toujours un passage large entre deux rangees.
+
+ecran MOU-11
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhhhhhhwWhd_
+_lmxXmaméàäácmmxXmr_
+_LppppppppppppppppR_
+_[,.CDDDDDE:,...:P]_
+_[,.FGGGGGH:,...:V]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,.yY:,.yY:,.yY:,]_
+_[,.ВГ:,.ВГ:,.ВГ:,]_
+_[,.yY:,.yY:,.yY:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,.yY:,...:,.yY:,]_
+_[,.ВГ:,...:,.ВГ:,]_
+_[,.yY:,...:,.yY:,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers MOU-07 14 5
+porte 10 16 vers MOU-07 15 5
+
+; Lila, de la 6e 2, deja assise pres du comptoir. Muette pour l'instant.
+perso lila 12 6 regard=bas

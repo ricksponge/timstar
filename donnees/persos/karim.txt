@@ -1,0 +1,10 @@
+; Karim, le surveillant de la cour et du self : cheveux courts, chemise bleue.
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « college » : un ecran n'en charge qu'un.
+perso karim
+code KARI
+planche karim.png
+jeu college
+
+grille
+tete_brune tete_brune
+uniforme uniforme

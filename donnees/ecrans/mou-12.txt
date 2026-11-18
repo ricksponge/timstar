@@ -1,0 +1,39 @@
+; MOU-12 : le bureau de Lise (ticket #162)
+; La porte est ouverte : on arrive du hall (MOU-08) par le bas. Une piece calme, un tapis, des livres, une plante.
+; Pas de salle d'attente, pas de banc devant : le bureau est un endroit ou l'on entre quand on veut.
+; Lise est debout a cote du bureau, tournee vers la porte.
+
+ecran MOU-12
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhhhhhhwWhd_
+_lmxXmmmamcmmmmxXmr_
+_LppppppppppppppppR_
+_[,.ZZ:,...:,..N:,]_
+_[,.zz:,...:,..n:,]_
+_[,...:,.BJ:,...:,]_
+_[,...:,sKM:,...:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,...:,.SS:,...:,]_
+_[,uUv:,...:,.yY:,]_
+_[,tTe:,...:,...:,]_
+_[,fij:,...:,...:,]_
+_[P...:,...:,...:P]_
+_[V...:,...:,...:V]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers MOU-08 14 4
+porte 10 16 vers MOU-08 15 4
+
+; Lise, l'adulte qui aide. Muette pour l'instant (son script est a ecrire dans src/).
+perso lise 12 7 regard=bas

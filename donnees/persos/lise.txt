@@ -1,0 +1,10 @@
+; Lise, l'adulte qui aide : chignon, long gilet vert, l'air calme.
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « college » : un ecran n'en charge qu'un.
+perso lise
+code LISE
+planche lise.png
+jeu college
+
+grille
+tete_brune tete_brune
+habit_vert_jaune habit_vert_jaune

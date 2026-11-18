@@ -139,11 +139,25 @@ def test_les_dialogues_s_affichent_a_l_identique(v):
 
 # ---------------------------------------------------------------- 4. la derniere banque des textes
 _ESSAI = {}
-NB_GROS = 1900     # chaque texte fait 78 octets : 1900 textes (148 Ko, la table comprise) passent la banque 19 et finissent en banque 20
+def _nb_gros():
+    """Combien de textes de bourrage il faut pour que le dernier tombe dans la DERNIERE banque.
+
+    Ce nombre etait ecrit en dur (1900). Il a cesse de marcher des qu'on a ajoute de vrais textes au jeu :
+    le bourrage plus les vrais textes debordaient les banques et l'outil refusait. On le calcule donc a partir
+    de la place reellement libre (regle de CLAUDE.md : lire a la source, jamais en dur).
+    Chaque texte de bourrage pese TAILLE_GROS octets ; on garde une banque de marge pour la table et le
+    decoupage (un texte ne coupe jamais une banque)."""
+    reels = sum(len(t.octets) for t in textes.charger_textes(DONNEES).liste)
+    capacite = len(textes.BANQUES_TEXTES) * textes.BANQUE_TAILLE
+    return max(1, (capacite - reels - textes.BANQUE_TAILLE) // TAILLE_GROS)
+
+
+TAILLE_GROS = 78   # un texte de bourrage : 4 lignes de 18 caracteres et ses codes
+NB_GROS = _nb_gros()
 
 
 def cartouche_d_essai():
-    """Assemble le jeu avec 1900 textes de plus (T65 : 11 a 20, soit 10 banques) : le dernier tombe dans la derniere banque
+    """Assemble le jeu avec NB_GROS textes de plus (calcule, voir _nb_gros) (T65 : 11 a 20, soit 10 banques) : le dernier tombe dans la derniere banque
     des textes. Rend (rom, sym, numero du dernier texte, sa banque, carte, numero du premier texte de la suite, sa banque)."""
     if _ESSAI:
         return _ESSAI["r"]

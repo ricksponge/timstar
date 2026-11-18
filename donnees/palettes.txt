@@ -28,6 +28,7 @@ guinguette C89860 7A4A22 D63A3A F2D24B   ; planche, bois sombre, rouge, jaune (l
 tram       FFFFFF 2F8A3A 8FC7EE 26356E   ; blanc, vert, vitre, marine (la rame du T10)
 fresque    8FC7EE D63A3A 2F8A3A FFFFFF   ; ciel, rouge, vert, blanc (la fresque peinte)
 marche     D63A3A FFFFFF F2D24B 2F8A3A   ; rouge, blanc, jaune, vert (toiles et etals du marche)
+college    B8C8E8 8CA4D0 3A4F9A F1E6C8   ; lino bleu pale, lino plus fonce, bleu du bandeau, creme (le hall et le couloir du college)
 
 ; --- personnages : 8 palettes de 3 couleurs (la couleur 0 est transparente) ---
 [persos]

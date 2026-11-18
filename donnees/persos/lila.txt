@@ -1,0 +1,10 @@
+; Lila, de la 6e 2 : cheveux bleu nuit, pull bleu.
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « college » : un ecran n'en charge qu'un.
+perso lila
+code LILA
+planche lila.png
+jeu college
+
+grille
+tete_kepi tete_kepi
+uniforme uniforme

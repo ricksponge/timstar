@@ -1,0 +1,39 @@
+; MOU-05 : le parvis du college Romain Rolland (ticket #162)
+; On arrive de la rue (en bas, passage pieton). Le grand panneau porte le nom du college. Il bloque le milieu :
+; on passe a gauche ou a droite (deux cases), puis l'allee monte vers la grille (MOU-06, colonnes 8 a 11).
+; Le premier jour, tout le monde regarde le panneau : Ryan et Louane aussi.
+
+ecran MOU-05
+zone interieur
+accent college
+
+nord MOU-06
+est aucun
+sud aucun
+ouest aucun
+
+grille
+ÆÆÆÆÆÆÆÆÈÈÈÈÆÆÆÆÆÆÆÆ
+ÆÆÃÆÆÃÆÆÇÇÇÇÆÆÃÆÆÃÆÆ
+ÀÁÅÀÁÅÀÁÈÈÈÈÀÁÅÀÁÅÀÁ
+ÀÂÀÀÂÀÀÂÇÇÇÇÀÂÀÀÂÀÀÂ
+ÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇ
+ÇÇõññññññññññññññöÉÈ
+ÈÇóîîîÞçääïâàîîîîôÇÉ
+ÉÈóèçåÝãæîèçääÝæßôÇÇ
+ÇÉøòòòòòòòòòòòòòòùÇÇ
+ÇÇÉÈÇúÇÉÈÇÇÇÉÈúÇÇÉÈÇ
+ÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
+ÈÇÒÐÑÈÇÇÇÉÈÇÇÇÉÐÑÒÇÉ
+ËËËËËËËËËËËËËËËËËËËË
+ÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊ
+ÌÌÌÌÌÌÌÌØØØØÌÌÌÌÌÌÌÌ
+ÌÌÌÌÌÌÌÌØØØØÌÌÌÌÌÌÌÌ
+ÌÌÌÌÌÌÌÌØØØØÌÌÌÌÌÌÌÌ
+ÌÌÌÌÌÌÌÌØØØØÌÌÌÌÌÌÌÌ
+fin
+
+; Deux eleves de 6e arrives en avance : le premier jour, eux aussi regardent le panneau. Muets pour l'instant :
+; leurs scripts (donnees/textes/college.txt) sont a ecrire dans src/.
+perso ryan 6 10 regard=haut
+perso louane 12 10 regard=haut

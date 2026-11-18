@@ -1,0 +1,10 @@
+; Ryan, copain de la 6e 2 : cheveux courts, pull rouge.
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « college » : un ecran n'en charge qu'un.
+perso ryan
+code RYAN
+planche ryan.png
+jeu college
+
+grille
+tete_brune tete_brune
+habit_rouge habit_rouge

@@ -1,0 +1,44 @@
+; MOU-07 : la cour du college (ticket #162)
+; Le batiment A en haut : a gauche la porte du hall (MOU-08), a droite celle du self (MOU-11, enseigne SELF).
+; L'allee de la grille (colonnes 8 a 11) revient par le bas (MOU-06). Les petits groupes d'eleves sont des decors :
+; ils bloquent leur case, il reste toujours de la place pour les contourner.
+
+ecran MOU-07
+zone interieur
+accent college
+
+nord aucun
+est aucun
+sud MOU-06
+ouest aucun
+
+grille
+ÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓ
+ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ
+ÕÙÚÕÕÕÕÙÚÕÙÚÕéàäáÙÚÕ
+ÕÛÜÕ12ÕÛÜÕÛÜÕÕ12ÕÛÜÕ
+ÖÖÖÖ34ÖÖÖÖÖÖÖÖ34ÖÖÖÖ
+ÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
+ÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉ
+ÉÈÐÑÇÉÈÇÇÇÉÈÇÇÇÉÐÑÇÇ
+ÃÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÃ
+ÅÇÉÈАБÇÉÈÇÇÇÉÈБАÇÉÈÅ
+ÇÇÇÉÈБÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
+ÈÇÇÇÉÈÒÇÇÉÈÇÇÒÉÈÇÇÇÉ
+ÃÈÇÐÑÉÈÇÇАБÈÇÇÇÐÑÇÇÃ
+ÅÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÅ
+ÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇ
+ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
+ÆÆÆÆÆÆÆÆÈÈÈÈÆÆÆÆÆÆÆÆ
+ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
+fin
+
+porte 4 4 vers MOU-08 9 15
+porte 5 4 vers MOU-08 10 15
+porte 14 4 vers MOU-11 9 15
+porte 15 4 vers MOU-11 10 15
+
+; Malo (4e) accueille les nouveaux ; Agathe (5e) connait deja tout le monde. Muets pour l'instant :
+; leurs scripts (donnees/textes/college.txt) sont a ecrire dans src/.
+perso malo 6 6 regard=bas
+perso agathe 11 7 regard=gauche
