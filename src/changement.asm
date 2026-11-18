@@ -7,9 +7,9 @@
 ;    carnet OUVERT, en exploration, apres la confirmation « Jouer avec X ? Oui ».
 ;      - Refuse (retenue 1, RIEN n'est touche) : une mission est en cours, ou c'est deja le personnage joue, ou le
 ;        numero n'existe pas.
-;      - Sinon : GARDE la partie du personnage joue (l'episode, la mission, ses tables, puis SauverPartie), fait un
+;      - Sinon : GARDE la partie du personnage joue (SauverPartie, qui range seule l'episode, la mission, ses tables, son rejeu), fait un
 ;        fondu vers le blanc, RECHARGE le bloc du personnage voulu (copie A, sinon copie B, sinon « jamais joue »),
-;        pose le heros (HerosPoser, ecran eteint), relit sa mission, son episode, ses coffres, charge SON ecran a SA
+;        pose le heros (HerosPoser, ecran eteint), relit ses tables, son episode, son rejeu, sa mission, ses coffres, charge SON ecran a SA
 ;        place (ou son POINT DE RETOUR, voir plus bas), fait le fondu inverse, ferme le carnet. Sortie : retenue 0,
 ;        hEtat = ETAT_EXPLORATION, hCarnet = 0. Dure environ 25 images, sans rendre la main (comme CarnetEnvoyer).
 ;    Ce qui est a TOUT LE MONDE n'est pas touche : wDrapeaux (les 256 drapeaux communs ; les 256 propres sont SVP_DRAPEAUX du bloc du personnage : ils changent avec lui, T29), la collection, les
@@ -24,13 +24,13 @@
 ;  (la chambre, le bureau, le panier) quand ils existeront.
 ;
 ;  ChgApresLecture : a appeler apres qu'un bloc de personnage a ete lu dans wSauvePerso (wSauveNum et wHerosJoue sont ceux
-;    du personnage) : relit l'episode et les coffres de ce personnage. Choix (T33) l'appelle apres ChPreparerPartie : sans
-;    elle, la partie lancee depuis l'ecran de choix a un episode et un compteur de coffres a zero, et la garder ECRASERAIT
-;    ceux de la cartouche.
-;
-;  PROVISOIRE T37 : les deux tables de missions (wMissionEtapes, wMissionNiveaux) sont rangees ici dans SVP_ETAPES + SVP_APPRECIATIONS (40
-;    octets chacune, l une apres l autre : 80 octets = 64 + 16, toute la place). T37 les rangera a leur vraie place
-;    (SVP_APPRECIATIONS, 2 bits chacune) et retirera ces deux copies.
+;    du personnage) : relit ce qui est a lui : les coffres, les deux tables des missions, l'episode, le rejeu en cours. Choix (T33)
+;    l'appelle apres ChPreparerPartie ; ReprendreOuCommencer (sauvegarde.asm, T66) l'appelle a la reprise : sans elle, la partie
+;    reprise a un episode, des tables et un compteur de coffres a zero, et la garder ECRASERAIT ceux de la cartouche.
+;    Les tables viennent AVANT l'episode (EpisodeDepaqueter recalcule la mission attendue depuis elles).
+;  ChgEmpaqueter : l'inverse. SauverPartie l'appelle (T66) : l'episode, les deux tables (80 octets : wMissionEtapes puis
+;    wMissionNiveaux, 2 x MISSIONS_MAX = SVP_ETAPES + SVP_APPRECIATIONS) et le rejeu en cours. Pendant un rejeu, le champ
+;    « position » du bloc garde l'endroit de RETOUR (wRejouerRetour) : c'est la que le joueur est remis a la reprise, rejeu en route.
 ; ============================================================
 
 DEF CHG_PAS_IMAGES   EQU 2     ; images entre deux pas du fondu (comme TR_PAUSE + 1, transition.asm)
@@ -43,7 +43,7 @@ wChgRefus:   ds 1       ; 1 = ChgCorps a refuse (la banque ne rend pas la retenu
 
 SECTION "Changement_banque0", ROM0
 
-EXPORT InitChangement, ChangerHeros, ChgApresLecture, TablePointsRetour, ChgCorps, wChgCible, wChgRetour, wChgRefus
+EXPORT InitChangement, ChangerHeros, TablePointsRetour, ChgCorps, wChgCible, wChgRetour, wChgRefus
 
 ; InitChangement
 ;   Entree : aucune (une fois, au demarrage : ecran eteint, interruptions coupees, avant le premier ChargerEcran).
@@ -74,25 +74,11 @@ ChangerHeros:
     ret
 
 ; ------------------------------------------------------------
-; ChgApresLecture : voir l'en-tete. Entree : wSauvePerso, wSauveNum, wHerosJoue du meme personnage. Modifie tout.
-; Un bloc « jamais joue » n'a pas d'episode : EPISODE_AUCUN et aucun episode termine (un bloc a zero voudrait dire
-; « episode 0 »). Les coffres de ce personnage vont dans wCollCoffres / wCollRetard (DepaqueterCollection).
+; ChgApresLecture et ChgEmpaqueter : voir l'en-tete. Les corps sont en banque BANQUE_EPISODES (la banque 0 est comptee) :
+; entree_lointaine, meme nom, aucun registre change.
 ; ------------------------------------------------------------
-ChgApresLecture:
-    call DepaqueterCollection   ; (sauvegarde.asm) range SVP_COFFRES chez wSauveNum ; relit aussi le commun, deja a jour
-    ld a, [wSauvePerso + SVP_ETAT]
-    ASSERT SVP_JAMAIS == 0
-    and a
-    jr z, .neuf
-    ld hl, wSauvePerso
-    jp EpisodeDepaqueter
-.neuf
-    ld a, EPISODE_AUCUN
-    ld [wEpisodeEnCours], a
-    ld hl, wEpisodesTermines
-    ld b, EPISODES_OCTETS
-    call ViderBloc
-    jp EpisodeMettreAJour
+entree_lointaine ChgApresLecture
+entree_lointaine ChgEmpaqueter
 
 
 SECTION "Changement_corps", ROMX, BANK[BANQUE_EPISODES]
@@ -107,6 +93,55 @@ TablePointsRetour:
     db E_BOURG_01, DEPART_X, DEPART_Y, DIR_BAS     ; HEROS_EDUCATRICE
     db E_BOURG_01, DEPART_X, DEPART_Y, DIR_BAS     ; HEROS_ROUXY
     ASSERT @ - TablePointsRetour == HEROS_NB * PR_TAILLE
+
+; ------------------------------------------------------------
+; ChgApresLecture : voir l'en-tete. Entree : wSauvePerso, wSauveNum, wHerosJoue du meme personnage. Modifie tout.
+; Un bloc « jamais joue » n'a ni episode, ni table, ni rejeu : EPISODE_AUCUN, des tables a zero et aucun episode termine
+; (un bloc a zero voudrait dire « episode 0 »). Les coffres de ce personnage vont dans wCollCoffres / wCollRetard.
+; ------------------------------------------------------------
+ChgApresLecture_corps:
+    call DepaqueterCollection   ; (sauvegarde.asm) range SVP_COFFRES chez wSauveNum ; relit aussi le commun, deja a jour
+    ld hl, wSauvePerso + SVP_ETAPES
+    ld de, wMissionEtapes
+    ld bc, MISSIONS_MAX
+    call Copier
+    ld hl, wSauvePerso + SVP_ETAPES + MISSIONS_MAX
+    ld de, wMissionNiveaux
+    ld bc, MISSIONS_MAX
+    call Copier                 ; (un bloc a zero donne des tables a zero)
+    call RejouerInit            ; aucun rejeu, sauf si le bloc en garde un (rejouer.asm)
+    ld a, [wSauvePerso + SVP_ETAT]
+    ASSERT SVP_JAMAIS == 0
+    and a
+    jr z, .neuf
+    call RejouerDepaqueter      ; (rejouer.asm) le rejeu en cours de ce personnage, s'il y en a un
+    ld hl, wSauvePerso
+    jp EpisodeDepaqueter
+.neuf
+    ld a, EPISODE_AUCUN
+    ld [wEpisodeEnCours], a
+    ld hl, wEpisodesTermines
+    ld b, EPISODES_OCTETS
+    call ViderBloc
+    jp EpisodeMettreAJour
+
+; ------------------------------------------------------------
+; ChgEmpaqueter : le personnage joue range dans wSauvePerso ce qui n'est pas range ailleurs : son episode (episode.asm), les
+; tables de ses missions, son rejeu en cours. Appelee par EmpaqueterPartie, APRES la position (le rejeu la remplace par le retour).
+; Modifie tout.
+; ------------------------------------------------------------
+ChgEmpaqueter_corps:
+    ld hl, wSauvePerso
+    call EpisodeEmpaqueter
+    ld hl, wMissionEtapes
+    ld de, wSauvePerso + SVP_ETAPES
+    ld bc, MISSIONS_MAX
+    call Copier
+    ld hl, wMissionNiveaux
+    ld de, wSauvePerso + SVP_ETAPES + MISSIONS_MAX
+    ld bc, MISSIONS_MAX
+    call Copier
+    jp RejouerEmpaqueter        ; (rejouer.asm) et on revient
 
 ; ------------------------------------------------------------
 ; ChgImages : attend B images (la boucle ne tourne pas : la fin d'image fait seule son travail). Modifie AF, B.
@@ -147,8 +182,7 @@ ChgCorps:
     ld a, [wMissionEnCours]
     cp MISSION_AUCUNE
     jp nz, .refus               ; pas pendant une mission
-    ; ---- 1. garder le personnage joue ----
-    call ChgEmpaqueter
+    ; ---- 1. garder le personnage joue (SauverPartie range l'episode, les tables et le rejeu) ----
     call SauverPartie
     ; ---- 2. fondu vers le blanc (le carnet est a l'ecran) ----
     ld hl, wPalDecor
@@ -181,8 +215,7 @@ ChgCorps:
     call ChgLireBloc            ; wSauveNum, wSauvePerso : son bloc
     ld a, [wChgCible]
     call HerosPoser             ; wHerosJoue ET ses dessins (ecran eteint : copie directe), avant ChargerEcran
-    call ChgApresLecture        ; son episode, ses coffres
-    call ChgDepaqueterTables    ; les etapes de ses missions
+    call ChgApresLecture        ; ses coffres, les etapes de ses missions, son episode, son rejeu
     call DepaqueterMission      ; sa mission en cours, ses points, ses notes
     call ChgChoisirLieu         ; A = l'ecran ; hJoueurX, hJoueurY, hDirection
     call ChargerEcran
@@ -241,33 +274,6 @@ ChgCorps:
     ld [wChgRefus], a           ; fait
 .refus
     ret
-
-; ------------------------------------------------------------
-; ChgEmpaqueter : le personnage joue range ce qui n'est pas range ailleurs dans wSauvePerso : son episode (episode.asm),
-; les tables de ses missions. Modifie tout.
-; ------------------------------------------------------------
-ChgEmpaqueter:
-    ld hl, wSauvePerso
-    call EpisodeEmpaqueter
-    ld hl, wMissionEtapes
-    ld de, wSauvePerso + SVP_ETAPES
-    ld bc, MISSIONS_MAX
-    call Copier
-    ld hl, wMissionNiveaux
-    ld de, wSauvePerso + SVP_ETAPES + MISSIONS_MAX
-    ld bc, MISSIONS_MAX
-    jp Copier
-
-; ChgDepaqueterTables : l'inverse pour les deux tables (le bloc a zero donne des tables a zero). Modifie tout.
-ChgDepaqueterTables:
-    ld hl, wSauvePerso + SVP_ETAPES
-    ld de, wMissionEtapes
-    ld bc, MISSIONS_MAX
-    call Copier
-    ld hl, wSauvePerso + SVP_ETAPES + MISSIONS_MAX
-    ld de, wMissionNiveaux
-    ld bc, MISSIONS_MAX
-    jp Copier
 
 ; ------------------------------------------------------------
 ; ChgLireBloc : A = le personnage -> son bloc dans wSauvePerso (wSauveNum = A), pris dans la copie A si elle est bonne,

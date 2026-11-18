@@ -70,16 +70,16 @@
 ;  = des scripts ordinaires (contenu) ; les missions = la liste de la table, dans l'ordre (ici) ; l'ecran de fin
 ;  = `fin_episode` (T36 pour l'ecran, T35 pour la marque).
 ;
-;  CE QUI N'EST PAS ENCORE BRANCHE (dit dans la demande de fusion de T35)
-;  - EpisodeMissionPermise dit si une mission est bien celle que l'episode attend. PROVISOIRE : personne ne
-;    l'appelle encore. `mission N` (CmdMission, missions.asm) ne lui demande pas la permission. T37 (rejouer) NE l'a PAS
-;    branche : une mission rejouee n'est jamais « celle que l'episode attend » (elle est finie), le refus la bloquerait ;
-;    il faudrait lui apprendre a laisser passer wRejouerMission. A decider avec la session principale. Aujourd'hui, un
-;    script qui lance une mission hors de l'ordre n'est pas arrete, mais il ne fait pas avancer l'episode et `fin_episode` refuse.
-;  - EpisodeEmpaqueter ecrit les octets de l'episode dans le bloc de personnage de la sauvegarde : le carton et
-;    l'ecran de fin (T36) l'appellent avant SauverPartie, donc un episode termine SE GARDE. EpisodeDepaqueter les
-;    relit. PROVISOIRE T28 : personne ne l'appelle encore, la reprise (ReprendreOuCommencer, sauvegarde.asm) ne
-;    relit pas l'episode : apres extinction, wEpisodeEnCours et wEpisodesTermines repartent a zero.
+;  L'ORDRE DES MISSIONS ET LA REPRISE (T66)
+;  - EpisodeMissionPermise est BRANCHEE : `mission N` (CmdMission, missions.asm) lui demande la permission. Une mission qui n'est
+;    pas celle que l'episode attend maintenant est refusee SANS BRUIT et sans punition : le script continue comme si la mission
+;    n'avait pas ete proposee (aucune boite, aucun texte). Une mission REJOUEE (wRejouerMission, rejouer.asm : deja finie) reste
+;    permise. Hors episode, ou si l'episode n'attend plus rien, tout est permis. Attention : un script qui lance une mission refusee
+;    continue avec ses commandes `etape`, `note`, `fin_mission`, qui s'adressent a la mission en cours (aucune, en general) :
+;    c'est au contenu de ne proposer la mission que quand c'est son tour.
+;  - EpisodeEmpaqueter ecrit les octets de l'episode dans le bloc de personnage de la sauvegarde ; SauverPartie l'appelle elle-meme
+;    (ChgEmpaqueter, changement.asm), comme le carton et l'ecran de fin d'episode (T36) le faisaient deja. EpisodeDepaqueter les
+;    relit : ReprendreOuCommencer (sauvegarde.asm) l'appelle a la reprise par ChgApresLecture, apres les tables des missions.
 ; ============================================================
 
 ; --- les limites. Les tests et tools/episodes.py les lisent ICI. ---
@@ -301,16 +301,18 @@ EpisodeMettreAJour:
     ld hl, EpisodeRecalculer
     jp AppelLointain            ; et on revient a l'appelant
 
-; EpisodeMissionPermise : cette mission est-elle celle que l'episode attend maintenant ?
-;   PROVISOIRE (ticket a decider, voir l'en-tete du fichier : T37 ne l'a pas branche) : personne ne l'appelle encore.
+; EpisodeMissionPermise : cette mission est-elle celle que l'episode attend maintenant ? Appelee par CmdMission (T66).
 ;   Entree : A = numero de mission.
-;   Sortie : retenue 0 = permise (hors episode, ou episode sans mission restante : tout est permis) ;
-;            retenue 1 = ce n'est pas son tour. Modifie tout.
+;   Sortie : retenue 0 = permise (hors episode, ou episode sans mission restante : tout est permis ; ou c'est la mission qu'on
+;            REJOUE, wRejouerMission) ; retenue 1 = ce n'est pas son tour. Modifie tout.
 EpisodeMissionPermise:
     push af                     ; le numero demande (AppelLointain se sert de A, B et HL)
     call EpisodeMettreAJour
     pop af
     ld c, a
+    ld a, [wRejouerMission]
+    cp c
+    jr z, .permise              ; une mission qu'on rejoue est deja finie : elle n'est jamais « celle que l'episode attend »
     ld a, [wEpisodeEnCours]
     cp EPISODE_AUCUN
     jr z, .permise              ; hors episode : rien n'est impose
@@ -327,7 +329,7 @@ EpisodeMissionPermise:
     ret
 
 ; EpisodeEmpaqueter : ecrit l'episode dans un bloc de personnage de la sauvegarde.
-;   Appelee par le carton et l'ecran de fin d'episode (T36) juste avant SauverPartie.
+;   Appelee par ChgEmpaqueter (T66, donc par SauverPartie), et par le carton et l'ecran de fin d'episode (T36) juste avant.
 ;   Entree : HL = le debut du bloc du personnage. Ecrit l'octet SVP_EPISODE (l'episode en cours) et les
 ;            EPISODES_OCTETS octets SVP_EPISODES. Ne touche PAS aux deux octets « mission » et « etape »
 ;            de SVP_EPISODE + 1 et + 2 : ils sont a la mission (T28).
@@ -347,8 +349,7 @@ EpisodeEmpaqueter:
     ld bc, EPISODES_OCTETS
     jp Copier                   ; et on revient
 
-; EpisodeDepaqueter : relit l'episode depuis un bloc de personnage de la sauvegarde.
-;   PROVISOIRE T28 : personne ne l'appelle encore (la reprise ne relit pas l'episode).
+; EpisodeDepaqueter : relit l'episode depuis un bloc de personnage de la sauvegarde. Appelee par ChgApresLecture (T66).
 ;   Entree : HL = le debut du bloc du personnage.
 ;   Sortie : ret ; modifie tout. Un episode qui n'existe pas, ou qui n'est pas de l'aventure du personnage joue,
 ;            devient EPISODE_AUCUN (comme un depart). wEpisodeEtape et wEpisodeAttendue sont recalcules.

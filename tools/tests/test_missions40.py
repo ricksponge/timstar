@@ -4,6 +4,7 @@
  - Les deux tables de missions tiennent dans la sauvegarde SANS la faire grandir (SVP_ETAPES + SVP_APPRECIATIONS).
  - Une mission de numero 39 (donnees/missions/essai39.txt) se joue, se finit, est sauvee et relue apres extinction,
    et les 39 autres places ne bougent pas (en particulier la derniere place des etapes ne deborde pas sur les niveaux).
+ - T66 : la meme mission 39 finie est aussi gardee par une sauvegarde SIMPLE (SauverPartie), SANS changer de personnage.
 Aucun numero du jeu n'est recopie : MISSIONS_MAX, octets de sauvegarde et commandes sont lus dans src/.
 """
 import os
@@ -11,6 +12,7 @@ import os
 from outils import RACINE, Jeu, lire_constantes
 import test_missions as tm
 import test_changement as tc
+from test_ecran import appeler
 
 SRC = os.path.join(RACINE, "src")
 _SC = lire_constantes(os.path.join(SRC, "script.inc"), r"SC_[A-Z]+|MISSION_FINIE|MISSIONS_MAX")
@@ -59,7 +61,7 @@ def test_une_mission_39_se_joue_se_finit_et_est_relue_apres_extinction(v):
     etapes, niveaux = table(jeu, "wMissionEtapes"), table(jeu, "wMissionNiveaux")
     v.verifier("les 39 autres etapes et niveaux sont a zero (une table ne deborde pas sur l'autre)",
                (etapes[:m] + niveaux[:m]), [0] * (2 * m))
-    # 3. changer de personnage range les tables dans la sauvegarde (SauverPartie seule ne les range pas : PROVISOIRE T37)
+    # 3. changer de personnage garde la partie du gendarme (SauverPartie range les tables, T66)
     tc.changer_vers(jeu, tc.ROUXY)
     v.verifier("Rouxy a des tables vides", (table(jeu, "wMissionEtapes"), table(jeu, "wMissionNiveaux")), ([0] * MAX, [0] * MAX))
     ram = jeu.eteindre()
@@ -75,4 +77,26 @@ def test_une_mission_39_se_joue_se_finit_et_est_relue_apres_extinction(v):
     tc.changer_vers(jeu2, tc.GENDARME)
     v.verifier("le gendarme relu : l'etape de la mission 39", table(jeu2, "wMissionEtapes"), etapes)
     v.verifier("le gendarme relu : son niveau", table(jeu2, "wMissionNiveaux"), niveaux)
+    jeu2.fin()
+
+
+def test_une_mission_39_finie_est_gardee_par_une_sauvegarde_simple(v):
+    """T66 : sans changer de personnage, une mission finie a la derniere place est rangee par SauverPartie et relue apres extinction."""
+    m = tm.numero_mission("derniere_place")
+    e = tm.essai(_SC["SC_MISSION"], m, _SC["SC_POINTS"], 4, _SC["SC_FINMISSION"], _SC["SC_FIN"])
+    jeu = e.jeu
+    tm.jouer_jusqu_a_la_fin(jeu)
+    v.verifier("finie : etape MISSION_FINIE, niveau 3, a la place 39",
+               (tm.lire_tab(jeu, "wMissionEtapes", m), tm.lire_tab(jeu, "wMissionNiveaux", m)), (_SC["MISSION_FINIE"], 3))
+    etapes, niveaux = table(jeu, "wMissionEtapes"), table(jeu, "wMissionNiveaux")
+    appeler(jeu, "SauverPartie")                          # une sauvegarde simple, puis on eteint : aucun changement de personnage
+    ram = jeu.eteindre()
+    bloc = SV["SAUVE_COPIE_A"] - 0xA000 + SV["SVC_TAILLE"] + tc.GENDARME * SV["SVP_TAILLE"]
+    v.verifier("dans la cartouche : etape 39, niveau 39 (apres les 40 etapes)",
+               (ram[bloc + SV["SVP_ETAPES"] + m], ram[bloc + SV["SVP_ETAPES"] + MAX + m]), (_SC["MISSION_FINIE"], 3))
+    jeu2 = Jeu(ram=ram)
+    jeu2.attendre(200)
+    v.verifier("apres extinction : c'est toujours le gendarme", jeu2.lire("wHerosJoue"), tc.GENDARME)
+    v.verifier("apres extinction : les etapes sont relues", table(jeu2, "wMissionEtapes"), etapes)
+    v.verifier("apres extinction : les appreciations sont relues", table(jeu2, "wMissionNiveaux"), niveaux)
     jeu2.fin()

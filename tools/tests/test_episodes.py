@@ -4,7 +4,8 @@
    aventures, et la table fabriquee retrouvee dans la cartouche (banque BANQUE_EPISODES).
 2. La machine (PyBoy, scripts ecrits a la main en banque 9) : `episode N` entre dans l'episode, le reprend,
    refuse un numero inconnu, une case vide et une autre aventure ; l'episode d'essai a deux missions se
-   deroule en entier et son bit « termine » est leve ; une mission jouee hors de l'ordre ne termine rien.
+   deroule en entier et son bit « termine » est leve ; T66 : une mission proposee hors de l'ordre est refusee sans bruit
+   (EpisodeMissionPermise est branchee dans CmdMission), sauf la mission qu'on REJOUE.
 
 Aucun numero du jeu n'est ecrit ici : les etats viennent de src/materiel.inc, les commandes de src/script.inc,
 les limites des episodes de src/episode.asm, les numeros d'episode et de mission des fichiers fabriques.
@@ -15,12 +16,15 @@ import sys
 import tempfile
 
 from outils import RACINE, lire_constantes, lire_symboles, taper_si_coffre
+from test_ecran import appeler
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import episodes  # noqa: E402
 import missions as missions_mod  # noqa: E402
 from dessins import ErreurDessin  # noqa: E402
+import test_choix as tc  # noqa: E402
 import test_missions as tm  # noqa: E402
+import test_scripts as ts  # noqa: E402
 from test_textes import DONNEES, POLICE, demarrer  # noqa: E402
 
 SRC = os.path.join(RACINE, "src")
@@ -280,16 +284,65 @@ def test_l_episode_d_essai_se_deroule_en_entier(v):
     e.fin()
 
 
+def jamais_d_ecran_de_fin(jeu, limite=600):
+    """Attend le retour a l'exploration ; rend True si ni l'ecran de fin de mission, ni le coffre, ni l'ecran de fin d'episode
+    ne se sont montres pendant ce temps."""
+    interdits = {_ETATS["ETAT_FIN_MISSION"], _ETATS["ETAT_COFFRE"], _ETATS["ETAT_FIN_EPISODE"]}
+    for _ in range(limite):
+        e = jeu.lire("hEtat")
+        if e in interdits:
+            return False
+        if e == ETAT_EXPLORATION:
+            return True
+        jeu.pb.tick(1)
+    raise AssertionError(f"le script ne revient pas a l'exploration (etat {jeu.lire('hEtat')})")
+
+
 def test_l_ordre_des_missions_est_impose(v):
-    """La seconde mission jouee la premiere : elle ne fait pas avancer l'episode, et `fin_episode` refuse."""
+    """T66 : la seconde mission proposee la premiere est REFUSEE sans bruit : elle ne commence pas, `fin_mission` n'a rien a finir
+    (aucun ecran), le script continue, l'episode attend toujours sa premiere mission et `fin_episode` refuse."""
     e = tm.essai(SC_EPISODE, EP_ESSAI, SC_MISSION, M2, SC_FINMISSION,
                  SC_EPISODE, EP_ESSAI, SC_FINEPISODE, SC_FIN)
     jeu = e.jeu
-    assert tm.attendre_ecran(jeu, tm.FM_ETOILES), "l'ecran de fin de mission n'est pas arrive"
-    tm.fermer_l_ecran(jeu)
-    assert tm.attendre_exploration(jeu), "le script n'est pas revenu a l'exploration"
-    v.verifier("la mission hors de l'ordre est bien finie", tm.lire_tab(jeu, "wMissionEtapes", M2), MISSION_FINIE)
+    v.verifier("aucun ecran de fin (ni de mission, ni d'episode), aucun coffre : le script a continue sans bruit",
+               jamais_d_ecran_de_fin(jeu), True)
+    v.verifier("la mission hors de l'ordre n'a pas commence", jeu.lire("wMissionEnCours"), MISSION_AUCUNE)
+    v.verifier("elle n'est pas finie (sa case est a zero)", tm.lire_tab(jeu, "wMissionEtapes", M2), 0)
     v.verifier("l'episode attend toujours sa premiere mission", etat_episode(jeu),
                {"en_cours": EP_ESSAI, "etape": 0, "attendue": M1})
     v.verifier("l'episode n'est PAS termine", termines(jeu), [0] * EPISODES_OCTETS)
     e.fin()
+
+
+def test_la_mission_attendue_est_permise_et_les_autres_non(v):
+    """EpisodeMissionPermise, appelee comme CmdMission le fait : la mission attendue passe, l'autre non, et hors episode tout passe."""
+    jeu = demarrer()
+    v.verifier("hors episode : tout est permis", appeler(jeu, "EpisodeMissionPermise", A=M2)["carry"], False)
+    ecrire = lambda nom, val, i=0: jeu.pb.memory.__setitem__(jeu.adresse(nom) + i, val)
+    ecrire("wEpisodeEnCours", EP_ESSAI)
+    v.verifier("episode en cours : la premiere mission de la liste est permise", appeler(jeu, "EpisodeMissionPermise", A=M1)["carry"], False)
+    v.verifier("episode en cours : la seconde n'est pas son tour", appeler(jeu, "EpisodeMissionPermise", A=M2)["carry"], True)
+    ecrire("wMissionEtapes", MISSION_FINIE, M1)
+    v.verifier("la premiere finie : la seconde est permise", appeler(jeu, "EpisodeMissionPermise", A=M2)["carry"], False)
+    v.verifier("... et la premiere, deja finie, n'est plus son tour (sans rejeu)", appeler(jeu, "EpisodeMissionPermise", A=M1)["carry"], True)
+    ecrire("wRejouerMission", M1)
+    v.verifier("... sauf si c'est la mission qu'on REJOUE (wRejouerMission) : permise",
+               appeler(jeu, "EpisodeMissionPermise", A=M1)["carry"], False)
+    v.verifier("... et un rejeu n'ouvre pas la porte aux autres missions hors de l'ordre",
+               appeler(jeu, "EpisodeMissionPermise", A=M1 + 1)["carry"], True)
+    jeu.fin()
+
+
+def test_une_mission_rejouee_commence_meme_pendant_un_episode(v):
+    """Par le script (CmdMission) : la mission finie qu'on rejoue demarre, alors que l'episode en cours attend autre chose."""
+    for rejeu, attendu in ((False, MISSION_AUCUNE), (True, M2)):
+        e = tc.essai_habitant(tm.octets(SC_EPISODE, EP_ESSAI, SC_MISSION, M2, SC_FIN))     # le script n'a pas encore commence
+        jeu = e.jeu
+        if rejeu:
+            jeu.pb.memory[jeu.adresse("wMissionEtapes") + M2] = MISSION_FINIE              # deja finie ...
+            jeu.pb.memory[jeu.adresse("wRejouerMission")] = M2                             # ... et on la rejoue
+        ts.appuyer_a(jeu)
+        jamais_d_ecran_de_fin(jeu)
+        v.verifier("on la rejoue : elle demarre" if rejeu else "on ne la rejoue pas : elle est refusee, sans bruit",
+                   (jeu.lire("wMissionEnCours"), jeu.lire("wEpisodeEnCours")), (attendu, EP_ESSAI))
+        e.fin()

@@ -64,8 +64,8 @@ DEF SVP_ECRAN       EQU 15    ; dans SVP_POSITION : l'ecran (wEcranNum)
 DEF SVP_X           EQU 16    ; dans SVP_POSITION : hJoueurX
 DEF SVP_Y           EQU 17    ; dans SVP_POSITION : hJoueurY
 DEF SVP_REGARD      EQU 18    ; dans SVP_POSITION : hDirection
-DEF SVP_ETAPES      EQU 19    ; 64 : etape de chacune des 64 missions                            T19, T37
-DEF SVP_APPRECIATIONS EQU 83  ; 16 : appreciations, 2 bits x 64                                  T19, T37
+DEF SVP_ETAPES      EQU 19    ; 64 : etape de chacune des missions (MISSIONS_MAX = 40 octets) ; T66 : suivi de wMissionNiveaux
+DEF SVP_APPRECIATIONS EQU 83  ; 16 : la suite des 80 octets des deux tables (wMissionNiveaux : 40 octets, un par mission) T66
 DEF SVP_EPISODES    EQU 99    ; 4 : episodes termines, 32 bits                                   T35
 DEF SVP_DRAPEAUX    EQU 103   ; 32 : drapeaux PROPRES (256) : voir les PLAGE_ de materiel.inc    T29
 DEF SVP_ACCESSOIRES EQU 135   ; 2 : accessoires portes                                           T49
@@ -73,10 +73,12 @@ DEF SVP_CARNET      EQU 137   ; 8 : pages propres du carnet (indices, odeurs, re
 DEF SVP_COFFRES     EQU 145   ; 2 : nombre de coffres, compteur du rare                          T44
 DEF SVP_TEMPS       EQU 147   ; 3 : temps de jeu du personnage                                   T28 (TempsDeJeuImage)
 ; T27 a redecoupe la RESERVE du bloc de personnage (6 octets) : les deux premiers vont a la mission en cours,
-; qui n'avait pas de champ a elle. Il en reste 4 a demander.
+; qui n'avait pas de champ a elle. T66 en a pris deux autres pour le rejeu en cours (SVP_REJEU_...). Il en reste 2 a demander.
 DEF SVP_POINTS      EQU 150   ; 1 : points de la mission en cours (wPointsMission)               T27 (T19)
 DEF SVP_NOTES       EQU 151   ; 1 : notes recues dans la mission en cours (wMissionNotes)        T27 (T19)
-DEF SVP_RESERVE     EQU 152   ; 4 : reserve                                                      a demander
+DEF SVP_REJEU_MISSION EQU 152 ; 1 : rejeu en cours : la mission rejouee + 1 ; 0 = PAS de rejeu en cours (T66)   T66
+DEF SVP_REJEU_EPISODE EQU 153 ; 1 : rejeu d'un episode entier : l'episode + 1 ; 0 = une mission seule (T66)      T66
+DEF SVP_RESERVE     EQU 154   ; 2 : reserve                                                      a demander
 DEF SVP_SOMME       EQU 156   ; 2 : somme de controle du bloc                                    T27, T28
 DEF SVP_TAILLE      EQU 158
 ASSERT SVP_ETAT + 1 == SVP_PRENOM
@@ -101,12 +103,14 @@ ASSERT SVP_CARNET + 8 == SVP_COFFRES
 ASSERT SVP_COFFRES + 2 == SVP_TEMPS
 ASSERT SVP_TEMPS + 3 == SVP_POINTS
 ASSERT SVP_POINTS + 1 == SVP_NOTES
-ASSERT SVP_NOTES + 1 == SVP_RESERVE
-ASSERT SVP_RESERVE + 4 == SVP_SOMME
+ASSERT SVP_NOTES + 1 == SVP_REJEU_MISSION
+ASSERT SVP_REJEU_MISSION + 1 == SVP_REJEU_EPISODE
+ASSERT SVP_REJEU_EPISODE + 1 == SVP_RESERVE
+ASSERT SVP_RESERVE + 2 == SVP_SOMME
 ASSERT SVP_SOMME + 2 == SVP_TAILLE
 
-; L'etat d'un bloc de personnage (SVP_ETAT). PROVISOIRE T33/T38 : ces trois valeurs sont posees par T27 ; le
-; ticket qui dessine l'ecran de choix (T33) et celui qui change de personnage (T38) les relisent par leur nom.
+; L'etat d'un bloc de personnage (SVP_ETAT). Ces trois valeurs sont posees par T27 ; l'ecran de choix (T33) et le
+; changement de personnage (T38) les relisent par leur nom.
 ; Un bloc a SVP_JAMAIS (ou dont la somme est fausse) n'est pas une aventure commencee : le jeu l'ignore.
 DEF SVP_JAMAIS      EQU 0     ; jamais joue : la vignette dira « Nouveau »
 DEF SVP_EN_COURS    EQU 1     ; aventure commencee

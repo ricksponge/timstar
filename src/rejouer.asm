@@ -80,6 +80,66 @@ RejouerInit:
 
 SECTION "Episode_rejouer_corps", ROMX, BANK[BANQUE_EPISODES]
 
+; RejouerEmpaqueter : ecrit le rejeu en cours dans wSauvePerso (SVP_REJEU_MISSION, SVP_REJEU_EPISODE : l'octet + 1, donc
+; MISSION_AUCUNE et EPISODE_AUCUN, qui valent $FF, deviennent 0). S'il y a un rejeu, le retour prend la place de la position
+; (SVP_ECRAN, SVP_X, SVP_Y, SVP_REGARD). Appelee par ChgEmpaqueter, apres la position. Modifie AF, HL.
+RejouerEmpaqueter:
+    ASSERT MISSION_AUCUNE == $FF && EPISODE_AUCUN == $FF
+    ld a, [wRejouerMission]
+    ld b, a
+    inc a
+    ld [wSauvePerso + SVP_REJEU_MISSION], a
+    ld a, [wRejouerEpisode]
+    inc a
+    ld [wSauvePerso + SVP_REJEU_EPISODE], a
+    ld a, b
+    cp MISSION_AUCUNE
+    ret z                       ; pas de rejeu : la position reste celle de l'endroit ou l'on est
+    ld hl, wRejouerRetour
+    ld a, [hli]
+    ld [wSauvePerso + SVP_ECRAN], a
+    ld a, [hli]
+    ld [wSauvePerso + SVP_X], a
+    ld a, [hli]
+    ld [wSauvePerso + SVP_Y], a
+    ld a, [hl]
+    ld [wSauvePerso + SVP_REGARD], a
+    ret
+
+; RejouerDepaqueter : l'inverse. Entree : wSauvePerso lu, wRejouerMission et wRejouerEpisode deja remis a « aucun » (RejouerInit).
+; Un rejeu dont la mission n'existe pas ou ne se rejoue pas, ou dont l'episode n'existe pas, est ignore (rien n'est pose).
+; Le retour est la position du bloc. Modifie tout.
+RejouerDepaqueter:
+    ld a, [wSauvePerso + SVP_REJEU_MISSION]
+    and a
+    ret z                       ; pas de rejeu en cours
+    dec a
+    ld c, a
+    call RejouerPossible        ; retenue 1 = le numero n'existe pas ou ne se rejoue pas (C est garde)
+    ret c
+    ld a, [wSauvePerso + SVP_REJEU_EPISODE]
+    dec a                       ; 0 (une mission seule) devient EPISODE_AUCUN
+    ld b, a
+    cp EPISODE_AUCUN
+    jr z, .poser
+    cp NB_EPISODES
+    ret nc                      ; un episode qui n'existe pas
+.poser
+    ld a, c
+    ld [wRejouerMission], a
+    ld a, b
+    ld [wRejouerEpisode], a
+    ld hl, wRejouerRetour
+    ld a, [wSauvePerso + SVP_ECRAN]
+    ld [hli], a
+    ld a, [wSauvePerso + SVP_X]
+    ld [hli], a
+    ld a, [wSauvePerso + SVP_Y]
+    ld [hli], a
+    ld a, [wSauvePerso + SVP_REGARD]
+    ld [hl], a
+    ret
+
 ; RejouerEntree : C = numero de mission (plus petit que NB_MISSIONS) -> HL = son entree de TableRejouer. Modifie A, DE, HL.
 RejouerEntree:
     ld l, c

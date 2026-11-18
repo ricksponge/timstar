@@ -20,7 +20,8 @@
 ;    mission n    commence la mission n : elle devient la mission en cours, etape 1, points a zero (InitPoints),
 ;                 notes effacees. Une mission deja commencee ou finie REPART DE ZERO (son appreciation d'avant est gardee
 ;                 jusqu'a la fin de la nouvelle). Si une autre mission etait en cours, elle est laissee (elle garde son etape).
-;                 Numero sans mission (TableMissions vide) : rien ne change.
+;                 Numero sans mission (TableMissions vide) : rien ne change. T66 : une mission qui n'est pas celle que l'episode en
+;                 cours attend est refusee de la meme facon, sans bruit (EpisodeMissionPermise) ; une mission rejouee passe.
 ;    etape n      la mission en cours passe a l'etape n (1 a son nombre d'etapes). Hors mission ou numero hors limites : ignore.
 ;    note n       ecrit la note n (1 a son nombre de notes) : bit n - 1 de wMissionNotes. Hors mission ou hors limites : ignore.
 ;    fin_mission  niveau 3 si points >= seuil 3, sinon niveau 2 si points >= seuil 2, sinon niveau 1 ; la mission est finie
@@ -72,6 +73,11 @@ CmdMission:
     ld a, [hl]                  ; MI_POINTS
     and a
     jr z, .rien                 ; une case vide de la table
+    push bc
+    ld a, c
+    call EpisodeMissionPermise  ; (episode.asm, T66) retenue 1 = ce n'est pas son tour dans l'episode (une mission rejouee passe)
+    pop bc                      ; (les drapeaux restent ceux de l'appel)
+    jr c, .rien                 ; refusee SANS BRUIT : le script continue comme si la mission n'etait pas proposee
     ld a, c
     ld [wMissionEnCours], a
     xor a

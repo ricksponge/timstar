@@ -56,13 +56,21 @@
 ;                      vive a la fois, T38 rechargera ceux des autres), SVP_SOMME.
 ;      SVP_PRENOM (8 octets) ne sert plus a rien : les prenoms sont fixes (decision de l'auteur, ex-T34). Il
 ;                      reste la comme OCTETS GARDES, a zero, pour ne pas decaler le bloc.
-;      SVP_ETAPES et SVP_APPRECIATIONS (les 64 missions) attendent T19/T37 : apres une reprise, aucune mission
-;                      n'est « finie » ni « notee », seule la mission en cours est retrouvee (comme avant T27,
-;                      mais la place y est maintenant).
+;      T66 : SauverPartie range AUSSI, toute seule, tout ce qui fait qu'une aventure reprend ou elle etait :
+;                      l'episode en cours et les episodes termines (SVP_EPISODE_NUM, SVP_EPISODES), les deux tables des
+;                      missions (wMissionEtapes puis wMissionNiveaux : 2 x MISSIONS_MAX octets = SVP_ETAPES + SVP_APPRECIATIONS,
+;                      les 80 octets), et le REJEU EN COURS (SVP_REJEU_MISSION, SVP_REJEU_EPISODE ; pendant un rejeu, le
+;                      champ « position » garde l'endroit de RETOUR, pas l'endroit ou l'on joue). ReprendreOuCommencer les
+;                      relit (ChgApresLecture, changement.asm) : une mission finie, un episode en cours, un rejeu en route
+;                      survivent a l'extinction, sans changer de personnage. Le temps de jeu compte seul (TempsDeJeuImage).
 ; ============================================================
 
 ; T25/T27 : les octets du format, les tailles, la version et la place des deux copies. Ce fichier fait foi.
 INCLUDE "sauvegarde.inc"
+
+; le temps de jeu : une seconde = 60 images
+DEF TEMPS_IMAGES EQU 60
+ASSERT ETAT_TITRE + 1 == ETAT_CHOIX && ETAT_CHOIX + 1 == ETAT_PRENOM, "TempsDeJeuImage : titre, choix et prenom se suivent"
 
 ; la partie neuve : devant la brigade
 DEF DEPART_X EQU 72
@@ -72,10 +80,11 @@ SECTION "VariablesSauvegarde", WRAM0
 wSauveCommun:   ds SVC_TAILLE   ; le bloc commun, tel qu'il part dans la cartouche
 wSauvePerso:    ds SVP_TAILLE   ; le bloc du personnage joue
 wSauveNum:      ds 1            ; de quel personnage est wSauvePerso (0 a SVP_NB_PERSONNAGES - 1)
+wTempsImages:   ds 1            ; T66 : les images de la seconde en cours (0 a TEMPS_IMAGES - 1), voir TempsDeJeuImage
 
 SECTION "Sauvegarde", ROM0
 
-EXPORT wSauveCommun, wSauvePerso, wSauveNum
+EXPORT wSauveCommun, wSauvePerso, wSauveNum, wTempsImages
 EXPORT SauverPartie, LireSauvegarde, ReprendreOuCommencer, EffacerSauvegarde, CmdSauver, EssayerSauver
 
 ; ------------------------------------------------------------
@@ -83,19 +92,44 @@ EXPORT SauverPartie, LireSauvegarde, ReprendreOuCommencer, EffacerSauvegarde, Cm
 ; ------------------------------------------------------------
 
 ; SauverFinMission
-;   PROVISOIRE T28 : sauvegarde automatique de fin de mission (doc v2/02, partie 8). Aujourd'hui : rien ; le script
-;   de la mission garde la partie avec `sauver` (T21).
+;   La sauvegarde automatique de fin de mission (doc v2/02, partie 8) : garde la partie, sans rien afficher.
 ;   Entree : appelee UNE fois par FmFermer (fin_mission.asm), quand le joueur a appuye sur A sur le bilan.
-;   Sortie : retour avec ret ; modifie tout. Ne doit rien afficher (l'ecran de fin est encore la).
+;   Sortie : retour avec ret ; modifie tout. Ne doit rien afficher (l'ecran de fin est encore la). La mission vient d'etre
+;   marquee finie (wMissionEtapes) et son appreciation rangee (wMissionNiveaux) : SauverPartie range les deux tables.
 SauverFinMission:
-    ret
+    jp SauverPartie             ; (entree_lointaine plus bas : meme nom, aucun registre change)
 
 ; TempsDeJeuImage
-;   PROVISOIRE T28 : compteur du temps de jeu (SVC_TEMPS et SVP_TEMPS). Aujourd'hui : rien. Aucun ticket du plan ne
-;   l'ecrit : T28 par defaut, a confirmer par la session principale.
+;   Le temps de jeu, compte en SECONDES : 60 images = 1 seconde (la console fait environ 59,7 images par seconde : l'erreur est
+;   de 0,4 %). Il s'ecrit directement dans les deux tampons : SVC_TEMPS (4 octets, le total) et SVP_TEMPS (3 octets, le
+;   personnage joue), poids faible d'abord ; SauverPartie les garde tels quels. Rien ne compte sur l'ecran titre, le choix du
+;   personnage ni la saisie du prenom (ETAT_TITRE a ETAT_PRENOM). Pas de plafond : 3 octets de secondes = 194 jours de jeu.
 ;   Entree : appelee UNE fois par image par Boucle (boucle.asm), dans tous les etats.
-;   Sortie : retour avec ret ; modifie tout. Doit rester tres courte (quelques instructions par image).
+;   Sortie : retour avec ret ; modifie AF, B, HL. Courte : 6 instructions les 59 images sur 60.
 TempsDeJeuImage:
+    ldh a, [hEtat]
+    cp ETAT_TITRE
+    jr c, .compte
+    cp ETAT_PRENOM + 1
+    ret c                       ; titre, choix, prenom : pas du temps de jeu
+.compte
+    ld hl, wTempsImages
+    inc [hl]
+    ld a, [hl]
+    cp TEMPS_IMAGES
+    ret nz
+    ld [hl], 0
+    ld hl, wSauveCommun + SVC_TEMPS
+    ld b, 4
+    call .plusUn
+    ld hl, wSauvePerso + SVP_TEMPS
+    ld b, 3
+.plusUn                         ; HL = le premier octet (le plus faible), B = leur nombre : +1 avec retenue
+    inc [hl]
+    ret nz
+    inc hl
+    dec b
+    jr nz, .plusUn
     ret
 
 ; La signature, rangee dans la ROM.
@@ -258,10 +292,9 @@ PoserSommes:
 ;     SVP_ETAPE     etape en cours, 1 a 8 (wMissionEtape) ; 0 s'il n'y a pas de mission
 ;     SVP_POINTS    points de la mission en cours (wPointsMission)
 ;     SVP_NOTES     les notes recues (wMissionNotes) : bit 0 = note 1 ... bit 3 = note 4
-; CE QUI N'EST PAS ENCORE RANGE : les tables wMissionEtapes (etape de chacune des missions) et wMissionNiveaux
-; (meilleure appreciation). Leur place existe maintenant dans le bloc (SVP_ETAPES, 64 octets, et
-; SVP_APPRECIATIONS, 16 octets) mais c'est T19/T37 qui les remplira : apres une reprise, aucune mission n'est
-; « finie » ni « notee », et seule la mission en cours (avec son etape) est retrouvee.
+; Les tables wMissionEtapes (etape de chacune des missions) et wMissionNiveaux (meilleure appreciation) sont rangees
+; par ChgEmpaqueter (changement.asm), que EmpaqueterPartie appelle juste apres : SVP_ETAPES puis SVP_APPRECIATIONS, 80 octets.
+; Elles sont relues par ChgApresLecture, avant la mission en cours.
 ; Au chargement, une mission en cours incoherente (numero hors limites, case vide de TableMissions, etape hors de
 ; 1 a 8) est ignoree : aucune mission, comme au debut. Modifient tout.
 ; ------------------------------------------------------------
@@ -383,6 +416,7 @@ EmpaqueterPartie:
     ldh a, [hDirection]
     ld [wSauvePerso + SVP_REGARD], a
     call EmpaqueterMission
+    call ChgEmpaqueter          ; T66 : l'episode, les deux tables des missions, le rejeu en cours (changement.asm)
     jp PoserSommes
 
 ; ------------------------------------------------------------
@@ -586,14 +620,14 @@ ReprendreOuCommencer_corps:
     jr c, .neuve
     ; le bloc commun est bon : ce qui est a tout le monde revient, que le personnage ait une aventure ou non
     ld a, [wSauveCommun + SVC_DERNIER]
-    ld [wHerosJoue], a          ; PROVISOIRE T30 : le contrat de heros.asm confie a T30 la pose de wHerosJoue
-                                ; a la reprise (SVC_DERNIER). T27 la fait ici pour que le bloc relu et le
-                                ; bloc reecrit soient ceux du MEME personnage. T30 peut la reprendre.
+    ld [wHerosJoue], a          ; qui est joue : pose ici pour que le bloc relu et le bloc reecrit soient ceux du MEME
+                                ; personnage. Seulement le numero : les dessins sont ceux de HerosPoser (choix.asm).
     ld hl, wSauveCommun + SVC_DRAPEAUX
     ld de, wDrapeaux
     ld bc, SVC_DRAPEAUX_NB
     call Copier
-    call DepaqueterCollection_corps   ; T28 : la collection, les jetons, la graine, les coffres de ce personnage
+    call ChgApresLecture        ; T28 : la collection, les jetons, la graine, les coffres de ce personnage ; T66 : et l'episode,
+                                ; les tables des missions, le rejeu en cours (changement.asm). AVANT la mission en cours.
     ld a, [wSauvePerso + SVP_ETAT]
     and a
     jr z, .debut                ; SVP_JAMAIS : ce personnage n'a pas d'aventure (jamais joue, ou bloc abime)

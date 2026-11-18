@@ -38,6 +38,8 @@ DIR_BAS, DIR_DROITE = _D["DIR_BAS"], _D["DIR_DROITE"]
 ETAT_EXPLORATION = _D["ETAT_EXPLORATION"]
 MISSION = lire_constantes(os.path.join(RACINE, "build", "donnees", "missions.inc"), r"M_[A-Z_]+")["M_PANNEAU_ECOLE"]
 AUCUNE = 0xFF       # MISSION_AUCUNE (src/script.inc)
+MISSIONS_MAX = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"MISSIONS_MAX")["MISSIONS_MAX"]
+EPISODE_AUCUN = lire_constantes(os.path.join(RACINE, "src", "episode.asm"), r"EPISODE_AUCUN")["EPISODE_AUCUN"]
 
 TAILLE = SV["SAUVE_TAILLE"]
 T_COMMUN, T_PERSO = SV["SVC_TAILLE"], SV["SVP_TAILLE"]
@@ -87,13 +89,42 @@ def bloc_perso(ecran, x, y, regard, points=0, mission=0, etape=0, notes=0,
                etat=None, motif=None):
     """Le bloc d'un personnage. `mission` = 0 pour « aucune », sinon le numero + 1."""
     b = bytearray(T_PERSO)
+    b[SV["SVP_EPISODE_NUM"]] = EPISODE_AUCUN          # T66 : SauverPartie range elle-meme « aucun episode » ($FF), pas 0
     for place, octets in (motif or {}).items():
         b[place:place + len(octets)] = bytes(octets)
     b[SV["SVP_ETAT"]] = SV["SVP_EN_COURS"] if etat is None else etat
     b[SV["SVP_ECRAN"]], b[SV["SVP_X"]], b[SV["SVP_Y"]], b[SV["SVP_REGARD"]] = ecran, x, y, regard
     b[SV["SVP_MISSION"]], b[SV["SVP_ETAPE"]] = mission, etape
     b[SV["SVP_POINTS"]], b[SV["SVP_NOTES"]] = points, notes
+    if 0 < mission <= MISSIONS_MAX and 1 <= etape <= 8 and not b[SV["SVP_ETAPES"] + mission - 1]:   # (une mission absurde reste absurde)
+        b[SV["SVP_ETAPES"] + mission - 1] = etape       # T66 : la mission en cours est aussi dans la table des etapes
     return bytes(_somme(b, SV["SVP_SOMME"]))
+
+
+def sans_temps(octets):
+    """T66 : le temps de jeu compte tout seul (une seconde toutes les 60 images) : on ne peut pas le comparer octet pour octet.
+    Rend ces octets (le bloc commun suivi de zero a quatre blocs de personnage) avec les deux temps remis a zero et les
+    sommes refaites. Pour un bloc de personnage seul : sans_temps_perso."""
+    b = bytearray(octets)
+    b[SV["SVC_TEMPS"]:SV["SVC_TEMPS"] + 4] = bytes(4)
+    b[:T_COMMUN] = _somme(b[:T_COMMUN], SV["SVC_SOMME"])
+    for k in range((len(b) - T_COMMUN) // T_PERSO):
+        d = T_COMMUN + k * T_PERSO
+        b[d:d + T_PERSO] = sans_temps_perso(b[d:d + T_PERSO])
+    return bytes(b)
+
+
+def sans_temps_perso(bloc):
+    b = bytearray(bloc)
+    b[SV["SVP_TEMPS"]:SV["SVP_TEMPS"] + 3] = bytes(3)
+    return bytes(_somme(b, SV["SVP_SOMME"]))
+
+
+def temps_lus(ram, copie_debut, num=0):
+    """(temps total, temps du personnage num) en secondes, lus dans une copie."""
+    c = copie_debut + SV["SVC_TEMPS"]
+    p = copie_debut + T_COMMUN + num * T_PERSO + SV["SVP_TEMPS"]
+    return int.from_bytes(ram[c:c + 4], "little"), int.from_bytes(ram[p:p + 3], "little")
 
 
 def bloc_vide():
@@ -264,8 +295,8 @@ def test_sauver_puis_reprendre_a_l_identique(v):
     # le format, octet par octet : le bloc commun, le bloc du gendarme, les trois autres jamais touches
     attendue = copie_simple(avant["ecran"], *avant["pos"], avant["dir"], points=POINTS, drapeaux=DRAPEAUX,
                             lieux=(E_BOURG_01, E_BOURG_02))     # T41 : les deux ecrans traverses sont notes
-    v.verifier("copie A : le bloc commun et le bloc du personnage joue", ram[COPIE_A:COPIE_A + T_COMMUN + T_PERSO],
-               attendue[:T_COMMUN + T_PERSO])
+    v.verifier("copie A : le bloc commun et le bloc du personnage joue (hors temps de jeu)",
+               sans_temps(ram[COPIE_A:COPIE_A + T_COMMUN + T_PERSO]), sans_temps(attendue[:T_COMMUN + T_PERSO]))
     v.verifier("copie B : identique a la copie A", ram[COPIE_B:COPIE_B + T_COMMUN + T_PERSO],
                ram[COPIE_A:COPIE_A + T_COMMUN + T_PERSO])
     v.verifier("signature BRIG et version du format", ram[COPIE_A:COPIE_A + 5], b"BRIG" + bytes([VERSION]))
@@ -294,9 +325,9 @@ def test_sauver_puis_reprendre_a_l_identique(v):
     ram2 = jeu2.eteindre()
     pos2 = (ram2[COPIE_A + place_perso(0, "X")], ram2[COPIE_A + place_perso(0, "Y")])
     v.verifier("resauver apres la reprise : copie A (position = celle d'apres la marche)",
-               ram2[COPIE_A:COPIE_A + T_COMMUN + T_PERSO],
-               copie_simple(avant["ecran"], *pos2, ram2[COPIE_A + place_perso(0, "REGARD")],
-                            points=POINTS, drapeaux=DRAPEAUX, lieux=(E_BOURG_01, E_BOURG_02))[:T_COMMUN + T_PERSO])
+               sans_temps(ram2[COPIE_A:COPIE_A + T_COMMUN + T_PERSO]),
+               sans_temps(copie_simple(avant["ecran"], *pos2, ram2[COPIE_A + place_perso(0, "REGARD")],
+                                       points=POINTS, drapeaux=DRAPEAUX, lieux=(E_BOURG_01, E_BOURG_02))[:T_COMMUN + T_PERSO]))
     v.verifier("resauver apres la reprise : la position a bien change", pos2 != avant["pos"], True)
     v.verifier("resauver apres la reprise : A = B", ram2[COPIE_A:COPIE_A + TAILLE] == ram2[COPIE_B:COPIE_B + TAILLE], True)
 
@@ -312,13 +343,13 @@ def test_un_bloc_ecrit_puis_relu_a_l_identique(v):
                place_commun("JETONS"): [11], place_commun("TEMPS"): [1, 2, 3, 4],
                place_commun("RESERVE"): [0] * 6}
     motif_p = {SV["SVP_PRENOM"]: [1, 2, 3, 4, 5, 6, 7, 8],      # octets gardes : personne ne les ecrit plus
-               SV["SVP_APPARENCE"]: [2], SV["SVP_EPISODE_NUM"]: [3], SV["SVP_SAISON"]: [1, 2],
-               SV["SVP_ETAPES"]: [(i * 2 + 1) & 7 for i in range(64)],
+               SV["SVP_APPARENCE"]: [2], SV["SVP_EPISODE_NUM"]: [EPISODE_AUCUN], SV["SVP_SAISON"]: [1, 2],
+               SV["SVP_ETAPES"]: [3 if i == MISSION else (i * 2 + 1) & 7 for i in range(64)],   # (la mission en cours est a l'etape 3)
                SV["SVP_APPRECIATIONS"]: [(9 * i + 3) & 0xFF for i in range(16)],
                SV["SVP_EPISODES"]: [0x81, 0x42, 0x24, 0x18],
                SV["SVP_DRAPEAUX"]: [(13 * i + 7) & 0xFF for i in range(32)],
                SV["SVP_ACCESSOIRES"]: [6, 7], SV["SVP_CARNET"]: [8, 7, 6, 5, 4, 3, 2, 1],
-               SV["SVP_COFFRES"]: [9, 2], SV["SVP_TEMPS"]: [5, 6, 7], SV["SVP_RESERVE"]: [0] * 4}
+               SV["SVP_COFFRES"]: [9, 2], SV["SVP_TEMPS"]: [5, 6, 7], SV["SVP_RESERVE"]: [0] * 2}
     persos = [bloc_vide()] * NB_PERSOS
     persos[0] = bloc_perso(E_BOURG_02, 80, 78, DIR_DROITE, points=POINTS, mission=MISSION + 1, etape=3,
                            notes=0b0101, motif=motif_p)
@@ -334,8 +365,14 @@ def test_un_bloc_ecrit_puis_relu_a_l_identique(v):
                 jeu.lire("wPointsMission")), (MISSION, 3, 0b0101, POINTS))
     jeu.sauver_avec_select()
     apres = jeu.eteindre()
-    v.verifier("reecrit a l'identique : la copie A, octet pour octet", apres[COPIE_A:COPIE_A + TAILLE], c)
-    v.verifier("reecrit a l'identique : la copie B, octet pour octet", apres[COPIE_B:COPIE_B + TAILLE], c)
+    v.verifier("reecrit a l'identique : la copie A, octet pour octet (hors temps de jeu)",
+               sans_temps(apres[COPIE_A:COPIE_A + TAILLE]), sans_temps(c))
+    v.verifier("reecrit a l'identique : la copie B, octet pour octet (hors temps de jeu)",
+               sans_temps(apres[COPIE_B:COPIE_B + TAILLE]), sans_temps(c))
+    t0 = (int.from_bytes(bytes([1, 2, 3, 4]), "little"), int.from_bytes(bytes([5, 6, 7]), "little"))
+    t1 = temps_lus(apres, COPIE_A)
+    v.verifier("le temps de jeu a avance de quelques secondes seulement (total, personnage)",
+               (0 <= t1[0] - t0[0] <= 30, t1[0] - t0[0] == t1[1] - t0[1]), (True, True))
     v.verifier("les 8 octets gardes de l'ancien prenom sont intacts",
                apres[COPIE_A + place_perso(0, "PRENOM"):COPIE_A + place_perso(0, "PRENOM") + 8],
                bytes([1, 2, 3, 4, 5, 6, 7, 8]))
@@ -367,7 +404,7 @@ def test_les_quatre_blocs_de_personnage_sont_independants(v):
             v.verifier(f"copie {cote} : les trois autres personnages n'ont pas bouge",
                        [bloc_lu(apres, c, k) for k in (0, 1, 3)], [persos[k] for k in (0, 1, 3)])
             v.verifier(f"copie {cote} : le bloc du personnage joue est celui du jeu",
-                       bloc_lu(apres, c, 2), bloc_perso(*places[2], points=3))
+                       sans_temps_perso(bloc_lu(apres, c, 2)), sans_temps_perso(bloc_perso(*places[2], points=3)))
             v.verifier(f"copie {cote} : le bloc commun dit toujours « personnage 2 »",
                        apres[c + place_commun("DERNIER")], 2)
 
@@ -573,10 +610,11 @@ def test_la_mission_en_cours_est_sauvee_et_reprise(v):
     v.verifier("les quatre octets de la mission dans le bloc du personnage",
                [ram[COPIE_A + place_perso(0, c)] for c in ("MISSION", "ETAPE", "POINTS", "NOTES")],
                [MISSION + 1, 3, POINTS, 0b0101])
-    v.verifier("copie A : le bloc commun et le bloc du personnage", ram[COPIE_A:COPIE_A + T_COMMUN + T_PERSO],
-               copie_simple(E_BOURG_01, *DEPART, DIR_BAS, points=POINTS, drapeaux=DRAPEAUX,
-                            mission=MISSION + 1, etape=3, notes=0b0101,
-                            lieux=(E_BOURG_01,))[:T_COMMUN + T_PERSO])
+    v.verifier("copie A : le bloc commun et le bloc du personnage (hors temps de jeu)",
+               sans_temps(ram[COPIE_A:COPIE_A + T_COMMUN + T_PERSO]),
+               sans_temps(copie_simple(E_BOURG_01, *DEPART, DIR_BAS, points=POINTS, drapeaux=DRAPEAUX,
+                                       mission=MISSION + 1, etape=3, notes=0b0101,
+                                       lieux=(E_BOURG_01,))[:T_COMMUN + T_PERSO]))
     v.verifier("copie B : identique", ram[COPIE_B:COPIE_B + TAILLE], ram[COPIE_A:COPIE_A + TAILLE])
     jeu2 = Console(ram=ram)
     jeu2.demarrer()
@@ -748,7 +786,8 @@ def test_un_personnage_abime_des_deux_cotes_repasse_a_jamais_joue(v):
         v.verifier(f"copie {cote} : les trois autres personnages n'ont pas bouge d'un octet",
                    [bloc_lu(apres, c, k) for k in (0, 1, 3)], [persos[k] for k in (0, 1, 3)])
         v.verifier(f"copie {cote} : le personnage 2 est un debut d'aventure",
-                   bloc_lu(apres, c, 2), bloc_perso(E_BOURG_01, *DEPART, DIR_BAS, motif={SV["SVP_COFFRES"]: [0, 0]}))
+                   sans_temps_perso(bloc_lu(apres, c, 2)),
+                   sans_temps_perso(bloc_perso(E_BOURG_01, *DEPART, DIR_BAS, motif={SV["SVP_COFFRES"]: [0, 0]})))
         v.verifier(f"copie {cote} : le bloc commun garde sa collection",
                    list(apres[c + place_commun("COLLECTION"):c + place_commun("COLLECTION") + 32]), COLLECTION)
     # et au rallumage suivant, tout est bon
