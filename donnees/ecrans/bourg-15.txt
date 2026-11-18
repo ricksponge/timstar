@@ -1,0 +1,36 @@
+; BOURG-15 : la guinguette dans l'arbre (l'histoire vraie de la ville)
+; Voisins : l'etang (BOURG-14) au nord (colonnes 14 a 16), les bois (BOURG-16) a l'ouest (lignes 8 a 11).
+; Au XIXe siecle on mangeait dans des cabanes construites dans les branches des grands arbres, et on hissait les plats a la corde :
+; c'est ce qui a donne son nom a la ville. Ici : une terrasse de bois dans un grand marronnier (tables nappees de rouge,
+; lampions), deux gros troncs, une echelle, et le panier qu'on hisse a la corde.
+
+ecran BOURG-15
+zone bourg
+accent guinguette
+
+nord BOURG-14
+est aucun
+sud aucun
+ouest BOURG-16
+
+grille
+666eAãAãAãAf66:::666
+45eãAãAãAãAãf5:::545
+5eAãAãAãAãAãAf:::..4
+4gãíìíìíìíìíAh:::.N5
+5gAñòñòðòñòñãh:::NO4
+4gãðòðòðòðòðAh:::..5
+5pqóóóóóóóóóqr:::..4
+4..ììììììììì.:::eAf5
+.::õøú888åõø.::.gAh4
+.::õøú98#åõø.::Npqr5
+.::õøú#99æõøa::...c4
+.::.N.#8#.aOb::....5
+59#888_!8888,::b..c4
+4988##98#98#`9aOO..5
+5eAf.bc...NO.NNOeAf4
+4gAh.c..accN.ccbgAh5
+5pqrNb.Na.NNcacOpqr4
+77777777777777777777
+fin
+

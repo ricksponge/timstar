@@ -85,24 +85,28 @@ def test_les_vraies_donnees_passent(v):
                     "mat", "drapeau", "arbre", "buisson")), True)
     v.verifier("8 palettes de décor et 8 de personnages", (len(palettes.decor), len(palettes.persos)), (8, 8))
     v.verifier("la palette 7 est l'interface", palettes.decor[7][0], "interface")
-    v.verifier("les planches de personnages (T13 : les 6 de la mission et le doudou ; T30 : les 3 autres heros)",
-               sorted(p.nom for p in persos.liste),
-               ["collin", "croise_educatrice", "croise_eleve", "croise_gendarme", "croise_rouxy",   # T50
-                "doudou", "educatrice", "eleve", "garnier", "gendarme", "girard", "habitant", "lea",
-                "marchand", "nadia", "rouxy", "voiture"])
+    # La liste se LIT dans donnees/persos : la figer faisait echouer ce test a chaque personnage ajoute,
+    # sans qu'aucun defaut n'existe (regle de CLAUDE.md : les tests lisent les numeros a la source).
+    sur_disque = sorted(f[:-4] for f in os.listdir(os.path.join(RACINE, "donnees", "persos")) if f.endswith(".txt"))
+    v.verifier("une planche par fichier de donnees/persos", sorted(p.nom for p in persos.liste), sur_disque)
     with Copie() as c:
         sortie = os.path.join(c.tmp, "sortie")
         dessins.fabriquer(c.donnees, sortie)
         ecrits = sorted(os.listdir(sortie))
         # T13 : une image de poses par personnage a poses, et la photo de groupe
         # T45 : la zone « coffre » (les tuiles de la scene du coffre) s'ajoute aux zones du monde
-        attendus = ["charmap.inc", "constantes.inc", "persos.inc", "planche_bourg.png", "planche_police.png",
-                    "police.inc", "zone_bourg.inc", "photo_personnages.png",
-                    "planche_interieur.png", "zone_interieur.inc",
-                    "planche_coffre.png", "zone_coffre.inc"] + \
-                   [f"poses_{n}.png" for n in ("collin", "croise_educatrice", "croise_eleve", "croise_gendarme",
-                                               "croise_rouxy", "educatrice", "eleve", "garnier", "gendarme", "girard",
-                                               "lea", "marchand", "nadia", "rouxy")]
+        # La liste des personnages et celle des zones se LISENT dans les donnees : les figer ici faisait echouer
+        # ce test a chaque personnage ou chaque zone ajoutes, sans qu'aucun defaut n'existe (regle de CLAUDE.md).
+        # On lit dans les donnees quels personnages ont une image de poses et quelles zones existent : figer ces
+        # listes faisait echouer le test a chaque ajout, sans qu'aucun defaut n'existe (regle de CLAUDE.md).
+        # La condition est celle de dessins.fabriquer : une image de poses pour un perso anime et non implicite.
+        _pal, _zones, _persos = dessins.charger_tout(c.donnees)
+        avec_poses = sorted(p.nom for p in _persos.liste if p.nb_images and not p.implicite)
+        zones = sorted(_zones)
+        attendus = ["charmap.inc", "constantes.inc", "persos.inc", "planche_police.png",
+                    "police.inc", "photo_personnages.png"] + \
+                   [f"planche_{z}.png" for z in zones] + [f"zone_{z}.inc" for z in zones] + \
+                   [f"poses_{n}.png" for n in avec_poses]
         v.verifier("fichiers écrits", ecrits, sorted(attendus))
 
 

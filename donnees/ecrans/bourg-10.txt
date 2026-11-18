@@ -1,0 +1,36 @@
+; BOURG-10 : la Grand'Place : le marche, la fontaine, la mediatheque
+; Voisins : la Grande Rue (BOURG-09) a l'ouest (lignes 9 a 12), le parc (BOURG-13) au sud (colonnes 9-10).
+; Au nord, la mediatheque (mamie Myriam ; le livre ouvert au-dessus de la porte) ; au centre, la fontaine ; a gauche, des etals.
+
+ecran BOURG-10
+zone bourg
+accent marche
+
+nord aucun
+est aucun
+sud BOURG-13
+ouest BOURG-09
+
+grille
+TTT/TTTTTTTTTTT/TTTT
+UUUUUUUUUUUUUUUUUUUU
+iMMMMMMMMMMMMMMMMMMo
+iMMMMMMMMMMMικMMMMMo
+iΘΘΘΘΘMM}|MMzzMM}|Mo
+i>@@@?MM\~MMPJMM\~Mo
+&&&&&&&&&&&&PP&&&&&&
+4#8888989#8888889985
+5#889898#9#898898994
+8ΘΘ98ΘΘ88éè##898eAf5
+8ΙΙ88ΚΚ98àç998#8gAh4
+888#9#988988998#pqr5
+8#88998,##88_!8#8884
+488ΘΘ#8`8##989898885
+5#8ΚΚ888988898888994
+48989898899899888#95
+588899889888889888#4
+77777777788777777777
+fin
+
+; Mamie Myriam, devant la mediatheque (sa porte, vers l'interieur, est a poser quand cet ecran existera). Pas encore de dialogue : script a ecrire (src/).
+perso myriam 14 7 regard=bas

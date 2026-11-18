@@ -1,0 +1,10 @@
+; papy Pierre : bonnet de pecheur, gilet bleu, canne a peche (il vit aux pontons de l'etang).
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « ville » : un ecran n'en charge qu'un.
+perso pierre
+code PIER
+planche pierre.png
+jeu ville
+
+grille
+tete_claire tete_claire
+uniforme uniforme

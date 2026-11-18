@@ -1,0 +1,34 @@
+; BOURG-13 : le parc : la pelouse, les allees, les bancs
+; Voisins : la Grand'Place (BOURG-10) au nord, l'etang (BOURG-14) a l'est (lignes 7 a 12), les bois (BOURG-16) au sud.
+; L'allee (colonnes 9-10) va du nord au sud et croise celle de l'etang (lignes 9-10).
+
+ecran BOURG-13
+zone bourg
+accent etang
+
+nord BOURG-10
+est BOURG-14
+sud BOURG-16
+ouest aucun
+
+grille
+666666666::666666666
+454545454::545454545
+5eAfNO..O::.NaeAf.c4
+4gAhO....::NbNgAhaN5
+5pqracO.a::Oa.pqr.a4
+4c......N::c..ab.ab5
+5.c...'".::.'"NO..c4
+4c.B2..aa::.c....Na.
+5.b03....::bbN.N.c..
+4.a....O.::::::::::.
+5.cacNaO.::::::::::.
+4.acN....::O..b.NbO.
+5eAfNba..::.abeAfNO.
+4gAhbb'".::N.cgAh..5
+5pqrbcNNN::OO.pqr..4
+4.NNa.ba.::.bNN.bca5
+5.c..c.b.::Nb..a..N4
+777777777::777777777
+fin
+

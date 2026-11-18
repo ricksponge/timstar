@@ -1,0 +1,37 @@
+; BOURG-16 : la lisiere du bois (jardins partages de papi Jacques, clairiere cachee)
+; Voisins : le parc (BOURG-13) au nord (colonnes 9-10), la guinguette dans l'arbre (BOURG-15) a l'est (lignes 8 a 11).
+; A gauche, la parcelle de papi Jacques (jardins partages, cloture). En haut a droite, une clairiere fermee par une haie :
+; le « trou_haie » (ligne 4, colonne 12) ne laisse passer que Rouxy.
+
+ecran BOURG-16
+zone bourg
+accent sous_bois
+
+nord BOURG-13
+est BOURG-15
+sud aucun
+ouest aucun
+
+grille
+ΒΓΒΓΒΓΒΓB::ΒΓΒΓΒΓΒΓB
+ΔΕΔΕΔΕΔΕB::ΔΕΔΕΔΕΔΕB
+ΒΓΒΓΒΓΒΓB::χ5454545B
+ΔΕΔΕΔΕΔΕχ::χ5ψψχψΑ4B
+ΒΓΒΓΒΓΒΓχ::χÏχχχψψ5B
+ΔΕΔΕΔΕΔΕχ::ψ5ωψχωχ4B
+χψψχχψχψχ::χ7777777B
+χχχψχχψχχ::χψχχχψχχB
+][[[[[[]χ:::::::::::
+]ΗΗΗΗΗΗ]χ:::::::::::
+]ΖΖΖΖΖΖχ:::::ψχχχχψχ
+]ΖΖΖΖΖΖχ::::ωχψχχχψψ
+]ΗΗΗΗΗΗ]χ::χψχψχωχχB
+][[[[[[]χχψχχχχχψψχB
+χχψωχψψχχχχχχχχχχψψB
+χχχψψχχψψχχΒΓΒΓΒΓΒΓB
+χχχψψχΑχχχχΔΕΔΕΔΕΔΕB
+22222222222222222222
+fin
+
+; Papi Jacques, sur sa parcelle (jardins partages). Pas encore de dialogue : un script reste a ecrire (src/).
+perso jacques 2 10 regard=bas

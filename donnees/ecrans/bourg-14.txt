@@ -1,0 +1,37 @@
+; BOURG-14 : l'etang et ses pontons (papy Pierre peche au bout du ponton)
+; Voisins : le parc (BOURG-13) a l'ouest (lignes 7 a 12), la guinguette dans l'arbre (BOURG-15) au sud (colonnes 14 a 16).
+; Un grand bassin a bord de pierre, un ponton de deux cases (papy Pierre au bout), des canards, un cormoran, des roseaux.
+; Au nord-ouest, une anse cachee : un banc (« dessous_banc », ligne 6, colonne 2) la ferme ; seul Rouxy passe dessous.
+
+ecran BOURG-14
+zone bourg
+accent etang
+
+nord aucun
+est aucun
+sud BOURG-15
+ouest BOURG-13
+
+grille
+66666666666666666666
+4444ÕÑÑÑÑÑÑÑÑÑÑØ4545
+5ááaÓÃÃÃÐÞßÃÃÃÐÔNc.4
+4.b.ÓÃÐÃÃÞßÐÛÝÐÔá.b5
+5:::ÓÃÛÃÐÞßÃÃÃÃÔá.a4
+4::.ÓÃÃÛÃÞßÃÃÐÃÔ..a5
+5'Ö"ÓÃÃÐÃÞßÃÃÛÃÔ.O.4
+..caÓÃÃÃÃÞßÃÃÐÐÔO.O5
+.ac.ÓÃÃÃÃÞßÃÐÃÐÔá.b4
+:::::::::ÞßÒÒÒÒÚ.bb5
+:::::::::::.b.c.eAf4
+..N..b.Na::.O.b.gAh5
+.eAfaOa'"::cc.::pqr4
+4gAh..NOa::::::::.O5
+5pqr.N..Oa..OO:::b.4
+4aON.b...O...a:::c.5
+5a.aOOc.Nb....:::N.4
+77777777777777...777
+fin
+
+; Papy Pierre, au bout du ponton (sa canne a peche). Pas encore de dialogue : un script reste a ecrire (src/).
+perso pierre 9 3 regard=bas

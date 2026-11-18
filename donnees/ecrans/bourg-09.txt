@@ -1,0 +1,37 @@
+; BOURG-09 : la Grande Rue (rue pietonne : la boulangerie de tata Virginie)
+; Voisins : la fresque (BOURG-11) au nord (colonnes 9-10), la Grand'Place (BOURG-10) a l'est, la station du T10 (BOURG-12) a l'ouest ;
+; les deux sorties laterales sont aux lignes 9 a 12. Rue pietonne, facades a volets, la boulangerie a droite (meme batiment que celui du
+; village ; sa porte donnera dans l'interieur de tata Virginie, a poser quand cet ecran existera).
+
+ecran BOURG-09
+zone bourg
+accent marche
+
+nord BOURG-11
+est BOURG-10
+sud aucun
+ouest BOURG-12
+
+grille
+66666666688666666666
+45454545488545454545
+5TTTT/TT889TT/TTTTT4
+4UUUUUUU898UUUUUUUU5
+5iMMMMMo988iùêôäïüo4
+4i}|M}|o889iâîûëöÀo5
+5iΘΘΘΘΘo898iΘΘΘΘΘΘo4
+4i>@?Mzo988i>@?Mzzo5
+5iMMMMPo889i^^^MPJo4
+8iMMMMPo898iMMMMPPo8
+88#898#988#8#8888898
+89988998#9#989898988
+8eAf888888,8998,eAf8
+4gAh#9_!88`_!88`gAh5
+5pqr9898888988##pqr4
+488#8#9###9988998885
+58889898888989889994
+77777777777777777777
+fin
+
+; Tata Virginie, devant sa boulangerie. Pas encore de dialogue : un script reste a ecrire (src/).
+perso virginie 14 10 regard=bas

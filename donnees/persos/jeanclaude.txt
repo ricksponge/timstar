@@ -1,0 +1,10 @@
+; tonton Jean-Claude : casquette de conducteur, gilet vert (il conduit la rame du T10).
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « ville » : un ecran n'en charge qu'un.
+perso jeanclaude
+code JCLA
+planche jeanclaude.png
+jeu ville
+
+grille
+tete_kepi tete_kepi
+habit_vert_jaune habit_vert_jaune

@@ -1,0 +1,35 @@
+; BOURG-11 : la fresque en trompe-l'oeil (un mur peint)
+; Voisin : la Grande Rue (BOURG-09) au sud (colonnes 9-10).
+; Un grand mur de maison est peint comme une vraie rue : fenetres a volets rouges, geraniums, un chat a une fenetre, et une
+; ouverture sur un ciel, des toits et des peupliers. Tout est dessine au pixel (aucune photo, aucune oeuvre copiee).
+
+ecran BOURG-11
+zone bourg
+accent fresque
+
+nord aucun
+est aucun
+sud BOURG-09
+ouest aucun
+
+grille
+TT/TTTTTTTTTTTTTT/TT
+UUUUUUUUUUUUUUUUUUUU
+iMMνξννννξννννξννMMo
+iMMττττννξνννττττMMo
+iMMρσςσνπννπνσρσρMMo
+iMMυυυυνπννπνυυυυMMo
+iMMσρσρννοοννρσςσMMo
+iMMφφφφφφφφφφφφφφMMo
+&&&&&&&&&&&&&&&&&&&&
+4988#8898988##8#8985
+58998899988#89888#84
+4eAf88_!88#8_!98eAf5
+5gAh8988#998##98gAh4
+4pqr98##89889999pqr5
+59988#9899##898#9884
+48989888898988888985
+58#888988#88898898#4
+77777777788777777777
+fin
+

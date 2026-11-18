@@ -23,6 +23,11 @@ tuiles     C86038 984028 F1E6C8 CDBF9A   ; toit de tuiles (bourg, lotissement)
 eau        4898E0 70B8F0 2870B8 D9C9A3   ; eau, reflet, eau profonde, sable
 sous_bois  587840 2F8A3A 185830 7A4A22   ; sol, feuillage, sapin, tronc
 plancher   D8A868 A87840 7A4A22 F1E6C8   ; interieurs
+etang      4898E0 FFFFFF C89860 7A4A22   ; eau, ecume, planche, bois sombre (l'etang)
+guinguette C89860 7A4A22 D63A3A F2D24B   ; planche, bois sombre, rouge, jaune (la guinguette dans l'arbre)
+tram       FFFFFF 2F8A3A 8FC7EE 26356E   ; blanc, vert, vitre, marine (la rame du T10)
+fresque    8FC7EE D63A3A 2F8A3A FFFFFF   ; ciel, rouge, vert, blanc (la fresque peinte)
+marche     D63A3A FFFFFF F2D24B 2F8A3A   ; rouge, blanc, jaune, vert (toiles et etals du marche)
 
 ; --- personnages : 8 palettes de 3 couleurs (la couleur 0 est transparente) ---
 [persos]

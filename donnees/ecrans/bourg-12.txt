@@ -1,0 +1,37 @@
+; BOURG-12 : la station du tramway T10 (tonton Jean-Claude conduit la rame)
+; Voisin : la Grande Rue (BOURG-09) a l'est (lignes 9 a 12).
+; La rame est arretee devant le quai (elle est faite de blocs pleins). Le panneau « T10 », l'abri.
+; Au sud, une barriere : le passage « dessous_barriere » (ligne 14, colonne 8) ne laisse passer que Rouxy.
+
+ecran BOURG-12
+zone bourg
+accent tram
+
+nord aucun
+est BOURG-09
+sud aucun
+ouest aucun
+
+grille
+66666666666666666666
+45454545454545454545
+5TTTT/TTTTTTT/TTTTT4
+4UUUUUUUUUUUUUUUUUU5
+5MMWMMWMMWMMWMMWMMM4
+4..ýþþþþþþþþþþÿ....5
+5c.αββββββββββγO..a4
+4ηηηηηηηηηηηηηηηηηη5
+5μμμμμμμμμμμμμμμμμμ4
+49#δεζ8899998θθθθ888
+5998`898#9888λλλλ898
+4888`98899999λ_!λ998
+59898#9#899989##8998
+49#9#9#98999#98##9#5
+5[[[[[[[Ü[[[[[[[[[[4
+4aabc..cbaacccaaac.5
+5.a.b.bcccccab..aca4
+77777777777777777777
+fin
+
+; Tonton Jean-Claude, sur le quai, devant sa rame. Pas encore de dialogue : un script reste a ecrire (src/).
+perso jeanclaude 7 9 regard=bas

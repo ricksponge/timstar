@@ -94,15 +94,27 @@ def test_trop_d_accents_pour_l_octet_de_zone(v):
         refus(v, "16e accent", c, ["plancher", "15 premiers"])
 
 
-def test_les_vrais_ecrans_ne_declarent_aucun_accent(v):
+def test_les_accents_des_vrais_ecrans_sont_valables(v):
+    """Les ecrans du Plessis-Robinson declarent des accents (etang, guinguette, tram, fresque, marche).
+    Ce test ne compte donc plus « zero accent » : il verifie que chaque accent declare existe et tient dans
+    l'octet de zone, et qu'un ecran sans ligne `accent` garde bien ses bits hauts a zero. La liste des accents
+    se lit dans les donnees, jamais en dur (regle de CLAUDE.md)."""
     with Copie(vraies=True) as c:
         ecrans, *_ = c.charger()
-        v.verifier("aucun vrai ecran n'a d'accent propre", [i for i, e in ecrans.items() if e.accent], [])
-    # l'octet de zone de chaque ecran de la cartouche : bits hauts a 0
+        declares = {i: e.accent for i, e in ecrans.items() if e.accent}
+        inconnus = sorted(i for i, a in declares.items() if f"ACCENT_{a.upper()}" not in ACCENTS)
+        v.verifier("tout accent declare existe dans palettes.txt", inconnus, [])
+        trop = sorted(i for i, a in declares.items()
+                      if ACCENTS[f"ACCENT_{a.upper()}"] >= dessins.ACCENTS_ECRAN_MAX)
+        v.verifier("tout accent declare tient dans l'octet de zone", trop, [])
+    # l'octet de zone de chaque ecran de la cartouche : les bits hauts valent son accent, 0 s'il n'en a pas
     sym, rom = lire_symboles(), open(ROM, "rb").read()
     for nom, (banque, adr) in sorted(sym.items()):
         if nom.startswith("Ecran_") and "." not in nom and banque:
-            v.verifier(f"{nom} : octet de zone sans accent", rom[banque * 0x4000 + adr - 0x4000] >> 4, 0)
+            cle = nom[len("Ecran_"):].replace("_", "-")
+            accent = declares.get(cle)
+            attendu = ACCENTS[f"ACCENT_{accent.upper()}"] if accent else 0
+            v.verifier(f"{nom} : bits hauts de l'octet de zone", rom[banque * 0x4000 + adr - 0x4000] >> 4, attendu)
 
 
 # ---------- l'emulateur ----------

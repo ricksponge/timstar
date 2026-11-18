@@ -1,0 +1,10 @@
+; papi Jacques : grand chapeau, pelle a la main (sa parcelle aux jardins partages).
+; Un seul dessin, de face, 2 x 2 morceaux (comme l'habitant). Jeu de tuiles « ville » : un ecran n'en charge qu'un.
+perso jacques
+code JACQ
+planche jacques.png
+jeu ville
+
+grille
+tete_claire tete_claire
+habit_rouge habit_rouge
