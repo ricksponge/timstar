@@ -16,15 +16,15 @@
 ;      REGARD   REGARD_HAUT, REGARD_BAS, REGARD_GAUCHE ou REGARD_DROITE.
 ;
 ;  REGLES (tools/tests/test_croisements.py les controle sur CETTE table) :
-;    - l'ecran EXISTE et c'est un ecran de la VILLE : jamais un ecran du village (BOURG, COT, D12, ORM, MOU, LAC, FOR :
-;      le gendarme y est en service, et les trois autres n'y vont pas) ;
+;    - l'ecran EXISTE et c'est un ecran de la VILLE : jamais un ecran du village (celui de la brigade et du bourg : la zone de
+;      depart du gendarme et ce qu'on atteint a pied depuis elle, voir ecrans_du_village ; le gendarme y est en service, et les trois autres n'y vont pas) ;
 ;    - l'ecran n'a pas de jeu de tuiles a lui (aucun habitant « place », « brigade », « ecole »...) ;
 ;    - sa case et ses 3 voisines sont libres (ni mur, ni personnage, ni porte) ;
 ;    - le gendarme n'est jamais « en service » : il n'existe que le dessin civil, P_CROISE_GENDARME.
 ;
-;  PROVISOIRE (le ticket qui place les croisements) : la table est VIDE. Des ecrans de la ville existent maintenant (MOU-01 a 03, MOU-05 a 12,
-;  INT-07, 09, 10, 11 ; tickets #162 et #166), MAIS test_croisements.py classe le prefixe MOU parmi le VILLAGE : une ligne `croise` sur
-;  un de ces ecrans serait refusee. Ce ticket ajoute ses lignes ici, une par heros et par moment, apres avoir corrige ce classement.
+;  PROVISOIRE (le ticket qui place les croisements) : la table est VIDE. Ce ticket ajoute ses lignes ici, une par heros et par moment.
+;  Le classement ville / village n'est plus un prefixe (T73, #174) : test_croisements.py le lit dans les donnees
+;  (ecrans_du_village). MOU-01 a 03, MOU-05 a 12 et INT-07, 09, 10, 11 sont de la ville : une ligne `croise` y est acceptee.
 ; ============================================================
 
 ; (aucune ligne pour l'instant)

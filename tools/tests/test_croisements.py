@@ -41,7 +41,6 @@ LES_QUATRE = [("HEROS_GENDARME", "croise_gendarme", "P_CROISE_GENDARME"),
               ("HEROS_EDUCATRICE", "croise_educatrice", "P_CROISE_EDUCATRICE"),
               ("HEROS_ROUXY", "croise_rouxy", "P_CROISE_ROUXY")]
 MOMENTS = ["CRO_MATIN", "CRO_JOUR", "CRO_SOIR"]
-VILLAGE = ("BOURG", "COT", "D12", "ORM", "MOU", "LAC", "FOR")     # tools/cartes.py : PREFIXES, sauf INT (interieurs)
 CROISES = {_P[p] for _, _, p in LES_QUATRE}
 LARGEUR = 20
 
@@ -75,6 +74,42 @@ def monde():
     return ecrans, par_numero, persos, jeu_de
 
 
+def ecrans_du_village(ecrans):
+    """Les identifiants des ecrans du VILLAGE (Saint-Aubin-sur-Vere : l'aventure du gendarme), lus dans les donnees.
+    Jamais un prefixe : MOU est a la fois le hameau de Moulin-Neuf et les rues et le college de la ville, et INT melange
+    les interieurs de la brigade (village) et les maisons de Timothee (ville).
+    Regle : sont du village les ecrans de la zone de blocs du depart du gendarme (la zone de cartes.ECRAN_DEPART), et tout
+    ce qu'on atteint a pied depuis eux, par les bords (nord, est, sud, ouest) et par les portes (c'est ce qui rattache
+    les interieurs de la brigade). Un passage entre DEUX ecrans de plein air (qui ont chacun un voisin : la rame de
+    BOURG-12 a MOU-05) est un transport, pas une marche : on ne le prend pas. Le reste est la ville.
+    `ecrans` : les Ecran de cartes.charger_ecrans."""
+    ecrans = list(ecrans)
+    par_id = {e.ident: e for e in ecrans}
+    zone = par_id[cartes.ECRAN_DEPART].zone
+    plein_air = {e.ident for e in ecrans if any(v for _, v in e.voisins.values())}
+    vus, a_voir = set(), [e.ident for e in ecrans if e.zone == zone]
+    while a_voir:
+        ident = a_voir.pop()
+        if ident in vus or ident not in par_id:
+            continue
+        vus.add(ident)
+        e = par_id[ident]
+        a_voir += [v for _, v in e.voisins.values() if v]
+        a_voir += [p["vers"] for p in e.portes if not (ident in plein_air and p["vers"] in plein_air)]
+    return vus
+
+
+def place_libre(e, persos):
+    """La premiere case (colonne, ligne) dont les 4 cases (2 x 2) sont libres sur l'ecran `e`, lue sur sa collision."""
+    coll = cartes.collision(e, persos)
+    portes = {(p["col"], p["ligne"]) for p in e.portes}
+    for l in range(1, 17):
+        for c in range(1, 19):
+            if all(not coll[l + dl][c + dc] and (c + dc, l + dl) not in portes for dc in (0, 1) for dl in (0, 1)):
+                return c, l
+    raise AssertionError(f"{e.ident} : aucune place libre de 2 x 2 cases")
+
+
 def controler(lignes, par_numero, persos, jeu_de):
     """Les regles de src/croisements_table.inc. Rend la liste des problemes (vide si tout va bien)."""
     pb, vues = [], {}
@@ -85,7 +120,7 @@ def controler(lignes, par_numero, persos, jeu_de):
             pb.append(f"{quoi} : cet ecran n'existe pas")
             continue
         ident = e.ident
-        if ident.split("-")[0] in VILLAGE:
+        if ident in ecrans_du_village(par_numero.values()):
             pb.append(f"{quoi} : {ident} est un ecran du village")
         if r["perso"] not in CROISES:
             pb.append(f"{quoi} : le personnage {r['perso']} n'est pas un des quatre dessins d'ecran des heros")
@@ -253,11 +288,14 @@ def test_la_table_de_la_cartouche_respecte_les_regles(v):
 def test_le_controle_de_la_table_mord(v):
     """On donne au controleur des tables fausses : il doit les refuser, une regle apres l'autre."""
     ecrans, par_numero, persos, jeu_de = monde()
-    ok = {"ecran": ecrans["INT-01"].numero, "joueur": _H["HEROS_GENDARME"], "moment": 0,
-          "perso": _P["P_CROISE_ELEVE"], "col": 6, "ligne": 4, "regard": 1, "script": 0}
+    ville = sorted(set(ecrans) - ecrans_du_village(ecrans.values()))[0]     # un ecran de la ville, lu dans les donnees
+    col, lig = place_libre(ecrans[ville], persos)
+    ok = {"ecran": ecrans[ville].numero, "joueur": _H["HEROS_GENDARME"], "moment": 0,
+          "perso": _P["P_CROISE_ELEVE"], "col": col, "ligne": lig, "regard": 1, "script": 0}
     v.verifier("une ligne juste passe", controler([ok], par_numero, persos, jeu_de), [])
     fautes = {
         "un ecran du village": dict(ok, ecran=ecrans["BOURG-01"].numero, col=2, ligne=1),
+        "une piece de la brigade (village aussi)": dict(ok, ecran=ecrans["INT-01"].numero, col=6, ligne=4),
         "un ecran qui n'existe pas": dict(ok, ecran=99),
         "un ecran qui a un jeu de tuiles": dict(ok, ecran=ecrans["BOURG-04"].numero, col=2, ligne=2),
         "le heros se croise lui-meme": dict(ok, perso=_P["P_CROISE_GENDARME"]),
@@ -274,13 +312,35 @@ def test_le_controle_de_la_table_mord(v):
                len(controler([ok, dict(ok, perso=_P["P_CROISE_ROUXY"])], par_numero, persos, jeu_de)) >= 1, True)
 
 
+def test_ville_et_village_se_lisent_dans_les_donnees(v):
+    """Piege de decembre (#174) : MOU-01 a MOU-12 sont la ville, pas le village. Le classement vient des donnees, pas du prefixe."""
+    ecrans, par_numero, persos, jeu_de = monde()
+    village = ecrans_du_village(ecrans.values())
+    ville = set(ecrans) - village
+    v.verifier("le village et la ville sont tous les deux non vides", (bool(village), bool(ville)), (True, True))
+    v.verifier("l'ecran de depart du gendarme est du village", cartes.ECRAN_DEPART in village, True)
+    v.verifier("aucune rue ni salle du college n'est classee village",
+               sorted(i for i in village if i.startswith("MOU-")), [])
+    v.verifier("les interieurs de la brigade sont du village, ceux des maisons de Timothee de la ville",
+               ("INT-01" in village, "INT-02" in village, "INT-07" in ville, "INT-09" in ville), (True,) * 4)
+    # chaque ecran de la ville accepte une ligne de croisement posee sur une place libre (jeu de tuiles « base » seulement)
+    for ident in sorted(ville):
+        e = ecrans[ident]
+        if any(jeu_de[p["nom"]] != "base" for p in e.persos):
+            continue
+        col, lig = place_libre(e, persos)
+        r = {"ecran": e.numero, "joueur": _H["HEROS_GENDARME"], "moment": 0, "perso": _P["P_CROISE_ELEVE"],
+             "col": col, "ligne": lig, "regard": 1, "script": 0}
+        v.verifier(f"{ident} (ville) : une ligne de croisement est acceptee", controler([r], par_numero, persos, jeu_de), [])
+
+
 def test_la_table_d_essai_est_valide(v):
     """Les lignes d'essai (sauf celle de BOURG-04, faite pour etre ignoree) suivent les regles du moteur."""
     _, par_numero, persos, jeu_de = monde()
     rom, sym = cartouche_d_essai(LIGNES_ESSAI)
     lignes = [r for r in lire_table(rom, sym) if par_numero[r["ecran"]].ident != "BOURG-04"]
     pb = [p for p in controler(lignes, par_numero, persos, jeu_de) if "village" not in p]
-    v.verifier("la table d'essai est correcte (hors « ecran du village », la seule ville qu'on ait)", pb, [])
+    v.verifier("la table d'essai est correcte (hors « ecran du village » : l essai pose ses lignes dans le bourg)", pb, [])
     v.verifier("la table d'essai a toutes ses lignes", len(lire_table(rom, sym)), len(LIGNES_ESSAI))
 
 
