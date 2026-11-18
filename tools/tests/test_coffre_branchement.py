@@ -2,13 +2,13 @@
 
   - mission : l'ecran de fin de mission, puis le coffre de bois, puis le script reprend (pas de second ecran de fin) ;
   - cache   : la commande de script `coffre N` ouvre le coffre bleu UNE fois pour les quatre personnages ;
-  - episode : CoffreEpisode (appelee plus tard par l'ecran de fin d'episode, T36) donne un coffre dore et un rare ;
+  - episode : CoffreEpisode (appelee par l ecran de fin d episode, T70) donne un coffre dore et un rare ;
   - l'avance du compteur du rare : 2 pour l'eleve, pour Rouxy et au niveau 3, sinon 1.
 Aucun numero du jeu n'est recopie : etats, phases, sortes, commandes et drapeaux sont lus a la source.
 """
 import os
 
-from outils import RACINE, lire_constantes
+from outils import RACINE, lire_constantes, taper_si_coffre
 from test_ecran import appeler
 import test_coffre as tcof
 import test_missions as tm
@@ -19,6 +19,8 @@ ETATS = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+")
 ETAT_COFFRE, ETAT_SCRIPT, ETAT_EXPLORATION, ETAT_FIN_MISSION = (
     ETATS[n] for n in ("ETAT_COFFRE", "ETAT_SCRIPT", "ETAT_EXPLORATION", "ETAT_FIN_MISSION"))
 COF = tcof.COF
+ETATS_TOUS = ETATS
+ECE_GARDE_CARTON = lire_constantes(os.path.join(SRC, "episode.asm"), r"ECE_GARDE")["ECE_GARDE"]
 SC = lire_constantes(os.path.join(SRC, "script.inc"), r"SC_[A-Z]+")
 PLAGE = lire_constantes(os.path.join(SRC, "materiel.inc"), r"PLAGE_COFFRES_[A-Z]+")
 HEROS = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_[A-Z]+")
@@ -168,3 +170,86 @@ def test_l_avance_du_compteur_du_rare(v):
     v.verifier("eleve : toujours 2", avance_mesuree(jeu, HEROS["HEROS_ELEVE"], False), 2)
     v.verifier("Rouxy : toujours 2", avance_mesuree(jeu, HEROS["HEROS_ROUXY"], False), 2)
     jeu.fin()
+
+
+# ------------------------------------------------------------------ T70 : le coffre dore de fin d'episode
+import test_episodes as te        # noqa: E402
+import test_episode_ecrans as tee  # noqa: E402
+
+
+def test_le_coffre_dore_s_ouvre_a_la_fin_d_un_episode_joue(v):
+    """T70 : on JOUE un episode entier par ses scripts (carton, deux missions, `fin_episode`) et sur A de l'ecran de fin
+    le coffre DORE s'ouvre, avec un rare. Echoue si la ligne de EcFermer (episode.asm) est retiree."""
+    e = tm.essai(te.SC_EPISODE, te.EP_ESSAI, tm.SC_MISSION, te.M1, SC["SC_POINTS"], 4, SC["SC_FINMISSION"],
+                 te.SC_EPISODE, te.EP_ESSAI, tm.SC_MISSION, te.M2, SC["SC_FINMISSION"],
+                 te.SC_EPISODE, te.EP_ESSAI, te.SC_FINEPISODE, SC["SC_POINTS"], 9, SC["SC_FIN"])
+    jeu = e.jeu
+    tm.fermer_l_ecran(jeu)
+    tm.fermer_l_ecran(jeu)
+    ece = lire_constantes(os.path.join(SRC, "episode.asm"), r"ECE_ATTENTE|ECE_GARDE")
+    ETAT_FIN_EPISODE = ETATS_TOUS["ETAT_FIN_EPISODE"]
+    for _ in range(1800):
+        if jeu.lire("hEtat") == ETAT_FIN_EPISODE and jeu.lire("wEcPhase") == ece["ECE_ATTENTE"]:
+            break
+        taper_si_coffre(jeu)     # les coffres de bois des deux missions
+        jeu.pb.tick(1)
+    else:
+        raise AssertionError(f"l'ecran de fin d'episode n'arrive pas a l'attente (etat {jeu.lire('hEtat')})")
+    v.verifier("avant A : deux coffres de bois pris (missions)", jeu.lire("wCollCoffres"), 2)
+    jeu.attendre(ece["ECE_GARDE"] + 4)
+    jeu.tenir("a", 3)
+    attendre_etat(jeu, ETAT_COFFRE, 60)
+    v.verifier("A sur l'ecran de fin : le coffre prend la main", jeu.lire("hEtat"), ETAT_COFFRE)
+    v.verifier("c'est le coffre DORE, retour vers le script", (jeu.lire("wCoffreSorte"), jeu.lire("wCoffreRetour")),
+               (COF["COFFRE_DORE"], ETAT_SCRIPT))
+    v.verifier("l'objet est un rare", jeu.lire("wCollRarete"), RARES["COLL_RARE_RARE"])
+    for _ in range(LIMITE):
+        if jeu.lire("wCoffrePhase") == COF["COF_ATTENDRE"]:
+            break
+        jeu.pb.tick(1)
+    jeu.attendre(10)
+    jeu.photo("T70-coffre-dore-fin-episode")
+    revu = False
+    retour = None
+    appuyes = 0
+    for _ in range(LIMITE):
+        etat = jeu.lire("hEtat")
+        if etat == ETAT_FIN_EPISODE:
+            revu = True
+        if etat != ETAT_COFFRE:
+            retour = etat
+            break
+        if jeu.lire("wCoffrePhase") in (COF["COF_ATTENDRE"], COF["COF_FIN"]) and jeu.lire("wCoffreGardeA") == 0 and appuyes < 2:
+            jeu.tenir("a", 2)
+            appuyes += 1
+            continue
+        jeu.pb.tick(1)
+    v.verifier("la scene rend la main au script", retour, ETAT_SCRIPT)
+    for _ in range(300):
+        if jeu.lire("hEtat") == ETAT_EXPLORATION:
+            break
+        revu = revu or jeu.lire("hEtat") == ETAT_FIN_EPISODE
+        jeu.pb.tick(1)
+    jeu.attendre(5)
+    v.verifier("exploration, l'ecran de fin n'est pas revenu", (jeu.lire("hEtat"), revu), (ETAT_EXPLORATION, False))
+    v.verifier("le script reprend derriere `fin_episode` (`points 9`)", jeu.lire("wPointsMission"), 9)
+    v.verifier("troisieme coffre compte", jeu.lire("wCollCoffres"), 3)
+    v.verifier("l'episode est bien termine", te.termines(jeu), te.bits_du_rang(te.ESSAI.rang))
+    jeu.photo("T70-retour-exploration")
+    e.fin()
+
+
+def test_le_carton_d_episode_n_ouvre_aucun_coffre(v):
+    e = tm.essai(te.SC_EPISODE, te.EP_ESSAI, tee.SC_CARTON, SC["SC_POINTS"], 5, SC["SC_FIN"])
+    jeu = e.jeu
+    assert tee.attendre_ecran(jeu, ETATS_TOUS["ETAT_CARTON"]), "le carton n'arrive pas"
+    jeu.attendre(ECE_GARDE_CARTON + 4)
+    jeu.tenir("a", 3)
+    coffre = False
+    for _ in range(400):
+        coffre = coffre or jeu.lire("hEtat") == ETAT_COFFRE
+        if jeu.lire("wPointsMission") == 5 and jeu.lire("hEtat") == ETAT_EXPLORATION:
+            break
+        jeu.pb.tick(1)
+    v.verifier("le script a repris, sans coffre", (jeu.lire("wPointsMission"), coffre), (5, False))
+    e.fin()

@@ -78,7 +78,8 @@ Moi, chez mamie.
 ; ============================================================
 ;  UNE AFFAIRE OUBLIEE (toujours reparable, jamais de point perdu)
 ; ============================================================
-[oubli_sac_sport] Papa
+[oubli_sac_sport]
+@
 Ton sac de sport
 est resté ici.
 ---
@@ -86,10 +87,12 @@ Pas grave. On
 s'arrange pour
 aujourd'hui.
 ---
-Demande un tee-
-shirt au prof.
+Un tee-shirt, ça
+se demande au
+prof.
 
-[oubli_cahier] Maman
+[oubli_cahier]
+@
 Ton cahier est
 resté sur la
 table.

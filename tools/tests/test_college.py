@@ -372,3 +372,14 @@ def test_les_scripts_du_college_sont_en_seconde_banque(v):
     v.verifier("les scripts du college existent", len(noms) >= 20, True)
     v.verifier("tous en banque BANQUE_SCRIPTS_SUITE", {jeu.symboles[n][0] for n in noms}, {BANQUE_SCRIPTS_SUITE})
     jeu.fin()
+
+
+def test_un_objet_regarde_ne_porte_aucun_nom_de_locuteur(v):
+    """T70 : le sac de sport et le cahier oublies s'affichent sans personne a l'ecran : la boite n'a pas de nom
+    (la ligne `[nom]` n'a pas de locuteur et la premiere ligne est « @ »)."""
+    chemin = os.path.join(RACINE, "donnees", "textes", "deux_maisons.txt")
+    lignes = open(chemin, encoding="utf-8").read().split("\n")
+    for nom in ("oubli_sac_sport", "oubli_cahier"):
+        i = lignes.index(f"[{nom}]") if f"[{nom}]" in lignes else -1
+        v.verifier(f"{nom} : l'en-tete n'a pas de locuteur", i >= 0, True)
+        v.verifier(f"{nom} : premiere ligne « @ »", lignes[i + 1] if i >= 0 else None, "@")

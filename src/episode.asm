@@ -22,8 +22,8 @@
 ;      joueur appuie : « Partie gardee. » apparait alors. L'episode en cours et les episodes termines sont ranges
 ;      dans le bloc du personnage (EpisodeEmpaqueter) juste avant.
 ;    - Ce qu'il laisse derriere lui : wEcNumero (l'episode montre), wEcMode (ECE_CARTON ou ECE_FIN). le coffre d'episode
-;      devrait venir a la fin de ECE_ATTENTE de l'ecran de fin (avant le fondu de sortie), comme coffre.asm le fait
-;      pour la fin de mission : PAS BRANCHE (voir CoffreEpisode, coffre.asm).
+;      (dore, rare garanti) s'ouvre a la fin de ECE_ATTENTE de l'ecran de fin, sur A, avant le fondu (T70, EcFermer) :
+;      il prend la main, recharge l'exploration et rend la main au script. Le carton n'ouvre aucun coffre.
 ;    - LE CARTON (20 x 18, tuiles de la police, banque video 1) : rangee 2-3 une etoile doree ; rangee 5 « Episode N »
 ;      (N = le rang dans l'aventure) ; rangees 8 et 9 le titre (1 ou 2 lignes, centrees) ; rangee 12 la saison ;
 ;      rangee 15 « Partie gardee. » ; rangee 16 l'invite qui clignote.
@@ -662,8 +662,20 @@ EcAttente:
     call EcPoserPalette
     jp DemanderPalettes
 
-; Le joueur a vu l'ecran et appuie sur A : on ferme. (le coffre d'episode devrait venir ici, avant le fondu : pas branche, voir CoffreEpisode.)
+; Le joueur a vu l'ecran et appuie sur A : on ferme. A la FIN d'un episode (pas au carton), le coffre dore prend la main
+; avant le fondu (T70) : la scene fait elle-meme le fondu, recharge l'exploration et rend la main au script (ETAT_SCRIPT),
+; comme CoffreFinMission pour une mission. On ne repasse donc pas par FERME / RECHARGE / REENTREE.
 EcFermer:
+    ld a, [wEcMode]
+    cp ECE_FIN
+    jr nz, .sans_coffre
+    xor a                       ; SCA_RIEN : le script ne tourne pas pendant la scene
+    ld [wScriptAttente], a
+    ld a, SCRIPT_RIEN
+    ld [wScriptParleur], a
+    ld a, ETAT_SCRIPT
+    jp CoffreEpisode            ; (banque 0) hEtat = ETAT_COFFRE ; l'ecran de fin ne revient pas
+.sans_coffre
     ld hl, EcPaletteInterface   ; l'invite redevient visible avant le fondu
     ld a, ECE_PAL_INVITE
     call EcPoserPalette

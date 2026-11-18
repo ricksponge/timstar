@@ -218,7 +218,7 @@ EtatCoffre:
 ; ------------------------------------------------------------
 ; T46 : brancher les trois sortes de coffres. Une seule routine ouvre un coffre : CoffreOuvrir.
 ;   mission (bois) : CoffreFinMission, appelee par FmFermer apres le bilan.
-;   episode (dore) : CoffreEpisode, a appeler par l'ecran de fin d'episode (T36) : PAS BRANCHE, voir CoffreEpisode.
+;   episode (dore) : CoffreEpisode, appelee par EcFermer (episode.asm, T70) sur A a la fin de l'ecran de fin d'episode.
 ;   cache   (bleu) : CmdCoffre, la commande de script `coffre N`.
 ; ------------------------------------------------------------
 
@@ -301,9 +301,8 @@ CoffreFinMission:
 ;   Entree : A = l'etat ou revenir quand la scene est finie (la scene recharge l'ecran d'EXPLORATION : si l'ecran
 ;   de fin d'episode doit revenir, c'est a lui de se redessiner). Aucun bonus d'appreciation.
 ;   Sortie : hEtat = ETAT_COFFRE. Modifie tout.
-;   PROVISOIRE (le ticket qui branche l'ecran de fin d'episode ; T36 et T46 devaient le faire et ne l'ont pas fait) :
-;   personne ne l'appelle (seul un test l'appelle) ; EcFermer (episode.asm) doit le faire, apres le badge
-;   (le badge n'est pas un objet du tirage : CollMarquer avec son numero).
+;   Branchee par T70 : EcFermer (episode.asm) l'appelle avec A = ETAT_SCRIPT. (Le badge d'episode n'est pas un objet du
+;   tirage : s'il vient un jour, il se marquera avec CollMarquer avant cet appel.)
 CoffreEpisode:
     ld d, a
     ld b, TIRAGE_RARE_GARANTI
