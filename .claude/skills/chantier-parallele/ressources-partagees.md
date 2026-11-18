@@ -36,6 +36,25 @@ fois en mémoire vidéo va en banque 3 à 5 et se copie avec `CopierLointain` (a
 Règle pour la sauvegarde : un champ nouveau prend une place gardée, sans changer la taille. Si la taille doit
 changer, `SAUVE_VERSION` monte, et c'est un ticket à lui seul.
 
+**Place en banque 0 : le grand nettoyage (T62, 18 novembre 2026).** Mesure avant : **2 049 octets libres** (seuil 2 048 : un octet de marge).
+Mesure après : **4 145 octets libres**. Déplacé : `Sauvegarde` (870 → 175 octets restés), `Transition` (933 → 105), `joueur.asm` (314 → 18),
+`script.asm` (EssayerParler, TrouverParleur, RegardVersJoueur : 687 → 415) et, de `missions.asm`, `InitMissions` et `CmdFinMission`. Le seuil de 2 048 n'a pas bougé.
+Les plus gros restes en banque 0 (`python3 -I tools/budget.py`, puis la liste des sections) : `TablesMoteur` 1 882 (palettes et listes de morceaux ;
+**les listes `Morceaux_` de tous les personnages à poses ne servent plus : seule la voiture lit la sienne**, bon candidat pour le prochain nettoyage, côté `tools/cartes.py`),
+`DessinsPersos` 1 105 (poses, lues par les tests dans la mémoire : à déplacer avec leurs tests), `DialogueTextes` 856 (tourne avec la banque du texte visible :
+reste en banque 0), `Video` 820 (file vidéo : reste), `Ecran` 670, `Carnet` 638, `Son_musique_banque0` 509.
+
+**`entree_lointaine` (T62) : comment sortir une routine de la banque 0 sans rien changer pour ceux qui l'appellent.** La macro (`src/materiel.inc`) écrit
+la routine d'entrée (6 octets, même nom qu'avant) ; le corps s'appelle `Nom_corps` et vit dans une `SECTION ... ROMX, BANK[BANQUE_...]`.
+Elle passe par `SautLointain` (`src/banques.asm`), qui, contrairement à `AppelLointain`, **ne change ni A, B, HL ni la retenue**, à l'aller comme au retour.
+Cinq pièges, tous mesurés pendant T62 :
+1. Un **corps ne doit pas changer de banque lui-même** (`ChangerBanque`) : il se couperait la branche. Ce qui lit une autre banque (`ChercherPorte`, `CopierLointain`...) reste en banque 0 ou passe par `CopierLointain`.
+2. Une **commande de script qui lit son paramètre** (`ScriptOctet`) doit rester en banque 0 : le paramètre est lu dans la banque du script, que le saut remplacerait (`CmdMission`, `CmdEtape`, `CmdNote` ont été essayées : le jeu s'arrête). Une commande sans paramètre peut partir.
+3. Rien de ce qui est appelé **depuis une interruption** ne part (`SautLointain` utilise `hSaut...` en HRAM).
+4. Un test qui lit `hBanque` à un instant au hasard (`test_ecran_absent_refuse`) échoue si le corps qui tournait à cet instant est dans une autre banque : `PreparerPersonnages` et `DessinerPersonnagesEcran` sont donc restés en banque 0.
+5. Une entrée qu'aucun autre fichier n'appelle doit quand même être visible des tests (fichier `.sym`) : la macro l'exporte.
+Ajouter une section de ce genre à `tools/budget.py` : son nom finit par `_moteur` (classée « code du moteur »).
+
 ## 1 bis. Ce que T25 a réservé pour le jalon 2
 
 Tout est dans `src/materiel.inc` (états, banques, plages de drapeaux), `src/script.inc` (commandes) et
@@ -94,8 +113,8 @@ Un nom de commande n'a que des lettres (`SC_FINEPISODE`, pas `SC_FIN_EPISODE`) :
 | 26 | `BANQUE_MINIJEUX` | N : cadre des mini-jeux | T55 |
 | 27 | `BANQUE_SON` | S : moteur de son, bruitages | T56 |
 | 28 | `BANQUE_MUSIQUE` | S : moteur de musique, morceaux | T57 |
-| 29 | `BANQUE_SAUVEGARDE` | A : sauvegarde, si son code quitte la banque 0 | T27, T28 |
-| 30 | `BANQUE_HEROS` | E : les quatre héros | T30, T31 |
+| 29 | `BANQUE_SAUVEGARDE` | A : sauvegarde (corps : écriture, lecture, sommes, `EffacerSauvegarde`), `InitMissions` et `CmdFinMission` | T27, T28, T62 |
+| 30 | `BANQUE_HEROS` | E : les quatre héros ; depuis T62 aussi les corps du déplacement du joueur (`joueur.asm`), des transitions (`transition.asm`) et de la recherche du parleur (`script.asm`) | T30, T31, T62 |
 
 **Plages de drapeaux** (512 numéros : 256 communs, puis 256 propres au personnage joué). Ce sont des réservations :
 rien ne les fait respecter avant T29 (l'outil), mais `verifier.py` contrôle qu'elles se suivent sans trou ni

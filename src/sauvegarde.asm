@@ -157,6 +157,80 @@ ViderTampons:
     ret
 
 ; ------------------------------------------------------------
+; AdressePerso : HL = le debut d'une copie dans la cartouche -> HL = le bloc du personnage wSauveNum.
+; Pas de multiplication : au plus trois additions. Modifie AF, B, DE, HL.
+; ------------------------------------------------------------
+AdressePerso:
+    ld de, SVC_TAILLE
+    add hl, de                  ; apres le bloc commun : le bloc du personnage 0
+    ld a, [wSauveNum]
+    and a
+    ret z
+    ld b, a
+    ld de, SVP_TAILLE
+.pas
+    add hl, de
+    dec b
+    jr nz, .pas
+    ret
+
+; ------------------------------------------------------------
+; T62 : le corps de la sauvegarde vit en banque BANQUE_SAUVEGARDE (la banque 0 etait pleine). En banque 0 il reste les
+; petits outils (ouvrir, fermer, vider, sommer), la signature, les deux commandes de script et les entrees ci-dessous :
+; chacune garde son nom et ne change aucun registre (entree_lointaine, materiel.inc). Les corps s'appellent Nom_corps.
+; ------------------------------------------------------------
+entree_lointaine SauverPartie
+entree_lointaine DepaqueterMission
+entree_lointaine DepaqueterCollection
+entree_lointaine CommunValable
+entree_lointaine PersoValable
+entree_lointaine LirePerso
+entree_lointaine ReprendreOuCommencer
+entree_lointaine LireSauvegarde
+entree_lointaine EffacerSauvegarde
+
+; ------------------------------------------------------------
+; CmdSauver : la commande de script `sauver` (sans parametre). Sauve, puis montre « Partie gardee. »
+; et attend la fin du texte, comme `dire`. Retenue 1 = rendre la main (le texte est a l'ecran).
+; ------------------------------------------------------------
+CmdSauver:
+    call SauverPartie
+    ld bc, TEXTE_SAUVER_OK
+    call LancerTexte
+    jr nc, .lance
+    and a                       ; texte inconnu (ne devrait pas arriver) : on passe a la suite
+    ret
+.lance
+    ld a, ETAT_SCRIPT
+    ldh [hEtat], a              ; LancerTexte a pose ETAT_DIALOGUE : le script reste le chef
+    ld a, SCA_TEXTE
+    ld [wScriptAttente], a
+    scf
+    ret
+
+; ------------------------------------------------------------
+; EssayerSauver : point de sauvegarde PROVISOIRE, en attendant le bureau de la brigade (T10) :
+; SELECT en exploration lance « Sauvegarder ? Oui / Non ». Quand le bureau existera, on appellera
+; LancerScript avec Script_Sauver depuis le declencheur du bureau et on retirera l'appel a cette routine.
+; Sortie : retenue 1 = le script a demarre. Modifie tout.
+; ------------------------------------------------------------
+EssayerSauver:
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_SELECT, a
+    jr z, .rien
+    ld a, BANQUE_SCRIPTS
+    ld hl, Script_Sauver
+    call LancerScript
+    scf
+    ret
+.rien
+    and a
+    ret
+
+
+SECTION "Sauvegarde_moteur", ROMX, BANK[BANQUE_SAUVEGARDE]
+
+; ------------------------------------------------------------
 ; PoserSommes : refait les deux sommes de controle dans les tampons (la derniere chose avant d'ecrire).
 ; Modifie tout.
 ; ------------------------------------------------------------
@@ -175,24 +249,6 @@ PoserSommes:
     ld [wSauvePerso + SVP_SOMME], a
     ld a, d
     ld [wSauvePerso + SVP_SOMME + 1], a
-    ret
-
-; ------------------------------------------------------------
-; AdressePerso : HL = le debut d'une copie dans la cartouche -> HL = le bloc du personnage wSauveNum.
-; Pas de multiplication : au plus trois additions. Modifie AF, B, DE, HL.
-; ------------------------------------------------------------
-AdressePerso:
-    ld de, SVC_TAILLE
-    add hl, de                  ; apres le bloc commun : le bloc du personnage 0
-    ld a, [wSauveNum]
-    and a
-    ret z
-    ld b, a
-    ld de, SVP_TAILLE
-.pas
-    add hl, de
-    dec b
-    jr nz, .pas
     ret
 
 ; ------------------------------------------------------------
@@ -227,7 +283,7 @@ EmpaqueterMission:
     ld [wSauvePerso + SVP_NOTES], a
     ret
 
-DepaqueterMission:
+DepaqueterMission_corps:
     ld a, [wSauvePerso + SVP_POINTS]
     ld [wPointsMission], a
     ld a, [wSauvePerso + SVP_MISSION]
@@ -352,7 +408,7 @@ EcrireBlocs:
 ; SauverPartie : l'etat du jeu -> copie A, puis copie B. La memoire de sauvegarde n'est ouverte que
 ; pour les recopies (270 octets par copie : le bloc commun et un seul personnage). Modifie tout.
 ; ------------------------------------------------------------
-SauverPartie:
+SauverPartie_corps:
     call EmpaqueterPartie
     call OuvrirSauvegarde
     ld hl, SAUVE_COPIE_A
@@ -366,7 +422,7 @@ SauverPartie:
 ; Sortie : retenue 0 = oui, retenue 1 = non. Modifie tout.
 ; Verifie : signature, version du format, numero de personnage possible, somme de controle.
 ; ------------------------------------------------------------
-CommunValable:
+CommunValable_corps:
     ld hl, SauveSignature
     ld de, wSauveCommun + SVC_SIGNATURE
     ld b, 4
@@ -407,7 +463,7 @@ CommunValable:
 ; Un bloc SVP_JAMAIS dont la somme est juste est BON (le personnage n'a jamais ete joue) : l'appelant regarde
 ; SVP_ETAT pour savoir s'il y a une aventure a reprendre.
 ; ------------------------------------------------------------
-PersoValable:
+PersoValable_corps:
     ld a, [wSauvePerso + SVP_ETAT]
     cp SVP_FINI + 1
     jr nc, .refus               ; un etat qui n'existe pas
@@ -471,7 +527,7 @@ LireCopie:
 ; LirePerso : HL = le debut d'une copie dans la cartouche -> le bloc du personnage wSauveNum de CETTE copie dans
 ; wSauvePerso (le bloc commun n'est pas relu). Modifie tout.
 ; ------------------------------------------------------------
-LirePerso:
+LirePerso_corps:
     push hl
     call OuvrirSauvegarde
     pop hl
@@ -490,28 +546,28 @@ LirePerso:
 ; Deux lectures au plus quand tout va bien ou quand seule une copie est abimee ; trois si le bloc commun de A et
 ; le bloc du personnage de B sont abimes en meme temps.
 ; ------------------------------------------------------------
-LireSauvegarde:
+LireSauvegarde_corps:
     ld hl, SAUVE_COPIE_A
     call LireCopie              ; le bloc commun de A, et le bloc du personnage qu'il designe
-    call CommunValable
+    call CommunValable_corps
     jr c, .communB
-    call PersoValable
+    call PersoValable_corps
     ret nc                      ; A est bonne en entier
     ld hl, SAUVE_COPIE_B        ; le commun de A est bon, son personnage non : le meme personnage, dans B
-    call LirePerso
-    call PersoValable
+    call LirePerso_corps
+    call PersoValable_corps
     jr nc, .fini
     jr .abime
 .communB
     ld hl, SAUVE_COPIE_B
     call LireCopie
-    call CommunValable
+    call CommunValable_corps
     ret c                       ; aucun bloc commun valable : partie neuve
-    call PersoValable
+    call PersoValable_corps
     ret nc                      ; le commun et le personnage de B
     ld hl, SAUVE_COPIE_A        ; le personnage de B est abime : on essaie celui de A
-    call LirePerso
-    call PersoValable
+    call LirePerso_corps
+    call PersoValable_corps
     jr nc, .fini
 .abime
     ld hl, wSauvePerso          ; abime des deux cotes : ce personnage repasse a « jamais joue »
@@ -524,9 +580,9 @@ LireSauvegarde:
 ; ------------------------------------------------------------
 ; ReprendreOuCommencer : voir l'en-tete. Sortie : A = l'ecran a charger. Modifie tout.
 ; ------------------------------------------------------------
-ReprendreOuCommencer:
+ReprendreOuCommencer_corps:
     call ViderTampons           ; une memoire vive qui n'est pas a zero au demarrage ne doit rien inventer
-    call LireSauvegarde
+    call LireSauvegarde_corps
     jr c, .neuve
     ; le bloc commun est bon : ce qui est a tout le monde revient, que le personnage ait une aventure ou non
     ld a, [wSauveCommun + SVC_DERNIER]
@@ -537,7 +593,7 @@ ReprendreOuCommencer:
     ld de, wDrapeaux
     ld bc, SVC_DRAPEAUX_NB
     call Copier
-    call DepaqueterCollection   ; T28 : la collection, les jetons, la graine, les coffres de ce personnage
+    call DepaqueterCollection_corps   ; T28 : la collection, les jetons, la graine, les coffres de ce personnage
     ld a, [wSauvePerso + SVP_ETAT]
     and a
     jr z, .debut                ; SVP_JAMAIS : ce personnage n'a pas d'aventure (jamais joue, ou bloc abime)
@@ -547,12 +603,12 @@ ReprendreOuCommencer:
     ldh [hJoueurY], a
     ld a, [wSauvePerso + SVP_REGARD]
     ldh [hDirection], a
-    call DepaqueterMission
+    call DepaqueterMission_corps
     call OptionsAppliquer       ; T40 : son et eclairs reglables, relus de SVC_OPTIONS (carnet/page6.asm ; rend tout)
     ld a, [wSauvePerso + SVP_ECRAN]
     ret
 .debut
-    call DepaqueterMission      ; le bloc est a zero : aucune mission, aucun point. Le debut d'une aventure,
+    call DepaqueterMission_corps      ; le bloc est a zero : aucune mission, aucun point. Le debut d'une aventure,
     jr .depart                  ; mais les drapeaux communs et la collection sont ceux de la sauvegarde
 .neuve
     call ViderTampons           ; les blocs lus n'etaient pas valables : on repart de zero
@@ -573,7 +629,7 @@ ReprendreOuCommencer:
 ; graine du hasard (jamais 0 : sinon on resème), et les deux octets de SVP_COFFRES, qui vont au personnage
 ; wSauveNum seulement (un seul bloc de personnage est en memoire vive). Modifie tout.
 ; ------------------------------------------------------------
-DepaqueterCollection:
+DepaqueterCollection_corps:
     ld hl, wSauveCommun + SVC_COLLECTION
     ld de, wCollObtenus
     ld bc, 32
@@ -604,7 +660,7 @@ DepaqueterCollection:
 ; EffacerSauvegarde : met a zero les deux copies entieres, les quatre personnages compris (la signature
 ; n'y est plus : refusees). Modifie tout.
 ; ------------------------------------------------------------
-EffacerSauvegarde:
+EffacerSauvegarde_corps:
     call OuvrirSauvegarde
     ld hl, SAUVE_COPIE_A
     call .zero
@@ -622,43 +678,6 @@ EffacerSauvegarde:
     jr nz, .octet
     ret
 
-; ------------------------------------------------------------
-; CmdSauver : la commande de script `sauver` (sans parametre). Sauve, puis montre « Partie gardee. »
-; et attend la fin du texte, comme `dire`. Retenue 1 = rendre la main (le texte est a l'ecran).
-; ------------------------------------------------------------
-CmdSauver:
-    call SauverPartie
-    ld bc, TEXTE_SAUVER_OK
-    call LancerTexte
-    jr nc, .lance
-    and a                       ; texte inconnu (ne devrait pas arriver) : on passe a la suite
-    ret
-.lance
-    ld a, ETAT_SCRIPT
-    ldh [hEtat], a              ; LancerTexte a pose ETAT_DIALOGUE : le script reste le chef
-    ld a, SCA_TEXTE
-    ld [wScriptAttente], a
-    scf
-    ret
-
-; ------------------------------------------------------------
-; EssayerSauver : point de sauvegarde PROVISOIRE, en attendant le bureau de la brigade (T10) :
-; SELECT en exploration lance « Sauvegarder ? Oui / Non ». Quand le bureau existera, on appellera
-; LancerScript avec Script_Sauver depuis le declencheur du bureau et on retirera l'appel a cette routine.
-; Sortie : retenue 1 = le script a demarre. Modifie tout.
-; ------------------------------------------------------------
-EssayerSauver:
-    ldh a, [hTouchesNouvelles]
-    bit TOUCHE_SELECT, a
-    jr z, .rien
-    ld a, BANQUE_SCRIPTS
-    ld hl, Script_Sauver
-    call LancerScript
-    scf
-    ret
-.rien
-    and a
-    ret
 
 ; Le script du point de sauvegarde : une question, puis `sauver` si la reponse est Oui (reponse 0).
 SECTION "ScriptsSauvegarde", ROMX, BANK[BANQUE_SCRIPTS]

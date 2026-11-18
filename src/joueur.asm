@@ -2,11 +2,18 @@
 ;  Le gendarme : deplacement et collisions
 ; ============================================================
 
+; T62 : le corps de ce fichier vit en banque BANQUE_HEROS (entree_lointaine, materiel.inc : memes noms, memes registres, le
+; corps s'appelle Nom_corps). La banque 0 n'a garde que les entrees.
 SECTION "Joueur", ROM0
+entree_lointaine DeplacerJoueur
+entree_lointaine EstLibre
+entree_lointaine CaseSolide
+
+SECTION "Joueur_moteur", ROMX, BANK[BANQUE_HEROS]
 ; Le tour du gendarme : se tourner, avancer (1 pixel par image, 2 avec B), animer.
 ; Avancer de 2 pixels = deux fois un pixel : si le 2e ne passe pas (mur a 1 pixel),
 ; le gendarme s'arrete juste contre le mur, sans le traverser ni rester a distance.
-DeplacerJoueur:
+DeplacerJoueur_corps:
     call ChoisirDirection
     ldh a, [hJoueurX]
     ld h, a
@@ -112,7 +119,7 @@ DeplacerUnPixel:
     ld b, a
     ldh a, [hJoueurY]
     ld c, a
-    call EstLibre
+    call EstLibre_corps
     jr nz, .pasDroite
     ld a, b
     ldh [hJoueurX], a
@@ -128,7 +135,7 @@ DeplacerUnPixel:
     ld b, a
     ldh a, [hJoueurY]
     ld c, a
-    call EstLibre
+    call EstLibre_corps
     jr nz, .pasGauche
     ld a, b
     ldh [hJoueurX], a
@@ -144,7 +151,7 @@ DeplacerUnPixel:
     ld c, a
     ldh a, [hJoueurX]
     ld b, a
-    call EstLibre
+    call EstLibre_corps
     jr nz, .pasHaut
     ld a, c
     ldh [hJoueurY], a
@@ -160,7 +167,7 @@ DeplacerUnPixel:
     ld c, a
     ldh a, [hJoueurX]
     ld b, a
-    call EstLibre
+    call EstLibre_corps
     jr nz, .pasBas
     ld a, c
     ldh [hJoueurY], a
@@ -171,14 +178,14 @@ DeplacerUnPixel:
 ; Le gendarme peut-il se tenir en (B = X, C = Y) ?
 ; On teste les 4 coins de ses pieds (un carre de 8x8 en bas du dessin).
 ; Resultat : Z si la place est libre. B et C sont conserves.
-EstLibre:
+EstLibre_corps:
     ld a, b
     add 4
     ld d, a
     ld a, c
     add 8
     ld e, a
-    call CaseSolide
+    call CaseSolide_corps
     ret nz
 
     ld a, b
@@ -187,7 +194,7 @@ EstLibre:
     ld a, c
     add 8
     ld e, a
-    call CaseSolide
+    call CaseSolide_corps
     ret nz
 
     ld a, b
@@ -196,7 +203,7 @@ EstLibre:
     ld a, c
     add 15
     ld e, a
-    call CaseSolide
+    call CaseSolide_corps
     ret nz
 
     ld a, b
@@ -205,7 +212,7 @@ EstLibre:
     ld a, c
     add 15
     ld e, a
-    call CaseSolide
+    call CaseSolide_corps
     ret
 
 ; Le pixel (D = X, E = Y) est-il dans une case infranchissable ?
@@ -214,7 +221,7 @@ EstLibre:
 ; solide et eau bloquent, libre et porte non (voir ecran.asm). T31 : la case `bas` bloque tout le monde sauf Rouxy
 ; (HerosTypeBloque, heros.asm, fait ce test et rend le meme resultat).
 ; Resultat : NZ si oui. B et C sont conserves.
-CaseSolide:
+CaseSolide_corps:
     ld a, e
     srl a
     srl a

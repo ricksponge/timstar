@@ -47,6 +47,12 @@ SECTION "Script", ROM0
 EXPORT LancerScript, EssayerParler, EtatScript, RegardVersJoueur, TrouverParleur
 EXPORT wScriptBanque, wScriptPtr, wScriptAttente, wScriptParleur, wScriptRegardOrigine, TableCommandes
 
+; T62 : le corps de EssayerParler, TrouverParleur, RegardVersJoueur (et EcartAxe) vit en banque BANQUE_HEROS (entree_lointaine,
+; materiel.inc : memes noms, memes registres). Ils ne lisent aucun script : la banque du script n'a pas a rester visible.
+entree_lointaine EssayerParler
+entree_lointaine TrouverParleur
+entree_lointaine RegardVersJoueur
+
 ; ------------------------------------------------------------
 ; LancerScript : A = banque, HL = adresse du script. Modifie tout.
 ; ------------------------------------------------------------
@@ -68,141 +74,6 @@ LancerScript:
     ldh [hEtat], a
     ret
 
-; ------------------------------------------------------------
-; EssayerParler : appelee a chaque image d'exploration. Touche A tout juste enfoncee et un habitant
-; qui a un script devant le gendarme : l'habitant se tourne vers lui et son script demarre.
-; Sortie : retenue 1 = un script a demarre ; retenue 0 = rien ne s'est passe. Modifie tout.
-; ------------------------------------------------------------
-EssayerParler:
-    call HerosChoisirAction     ; T31 : ce que A ferait ici (wHerosAction) ; un humain : ACTION_AUCUNE, sans calcul
-    ldh a, [hTouchesNouvelles]
-    bit TOUCHE_A, a
-    jr z, .rien
-    call HerosAPeutParler       ; T31 : Rouxy ne parle pas (retenue 1) ; un humain : comme avant
-    jr c, .rien
-    call TrouverParleur         ; A = place du personnage
-    jr c, .rien
-    ld [wScriptIdx], a
-    call AdresseEntree
-    ld de, 4
-    add hl, de
-    ld a, [hli]
-    ld h, [hl]
-    ld l, a                     ; HL = son script
-    ld a, h
-    or l
-    jr z, .rien                 ; pas de script : il ne repond pas
-    ld a, BANQUE_SCRIPTS
-    call LancerScript
-    ld a, [wScriptIdx]
-    ld [wScriptParleur], a
-    call AdresseEntree
-    push hl
-    inc hl
-    inc hl
-    inc hl
-    ld a, [hl]
-    ld [wScriptRegardOrigine], a
-    pop hl
-    call RegardVersJoueur       ; A = la direction qui regarde le gendarme
-    ld b, a
-    ld a, [wScriptParleur]
-    call FixerRegard
-    scf                         ; un script a demarre
-    ret
-.rien
-    and a                       ; retenue a 0
-    ret
-
-; ------------------------------------------------------------
-; TrouverParleur : qui est devant le gendarme ? On prend un point SCRIPT_PORTEE pixels devant ses
-; pieds, dans le sens de son regard, et on cherche le personnage dont le carre de 16 x 16 le contient.
-; Sortie : retenue 0 + A = sa place dans wPresents ; retenue 1 = personne. Modifie tout.
-; ------------------------------------------------------------
-TrouverParleur:
-    ldh a, [hJoueurX]
-    ld b, a
-    ldh a, [hJoueurY]
-    ld c, a                     ; les pieds : x + 4 a x + 11, y + 8 a y + 15
-    ldh a, [hDirection]
-    and a                       ; DIR_BAS
-    jr nz, .pasBas
-    ld a, b
-    add 8
-    ld b, a
-    ld a, c
-    add 15 + SCRIPT_PORTEE
-    ld c, a
-    jr .sonde
-.pasBas
-    cp DIR_HAUT
-    jr nz, .pasHaut
-    ld a, b
-    add 8
-    ld b, a
-    ld a, c
-    add 8 - SCRIPT_PORTEE
-    ld c, a
-    jr .sonde
-.pasHaut
-    cp DIR_GAUCHE
-    jr nz, .droite
-    ld a, b
-    sub SCRIPT_PORTEE - 4
-    ld b, a
-    ld a, c
-    add 12
-    ld c, a
-    jr .sonde
-.droite
-    ld a, b
-    add 11 + SCRIPT_PORTEE
-    ld b, a
-    ld a, c
-    add 12
-    ld c, a
-.sonde                          ; B = x du point, C = y du point
-    ld a, [wNbPresents]
-    and a
-    jr z, .personne
-    xor a
-    ld [wScriptIdx], a
-.entree
-    ld a, [wScriptIdx]
-    call AdresseEntree          ; HL = l'entree : code, colonne, ligne...
-    inc hl
-    ld a, [hli]                 ; colonne
-    add a
-    add a
-    add a
-    cpl
-    inc a                       ; - x du bord gauche
-    add b
-    cp 16
-    jr nc, .suivant             ; le point n'est pas dans ses 16 colonnes de pixels
-    ld a, [hl]                  ; ligne
-    add a
-    add a
-    add a
-    cpl
-    inc a
-    add c
-    cp 16
-    jr nc, .suivant
-    ld a, [wScriptIdx]          ; trouve
-    and a                       ; retenue a 0
-    ret
-.suivant
-    ld a, [wScriptIdx]
-    inc a
-    ld [wScriptIdx], a
-    ld hl, wNbPresents
-    cp [hl]
-    jr c, .entree
-.personne
-    scf
-    ret
-
 ; AdresseEntree : A = place dans wPresents -> HL = l'entree. Modifie A, DE.
 AdresseEntree:
     ld e, a
@@ -222,90 +93,6 @@ FixerRegard:
     inc hl
     inc hl
     ld [hl], b
-    ret
-
-; ------------------------------------------------------------
-; RegardVersJoueur : HL = une entree de wPresents -> A = la direction (DIR_...) dans laquelle ce
-; personnage regarde le gendarme. On compare, sur chaque axe, l'ecart entre le carre du personnage
-; (16 x 16) et les pieds du gendarme (8 x 8) : le plus grand ecart donne l'axe. Si les deux se
-; recouvrent sur un axe, c'est l'autre axe qui compte. Modifie tout.
-; ------------------------------------------------------------
-RegardVersJoueur:
-    inc hl
-    ld a, [hli]                 ; colonne
-    add a
-    add a
-    add a
-    ld b, a                     ; bord gauche du personnage
-    ld a, [hl]                  ; ligne
-    add a
-    add a
-    add a
-    ld [wScriptT1], a           ; bord haut
-    ldh a, [hJoueurX]
-    add 4
-    ld c, a                     ; bord gauche des pieds
-    call EcartAxe
-    ld [wScriptT2], a           ; ecart horizontal + 1
-    ld a, e
-    ld [wScriptT3], a           ; le gendarme est a gauche (1) ou a droite (0)
-    ld a, [wScriptT1]
-    ld b, a
-    ldh a, [hJoueurY]
-    add 8
-    ld c, a                     ; bord haut des pieds
-    call EcartAxe               ; A = ecart vertical + 1, E = au-dessus (1) ou en dessous (0)
-    ld d, a
-    ld a, [wScriptT2]
-    cp d
-    jr c, .vertical             ; ecart horizontal plus petit
-    and a
-    jr z, .bas                  ; les deux a 0 : on se recouvre, il regarde vers le bas
-    ld a, [wScriptT3]           ; horizontal : le gendarme est a gauche -> il regarde a gauche
-    and a
-    ld a, DIR_DROITE
-    ret z
-    ld a, DIR_GAUCHE
-    ret
-.vertical
-    ld a, e
-    and a
-    ld a, DIR_BAS
-    ret z
-    ld a, DIR_HAUT
-    ret
-.bas
-    ld a, DIR_BAS
-    ret
-
-; EcartAxe : B = debut du personnage (16 de long), C = debut des pieds du gendarme (8 de long).
-; Sortie : A = ecart entre les deux + 1 (0 = ils se recouvrent), E = 1 si le gendarme est avant le
-; personnage (a gauche ou au-dessus), 0 sinon. Modifie A, D, E.
-EcartAxe:
-    ld a, b
-    add 16
-    ld d, a                     ; fin du personnage
-    ld a, c
-    cp d
-    jr c, .pasApres
-    sub d                       ; les pieds commencent apres la fin du personnage
-    inc a
-    ld e, 0
-    ret
-.pasApres
-    ld a, c
-    add 8
-    ld d, a                     ; fin des pieds
-    ld a, b
-    cp d
-    jr c, .recouvre
-    sub d                       ; le personnage commence apres la fin des pieds
-    inc a
-    ld e, 1
-    ret
-.recouvre
-    xor a
-    ld e, 0
     ret
 
 ; ------------------------------------------------------------
@@ -580,3 +367,225 @@ ScriptLireDrapeauEtAdresse:
     ld b, a
     pop af
     ret
+
+SECTION "Script_moteur", ROMX, BANK[BANQUE_HEROS]
+
+; ------------------------------------------------------------
+; EssayerParler : appelee a chaque image d'exploration. Touche A tout juste enfoncee et un habitant
+; qui a un script devant le gendarme : l'habitant se tourne vers lui et son script demarre.
+; Sortie : retenue 1 = un script a demarre ; retenue 0 = rien ne s'est passe. Modifie tout.
+; ------------------------------------------------------------
+EssayerParler_corps:
+    call HerosChoisirAction     ; T31 : ce que A ferait ici (wHerosAction) ; un humain : ACTION_AUCUNE, sans calcul
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_A, a
+    jr z, .rien
+    call HerosAPeutParler       ; T31 : Rouxy ne parle pas (retenue 1) ; un humain : comme avant
+    jr c, .rien
+    call TrouverParleur_corps         ; A = place du personnage
+    jr c, .rien
+    ld [wScriptIdx], a
+    call AdresseEntree
+    ld de, 4
+    add hl, de
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a                     ; HL = son script
+    ld a, h
+    or l
+    jr z, .rien                 ; pas de script : il ne repond pas
+    ld a, BANQUE_SCRIPTS
+    call LancerScript
+    ld a, [wScriptIdx]
+    ld [wScriptParleur], a
+    call AdresseEntree
+    push hl
+    inc hl
+    inc hl
+    inc hl
+    ld a, [hl]
+    ld [wScriptRegardOrigine], a
+    pop hl
+    call RegardVersJoueur_corps       ; A = la direction qui regarde le gendarme
+    ld b, a
+    ld a, [wScriptParleur]
+    call FixerRegard
+    scf                         ; un script a demarre
+    ret
+.rien
+    and a                       ; retenue a 0
+    ret
+
+; ------------------------------------------------------------
+; TrouverParleur : qui est devant le gendarme ? On prend un point SCRIPT_PORTEE pixels devant ses
+; pieds, dans le sens de son regard, et on cherche le personnage dont le carre de 16 x 16 le contient.
+; Sortie : retenue 0 + A = sa place dans wPresents ; retenue 1 = personne. Modifie tout.
+; ------------------------------------------------------------
+TrouverParleur_corps:
+    ldh a, [hJoueurX]
+    ld b, a
+    ldh a, [hJoueurY]
+    ld c, a                     ; les pieds : x + 4 a x + 11, y + 8 a y + 15
+    ldh a, [hDirection]
+    and a                       ; DIR_BAS
+    jr nz, .pasBas
+    ld a, b
+    add 8
+    ld b, a
+    ld a, c
+    add 15 + SCRIPT_PORTEE
+    ld c, a
+    jr .sonde
+.pasBas
+    cp DIR_HAUT
+    jr nz, .pasHaut
+    ld a, b
+    add 8
+    ld b, a
+    ld a, c
+    add 8 - SCRIPT_PORTEE
+    ld c, a
+    jr .sonde
+.pasHaut
+    cp DIR_GAUCHE
+    jr nz, .droite
+    ld a, b
+    sub SCRIPT_PORTEE - 4
+    ld b, a
+    ld a, c
+    add 12
+    ld c, a
+    jr .sonde
+.droite
+    ld a, b
+    add 11 + SCRIPT_PORTEE
+    ld b, a
+    ld a, c
+    add 12
+    ld c, a
+.sonde                          ; B = x du point, C = y du point
+    ld a, [wNbPresents]
+    and a
+    jr z, .personne
+    xor a
+    ld [wScriptIdx], a
+.entree
+    ld a, [wScriptIdx]
+    call AdresseEntree          ; HL = l'entree : code, colonne, ligne...
+    inc hl
+    ld a, [hli]                 ; colonne
+    add a
+    add a
+    add a
+    cpl
+    inc a                       ; - x du bord gauche
+    add b
+    cp 16
+    jr nc, .suivant             ; le point n'est pas dans ses 16 colonnes de pixels
+    ld a, [hl]                  ; ligne
+    add a
+    add a
+    add a
+    cpl
+    inc a
+    add c
+    cp 16
+    jr nc, .suivant
+    ld a, [wScriptIdx]          ; trouve
+    and a                       ; retenue a 0
+    ret
+.suivant
+    ld a, [wScriptIdx]
+    inc a
+    ld [wScriptIdx], a
+    ld hl, wNbPresents
+    cp [hl]
+    jr c, .entree
+.personne
+    scf
+    ret
+
+; ------------------------------------------------------------
+; RegardVersJoueur : HL = une entree de wPresents -> A = la direction (DIR_...) dans laquelle ce
+; personnage regarde le gendarme. On compare, sur chaque axe, l'ecart entre le carre du personnage
+; (16 x 16) et les pieds du gendarme (8 x 8) : le plus grand ecart donne l'axe. Si les deux se
+; recouvrent sur un axe, c'est l'autre axe qui compte. Modifie tout.
+; ------------------------------------------------------------
+RegardVersJoueur_corps:
+    inc hl
+    ld a, [hli]                 ; colonne
+    add a
+    add a
+    add a
+    ld b, a                     ; bord gauche du personnage
+    ld a, [hl]                  ; ligne
+    add a
+    add a
+    add a
+    ld [wScriptT1], a           ; bord haut
+    ldh a, [hJoueurX]
+    add 4
+    ld c, a                     ; bord gauche des pieds
+    call EcartAxe
+    ld [wScriptT2], a           ; ecart horizontal + 1
+    ld a, e
+    ld [wScriptT3], a           ; le gendarme est a gauche (1) ou a droite (0)
+    ld a, [wScriptT1]
+    ld b, a
+    ldh a, [hJoueurY]
+    add 8
+    ld c, a                     ; bord haut des pieds
+    call EcartAxe               ; A = ecart vertical + 1, E = au-dessus (1) ou en dessous (0)
+    ld d, a
+    ld a, [wScriptT2]
+    cp d
+    jr c, .vertical             ; ecart horizontal plus petit
+    and a
+    jr z, .bas                  ; les deux a 0 : on se recouvre, il regarde vers le bas
+    ld a, [wScriptT3]           ; horizontal : le gendarme est a gauche -> il regarde a gauche
+    and a
+    ld a, DIR_DROITE
+    ret z
+    ld a, DIR_GAUCHE
+    ret
+.vertical
+    ld a, e
+    and a
+    ld a, DIR_BAS
+    ret z
+    ld a, DIR_HAUT
+    ret
+.bas
+    ld a, DIR_BAS
+    ret
+
+; EcartAxe : B = debut du personnage (16 de long), C = debut des pieds du gendarme (8 de long).
+; Sortie : A = ecart entre les deux + 1 (0 = ils se recouvrent), E = 1 si le gendarme est avant le
+; personnage (a gauche ou au-dessus), 0 sinon. Modifie A, D, E.
+EcartAxe:
+    ld a, b
+    add 16
+    ld d, a                     ; fin du personnage
+    ld a, c
+    cp d
+    jr c, .pasApres
+    sub d                       ; les pieds commencent apres la fin du personnage
+    inc a
+    ld e, 0
+    ret
+.pasApres
+    ld a, c
+    add 8
+    ld d, a                     ; fin des pieds
+    ld a, b
+    cp d
+    jr c, .recouvre
+    sub d                       ; le personnage commence apres la fin des pieds
+    inc a
+    ld e, 1
+    ret
+.recouvre
+    xor a
+    ld e, 0
+    ret
+

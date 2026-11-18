@@ -25,7 +25,7 @@ TYPES = [
     ("code", "Code du moteur", r"^(Drapeaux|VBlank|JeuxPersos|Boucle|Copies|CopiesCarte|Entete|Programme|Transition|"
                                r"Dialogue|DialogueTextes|Video|Carnet|Script|ScriptChoix|Ecran|Sauvegarde|Joueur|"
                                r"Personnages|Missions|InterruptionVBlank|FinMissionLancer|FinMission|Touches|"
-                               r"CopieOAMModele|Banques|Banque1|FinDeCartouche)$"),
+                               r"CopieOAMModele|Banques|Banque1|FinDeCartouche|[A-Za-z]+_moteur)$"),
     ("modules", "Modules du jalon 2 (fichiers vides de T25, remplis par les chantiers)",
      r"^(Heros|Titre|Choix|Prenom|Episode|Changement|CarnetPage[1-6]|Coffre|Hasard|Collection|Croisements|Saisons|Voyage|"
      r"MiniJeux|Son|Bruitages)_.*$"),

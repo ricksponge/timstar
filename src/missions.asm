@@ -42,21 +42,11 @@ SECTION "Missions", ROM0
 EXPORT wMissionEnCours, wMissionEtape, wMissionNotes, wMissionNiveau, wMissionEtapes, wMissionNiveaux
 EXPORT InitMissions, MissionEntree, CmdMission, CmdEtape, CmdNote, CmdFinMission
 
-; InitMissions : au demarrage. Aucune mission en cours, aucune ouverte, aucune notee. Modifie AF, B, HL.
-InitMissions:
-    ld a, MISSION_AUCUNE
-    ld [wMissionEnCours], a
-    xor a
-    ld [wMissionEtape], a
-    ld [wMissionNotes], a
-    ld [wMissionNiveau], a
-    ld hl, wMissionEtapes
-    ld b, MISSIONS_MAX * 2      ; (etapes puis niveaux : les deux tables se suivent)
-.vider
-    ld [hli], a
-    dec b
-    jr nz, .vider
-    ret
+; T62 : le corps de InitMissions et de CmdFinMission vit en banque BANQUE_SAUVEGARDE (entree_lointaine, materiel.inc : meme nom,
+; memes registres). Les commandes a parametre (mission, etape, note) restent ici : ScriptOctet lit le parametre dans la banque
+; du script, qui doit rester visible.
+entree_lointaine InitMissions
+entree_lointaine CmdFinMission
 
 ; MissionEntree : A = numero de mission (0 a 24) -> HL = son entree dans TableMissions. Modifie A, DE.
 MissionEntree:
@@ -158,8 +148,27 @@ CmdNote:
     and a
     ret
 
+
+SECTION "Missions_moteur", ROMX, BANK[BANQUE_SAUVEGARDE]
+
+; InitMissions : au demarrage. Aucune mission en cours, aucune ouverte, aucune notee. Modifie AF, B, HL.
+InitMissions_corps:
+    ld a, MISSION_AUCUNE
+    ld [wMissionEnCours], a
+    xor a
+    ld [wMissionEtape], a
+    ld [wMissionNotes], a
+    ld [wMissionNiveau], a
+    ld hl, wMissionEtapes
+    ld b, MISSIONS_MAX * 2      ; (etapes puis niveaux : les deux tables se suivent)
+.vider
+    ld [hli], a
+    dec b
+    jr nz, .vider
+    ret
+
 ; fin_mission : pas de parametre. Appreciation, mission finie, puis l'ecran de fin (retenue 1 : le script rend la main).
-CmdFinMission:
+CmdFinMission_corps:
     ld a, [wMissionEnCours]
     cp MISSION_AUCUNE
     jr z, .rien

@@ -65,9 +65,68 @@ wPalSauve:   ds 128 ; palettes d'origine de l'ecran (decor puis personnages) pen
 ASSERT wPalPersos == wPalDecor + 64    ; les deux copies de travail se suivent : 128 octets d'un tenant
 EXPORT wTrPhase, wTrNiveau, wTrDest, wTrCote, wPalSauve, wTrArrCol, wTrArrLigne
 
+; T62 : le corps de ce fichier vit en banque BANQUE_HEROS (entree_lointaine, materiel.inc : memes noms, memes registres, le
+; corps s'appelle Nom_corps). La banque 0 garde les entrees et ChercherPorte (qui change de banque pour lire les portes d'un ecran).
 SECTION "Transition", ROM0
 EXPORT DetecterBord, EtatTransition, LancerTransition, PlacerHeros, FondrePalettes, EcranExiste
 EXPORT DetecterPorte, ChercherPorte
+
+entree_lointaine DetecterBord
+entree_lointaine EcranExiste
+entree_lointaine LancerTransition
+entree_lointaine EtatTransition
+entree_lointaine PlacerHeros
+entree_lointaine FondrePalettes
+entree_lointaine DetecterPorte
+
+; ------------------------------------------------------------
+; ChercherPorte (T10) : b = colonne, c = ligne -> retenue a 1 si l'ecran courant a une porte sur cette case.
+; Alors wTrDest, wTrArrCol et wTrArrLigne recoivent son ecran et sa case d'arrivee (la liste est dans la
+; banque de l'ecran : on la rend visible le temps de la lire). Modifie AF, DE, HL ; garde B et C.
+; ------------------------------------------------------------
+ChercherPorte:
+    ldh a, [hBanque]
+    push af
+    ld a, [wEcranBanque]
+    call ChangerBanque
+    ld a, [wEcranPortes]
+    ld l, a
+    ld a, [wEcranPortes + 1]
+    ld h, a
+.porte
+    ld a, [hl]              ; colonne de la porte, ou FIN
+    cp FIN
+    jr z, .aucune
+    cp b
+    jr nz, .suivante
+    inc hl
+    ld a, [hl]              ; ligne
+    dec hl
+    cp c
+    jr nz, .suivante
+    inc hl
+    inc hl                  ; ecran d'arrivee, colonne et ligne d'arrivee
+    ld a, [hli]
+    ld [wTrDest], a
+    ld a, [hli]
+    ld [wTrArrCol], a
+    ld a, [hl]
+    ld [wTrArrLigne], a
+    pop af
+    call ChangerBanque
+    scf
+    ret
+.suivante
+    ld de, PORTE_TAILLE
+    add hl, de
+    jr .porte
+.aucune
+    pop af
+    call ChangerBanque
+    and a
+    ret
+
+SECTION "Transition_moteur", ROMX, BANK[BANQUE_HEROS]
 
 ; ------------------------------------------------------------
 ; DetecterBord : appelee a chaque image par l'etat EXPLORATION.
@@ -75,7 +134,7 @@ EXPORT DetecterPorte, ChercherPorte
 ; lance la transition. Pas de transition tant que la boite de dialogue est ouverte.
 ;   Sortie : retenue a 1 = transition lancee (le heros ne doit pas avancer cette image).
 ; ------------------------------------------------------------
-DetecterBord:
+DetecterBord_corps:
     ldh a, [hBoite]
     and a
     jr nz, .non
@@ -127,19 +186,19 @@ DetecterBord:
     cp E_AUCUN
     jr z, .non
     push af
-    call EcranExiste
+    call EcranExiste_corps
     jr c, .existe
     pop af
     jr .non
 .existe
     pop af
-    jr LancerTransition
+    jr LancerTransition_corps
 
 ; ------------------------------------------------------------
 ; EcranExiste : a = numero d'ecran -> retenue a 1 si TableEcrans a une banque pour lui.
 ; Modifie AF, DE, HL.
 ; ------------------------------------------------------------
-EcranExiste:
+EcranExiste_corps:
     cp NB_ECRANS_TABLE
     jr nc, .non
     ld l, a
@@ -164,7 +223,7 @@ EcranExiste:
 ; Garde les palettes d'origine, passe a l'etat TRANSITION. Retourne avec la retenue a 1
 ; (pour que DetecterBord dise « lancee »). Modifie tout.
 ; ------------------------------------------------------------
-LancerTransition:
+LancerTransition_corps:
     ld [wTrDest], a
     ld a, c
     ld [wTrCote], a
@@ -184,7 +243,7 @@ LancerTransition:
 ; ------------------------------------------------------------
 ; EtatTransition : la routine de l'etat TRANSITION (un tour par image).
 ; ------------------------------------------------------------
-EtatTransition:
+EtatTransition_corps:
     ld a, [wTrAttente]
     and a
     jr z, .agir
@@ -215,7 +274,7 @@ EtatTransition:
     inc a
     ld [wTrNiveau], a
 .fondre
-    call FondrePalettes
+    call FondrePalettes_corps
     call DemanderPalettes
     ld a, TR_PAUSE
     ld [wTrAttente], a
@@ -241,7 +300,7 @@ ChargerNouvelEcran:
     ldh [hPalettes], a
     ld a, [wTrDest]
     call ChargerEcran       ; en memoire vive seulement (l'ecran existe : DetecterBord l'a verifie)
-    call PlacerHeros
+    call PlacerHeros_corps
     call AfficherEcranEteint    ; tuiles (si la zone change), cases, palettes vraies
     ld hl, wPalDecor        ; les vraies palettes du nouvel ecran, gardees pour le fondu d'entree...
     ld de, wPalSauve
@@ -249,7 +308,7 @@ ChargerNouvelEcran:
     call Copier
     ld a, TR_NIVEAUX
     ld [wTrNiveau], a
-    call FondrePalettes     ; ... et on repart de tout blanc
+    call FondrePalettes_corps     ; ... et on repart de tout blanc
     call EnvoyerPalettes
     call PreparerPersonnages    ; le heros a sa nouvelle place dans la table fantome
     call hCopieOAM          ; ecran eteint : copie directe permise
@@ -273,7 +332,7 @@ ChargerNouvelEcran:
 ; Si rien n'est libre (ne doit pas arriver avec des ecrans valides), le heros reste a la derniere place essayee.
 ; Modifie tout.
 ; ------------------------------------------------------------
-PlacerHeros:
+PlacerHeros_corps:
     ld a, [wTrCote]
     cp COTE_PORTE
     jr z, .parPorte
@@ -456,7 +515,7 @@ ChercherLeLongDuBord:
 ; Chaque canal (rouge, vert, bleu : 5 bits) devient 31 - (31 - canal) * (4 - niveau) / 4.
 ; Un travail de la boucle (pas de la fin d'image). Modifie tout.
 ; ------------------------------------------------------------
-FondrePalettes:
+FondrePalettes_corps:
     ld a, [wTrNiveau]
     ld b, a
     ld a, TR_NIVEAUX
@@ -552,7 +611,7 @@ FondreCanal:
 ; Pas de porte tant que la boite de dialogue est ouverte.
 ;   Sortie : retenue a 1 = transition lancee (le heros ne doit pas avancer cette image).
 ; ------------------------------------------------------------
-DetecterPorte:
+DetecterPorte_corps:
     ldh a, [hBoite]
     and a
     jr nz, .non
@@ -620,11 +679,11 @@ DetecterPorte:
     call ChercherPorte      ; b = colonne, c = ligne
     jr nc, .rien
     ld a, [wTrDest]
-    call EcranExiste        ; une porte vers un ecran pas encore dessine reste un simple mur
+    call EcranExiste_corps        ; une porte vers un ecran pas encore dessine reste un simple mur
     jr nc, .rien
     ld a, [wTrDest]
     ld c, COTE_PORTE
-    jp LancerTransition     ; retenue a 1
+    jp LancerTransition_corps     ; retenue a 1
 .rien
     and a
     ret
@@ -638,49 +697,3 @@ DetecterPorte:
     db 1 << TOUCHE_BAS, 4, 16, 11, 16
     db 0
 
-; ------------------------------------------------------------
-; ChercherPorte (T10) : b = colonne, c = ligne -> retenue a 1 si l'ecran courant a une porte sur cette case.
-; Alors wTrDest, wTrArrCol et wTrArrLigne recoivent son ecran et sa case d'arrivee (la liste est dans la
-; banque de l'ecran : on la rend visible le temps de la lire). Modifie AF, DE, HL ; garde B et C.
-; ------------------------------------------------------------
-ChercherPorte:
-    ldh a, [hBanque]
-    push af
-    ld a, [wEcranBanque]
-    call ChangerBanque
-    ld a, [wEcranPortes]
-    ld l, a
-    ld a, [wEcranPortes + 1]
-    ld h, a
-.porte
-    ld a, [hl]              ; colonne de la porte, ou FIN
-    cp FIN
-    jr z, .aucune
-    cp b
-    jr nz, .suivante
-    inc hl
-    ld a, [hl]              ; ligne
-    dec hl
-    cp c
-    jr nz, .suivante
-    inc hl
-    inc hl                  ; ecran d'arrivee, colonne et ligne d'arrivee
-    ld a, [hli]
-    ld [wTrDest], a
-    ld a, [hli]
-    ld [wTrArrCol], a
-    ld a, [hl]
-    ld [wTrArrLigne], a
-    pop af
-    call ChangerBanque
-    scf
-    ret
-.suivante
-    ld de, PORTE_TAILLE
-    add hl, de
-    jr .porte
-.aucune
-    pop af
-    call ChangerBanque
-    and a
-    ret

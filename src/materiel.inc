@@ -103,6 +103,19 @@ DEF BANQUE_MUSIQUE          EQU 28   ; chantier S : moteur de musique et morceau
 DEF BANQUE_SAUVEGARDE       EQU 29   ; chantier A : format par blocs, copies, sommes (T27, T28), si le code quitte la banque 0
 DEF BANQUE_HEROS            EQU 30   ; chantier E : les quatre heros, action A, case bas (T30, T31)
 
+; --- T62 : une routine dont le corps vit hors de la banque 0 ---
+; `entree_lointaine Nom` ecrit, en banque 0, la routine d'entree Nom (6 octets) ; le corps s'appelle Nom_corps et vit dans
+; une SECTION ROMX de la banque voulue. L'entree ne change AUCUN registre ni drapeau, a l'aller comme au retour
+; (SautLointain, banques.asm) : le corps recoit et rend ce qu'il recevait et rendait en banque 0 (A, BC, DE, HL, retenue).
+; Le corps ne doit ni changer de banque lui-meme (ChangerBanque) ni etre appele depuis une interruption.
+MACRO entree_lointaine
+    EXPORT \1               ; (visible dans le fichier .sym, que les tests lisent)
+\1:
+    call SautLointain
+    db BANK(\1_corps)
+    dw \1_corps
+ENDM
+
 ; --- les plages de drapeaux (T25) : qui a droit a quels numeros ---
 ; 512 numeros (doc v2/02, partie 10) : 256 COMMUNS (les quatre aventures les voient) puis 256 PROPRES
 ; (ceux du personnage joue ; chaque aventure a les siens, la meme numerotation pour les quatre).

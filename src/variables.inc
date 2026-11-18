@@ -21,6 +21,11 @@ hFileEcr:         ds 1   ; file : place libre ou le jeu depose la prochaine dema
 hFileNb:          ds 1   ; nombre de cases videes a cette image (travail de la fin d'image)
 hPalettes:        ds 1   ; 1 = « envoyer les palettes a la prochaine fin d'image »
 hSauvePile:       ds 2   ; pile du processeur, mise de cote pendant le vidage de la file
+; --- SautLointain (banques.asm, T62) : cases de travail, jamais lues entre deux appels ---
+hSautA:           ds 1   ; A, mis de cote
+hSautB:           ds 1   ; la banque ou l'on saute
+hSautCible:       ds 2   ; l'adresse ou l'on saute
+hSautHL:          ds 2   ; HL, mis de cote
 
 ; --- memoire de travail (WRAM, $C000-) ---
 ; Copie de travail de la table des personnages : on la remplit pendant le
