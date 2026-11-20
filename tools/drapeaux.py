@@ -337,7 +337,7 @@ def _atteint(instr, depart, but, bits_evenements):
     return True, avance, 0
 
 
-def verifier_evenements(drapeaux, dossier_src, racine=None):
+def verifier_evenements(drapeaux, dossier_src, racine=None, scripts=None):
     """T51 : la regle des evenements dans les scripts de src/. Rend le nombre de lectures verifiees.
 
     REGLE. Un script peut lire un bit d'evenement (`si` / `sinon` sur DR_<EV>_VU_<autre personnage> ou DR_<EV>_DETAIL<i>)
@@ -358,10 +358,7 @@ def verifier_evenements(drapeaux, dossier_src, racine=None):
     nb = 0
     if not os.path.isdir(dossier_src):
         return nb
-    fichiers = sorted(os.path.relpath(os.path.join(r, f), dossier_src)
-                      for r, _, noms in os.walk(dossier_src) for f in noms if f.endswith(".asm"))
-    for f in fichiers:
-        chemin = os.path.join(dossier_src, f)
+    for chemin in _fichiers_asm(dossier_src, scripts, (".asm",)):
         with open(chemin, encoding="utf-8") as fh:
             texte = fh.read()
         if "DR_" not in texte:
@@ -428,10 +425,19 @@ def verifier_nom(drapeaux, nom, src, n, quoi="drapeau"):
                             "(une ligne : le nom, puis un commentaire)")
 
 
+def _fichiers_asm(dossier_src, scripts, suffixes):
+    """Les fichiers de src/ (sous-dossiers compris) et, depuis T84, ceux de donnees/scripts/ (`scripts`) : chemins complets, tries."""
+    out = []
+    for dossier in (dossier_src, scripts):
+        if dossier and os.path.isdir(dossier):
+            out += [os.path.join(r, f) for r, _, noms in os.walk(dossier) for f in noms if f.endswith(suffixes)]
+    return sorted(out)
+
+
 MARQUE_AVENTURE = re.compile(r"^\s*;\s*AVENTURE\s*:\s*([A-Za-z]+)\s*$")
 
 
-def verifier_sources(drapeaux, dossier_src, racine=None):
+def verifier_sources(drapeaux, dossier_src, racine=None, scripts=None):
     """Refuse un symbole DR_xxx ecrit dans src/**/*.asm ou src/**/*.inc sans drapeau declare, et (T29) un drapeau
     PROPRE d'un personnage cite par un fichier qui n'est pas de son aventure (ligne « ; AVENTURE: <qui> »).
     Rend le nombre de fichiers lus."""
@@ -442,11 +448,8 @@ def verifier_sources(drapeaux, dossier_src, racine=None):
     if not os.path.isdir(dossier_src):
         return nb
     # T25 : aussi les sous-dossiers de src/ (les pages du carnet : src/carnet/page1.asm ...)
-    fichiers = sorted(os.path.relpath(os.path.join(r, f), dossier_src)
-                      for r, _, noms in os.walk(dossier_src) for f in noms if f.endswith((".asm", ".inc")))
-    for f in fichiers:
+    for chemin in _fichiers_asm(dossier_src, scripts, (".asm", ".inc")):
         nb += 1
-        chemin = os.path.join(dossier_src, f)
         src = Source(chemin, racine)
         with open(chemin, encoding="utf-8") as fh:
             lignes = fh.read().split("\n")
@@ -489,8 +492,9 @@ def fabriquer(donnees, sortie, dossier_src=None):
     drapeaux = charger(donnees)
     racine = os.path.dirname(os.path.abspath(donnees))
     if dossier_src:
-        verifier_sources(drapeaux, dossier_src, racine)
-        verifier_evenements(drapeaux, dossier_src, racine)      # T51
+        scripts = os.path.join(donnees, "scripts")              # T84 : un fichier de script par mission
+        verifier_sources(drapeaux, dossier_src, racine, scripts)
+        verifier_evenements(drapeaux, dossier_src, racine, scripts)      # T51
     os.makedirs(sortie, exist_ok=True)
     with open(os.path.join(sortie, "drapeaux.inc"), "w", encoding="utf-8") as f:
         f.write(asm_drapeaux(drapeaux))

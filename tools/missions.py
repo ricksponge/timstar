@@ -129,10 +129,13 @@ def _texte(police, texte, src, n, quoi, maxi):
         raise src.erreur(n, f"{quoi} : {e} (dans « {texte} »)")
 
 
-def _scripts_connus(dossier_src):
-    """Les labels Script_xxx ecrits dans les fichiers .asm du dossier src."""
+def _scripts_connus(dossier_src, dossier_scripts=None):
+    """Les labels Script_xxx ecrits dans les fichiers .asm du dossier src et (T84) de donnees/scripts/."""
     connus = set()
-    for chemin in glob.glob(os.path.join(dossier_src, "*.asm")):
+    chemins = glob.glob(os.path.join(dossier_src, "*.asm"))
+    if dossier_scripts:
+        chemins += glob.glob(os.path.join(dossier_scripts, "*.asm"))
+    for chemin in chemins:
         with open(chemin, encoding="utf-8") as f:
             for ligne in f:
                 m = re.match(r"^(Script_[A-Za-z0-9_]+):", ligne)
@@ -270,7 +273,7 @@ def charger_missions(donnees, dossier=None, police=None, dossier_src=None):
     fichiers = sorted(f for f in os.listdir(dossier) if f.endswith(".txt")) if os.path.isdir(dossier) else []
     par_nom, par_numero = {}, {}
     liste = []
-    connus = _scripts_connus(dossier_src) if dossier_src else None
+    connus = _scripts_connus(dossier_src, os.path.join(donnees, "scripts")) if dossier_src else None
     for f in fichiers:
         for m in lire_fichier(os.path.join(dossier, f), police, racine):
             if m.nom in par_nom:
@@ -282,7 +285,7 @@ def charger_missions(donnees, dossier=None, police=None, dossier_src=None):
                                                     f"({av.src.court} ligne {av.ligne_fichier})")
             if connus is not None and "Script_" + m.script not in connus:
                 raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : le script « Script_{m.script} » n'existe dans aucun "
-                                                    "fichier de src/ (écrire « Script_" + m.script + ": » dans un fichier de la banque des scripts)")
+                                                    "fichier de donnees/scripts/ ni de src/ (écrire « Script_" + m.script + ": » dans donnees/scripts/<mission>.asm)")
             par_nom[m.nom], par_numero[m.numero] = m, m
             liste.append(m)
     liste.sort(key=lambda x: x.numero)

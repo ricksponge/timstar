@@ -40,10 +40,12 @@ def valeur(texte):
 
 
 def fichiers_src(*motifs):
-    """Les fichiers de src/ et de ses sous-dossiers (src/carnet/...) qui finissent par l'un des suffixes."""
+    """Les fichiers de src/ et de ses sous-dossiers (src/carnet/...) qui finissent par l'un des suffixes.
+    T84 : aussi les scripts de mission, donnees/scripts/*.asm (assembleur, comme ceux de src/)."""
     out = []
-    for racine, _, noms in os.walk(os.path.join(RACINE, "src")):
-        out += [os.path.join(racine, n) for n in noms if n.endswith(motifs)]
+    for dossier in ("src", os.path.join("donnees", "scripts")):
+        for racine, _, noms in os.walk(os.path.join(RACINE, dossier)):
+            out += [os.path.join(racine, n) for n in noms if n.endswith(motifs)]
     return sorted(out)
 
 

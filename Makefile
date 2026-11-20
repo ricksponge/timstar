@@ -14,8 +14,10 @@ SOURCES = $(sort $(wildcard src/*.asm src/*.inc)) $(TAMPON)
 
 $(ROM): $(SOURCES)
 	mkdir -p build
-	$(RGBDS)rgbasm -I src -I build/donnees -o build/main.o src/main.asm
-	$(RGBDS)rgblink -m build/gendarme.map -n build/gendarme.sym -o $(ROM) build/main.o
+	$(RGBDS)rgbasm -I src -I build/donnees -o build/main.o src/main.asm 2> build/erreur.txt || { cat build/erreur.txt >&2; 	  if grep -q "grew too big" build/erreur.txt; then echo "T84 : une section de script depasse 16 Ko. Coupe ton fichier de donnees/scripts/ en deux fichiers, chacun avec sa SECTION. Voir donnees/scripts/LISEZMOI.md" >&2; fi; exit 1; }
+	@cat build/erreur.txt >&2
+	$(RGBDS)rgblink -m build/gendarme.map -n build/gendarme.sym -o $(ROM) build/main.o 2> build/erreur.txt || { cat build/erreur.txt >&2; 	  if grep -q "Unable to place" build/erreur.txt; then echo "T84 : une banque est pleine. Si c'est la banque 9 des scripts : dans ton fichier de donnees/scripts/, ecris BANK[BANQUE_SCRIPTS_SUITE] au lieu de BANK[BANQUE_SCRIPTS] (banque 33). Voir donnees/scripts/LISEZMOI.md" >&2; fi; exit 1; }
+	@cat build/erreur.txt >&2
 	$(RGBDS)rgbfix -v -p 0xFF -C -m MBC5+RAM+BATTERY -r 2 -t $(TITRE) $(ROM)
 
 $(TAMPON): $(DONNEES) tools/dessins.py tools/cartes.py tools/textes.py
@@ -55,6 +57,19 @@ $(COLLECTION_INC): $(shell find donnees/collection -type f) tools/collection.py 
 	mkdir -p build/donnees
 	python3 tools/collection.py donnees build/donnees
 $(ROM): $(COLLECTION_INC)
+
+# T84 : un fichier de script par mission. Chaque donnees/scripts/*.asm est controle par tools/scripts_missions.py, qui fabrique
+# build/donnees/scripts_missions.inc (un INCLUDE par fichier, ordre alphabetique) ; src/main.asm inclut ce seul fichier.
+# Aucune liste a tenir : ajouter ou retirer un fichier change le .inc, donc refait l'assemblage. FORCE : l'outil tourne a chaque
+# `make` (il ne reecrit le .inc que si son contenu change), pour voir aussi un fichier retire.
+SCRIPTS_INC = build/donnees/scripts_missions.inc
+$(SCRIPTS_INC): FORCE tools/scripts_missions.py tools/dessins.py $(wildcard donnees/scripts/*.asm)
+	mkdir -p build/donnees
+	python3 tools/scripts_missions.py donnees build/donnees src
+$(ROM): $(SCRIPTS_INC) $(wildcard donnees/scripts/*.asm)
+$(TAMPON): $(SCRIPTS_INC)
+FORCE:
+.PHONY: FORCE
 
 # T35 : les episodes (donnees/episodes/*.txt) sont controles et transformes par tools/episodes.py en
 # build/donnees/episodes.inc et episodes_donnees.inc, inclus par src/episode.asm. Il lit les numeros partages

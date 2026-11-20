@@ -1,5 +1,8 @@
 ; ============================================================
-;  Mission d'essai « Le panneau tombe » (ticket T19)
+;  Mission d'essai « Le panneau tombe » (ticket T19). Depuis T84 : un fichier de script par mission, dans donnees/scripts/.
+;  Ce fichier est inclus tout seul par la fabrication (aucune liste a tenir). Les regles d'un fichier de mission sont dans
+;  donnees/scripts/LISEZMOI.md. En bref : une ligne SECTION en banque (ROMX, BANK[BANQUE_SCRIPTS]), des etiquettes
+;  Script_<Mission><Qui>, seulement les macros de src/script.inc (jamais de code machine).
 ;
 ;  Elle montre toute la chaine : prise de mission, etapes, notes, points, compte rendu, ecran de fin.
 ;  Ce n'est PAS « Le doudou perdu » (T22). Donnees : donnees/missions/essai.txt ; textes :

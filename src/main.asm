@@ -39,7 +39,7 @@ INCLUDE "missions.inc"       ; donnees des missions : TableMissions, M_xxx, text
 INCLUDE "missions.asm"       ; mission en cours, etapes, notes, commandes mission / etape / note / fin_mission (T19)
 INCLUDE "fin_mission.asm"    ; ecran de fin de mission avec appreciation (T19)
 INCLUDE "scripts_bourg.asm"  ; scripts des habitants du bourg (T16), banque BANQUE_SCRIPTS
-INCLUDE "scripts_mission_essai.asm"  ; scripts de la mission d'essai « Le panneau tombe » (T19), banque BANQUE_SCRIPTS
+INCLUDE "scripts_missions.inc"  ; UN fichier de script par mission : tous les donnees/scripts/*.asm (fabrique par tools/scripts_missions.py, T84)
 INCLUDE "scripts_doudou.asm"  ; mission « Le doudou perdu » (T22), banque BANQUE_SCRIPTS
 INCLUDE "scripts_lettre.asm"  ; la lettre cachee des parents (#149), banque BANQUE_SCRIPTS
 INCLUDE "scripts_college.asm"  ; le college et les deux maisons de Timothee (T69), banque BANQUE_SCRIPTS_SUITE

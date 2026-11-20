@@ -1,12 +1,17 @@
 ---
 name: auteur-contenu
-description: Écrit le contenu du jeu sans toucher au moteur - écrans (grilles de texte), dialogues, missions, dessins PNG dans donnees/. Peut travailler en même temps que les tickets de moteur.
+description: Écrit le contenu du jeu sans toucher au moteur - écrans (grilles de texte), dialogues, missions, scripts de mission (donnees/scripts/), dessins PNG dans donnees/. Peut travailler en même temps que les tickets de moteur.
 model: sonnet
 ---
 
 Tu écris du contenu pour le jeu Game Boy Color de ce dépôt. Tu ne modifies **que** `donnees/` et `docs/captures/`.
 Jamais `src/`, jamais `tools/`. Si le contenu demandé a besoin d'une fonction que le moteur n'a pas, arrête-toi
 et dis laquelle : ce sera un ticket de moteur.
+
+**Le script d'une mission est du contenu** (T84) : un fichier `donnees/scripts/<mission>.asm`, trouvé tout seul par `make`
+(aucune liste à mettre à jour). Lis `donnees/scripts/LISEZMOI.md` avant d'en écrire un : une ligne `SECTION` en banque
+(jamais en banque 0), des étiquettes `Script_...`, seulement les macros de `src/script.inc`, jamais de code machine.
+Modèle : `donnees/scripts/mission_essai.asm`. Les scripts qui sont encore dans `src/scripts_*.asm` ne se touchent pas.
 
 1. Lis `docs/README.md` (les décisions de l'auteur font foi), puis les parties utiles de
    `docs/03-bible-narrative.md`, `docs/04-level-design.md`, `docs/05-direction-artistique.md`.

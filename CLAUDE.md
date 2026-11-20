@@ -28,7 +28,7 @@ Il faut RGBDS et Python 3 avec `pyboy` (2.9.0) et `pillow`.
 |---|---|---|
 | Session principale | Découpe, réserve les numéros, lance les agents, décide des fusions | le code |
 | `developpeur-ticket` | Code un ticket de moteur | les fichiers des autres tickets |
-| `auteur-contenu` | Écrans, textes, missions, dessins dans `donnees/` | `src/`, `tools/` |
+| `auteur-contenu` | Écrans, textes, missions, dessins dans `donnees/`, **et le script de chaque mission dans `donnees/scripts/`** (T84) | `src/`, `tools/` |
 | `integrateur` | Réunit les branches une à une et vérifie le mélange | les fonctions du jeu |
 | `verificateur` | Rejoue et regarde, sans avoir vu le travail se faire | tout : il ne modifie rien |
 

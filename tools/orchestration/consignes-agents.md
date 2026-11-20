@@ -41,6 +41,15 @@ Applique le skill `chantier-parallele` (`.claude/skills/chantier-parallele/SKILL
 - Lance les tests avec `timeout 1500 make test` (environ 4 min au repos : 560 tests, 225 s, 18 novembre apres T75. La suite grossit a chaque ticket. Bien plus long vient presque toujours de plusieurs chantiers qui testent en meme temps, pas d une panne : mesure avec `uptime` avant de conclure, et ne tue jamais les tests d un voisin), puis
   `python3 -I .claude/skills/chantier-parallele/verifier.py`, qui doit finir par `NUMEROS COHERENTS`.
 
+## Un fichier de script par mission (T84)
+Le script d'une mission est du contenu : `donnees/scripts/<mission>.asm`, écrit avec les macros de `src/script.inc`, un fichier par
+mission, inclus tout seul par la fabrication (`tools/scripts_missions.py` fabrique `build/donnees/scripts_missions.inc`, que
+`src/main.asm` inclut en une ligne). **Aucune liste à tenir** : on dépose le fichier, `make` le trouve ; on le retire, il disparaît.
+Les règles d'un fichier (SECTION en banque 9 ou 33, étiquettes `Script_...`, pas de code machine) sont dans
+`donnees/scripts/LISEZMOI.md`. Un ticket de moteur n'écrit plus de script de mission dans `src/` : il le met là. Les outils qui lisent
+les scripts (`missions.py`, `drapeaux.py`, `verifier.py`) voient aussi ce dossier. Modèle de test : `tools/tests/test_scripts_missions.py`.
+Les anciens `src/scripts_*.asm` (bourg, doudou, collège, visite, lettre) restent où ils sont ; on les déplace un par un, plus tard.
+
 ## Banque 0 : le corps va dans une banque (T75)
 La banque 0 n'a que 16 Ko, et le seuil de 2 048 octets libres (`tools/tests/test_budget.py`) ne baisse pas. Ce ménage a été fait
 deux fois en deux jours (T62, T75), toujours pour la même raison : un module nouveau s'installait en banque 0 « parce que ça marche
