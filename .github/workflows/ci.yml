@@ -16,9 +16,14 @@ jobs:
 
       - name: Installer RGBDS 1.0.4
         run: |
-          curl -sSL https://github.com/gbdev/rgbds/releases/download/v1.0.4/rgbds-1.0.4-linux-x86_64.tar.xz -o rgbds.tar.xz
-          tar -xf rgbds.tar.xz
-          sudo mv rgbasm rgblink rgbfix rgbgfx /usr/local/bin/
+          sudo apt-get update
+          sudo apt-get install -y bison libpng-dev pkg-config
+          curl -fsSL https://github.com/gbdev/rgbds/archive/refs/tags/v1.0.4.tar.gz -o rgbds.tar.gz
+          tar -xzf rgbds.tar.gz
+          cd rgbds-1.0.4
+          make -j$(nproc)
+          sudo make install
+          rgbasm --version
 
       - name: Installer Python et PyBoy
         uses: actions/setup-python@v5
