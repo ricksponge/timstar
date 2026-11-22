@@ -1,0 +1,41 @@
+﻿name: Build & Test TIMSTAR
+
+on:
+  push:
+    branches: [ main, "**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Installer RGBDS 1.0.4
+        run: |
+          curl -sSL https://github.com/gbdev/rgbds/releases/download/v1.0.4/rgbds-1.0.4-linux-x86_64.tar.xz -o rgbds.tar.xz
+          tar -xf rgbds.tar.xz
+          sudo mv rgbasm rgblink rgbfix rgbgfx /usr/local/bin/
+
+      - name: Installer Python et PyBoy
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyboy pillow pytest
+
+      - name: Compiler la ROM
+        run: make clean && make
+
+      - name: Lancer les tests PyBoy
+        run: make test
+
+      - name: Publier la ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: gendarme-gbc
+          path: |
+            gendarme.gbc
+            build/gendarme.sym
