@@ -68,3 +68,9 @@ Moteur : un ticket à la fois par ressource partagée. Contenu : autant qu'on ve
   dans un texte du jeu. Un adulte qui aide un élève est « un adulte qui aide », rien de plus.
 - Les prénoms de la famille et le nom de la ville sont dans le jeu : c'est la décision de l'auteur. Les
   personnages restent des personnages de jeu.
+
+## Dispositif CI/CD & MCP Cloud (gbc-oracle)
+
+Avant d'interroger la documentation Game Boy Color ou d'enchaîner des validations de ROM (pytest / PyBoy), **lire docs/ci-cd-mcp-oracle.md**.
+- Utiliser le serveur MCP distant **gbc-oracle** (https://gbc-oracle-mcp.onrender.com/mcp) alimenté par gbc_oracle.db depuis Cloudflare R2.
+- Gérer le réveil à froid possible de l'instance Render gratuite et ne jamais commiter MCP_TOKEN en clair.
