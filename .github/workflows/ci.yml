@@ -82,10 +82,12 @@ jobs:
         if: steps.jeton.outputs.ok == 'oui'
         run: |
           mkdir -p site tmp-wb
-          cp web/index.html site/index.html
+          cp web/index.html web/mgba.html web/vercel.json site/
           cp recu/gendarme.gbc site/gendarme.gbc
           (cd tmp-wb && npm init -y >/dev/null && npm install wasmboy@0.7.1 >/dev/null)
           cp tmp-wb/node_modules/wasmboy/dist/wasmboy.ts.iife.js site/wasmboy.js
+          (cd tmp-wb && npm install @thenick775/mgba-wasm@2.6.0 >/dev/null)
+          cp tmp-wb/node_modules/@thenick775/mgba-wasm/dist/mgba.js tmp-wb/node_modules/@thenick775/mgba-wasm/dist/mgba.wasm site/
           printf '{"branche":"%s","commit":"%s"}\n' "${GITHUB_REF_NAME}" "${GITHUB_SHA}" > site/version.json
           ls -la site
 
@@ -99,5 +101,6 @@ jobs:
             echo "### Page web jouable"
             echo "Branche : ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
             echo ""
-            echo "$URL"
+            echo "A (WasmBoy) : $URL"
+            echo "B (mGBA) : $URL/mgba.html"
           } >> "$GITHUB_STEP_SUMMARY"

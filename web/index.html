@@ -123,8 +123,8 @@
   var canvas = document.getElementById('canvas');
   WasmBoy.config({
     isGbcEnabled: true,
-    isAudioEnabled: true,
-    frameSkip: 0,
+    isAudioEnabled: new URLSearchParams(location.search).get('son') === '1',
+    frameSkip: 1,
     gameboyFrameRate: 60,
     enableBootROMIfAvailable: false,
     maxNumberOfAutoSaveStates: 0,
