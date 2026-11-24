@@ -225,6 +225,10 @@ MACRO minijeu           ; minijeu N : ouvre le mini-jeu N (T55)
     db SC_MINIJEU, \1
 ENDM
 
+MACRO minijeu_ouvre     ; minijeu_ouvre N : ouvre le mini-jeu N s'il etait ferme, puis le lance (bit 7 du parametre, lu par CmdMiniJeu)
+    db SC_MINIJEU, (\1) | $80
+ENDM
+
 MACRO son               ; son N : joue le bruitage N (T56)
     db SC_SON, \1
 ENDM

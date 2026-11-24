@@ -102,6 +102,13 @@ entree_lointaine MiniJeuRecord          ; A = le numero -> A = le record (0 a 15
 ;   Doit rester en banque 0 : ScriptOctet lit le parametre dans la banque du script (ressources-partagees.md, piege 2).
 CmdMiniJeu:
     call ScriptOctet            ; le parametre (1 octet)
+    bit 7, a
+    jr z, .lancer
+    res 7, a                    ; `minijeu_ouvre N` (script.inc) : la mission qui lance le jeu l'ouvre d'abord (doc v2/02, 9.1 : « un episode »)
+    push af
+    call MiniJeuOuvrir          ; (rien si N est hors liste : LancerMiniJeu le refuse ensuite)
+    pop af
+.lancer
     ld b, ETAT_SCRIPT
     call LancerMiniJeu          ; retenue 1 = refuse
     jr c, .refuse
@@ -144,12 +151,16 @@ MiniJeuxTable:
     mj_vide                                         ; 7
     mj_vide                                         ; 8
     mj_vide                                         ; 9
-    mj_vide                                         ; 10
-    mj_vide                                         ; 11
+MjLigneSac:
+    mj_vide                                         ; 10 : MJ_SAC « Mon sac » (src/mon_sac.asm)
+MjLigneRespire:
+    mj_jeu RespireArrivee, RespireTour, RespireTitre ; 11 : MJ_RESPIRE « Je respire » (src/respire.asm)
 MjLigneEssai:
     mj_jeu EssaiArrivee, EssaiTour, EssaiTitre      ; 12 : l'essai
 MiniJeuxTableFin:
 ASSERT MiniJeuxTableFin - MiniJeuxTable == MJ_NB * MJ_E_TAILLE, "MiniJeuxTable : une ligne par mini-jeu (MJ_NB)"
+ASSERT MjLigneSac - MiniJeuxTable == MJ_SAC * MJ_E_TAILLE, "« Mon sac » est a la place MJ_SAC"
+ASSERT MjLigneRespire - MiniJeuxTable == MJ_RESPIRE * MJ_E_TAILLE, "« Je respire » est a la place MJ_RESPIRE"
 ASSERT MjLigneEssai - MiniJeuxTable == MJ_ESSAI * MJ_E_TAILLE, "le mini-jeu d'essai est a la place MJ_ESSAI"
 ASSERT MJ_NB <= 16, "SVC_MINIJEUX : 13 bits d'ouverture dans 2 octets, 13 records de 4 bits dans 7 octets"
 
@@ -778,3 +789,4 @@ ASSERT MjPalettesFin - MjPalettes == 64
 
 ; Le mini-jeu d'essai (PROVISOIRE T55 : voir MiniJeuxTable). Il est inclus ici, apres tout ce qu'il utilise.
 INCLUDE "minijeux_essai.asm"
+INCLUDE "respire.asm"           ; C2 : le mini-jeu « Je respire »

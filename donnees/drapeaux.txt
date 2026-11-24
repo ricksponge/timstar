@@ -120,3 +120,11 @@ visite_self              Lieu 5 : le self, vu avec Lila (MOU-11).
 visite_lieux_tout        Les cinq lieux sont trouves : il reste a retourner voir Malo.
 visite_lieux_fini        Malo a donne le plan, la mission est finie et l'episode 1 aussi.
 @commun
+
+; Mission « Je respire » (C2) : donnees/missions/respire.txt, script donnees/scripts/je_respire.asm, textes donnees/textes/respire.txt.
+; Propres a l'eleve. UNE plage : de respire_bis a respire_fini (« Rejouer » les baisse).
+@propre eleve
+respire_bis              Timothee a pousse trois fois la porte de Lise (le « Re-bonjour » est dit) : a la visite suivante, Lise propose de respirer.
+respire_pris             Lise a propose de respirer avec elle et Timothee a dit oui : la mission « Je respire » est commencee (MOU-12).
+respire_fini             Timothee a respire avec Lise (le mini-jeu « Je respire » est ouvert, la mission est finie).
+@commun

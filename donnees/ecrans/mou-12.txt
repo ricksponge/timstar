@@ -36,4 +36,4 @@ porte 9 16 vers MOU-08 14 4
 porte 10 16 vers MOU-08 15 4
 
 ; Lise, l'adulte qui aide (script : src/scripts_college.asm, T69).
-perso lise 12 7 regard=bas script=CollegeLiseBureau
+perso lise 12 7 regard=bas script=RespireLise
