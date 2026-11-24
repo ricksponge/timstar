@@ -138,3 +138,10 @@ cahier_pris      Mme Chartier a demande le cahier de maths (MOU-10) : celui de T
 cahier_octave    Timothee l'a dit a Octave, qui lui a donne une feuille : il reste a prevenir Mme Chartier.
 cahier_fini      Mme Chartier est au courant, Timothee a une feuille : la mission est finie.
 @commun
+
+; Mission « Oser demander » (paquet A, A2, mission 13) : donnees/missions/oser_demander.txt, scripts donnees/scripts/oser_demander.asm,
+; textes donnees/textes/oser_demander.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+oser_pris        Karim a ete salue (MOU-08) : Timothee cherche le self et ne sait pas comment demander.
+oser_fini        Timothee a dit sa phrase a Karim, qui l'a repetee et a dit le chemin : la mission est finie.
+@commun

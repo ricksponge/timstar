@@ -244,3 +244,46 @@ def test_cahier_oublie_octave_avant_la_mission_est_l_octave_d_avant(v):
 
 def test_cahier_oublie_les_textes(v):
     verifier_textes(v, "cahier_", 7)
+
+
+# =====================================================================================================================
+#  A2 « Oser demander » (mission 13) : MOU-08, Karim
+# =====================================================================================================================
+KARIM = tv.KARIM
+FLAGS_OSER = ("oser_pris", "oser_fini")
+
+
+def test_oser_demander_les_trois_facons_de_commencer_sa_phrase(v):
+    M = mission("oser_demander")
+    textes = ("oser_karim_bonjour", "oser_karim_excusez", "oser_karim_sais_pas")
+    for k, texte in enumerate(textes):
+        jeu = debut("MOU_08", 9, 15)
+        j = tv.parler_a(jeu, KARIM, photos={"boite": 4, "nom_boite": "A2-karim-self"} if k == 0 else None)
+        v.verifier("Karim : l'accueil d'avant, puis le souhait de Timothee",
+                   tv.commence_par(j, "college_karim_hall", "oser_karim_debut"), [])
+        v.verifier("mission commencee a l'etape 2, un point", (etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
+        if k == 0:
+            agenda(jeu, "A2-agenda")
+        j = tv.parler_a(jeu, KARIM, reponses=[k], photos={"boite": 1, "nom_boite": "A2-karim-question", "fin_mission": "A2-fin-mission"} if k == 0 else None)
+        v.verifier(f"reponse {k} : la question, la phrase repetee, le chemin du self",
+                   tv.commence_par(j, "oser_karim_question", texte, "oser_karim_chemin"), [])
+        v.verifier(f"reponse {k} : fini, niveau 3, quatre points donnes", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_OSER)),
+                   (FINIE, 3, (True, True)))
+        v.verifier(f"reponse {k} : l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
+        j = tv.parler_a(jeu, KARIM)
+        v.verifier("apres la mission, Karim redit son texte de la rentree", tv.commence_par(j, "college_karim_numeros"), [])
+        jeu.fin()
+
+
+def test_oser_demander_pendant_cinq_lieux_karim_reste_celui_de_la_visite(v):
+    M = mission("oser_demander")
+    jeu = debut("MOU_08", 9, 15)
+    tc.fixer(jeu, "visite_lieux_pris")
+    j = tv.parler_a(jeu, KARIM)
+    v.verifier("pendant la visite, Karim est le Karim de la visite (lieu 1)", tv.commence_par(j, "visite_karim"), [])
+    v.verifier("... « Oser demander » n'est pas commencee", (etat(jeu, M), flags(jeu, FLAGS_OSER)), (0, (False, False)))
+    jeu.fin()
+
+
+def test_oser_demander_les_textes(v):
+    verifier_textes(v, "oser_", 6)
