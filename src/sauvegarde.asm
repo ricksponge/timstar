@@ -63,6 +63,15 @@
 ;                      champ « position » garde l'endroit de RETOUR, pas l'endroit ou l'on joue). ReprendreOuCommencer les
 ;                      relit (ChgApresLecture, changement.asm) : une mission finie, un episode en cours, un rejeu en route
 ;                      survivent a l'extinction, sans changer de personnage. Le temps de jeu compte seul (TempsDeJeuImage).
+;
+;  T92 : LA PARTIE SE GARDE TOUTE SEULE QUAND L'HISTOIRE AVANCE (ticket #206). Avant : la partie n'etait gardee qu'a la fin d'une
+;  mission (FmFermer), aux deux ecrans d'episode, au coffre, au changement de personnage, au record d'un mini-jeu, au changement de
+;  saison, et sur SELECT. Un drapeau pose, une etape franchie, un lieu trouve : rien n'etait garde. Eteindre apres 4 lieux sur 5
+;  rendait la partie telle qu'elle etait au dernier de ces moments. Maintenant : LancerScript note un « repere » de l'avancement
+;  (NoterRepere) et CmdFin le recalcule (SauverSiChange) ; s'il a change, SauverPartie est appelee. Le repere melange les 256
+;  drapeaux communs, les 256 propres, la mission en cours (numero, etape, notes), ses points, les 40 etapes et les 40 appreciations.
+;  On ne garde donc QU'A LA FIN d'un script (la partie est alors coherente : jamais entre un `poser` et l'`etape` qui le suit),
+;  et seulement si le script a change quelque chose : parler a un personnage ne garde rien.
 ; ============================================================
 
 ; T25/T27 : les octets du format, les tailles, la version et la place des deux copies. Ce fichier fait foi.
@@ -81,10 +90,11 @@ wSauveCommun:   ds SVC_TAILLE   ; le bloc commun, tel qu'il part dans la cartouc
 wSauvePerso:    ds SVP_TAILLE   ; le bloc du personnage joue
 wSauveNum:      ds 1            ; de quel personnage est wSauvePerso (0 a SVP_NB_PERSONNAGES - 1)
 wTempsImages:   ds 1            ; T66 : les images de la seconde en cours (0 a TEMPS_IMAGES - 1), voir TempsDeJeuImage
+wSauveRepere:   ds 2            ; T92 : le repere de l'avancement au DEBUT du script en cours (NoterRepere), voir SauverSiChange
 
 SECTION "Sauvegarde", ROM0
 
-EXPORT wSauveCommun, wSauvePerso, wSauveNum, wTempsImages
+EXPORT wSauveCommun, wSauvePerso, wSauveNum, wTempsImages, wSauveRepere
 EXPORT SauverPartie, LireSauvegarde, ReprendreOuCommencer, EffacerSauvegarde, CmdSauver, EssayerSauver
 
 ; ------------------------------------------------------------
@@ -222,6 +232,8 @@ entree_lointaine LirePerso
 entree_lointaine ReprendreOuCommencer
 entree_lointaine LireSauvegarde
 entree_lointaine EffacerSauvegarde
+entree_lointaine NoterRepere        ; T92 : appelee par LancerScript (script.asm)
+entree_lointaine SauverSiChange     ; T92 : appelee par CmdFin (script.asm)
 
 ; ------------------------------------------------------------
 ; CmdSauver : la commande de script `sauver` (sans parametre). Sauve, puis montre « Partie gardee. »
@@ -263,6 +275,74 @@ EssayerSauver:
 
 
 SECTION "Sauvegarde_moteur", ROMX, BANK[BANQUE_SAUVEGARDE]
+
+; ------------------------------------------------------------
+; T92 : la sauvegarde automatique a la fin d'un script qui a fait avancer la partie.
+;
+; CalculerRepere : le « repere » de l'avancement, sur deux octets : un melange par rotation et ou exclusif (A) et une somme (C),
+; calcules sur tout ce qu'un script peut faire avancer : les 256 drapeaux communs (wDrapeaux), les 256 drapeaux propres
+; (SVP_DRAPEAUX de wSauvePerso), la mission en cours (wMissionEnCours, wMissionEtape, wMissionNotes : trois octets qui se suivent
+; dans missions.asm), les 40 etapes et les 40 appreciations, les points de la mission. Environ 190 octets lus : un peu plus de
+; 2 000 cycles. Deux avancements differents donnent deux reperes differents, sauf coincidence (le melange seul pourrait
+; s'annuler pour deux bits changes a 8 octets d'ecart ; la somme, elle, ne s'annule pas dans ce cas). Si deux avancements donnaient
+; le meme repere, on garderait UNE fois de moins : jamais une sauvegarde fausse.
+; Sortie : A et C. Modifie AF, BC, DE, HL.
+; ------------------------------------------------------------
+CalculerRepere:
+    xor a
+    ld c, a
+    ld hl, wDrapeaux
+    ld b, SVC_DRAPEAUX_NB
+    call .melange
+    ld hl, wSauvePerso + SVP_DRAPEAUX
+    ld b, 32
+    call .melange
+    ld hl, wMissionEnCours
+    ld b, 3
+    call .melange
+    ld hl, wMissionEtapes
+    ld b, MISSIONS_MAX
+    call .melange
+    ld hl, wMissionNiveaux
+    ld b, MISSIONS_MAX
+    call .melange
+    ld hl, wPointsMission
+    ld b, 1
+.melange                        ; HL = le premier octet, B = leur nombre, A = melange, C = somme : les met a jour
+    ld e, a
+    ld a, [hl]
+    add c
+    ld c, a
+    ld a, e
+    rlca
+    xor [hl]
+    inc hl
+    dec b
+    jr nz, .melange
+    ret
+
+; NoterRepere : le repere de maintenant est range dans wSauveRepere. Appelee par LancerScript, au debut de chaque script.
+NoterRepere_corps:
+    call CalculerRepere
+    ld [wSauveRepere], a
+    ld a, c
+    ld [wSauveRepere + 1], a
+    ret
+
+; SauverSiChange : si le repere n'est plus celui du debut du script, garde la partie (SauverPartie). Appelee par CmdFin, a la
+; FIN du script : la partie est coherente (rien n'est entre un `poser` et l'`etape` qui le suit). Sinon ne fait rien.
+; Modifie tout.
+SauverSiChange_corps:
+    call CalculerRepere
+    ld hl, wSauveRepere
+    cp [hl]
+    jr nz, .change
+    inc hl
+    ld a, c
+    cp [hl]
+    ret z                       ; rien n'a avance : on ne garde rien
+.change
+    jp SauverPartie_corps       ; (meme banque) il rend la main a l'entree, comme si elle l'avait appele
 
 ; ------------------------------------------------------------
 ; PoserSommes : refait les deux sommes de controle dans les tampons (la derniere chose avant d'ecrire).
