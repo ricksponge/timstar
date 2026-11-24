@@ -109,9 +109,10 @@ def au_bureau(visites=3):
     return jeu
 
 
-def pilote(jeu, reponses=(), minijeu=None, sortie_avant=False):
+def pilote(jeu, reponses=(), minijeu=None, jeu_attendu=None):
     """Joue tout ce qui se presente jusqu'a l'exploration : boites (A, bas + A pour repondre), ecran de fin de mission, coffre, et le
-    mini-jeu : `minijeu(jeu)` le joue (par defaut : quatre respirations puis B). Rend les boites lues, et ce que le pilote a vu."""
+    mini-jeu : `minijeu(jeu)` le joue (par defaut : quatre respirations puis B ; `jeu_attendu` : le numero du mini-jeu qui doit se lancer,
+    par defaut « Je respire »). Rend les boites lues, et ce que le pilote a vu. (Reutilise par test_mon_sac.py.)"""
     vu = {"boites": [], "minijeux": 0, "fin_mission": 0, "coffres": 0, "choix": 0}
     faits = 0
     jeu.attendre(3)
@@ -122,9 +123,9 @@ def pilote(jeu, reponses=(), minijeu=None, sortie_avant=False):
         if e == ETAT_MINIJEU:
             if jeu.lire("wMjPhase") == MJ["MJ_JEU"] and vu["minijeux"] == 0:
                 vu["minijeux"] = 1
-                assert jeu.lire("wMjJeu") == RESPIRE, "le mini-jeu lance n'est pas « Je respire »"
+                attendu = RESPIRE if jeu_attendu is None else jeu_attendu
+                assert jeu.lire("wMjJeu") == attendu, f"le mini-jeu lance n'est pas le numero {attendu}"
                 (minijeu or jouer_quatre)(jeu)
-            continue_ = True
         elif e == ETATS["ETAT_FIN_MISSION"]:
             if jeu.lire("wFmPhase") == tm.FM_ATTENTE and jeu.lire("wFmGarde") == 0:
                 vu["fin_mission"] += 1

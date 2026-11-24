@@ -34,3 +34,6 @@ fin
 
 porte 9 16 vers INT-09 3 4
 porte 10 16 vers INT-09 4 4
+
+; Le bureau, sous la fenetre (C1) : A devant lui, le soir, on prepare le sac (mini-jeu « Mon sac », donnees/scripts/mon_sac.asm).
+declencheur 4 4 2 2 mode=a script=SacChambre

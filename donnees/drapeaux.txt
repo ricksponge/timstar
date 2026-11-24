@@ -128,3 +128,11 @@ respire_bis              Timothee a pousse trois fois la porte de Lise (le « Re
 respire_pris             Lise a propose de respirer avec elle et Timothee a dit oui : la mission « Je respire » est commencee (MOU-12).
 respire_fini             Timothee a respire avec Lise (le mini-jeu « Je respire » est ouvert, la mission est finie).
 @commun
+
+; Mission « Mon sac, tout seul » (C1) : donnees/missions/mon_sac.txt, script donnees/scripts/mon_sac.asm, textes donnees/textes/mon_sac.txt,
+; mini-jeu src/mon_sac.asm. Propres a l'eleve. UNE plage : de sac_pris a sac_fini (« Rejouer » les baisse).
+@propre eleve
+sac_pris                 Timothee a commence la mission « Mon sac, tout seul » en examinant son bureau (INT-10).
+sac_fait                 Un sac complet a ete ferme dans le mini-jeu « Mon sac » (leve par le mini-jeu lui-meme : le script ne peut pas lire le score).
+sac_fini                 La mission « Mon sac, tout seul » est finie : Timothee a prepare son sac sans aide.
+@commun

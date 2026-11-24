@@ -1,0 +1,50 @@
+; ============================================================
+;  Mission « Je fais mon sac » (C1 du reservoir de missions, docs/v2/25-reservoir-missions.md section 5) : le mini-jeu « Mon sac ».
+;
+;  Donnees : donnees/missions/mon_sac.txt (M_MON_SAC, numero 19) ; textes : donnees/textes/mon_sac.txt ; drapeaux : sac_pris, sac_fait,
+;  sac_fini ; le mini-jeu : src/mon_sac.asm (place MJ_SAC de MiniJeuxTable) ; la liste des affaires : donnees/emploi-du-temps.txt.
+;
+;  OU : le bureau de la chambre de Timothee chez maman (INT-10), un declencheur `mode=a` (donnees/ecrans/int-10.txt, une ligne).
+;  DEROULE
+;    - 1re fois : le texte du soir, la mission commence (2 points), le mini-jeu s'ouvre et se lance (`minijeu_ouvre`).
+;    - Au retour (B ou sac ferme) : si un sac COMPLET a ete ferme (le mini-jeu a leve DR_SAC_FAIT : un script ne lit pas le score), le mot
+;      de la fin, les 2 autres points, la mission est finie. Sinon : « Tu peux y revenir » (la mission reste a l'etape 2).
+;    - Les fois suivantes : mission commencee = « Ton sac t'attend » et le mini-jeu ; mission finie = « Un autre sac ? » et le mini-jeu.
+;  ON NE PEUT NI PERDRE NI SE BLOQUER : pas de chrono, pas d'echec (des affaires en trop ne comptent pas contre l'enfant), recommencer
+;  est toujours permis, sortir aussi ; aucun point n'est retire.
+;
+;  PROVISOIRE (ticket d'accessoires) : « le porte-cles de sac » (A5) n'est pas donne ; aucun objet de collection.
+;
+; AVENTURE: eleve
+; ============================================================
+
+INCLUDE "minijeux.inc"             ; MJ_SAC (le fichier se garde lui-meme : minijeux.asm l'inclut aussi)
+
+SECTION "ScriptsMonSac", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
+
+Script_SacChambre:
+    si DR_SAC_FINI, .encore
+    si DR_SAC_PRIS, .reprise
+    dire TEXTE_SAC_CHAMBRE_DEBUT
+    mission M_MON_SAC                          ; etape 1, zero point
+    poser DR_SAC_PRIS
+    points 2
+    etape 2
+    aller .jouer
+.reprise
+    dire TEXTE_SAC_CHAMBRE_REPRISE
+.jouer
+    minijeu_ouvre MJ_SAC                       ; le script reprend ici quand l'enfant sort
+    si DR_SAC_FAIT, .fait
+    dire TEXTE_SAC_CHAMBRE_PAS_FINI
+    fin
+.fait
+    points 2
+    dire TEXTE_SAC_CHAMBRE_FIN
+    poser DR_SAC_FINI
+    fin_mission
+    fin
+.encore
+    dire TEXTE_SAC_CHAMBRE_ENCORE
+    minijeu_ouvre MJ_SAC
+    fin

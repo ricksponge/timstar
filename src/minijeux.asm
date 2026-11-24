@@ -152,7 +152,7 @@ MiniJeuxTable:
     mj_vide                                         ; 8
     mj_vide                                         ; 9
 MjLigneSac:
-    mj_vide                                         ; 10 : MJ_SAC « Mon sac » (src/mon_sac.asm)
+    mj_jeu SacArrivee, SacTour, SacTitre            ; 10 : MJ_SAC « Mon sac » (src/mon_sac.asm)
 MjLigneRespire:
     mj_jeu RespireArrivee, RespireTour, RespireTitre ; 11 : MJ_RESPIRE « Je respire » (src/respire.asm)
 MjLigneEssai:
@@ -790,3 +790,4 @@ ASSERT MjPalettesFin - MjPalettes == 64
 ; Le mini-jeu d'essai (PROVISOIRE T55 : voir MiniJeuxTable). Il est inclus ici, apres tout ce qu'il utilise.
 INCLUDE "minijeux_essai.asm"
 INCLUDE "respire.asm"           ; C2 : le mini-jeu « Je respire »
+INCLUDE "mon_sac.asm"           ; C1 : le mini-jeu « Mon sac »
