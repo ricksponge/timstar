@@ -13,7 +13,7 @@
   header { width: 100%; max-width: 560px; display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; gap: 8px; }
   #version { font-size: 12px; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #ecran { width: 100%; max-width: 560px; aspect-ratio: 160 / 144; background: #000; border-radius: 6px; position: relative; }
-  canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; border-radius: 6px; }
+  canvas { width: 100% !important; height: 100% !important; image-rendering: pixelated; display: block; border-radius: 6px; }
   #message { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; background: rgba(0,0,0,.85); border-radius: 6px; }
   #message[hidden] { display: none; }
   #manette { width: 100%; max-width: 560px; flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 10px 6px; min-height: 230px; }
@@ -33,10 +33,10 @@
 </head>
 <body>
 <header>
-  <span id="version">TIMSTAR (essai)</span>
+  <span id="version">TIMSTAR</span>
   <span class="outils">
     <button id="pause" type="button">Pause</button>
-    <button id="rapide" type="button">x1</button>
+    <button id="rapide" type="button">x1</button><button id="son" type="button">Son</button>
   </span>
 </header>
 <div id="ecran">
@@ -60,102 +60,84 @@
   </div>
 </div>
 
-<script src="wasmboy.js"></script>
-<script>
-(function () {
-  var WasmBoy = window.WasmBoy && window.WasmBoy.WasmBoy ? window.WasmBoy.WasmBoy : window.WasmBoy;
-  var message = document.getElementById('message');
-  var etat = { UP: false, RIGHT: false, DOWN: false, LEFT: false, A: false, B: false, SELECT: false, START: false };
+<script type="module">
+import mGBA from "./mgba.js";
+var message = document.getElementById('message');
+var Module = null;
+var noms = { UP: 'Up', DOWN: 'Down', LEFT: 'Left', RIGHT: 'Right', A: 'A', B: 'B', START: 'Start', SELECT: 'Select' };
+var etat = {};
+function appuyer(k, v) {
+  if (!!etat[k] === v) return;
+  etat[k] = v;
+  if (Module) { try { v ? Module.buttonPress(noms[k]) : Module.buttonUnpress(noms[k]); } catch (e) {} }
+}
+var boutons = Array.prototype.slice.call(document.querySelectorAll('[data-k]'));
+var doigts = {};
+function maj() { boutons.forEach(function (b) { b.classList.toggle('actif', !!etat[b.dataset.k]); }); }
+function boutonSous(x, y) {
+  var el = document.elementFromPoint(x, y);
+  while (el && !(el.dataset && el.dataset.k)) el = el.parentElement;
+  return el ? el.dataset.k : null;
+}
+function majDoigt(id, x, y) {
+  var k = boutonSous(x, y), avant = doigts[id];
+  if (avant === k) return;
+  if (avant) appuyer(avant, false);
+  if (k) { doigts[id] = k; appuyer(k, true); if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} } } else { delete doigts[id]; }
+  maj();
+}
+function finDoigt(id) { if (doigts[id]) appuyer(doigts[id], false); delete doigts[id]; maj(); }
+var manette = document.getElementById('manette');
+manette.addEventListener('pointerdown', function (e) { manette.setPointerCapture(e.pointerId); majDoigt(e.pointerId, e.clientX, e.clientY); e.preventDefault(); });
+manette.addEventListener('pointermove', function (e) { if (e.pointerId in doigts || e.buttons) majDoigt(e.pointerId, e.clientX, e.clientY); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { manette.addEventListener(n, function (e) { finDoigt(e.pointerId); }); });
 
-  function envoyer() { try { WasmBoy.setJoypadState(etat); } catch (e) {} }
-  function appuyer(k, v) { if (etat[k] !== v) { etat[k] = v; envoyer(); } }
+fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+  document.getElementById('version').textContent = 'TIMSTAR · ' + v.branche + ' · ' + String(v.commit).slice(0, 7);
+}).catch(function () {});
 
-  // Boutons tactiles : un doigt par bouton, on peut glisser d'un bouton a l'autre.
-  var boutons = Array.prototype.slice.call(document.querySelectorAll('[data-k]'));
-  var doigts = {};
-  function boutonSous(x, y) {
-    var el = document.elementFromPoint(x, y);
-    while (el && !(el.dataset && el.dataset.k)) el = el.parentElement;
-    return el ? el.dataset.k : null;
-  }
-  function majDoigt(id, x, y) {
-    var k = boutonSous(x, y), avant = doigts[id];
-    if (avant === k) return;
-    if (avant) appuyer(avant, false);
-    if (k) { doigts[id] = k; appuyer(k, true); if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} } } else { delete doigts[id]; }
-    boutons.forEach(function (b) { b.classList.toggle('actif', !!etat[b.dataset.k]); });
-  }
-  function finDoigt(id) {
-    if (doigts[id]) appuyer(doigts[id], false);
-    delete doigts[id];
-    boutons.forEach(function (b) { b.classList.toggle('actif', !!etat[b.dataset.k]); });
-  }
-  var manette = document.getElementById('manette');
-  manette.addEventListener('pointerdown', function (e) { manette.setPointerCapture(e.pointerId); majDoigt(e.pointerId, e.clientX, e.clientY); e.preventDefault(); });
-  manette.addEventListener('pointermove', function (e) { if (e.pointerId in doigts || e.buttons) majDoigt(e.pointerId, e.clientX, e.clientY); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { manette.addEventListener(n, function (e) { finDoigt(e.pointerId); }); });
+function erreur(t) { message.hidden = false; message.textContent = t; }
+var enPause = false, vitesses = [1, 2, 3], iv = 0, sonOn = true;
+document.getElementById('pause').addEventListener('click', function () {
+  if (!Module) return; enPause = !enPause;
+  enPause ? Module.pauseGame() : Module.resumeGame();
+  this.textContent = enPause ? 'Reprendre' : 'Pause';
+});
+document.getElementById('rapide').addEventListener('click', function () {
+  if (!Module) return; iv = (iv + 1) % vitesses.length;
+  Module.setFastForwardMultiplier(vitesses[iv]); this.textContent = 'x' + vitesses[iv];
+});
+document.getElementById('son').addEventListener('click', function () {
+  if (!Module) return; sonOn = !sonOn;
+  Module.setVolume(sonOn ? 1.0 : 0.0); this.textContent = sonOn ? 'Son oui' : 'Son non';
+  try { var c = Module.SDL2 && Module.SDL2.audioContext; if (c && c.state !== 'running') c.resume(); } catch (e) {}
+});
+document.getElementById('son').textContent = 'Son oui';
 
-  // Clavier : fleches, Z = A, X = B, Entree = Start, Retour arriere = Select.
-  var touches = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', KeyZ: 'A', KeyX: 'B', Enter: 'START', Backspace: 'SELECT' };
-  window.addEventListener('keydown', function (e) { var k = touches[e.code]; if (k) { appuyer(k, true); e.preventDefault(); } });
-  window.addEventListener('keyup', function (e) { var k = touches[e.code]; if (k) { appuyer(k, false); e.preventDefault(); } });
-
-  // Pause et vitesse (la vitesse x3 sert a tester vite).
-  var enPause = false, vitesses = [1, 2, 3], iv = 0;
-  document.getElementById('pause').addEventListener('click', function () {
-    enPause = !enPause;
-    (enPause ? WasmBoy.pause() : WasmBoy.play());
-    this.textContent = enPause ? 'Reprendre' : 'Pause';
-  });
-  document.getElementById('rapide').addEventListener('click', function () {
-    iv = (iv + 1) % vitesses.length;
-    WasmBoy.setSpeed(vitesses[iv]);
-    this.textContent = 'x' + vitesses[iv];
-  });
-
-  // Quelle version de la cartouche ? (ecrit par la CI dans version.json)
-  fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
-    document.getElementById('version').textContent = 'TIMSTAR · ' + v.branche + ' · ' + String(v.commit).slice(0, 7);
-  }).catch(function () {});
-
-  function erreur(t) { message.hidden = false; message.textContent = t; }
-
+var rom = null;
+function ranger() { try { Module && Module.FSSync(); } catch (e) {} }
+try {
   var canvas = document.getElementById('canvas');
-  WasmBoy.config({
-    isGbcEnabled: true,
-    isAudioEnabled: new URLSearchParams(location.search).get('son') === '1',
-    frameSkip: 1,
-    gameboyFrameRate: 60,
-    enableBootROMIfAvailable: false,
-    maxNumberOfAutoSaveStates: 0,
-    onReady: function () {}
-  }, canvas).then(function () {
-    WasmBoy.disableDefaultJoypad();
-    return fetch('gendarme.gbc', { cache: 'no-store' });
-  }).then(function (r) {
-    if (!r.ok) throw new Error('cartouche introuvable');
-    return r.arrayBuffer();
-  }).then(function (buf) {
-    return WasmBoy.loadROM(new Uint8Array(buf));
-  }).then(function () {
-    // Les navigateurs demandent un toucher avant de lancer le son.
-    message.textContent = 'Touche l’écran pour jouer';
-    var depart = function () {
-      document.removeEventListener('pointerdown', depart, true);
-      document.removeEventListener('keydown', depart, true);
-      try { WasmBoy.resumeAudioContext(); } catch (e) {}
-      WasmBoy.play().then(function () { message.hidden = true; }).catch(function (e) { erreur('Erreur : ' + e); });
-    };
-    document.addEventListener('pointerdown', depart, true);
-    document.addEventListener('keydown', depart, true);
-  }).catch(function (e) { erreur('Erreur : ' + (e && e.message ? e.message : e)); });
-
-  // La partie (memoire de la cartouche) est gardee par le navigateur : on la range quand on quitte la page.
-  function ranger() { try { WasmBoy.saveLoadedCartridge(); } catch (e) {} }
+  Module = await mGBA({ canvas: canvas });
+  await Module.FSInit();
+  var r = await fetch('gendarme.gbc', { cache: 'no-store' });
+  if (!r.ok) throw new Error('cartouche introuvable');
+  rom = new Uint8Array(await r.arrayBuffer());
+  var chemin = Module.filePaths().gamePath + '/gendarme.gbc';
+  Module.FS.writeFile(chemin, rom);
+  message.textContent = 'Touche l\u2019\u00e9cran pour jouer';
+  document.addEventListener('pointerdown', function depart() {
+    document.removeEventListener('pointerdown', depart, true);
+    var ok = Module.loadGame(chemin);
+    if (!ok) { erreur('Erreur : la cartouche ne se charge pas'); return; }
+    Module.setVolume(1.0);
+    try { var c = Module.SDL2 && Module.SDL2.audioContext; if (c && c.state !== 'running') c.resume(); } catch (e) {}
+    message.hidden = true;
+  }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) ranger(); });
   window.addEventListener('pagehide', ranger);
   setInterval(ranger, 15000);
-})();
+} catch (e) { erreur('Erreur : ' + (e && e.message ? e.message : e)); }
 </script>
 </body>
 </html>
