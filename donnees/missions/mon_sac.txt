@@ -1,0 +1,19 @@
+; Mission « Mon sac, tout seul » (C1 du reservoir, docs/v2/25 section 5) : le soir, dans sa chambre, Timothee prepare son sac pour demain
+; avec le mini-jeu « Mon sac » (src/mon_sac.asm, place MJ_SAC de MiniJeuxTable). La liste des affaires est CALCULEE depuis
+; donnees/emploi-du-temps.txt (tools/sac.py). AUCUN echec, aucun chrono, aucun score visible. On peut sortir (B) et revenir.
+; Numero 19 : reserve a ce lot (ressources-partagees.md, « Reservations du jalon 3 »). Elle n'est dans aucun episode (voir respire.txt).
+; Script : donnees/scripts/mon_sac.asm (le bureau de la chambre INT-10) ; textes : donnees/textes/mon_sac.txt ; drapeaux : sac_pris, sac_fait, sac_fini.
+
+[mon_sac]
+numero 19
+titre Je fais mon sac
+points 4
+seuils 2 3
+script SacChambre
+drapeaux sac_pris sac_fini
+depart INT-10 5 7
+etape 1 Bureau, chambre
+etape 2 Fermer mon sac
+bilan 3 Ton sac est prêt : | tu l'as fait | tout seul !
+bilan 2 Ton sac est prêt : | tu l'as fait | tout seul !
+bilan 1 Ton sac est prêt : | tu l'as fait | tout seul !

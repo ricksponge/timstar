@@ -1,7 +1,10 @@
 ; ============================================================
 ;  Cadre commun des mini-jeux : les constantes (ticket T55)
 ;  Inclus par minijeux.asm et par le fichier de chaque mini-jeu (les tests lisent ces numeros ici).
+;  Le fichier se garde lui-meme : un script de donnees/scripts/ qui veut le numero de son mini-jeu l'inclut (avant minijeux.asm).
 ; ============================================================
+IF !DEF(MINIJEUX_INC)
+DEF MINIJEUX_INC EQU 1
 
 ; la liste des mini-jeux : 13 (docs/v2/02-systemes-communs.md, 9.1) ; chacun a un numero de 0 a MJ_NB - 1, qui est aussi
 ; sa place dans la sauvegarde (SVC_MINIJEUX : 13 bits « ouvert », puis 13 records de 4 bits)
@@ -42,3 +45,9 @@ DEF MJ_ATTR_INVITE EQU %00001000 | MJ_PAL_INVITE
 
 ; la tuile du chiffre 0 ; les neuf autres suivent (la police les range dans l'ordre)
 DEF MJ_CHIFFRE0 EQU CHARVAL("0")
+
+; les vrais mini-jeux : leur place dans MiniJeuxTable (minijeux.asm). La place 0 reste vide (un test du cadre y verifie qu'un jeu
+; sans routine d'arrivee se refuse) ; les mini-jeux d'aventure prennent la fin de la liste, la place 12 etant celle de l'essai.
+DEF MJ_SAC      EQU 10          ; C1 « Mon sac » (src/mon_sac.asm)
+DEF MJ_RESPIRE  EQU 11          ; C2 « Je respire » (src/respire.asm)
+ENDC

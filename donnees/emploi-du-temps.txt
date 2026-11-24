@@ -1,0 +1,29 @@
+; L'emploi du temps de la classe de Timothee (jeu fictif) : une ligne par jour, les matieres dans l'ordre des cours.
+; Il sert au mini-jeu « Mon sac » (src/mon_sac.asm) : l'outil tools/sac.py CALCULE de ces lignes la liste des affaires qu'il faut
+; pour chaque jour. Change une ligne, relance `make` : le sac du jour change tout seul, sans toucher au code.
+;
+; FORMAT (une ligne = une chose ; les lignes qui commencent par « ; » sont des commentaires) :
+;   affaire <Nom>               une affaire qu'il faut TOUS les jours (8 signes au plus, accents permis). Ex. : affaire Trousse
+;   matiere <id> <Nom>          une matiere : <id> (minuscules sans accent) la nomme dans les jours ; <Nom> (8 signes au plus) est
+;                               ce qu'on lit sur la planche : c'est aussi l'affaire a prendre pour ce cours (cahier, sac, flute...)
+;   <jour> <id> <id> ...        lundi, mardi, mercredi, jeudi, vendredi : 1 a 6 matieres. Les cinq jours sont obligatoires.
+; Au plus 16 affaires en tout (les « toujours » d'abord, puis les matieres dans l'ordre ou elles sont declarees).
+; L'ordre des lignes « affaire » puis « matiere » est celui de la planche : deux colonnes, de gauche a droite.
+
+affaire Trousse
+affaire Agenda
+
+matiere maths    Maths
+matiere francais Français
+matiere anglais  Anglais
+matiere histoire Histoire
+matiere svt      SVT
+matiere eps      EPS
+matiere musique  Musique
+matiere arts     Arts
+
+lundi    maths francais anglais histoire
+mardi    francais svt eps musique
+mercredi maths anglais arts
+jeudi    histoire francais maths eps
+vendredi anglais svt arts musique

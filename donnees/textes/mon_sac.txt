@@ -1,0 +1,35 @@
+; Textes de la mission « Mon sac, tout seul » (C1). Le bureau de la chambre INT-10 (declencheur, personne ne parle).
+; Francais simple. Script : donnees/scripts/mon_sac.asm.
+
+[sac_chambre_debut]
+@
+Demain : l'école.
+On prépare ton sac
+ce soir.
+---
+@
+Regarde l'emploi
+du temps, puis
+mets tes affaires.
+
+[sac_chambre_reprise]
+@
+Ton sac t'attend.
+On le prépare ?
+
+[sac_chambre_pas_fini]
+@
+Ton sac n'est pas
+tout à fait prêt.
+Tu peux y revenir.
+
+[sac_chambre_fin]
+@
+Ton sac est prêt.
+Tu l'as fait
+tout seul !
+
+[sac_chambre_encore]
+@
+Un autre sac ?
+Allez, on y va.

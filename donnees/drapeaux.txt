@@ -152,3 +152,19 @@ oser_fini        Timothee a dit sa phrase a Karim, qui l'a repetee et a dit le c
 plateau_pris     Lila a montre le sens du self (MOU-11) : plateau, comptoir, table, sortie.
 plateau_fini     Timothee a choisi sa place avec Lila : la mission est finie.
 @commun
+
+; Mission « Je respire » (C2) : donnees/missions/respire.txt, script donnees/scripts/je_respire.asm, textes donnees/textes/respire.txt.
+; Propres a l'eleve. UNE plage : de respire_bis a respire_fini (« Rejouer » les baisse).
+@propre eleve
+respire_bis              Timothee a pousse trois fois la porte de Lise (le « Re-bonjour » est dit) : a la visite suivante, Lise propose de respirer.
+respire_pris             Lise a propose de respirer avec elle et Timothee a dit oui : la mission « Je respire » est commencee (MOU-12).
+respire_fini             Timothee a respire avec Lise (le mini-jeu « Je respire » est ouvert, la mission est finie).
+@commun
+
+; Mission « Mon sac, tout seul » (C1) : donnees/missions/mon_sac.txt, script donnees/scripts/mon_sac.asm, textes donnees/textes/mon_sac.txt,
+; mini-jeu src/mon_sac.asm. Propres a l'eleve. UNE plage : de sac_pris a sac_fini (« Rejouer » les baisse).
+@propre eleve
+sac_pris                 Timothee a commence la mission « Mon sac, tout seul » en examinant son bureau (INT-10).
+sac_fait                 Un sac complet a ete ferme dans le mini-jeu « Mon sac » (leve par le mini-jeu lui-meme : le script ne peut pas lire le score).
+sac_fini                 La mission « Mon sac, tout seul » est finie : Timothee a prepare son sac sans aide.
+@commun
