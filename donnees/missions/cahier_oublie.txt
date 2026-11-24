@@ -1,0 +1,26 @@
+; Paquet A du reservoir (docs/v2/25), A4 « Cahier oublie » : « Sortez le cahier de maths. » Il n'est pas dans le sac.
+; Numero 15 : reserve par le directeur (ressources-partagees.md). Format complet : en tete de tools/missions.py.
+; Scripts : donnees/scripts/cahier_oublie.asm ; textes : donnees/textes/cahier_oublie.txt ; drapeaux : cahier_... (donnees/drapeaux.txt).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Mme Chartier (MOU-10) -> au choix : elle (lever la main), Octave (MOU-10, il preterait une feuille), ou rien (elle remarque) -> Mme Chartier.
+; Les trois chemins finissent bien. 4 points donnes en avancant (seuils 1 1), l'eleve ne perd rien.
+; Lien « mou » : le cahier laisse chez maman (deux_maisons.txt) ne change rien ici, aucun drapeau n'est lu.
+
+[cahier_oublie]
+numero 15
+titre Cahier oublié
+points 4
+seuils 1 1
+script CahierChartier
+drapeaux cahier_pris cahier_fini
+depart MOU-10 7 8
+etape 1 Chartier, en A12
+etape 2 Chartier, en A12
+etape 3 Chartier, bureau
+note 1 Pas de cahier
+note 2 Lever la main
+note 3 Octave : feuille
+note 4 Dis-le au début
+bilan 3 Tu l'as dit : | on t'a aidé ! Dis- | le au début.
+bilan 2 Tu l'as dit : | on t'a aidé ! Dis- | le au début.
+bilan 1 Tu l'as dit : | on t'a aidé ! Dis- | le au début.

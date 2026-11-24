@@ -1,0 +1,114 @@
+; Textes de la mission « Les trois portes » (paquet A, A1). Scripts : donnees/scripts/trois_portes.asm. Mission : donnees/missions/trois_portes.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, se tromper ne coute rien, B pour relire.
+; Le premier texte de Hugo est celui d'avant (college_hugo_couloir) : le script le redit en premier, puis ajoute ceux-ci.
+
+; ============================================================
+;  HUGO (MOU-09) : la suite de son texte d'accueil, puis les rappels, puis le merci
+; ============================================================
+[portes_hugo_debut] Hugo
+Ça me revient :
+ma salle, c'est
+A12 !
+---
+Le A, c'est le
+bâtiment. Le 1,
+l'étage. Et le 2 ?
+---
+Trouve la porte
+A12. Lis sa plaque
+avec A.
+
+[portes_hugo_rappel] Hugo
+Le 2, c'est la
+deuxième porte.
+---
+Cherche la porte
+A12. Lis sa plaque
+avec A.
+
+[portes_hugo_aide] Hugo
+Viens, on regarde
+ensemble. La porte
+du milieu !
+---
+A12 : bâtiment A,
+étage 1, porte 2.
+C'est ma salle !
+
+[portes_hugo_merci] Hugo
+A12 ! C'est la
+bonne porte.
+Merci, Timothée.
+---
+Une question :
+A13, c'est quelle
+porte ?
+{choix}
+> La première
+> La deuxième
+> La troisième
+
+[portes_hugo_q_faux] Hugo
+Presque ! Le 3
+de A13, c'est la
+troisième porte.
+
+[portes_hugo_q_trois] Hugo
+Oui ! Le dernier
+chiffre dit la
+porte. Bien lu !
+
+[portes_hugo_adieu] Hugo
+Je ne me perds
+plus. À tout à
+l'heure en A12 !
+
+[portes_hugo_fini] Hugo
+A12, c'est ma
+salle. Je lis les
+plaques, ça aide.
+
+; ============================================================
+;  LES PLAQUES (MOU-09) : on les lit avec A. Sans la mission, elles disent juste le numero.
+; ============================================================
+[portes_a11]
+@
+A11 : bâtiment A,
+étage 1, porte 1.
+
+[portes_a11_mission]
+@
+A11 : bâtiment A,
+étage 1, porte 1.
+---
+@ Hugo
+Ce n'est pas A12.
+Cherche encore.
+
+[portes_a12]
+@
+A12 : bâtiment A,
+étage 1, porte 2.
+
+[portes_a12_mission]
+@
+A12 : bâtiment A,
+étage 1, porte 2.
+---
+@ Hugo
+C'est ma salle !
+Viens me le dire.
+
+[portes_a13]
+@
+A13 : bâtiment A,
+étage 1, porte 3.
+
+[portes_a13_mission]
+@
+A13 : bâtiment A,
+étage 1, porte 3.
+---
+@ Hugo
+Ce n'est pas A12.
+Cherche encore.

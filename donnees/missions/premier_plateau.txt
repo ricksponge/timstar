@@ -1,0 +1,23 @@
+; Paquet A du reservoir (docs/v2/25), A10 « Le premier plateau » : le self a un sens. Numero 17 : la reserve du directeur (A3 et A9 n'ont pas pris
+; les numeros 14 et 16). Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/premier_plateau.asm ; textes : donnees/textes/premier_plateau.txt.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Lila (MOU-11, le self) montre le sens -> on lui reparle : ou s'asseoir, trois bonnes reponses -> fin.
+; 4 points donnes en avancant (seuils 1 1). Pendant « Cinq lieux » (la visite), Lila garde son role de la visite.
+
+[premier_plateau]
+numero 17
+titre Premier plateau
+points 4
+seuils 1 1
+script PlateauLila
+drapeaux plateau_pris plateau_fini
+depart MOU-11 10 7
+etape 1 Lila, au self
+etape 2 Lila, au self
+note 1 Plateau d'abord
+note 2 Comptoir, table
+note 3 Ma place choisie
+note 4 Plateau : sortie
+bilan 3 Tu connais le | self : plateau, | table, sortie.
+bilan 2 Tu connais le | self : plateau, | table, sortie.
+bilan 1 Tu connais le | self : plateau, | table, sortie.

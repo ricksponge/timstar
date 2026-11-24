@@ -120,3 +120,35 @@ visite_self              Lieu 5 : le self, vu avec Lila (MOU-11).
 visite_lieux_tout        Les cinq lieux sont trouves : il reste a retourner voir Malo.
 visite_lieux_fini        Malo a donne le plan, la mission est finie et l'episode 1 aussi.
 @commun
+
+; Mission « Les trois portes » (paquet A, A1, mission 12) : donnees/missions/trois_portes.txt, scripts donnees/scripts/trois_portes.asm,
+; textes donnees/textes/trois_portes.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+portes_pris      Hugo a donne sa mission « Les trois portes » (MOU-09) : il cherche la salle A12.
+portes_aide      Hugo a deja ete interroge une fois : la deuxieme fois, il cherche la porte AVEC l'eleve (on ne reste jamais bloque).
+portes_plaque    Une plaque de porte a ete lue pendant la mission (un point, donne une seule fois, dans n'importe quel ordre).
+portes_trouve    La porte A12 est trouvee (plaque lue, ou Hugo l'a montree) : il reste a le dire a Hugo.
+portes_fini      Hugo a dit merci, la mission est finie.
+@commun
+
+; Mission « Cahier oublie » (paquet A, A4, mission 15) : donnees/missions/cahier_oublie.txt, scripts donnees/scripts/cahier_oublie.asm,
+; textes donnees/textes/cahier_oublie.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+cahier_pris      Mme Chartier a demande le cahier de maths (MOU-10) : celui de Timothee n'est pas dans son sac.
+cahier_octave    Timothee l'a dit a Octave, qui lui a donne une feuille : il reste a prevenir Mme Chartier.
+cahier_fini      Mme Chartier est au courant, Timothee a une feuille : la mission est finie.
+@commun
+
+; Mission « Oser demander » (paquet A, A2, mission 13) : donnees/missions/oser_demander.txt, scripts donnees/scripts/oser_demander.asm,
+; textes donnees/textes/oser_demander.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+oser_pris        Karim a ete salue (MOU-08) : Timothee cherche le self et ne sait pas comment demander.
+oser_fini        Timothee a dit sa phrase a Karim, qui l'a repetee et a dit le chemin : la mission est finie.
+@commun
+
+; Mission « Le premier plateau » (paquet A, A10, mission 17) : donnees/missions/premier_plateau.txt, scripts donnees/scripts/premier_plateau.asm,
+; textes donnees/textes/premier_plateau.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+plateau_pris     Lila a montre le sens du self (MOU-11) : plateau, comptoir, table, sortie.
+plateau_fini     Timothee a choisi sa place avec Lila : la mission est finie.
+@commun

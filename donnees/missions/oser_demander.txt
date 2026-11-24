@@ -1,0 +1,23 @@
+; Paquet A du reservoir (docs/v2/25), A2 « Oser demander » : trouver ses mots pour demander son chemin. Numero 13 : reserve par le directeur.
+; Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/oser_demander.asm ; textes : donnees/textes/oser_demander.txt.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Karim (MOU-08, vie scolaire) le salue -> on lui reparle : trois facons de commencer sa phrase, les trois marchent -> fin.
+; 4 points donnes en avancant (seuils 1 1), l'eleve ne perd rien. Pendant « Cinq lieux » (la visite), Karim garde son role de la visite.
+
+[oser_demander]
+numero 13
+titre Oser demander
+points 4
+seuils 1 1
+script OserKarim
+drapeaux oser_pris oser_fini
+depart MOU-08 9 5
+etape 1 Karim, guichet
+etape 2 Karim, guichet
+note 1 Où est le self ?
+note 2 Bonjour d'abord
+note 3 Self : la cour
+note 4 Merci, au revoir
+bilan 3 Tu as osé : une | phrase polie aide | pour demander.
+bilan 2 Tu as osé : une | phrase polie aide | pour demander.
+bilan 1 Tu as osé : une | phrase polie aide | pour demander.
