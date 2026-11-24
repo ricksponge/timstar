@@ -145,3 +145,10 @@ cahier_fini      Mme Chartier est au courant, Timothee a une feuille : la missio
 oser_pris        Karim a ete salue (MOU-08) : Timothee cherche le self et ne sait pas comment demander.
 oser_fini        Timothee a dit sa phrase a Karim, qui l'a repetee et a dit le chemin : la mission est finie.
 @commun
+
+; Mission « Le premier plateau » (paquet A, A10, mission 17) : donnees/missions/premier_plateau.txt, scripts donnees/scripts/premier_plateau.asm,
+; textes donnees/textes/premier_plateau.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+plateau_pris     Lila a montre le sens du self (MOU-11) : plateau, comptoir, table, sortie.
+plateau_fini     Timothee a choisi sa place avec Lila : la mission est finie.
+@commun

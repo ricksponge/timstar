@@ -287,3 +287,44 @@ def test_oser_demander_pendant_cinq_lieux_karim_reste_celui_de_la_visite(v):
 
 def test_oser_demander_les_textes(v):
     verifier_textes(v, "oser_", 6)
+
+
+# =====================================================================================================================
+#  A10 « Le premier plateau » (mission 17) : MOU-11, Lila
+#  (17 est la reserve du directeur : A3 (14) et A9 (16) ne sont pas ecrites, voir tools/orchestration/pr/A10-premier-plateau.md)
+# =====================================================================================================================
+LILA = tv.LILA
+FLAGS_PLATEAU = ("plateau_pris", "plateau_fini")
+
+
+def test_premier_plateau_trois_places_trois_bonnes_reponses(v):
+    M = mission("premier_plateau")
+    textes = ("plateau_lila_pres", "plateau_lila_bout", "plateau_lila_seul")
+    for k, texte in enumerate(textes):
+        jeu = debut("MOU_11", 9, 15)
+        j = tv.parler_a(jeu, LILA, photos={"boite": 4, "nom_boite": "A10-lila-sens"} if k == 0 else None)
+        v.verifier("Lila : l'accueil d'avant, puis le sens du self", tv.commence_par(j, "college_lila_self", "plateau_lila_debut"), [])
+        v.verifier("mission commencee a l'etape 2, un point", (etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
+        if k == 0:
+            agenda(jeu, "A10-agenda")
+        j = tv.parler_a(jeu, LILA, reponses=[k], photos={"boite": 1, "nom_boite": "A10-lila-question", "fin_mission": "A10-fin-mission"} if k == 0 else None)
+        v.verifier(f"place {k} : la question, la reponse, le plateau", tv.commence_par(j, "plateau_lila_question", texte, "plateau_lila_fin"), [])
+        v.verifier(f"place {k} : fini, niveau 3", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_PLATEAU)), (FINIE, 3, (True, True)))
+        v.verifier(f"place {k} : l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
+        j = tv.parler_a(jeu, LILA)
+        v.verifier("apres la mission, Lila redit son texte de la rentree", tv.commence_par(j, "college_lila_self"), [])
+        jeu.fin()
+
+
+def test_premier_plateau_pendant_cinq_lieux_lila_reste_celle_de_la_visite(v):
+    M = mission("premier_plateau")
+    jeu = debut("MOU_11", 9, 15)
+    tc.fixer(jeu, "visite_lieux_pris")
+    j = tv.parler_a(jeu, LILA)
+    v.verifier("pendant la visite, Lila est la Lila de la visite (lieu 5)", tv.commence_par(j, "visite_lila"), [])
+    v.verifier("... « Le premier plateau » n'est pas commencee", (etat(jeu, M), flags(jeu, FLAGS_PLATEAU)), (0, (False, False)))
+    jeu.fin()
+
+
+def test_premier_plateau_les_textes(v):
+    verifier_textes(v, "plateau_", 6)
