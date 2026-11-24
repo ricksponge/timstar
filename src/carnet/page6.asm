@@ -86,7 +86,7 @@ wP6Tampon:  ds 64       ; T76 : copie de la boite lue (le texte est en banque 11
 SECTION "CarnetPage6_banque0", ROM0
 
 EXPORT CarnetPage6, CarnetPage6Touches, OptionsAppliquer
-EXPORT wP6Mode, wP6Cur, wP6Cible, wP6Msg, wP6Boite, wP6Direct, wP6PalDark, wP6PalSauve
+EXPORT wP6Mode, wP6Cur, wP6Cible, wP6Msg, wP6Boite, wP6Direct, wP6PalDark, wP6PalSauve, P6Init
 
 ; T76 : le tresor. Deux entrees de 6 octets (entree_lointaine) ; les corps sont en banque BANQUE_CARNET, plus bas.
 ;   TresorPret      retenue 0 = l'aventure de l'eleve est finie (l'indice est debloque), retenue 1 = pas encore. Ne change rien.
@@ -147,6 +147,23 @@ OptionsAppliquer:
 ;  Le corps de la page, en banque BANQUE_CARNET (21)
 ; ============================================================
 SECTION "CarnetPage6_corps", ROMX, BANK[BANQUE_CARNET]
+
+; P6Init (T96) : mise a zero des variables de la page, UNE fois au demarrage (InitChangement l'appelle par AppelLointain).
+; Pourquoi : la memoire de travail n'est PAS videe au demarrage. PyBoy la remplit de zeros, mais une vraie console et
+; mGBA y laissent un motif (00 00 .. FF FF ..). wP6Mode valait alors $FF : P6Composer sautait dans une table qui n'a que
+; 8 entrees, le processeur partait dans la memoire de travail et le jeu etait perdu (mesure dans mGBA, 24 nov. 2026).
+; Modifie AF.
+P6Init:
+    xor a
+    ld [wP6Mode], a             ; le menu
+    ld [wP6Cur], a              ; la ligne 0 : « Garder » (T80)
+    ld [wP6Cible], a
+    ld [wP6Msg], a
+    ld [wP6Rendu], a
+    ld [wP6Boite], a
+    ld [wP6Direct], a
+    ld [wP6PalDark], a          ; pas de palette sombre en attente (sinon P6TresorSortir ecraserait la palette 7)
+    ret
 
 ; P6Touches : CarnetPage6Touches, dans la banque lointaine : range la retenue dans wP6Rendu.
 P6Touches:
