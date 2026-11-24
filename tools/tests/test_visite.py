@@ -268,7 +268,7 @@ def test_l_episode_se_joue_en_entier(v):
 
     # --- le panneau : un point, l'etape 2
     j = lire_a(jeu, tc.pos(9, 9), HAUT, photos={"boite": 1, "nom_boite": "T77-parvis-panneau"})
-    v.verifier("le panneau", commence_par(j, "visite_panneau"), [])
+    v.verifier("le panneau", commence_par(j, "visite_panneau", "visite_panneau_louane"), [])
     v.verifier("panneau lu", propre(jeu, "visite_panneau"), True)
     v.verifier("etape 2 apres le panneau", etat_mission(jeu, M1), 2)
     v.verifier("un point apres le panneau", jeu.lire("wPointsMission"), 1)
@@ -278,7 +278,7 @@ def test_l_episode_se_joue_en_entier(v):
     # --- Samia, a la grille
     vers_la_cour_depuis_parvis = tc.par_le_bord(jeu, HAUT, 68, "MOU_06")
     j = parler_a(jeu, SAMIA, photos={"boite": 1, "nom_boite": "T77-grille-samia"})
-    v.verifier("Samia", commence_par(j, "visite_samia"), [])
+    v.verifier("Samia", commence_par(j, "visite_samia", "visite_samia_malo"), [])
     v.verifier("etape 3 apres Samia", etat_mission(jeu, M1), 3)
     v.verifier("deux points apres Samia", jeu.lire("wPointsMission"), 2)
 
@@ -305,6 +305,7 @@ def test_l_episode_se_joue_en_entier(v):
     j = parler_a(jeu, KARIM, photos={"boite": 1, "nom_boite": "T77-hall-karim"})
     v.verifier("Karim", commence_par(j, "visite_karim"), [])
     v.verifier("lieu 1 : la vie scolaire", propre(jeu, "visite_vs"), True)
+    v.verifier("T95 agenda : apres Karim, le plan (etape 2)", etat_mission(jeu, M2), 2)
     # le plan : infirmerie (mauvaise reponse puis bonne), CDI (bonne), toilettes (bonne)
     j = lire_a(jeu, tc.pos(12, 10), HAUT, reponses=[1, 0, 0, 0], photos={"boite": 3, "nom_boite": "T77-hall-plan"})
     v.verifier("le plan : la lecture, la question, la mauvaise reponse, la question revient, puis tout le reste",
@@ -314,6 +315,7 @@ def test_l_episode_se_joue_en_entier(v):
     v.verifier("les trois lieux du plan", [propre(jeu, n) for n in ("visite_infirmerie", "visite_cdi", "visite_toilettes")],
                [True, True, True])
     v.verifier("se tromper n'a retire aucun point : 4 points (vie scolaire + 3 lieux du plan)", jeu.lire("wPointsMission"), 4)
+    v.verifier("T95 agenda : apres le plan, Lila au self (etape 3)", etat_mission(jeu, M2), 3)
     v.verifier("il reste le self : la mission n'est pas encore a l'etape 2", propre(jeu, "visite_lieux_tout"), False)
 
     # --- le self : Lila, lieu 5
@@ -323,7 +325,7 @@ def test_l_episode_se_joue_en_entier(v):
     v.verifier("Lila decouvre aussi", commence_par(j, "visite_lila", "visite_tout_trouve"), [])
     v.verifier("les cinq lieux sont trouves", propre(jeu, "visite_lieux_tout"), True)
     v.verifier("cinq points", jeu.lire("wPointsMission"), 5)
-    v.verifier("etape 2 : retrouver Malo", etat_mission(jeu, M2), 2)
+    v.verifier("etape 4 : retrouver Malo, dans la cour", etat_mission(jeu, M2), 4)
 
     # --- retour a Malo : le plan plie, la fin de mission, le coffre de bois, la scene du bus, la fin d'episode, le coffre DORE
     du_self_a_la_cour(jeu)
@@ -388,6 +390,7 @@ def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_
     j = parler_a(jeu, LILA)
     v.verifier("Lila, une 2e fois : elle ne redonne rien", commence_par(j, "visite_lila_deja"), [])
     v.verifier("un seul point pour le self", jeu.lire("wPointsMission"), 1)
+    v.verifier("T95 agenda : le self d'abord, l'agenda nomme encore Karim (etape 1)", etat_mission(jeu, M2), 1)
     du_self_a_la_cour(jeu)
     au_hall(jeu)
     # le plan AVANT Karim, avec des erreurs a chaque question : 2 mauvaises reponses, puis la bonne
@@ -407,7 +410,7 @@ def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_
     # Karim EN DERNIER : les cinq sont trouves
     j = parler_a(jeu, KARIM)
     v.verifier("Karim, puis « tout est trouve »", commence_par(j, "visite_karim", "visite_tout_trouve"), [])
-    v.verifier("les cinq lieux : cinq points, etape 2", (jeu.lire("wPointsMission"), etat_mission(jeu, M2)), (5, 2))
+    v.verifier("les cinq lieux : cinq points, etape 4 (Malo)", (jeu.lire("wPointsMission"), etat_mission(jeu, M2)), (5, 4))
     j = parler_a(jeu, KARIM)
     v.verifier("Karim, une 2e fois : rien de plus", commence_par(j, "visite_karim_deja"), [])
     v.verifier("toujours cinq points", jeu.lire("wPointsMission"), 5)
@@ -423,8 +426,8 @@ def test_un_personnage_croise_avant_louane_ouvre_la_visite_et_l_ordre_est_libre(
     v.verifier("l'episode et la mission 1 sont commences", (jeu.lire("wEpisodeEnCours"), etat_mission(jeu, M1)), (EP, 1))
     tc.par_le_bord(jeu, BAS, 68, "MOU_06")
     j = parler_a(jeu, SAMIA)
-    v.verifier("Samia, avant le panneau : son texte, un point, etape 3", (commence_par(j, "visite_samia"), jeu.lire("wPointsMission"),
-                                                                        etat_mission(jeu, M1)), ([], 1, 3))
+    v.verifier("Samia, avant le panneau : son texte, un point, l agenda reste sur Louane (etape 1)", (commence_par(j, "visite_samia", "visite_samia_louane"), jeu.lire("wPointsMission"),
+                                                                        etat_mission(jeu, M1)), ([], 1, 1))
     tc.par_le_bord(jeu, HAUT, 68, "MOU_07")
     j = parler_a(jeu, MALO)
     v.verifier("Malo : toujours le panneau d'abord", commence_par(j, "visite_malo_manque_panneau"), [])
