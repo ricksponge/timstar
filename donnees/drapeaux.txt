@@ -120,3 +120,13 @@ visite_self              Lieu 5 : le self, vu avec Lila (MOU-11).
 visite_lieux_tout        Les cinq lieux sont trouves : il reste a retourner voir Malo.
 visite_lieux_fini        Malo a donne le plan, la mission est finie et l'episode 1 aussi.
 @commun
+
+; Mission « Les trois portes » (paquet A, A1, mission 12) : donnees/missions/trois_portes.txt, scripts donnees/scripts/trois_portes.asm,
+; textes donnees/textes/trois_portes.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+portes_pris      Hugo a donne sa mission « Les trois portes » (MOU-09) : il cherche la salle A12.
+portes_aide      Hugo a deja ete interroge une fois : la deuxieme fois, il cherche la porte AVEC l'eleve (on ne reste jamais bloque).
+portes_plaque    Une plaque de porte a ete lue pendant la mission (un point, donne une seule fois, dans n'importe quel ordre).
+portes_trouve    La porte A12 est trouvee (plaque lue, ou Hugo l'a montree) : il reste a le dire a Hugo.
+portes_fini      Hugo a dit merci, la mission est finie.
+@commun

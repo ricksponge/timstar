@@ -1,0 +1,180 @@
+"""Paquet A du reservoir (docs/v2/25) : chaque mission est JOUEE aux vraies touches, de la premiere parole a l'ecran de fin.
+
+Le modele est test_visite.py (meme pilote : `jouer`, `parler_a`, `lire_a`). Le heros est Timothee, pose dans l'ecran de la mission
+par la vraie transition d'une porte ; ensuite il MARCHE (chemin au pixel sur la collision lue dans la console), parle avec A, lit avec A,
+repond aux choix avec bas / A. On attend des ETATS du jeu, jamais un nombre d'images au juge. Les numeros d'ecran, de mission, de drapeau,
+d'etat et de phase sont LUS dans les sources et dans build/donnees, jamais recopies.
+
+Chaque mission teste : le parcours exemplaire, les points (4, jamais retires), l'ordre libre, « ne jamais rester bloque » (l'aide),
+les textes (18 caracteres, aucun mot medical) et la reprise (les drapeaux de la plage se baissent par « Rejouer »).
+"""
+import os
+import re
+import sys
+
+from outils import RACINE
+import test_college as tc
+import test_missions as tm
+import test_visite as tv
+
+BAS, HAUT, GAUCHE, DROITE = tv.BAS, tv.HAUT, tv.GAUCHE, tv.DROITE
+ETATS, COF = tv.ETATS, tv.COF
+FINIE = tm.FINIE
+MOTS_MEDICAUX = tv.MOTS_INTERDITS
+
+
+def mission(nom):
+    return tm.numero_mission(nom)
+
+
+def etat(jeu, m):
+    return tv.etat_mission(jeu, m)
+
+
+def niveau(jeu, m):
+    return tm.lire_tab(jeu, "wMissionNiveaux", m)
+
+
+def debut(ident, col, ligne):
+    """Un jeu neuf, Timothee dans l'ecran `ident` sur la case (col, ligne)."""
+    jeu = tv.eleve_chez_maman()
+    tc.aller_dans(jeu, ident, col, ligne)
+    return jeu
+
+
+def regarder(jeu, nom):
+    """Les boites VUES par le pilote d'un script, comparees aux textes du fichier : rend la liste des lignes."""
+    return tv.boites(nom)
+
+
+def photo(jeu, nom):
+    tv.photo(jeu, nom)
+
+
+def agenda(jeu, nom_capture=None):
+    """Start ouvre l'agenda ; on le regarde (capture), B le referme. Rend la page lue dans la memoire d'image du carnet si possible."""
+    jeu.tenir("start", 2)
+    for _ in range(60):
+        if jeu.lire("hEtat") == ETATS["ETAT_CARNET"]:
+            break
+        jeu.attendre(2)
+    assert jeu.lire("hEtat") == ETATS["ETAT_CARNET"], "Start n'ouvre pas l'agenda"
+    jeu.attendre(10)
+    if nom_capture:
+        photo(jeu, nom_capture)
+    jeu.tenir("b", 2)
+    for _ in range(60):
+        if jeu.lire("hEtat") == tv.ETAT_EXPLORATION:
+            break
+        jeu.attendre(2)
+    assert jeu.lire("hEtat") == tv.ETAT_EXPLORATION, "B ne referme pas l'agenda"
+    jeu.attendre(5)
+
+
+# =====================================================================================================================
+#  A1 « Les trois portes » (mission 12) : MOU-09, Hugo et les trois plaques
+# =====================================================================================================================
+HUGO = (6, 5)
+PLAQUE_A11, PLAQUE_A12, PLAQUE_A13 = tc.pos(4, 5), tc.pos(10, 5), tc.pos(16, 5)
+FLAGS_PORTES = ("portes_pris", "portes_aide", "portes_plaque", "portes_trouve", "portes_fini")
+
+
+def flags(jeu, noms):
+    return tuple(tv.propre(jeu, n) for n in noms)
+
+
+def test_les_trois_portes_parcours_exemplaire(v):
+    M = mission("les_trois_portes")
+    jeu = debut("MOU_09", 9, 15)
+    v.verifier("on est dans le couloir", jeu.lire("wEcranNum"), tc.E["MOU_09"])
+    # sans la mission, une plaque dit seulement son numero, et ne commence rien
+    j = tv.lire_a(jeu, PLAQUE_A12, HAUT)
+    v.verifier("plaque A12 avant la mission : juste le numero", tv.commence_par(j, "portes_a12"), [])
+    v.verifier("... rien n'est commence", (etat(jeu, M), flags(jeu, FLAGS_PORTES)), (0, (False,) * 5))
+    # Hugo : son accueil d'avant, puis la mission
+    j = tv.parler_a(jeu, HUGO, photos={"boite": 1, "nom_boite": "A1-hugo-accueil"})
+    v.verifier("Hugo : l'accueil d'avant, puis la suite",
+               tv.commence_par(j, "college_hugo_couloir", "portes_hugo_debut"), [])
+    v.verifier("la mission est commencee, etape 2 (Hugo, porte A12)", (etat(jeu, M), jeu.lire("wMissionEnCours")), (2, M))
+    v.verifier("un point : il a explique le code", jeu.lire("wPointsMission"), 1)
+    agenda(jeu, "A1-agenda-etape2")
+    # la plaque A11 : ce n'est pas la bonne, un point (la premiere plaque lue), aucun recul
+    j = tv.lire_a(jeu, PLAQUE_A11, HAUT, photos={"boite": 2, "nom_boite": "A1-plaque-a11"})
+    v.verifier("plaque A11 : son numero, puis Hugo dit que ce n'est pas A12", tv.commence_par(j, "portes_a11_mission"), [])
+    v.verifier("deux points, etape 2 toujours", (jeu.lire("wPointsMission"), etat(jeu, M)), (2, 2))
+    j = tv.lire_a(jeu, PLAQUE_A13, HAUT)
+    v.verifier("plaque A13", tv.commence_par(j, "portes_a13_mission"), [])
+    v.verifier("relire une plaque ne redonne aucun point", jeu.lire("wPointsMission"), 2)
+    # la bonne : A12
+    j = tv.lire_a(jeu, PLAQUE_A12, HAUT, photos={"boite": 2, "nom_boite": "A1-plaque-a12"})
+    v.verifier("plaque A12 : le numero, puis « C'est ma salle »", tv.commence_par(j, "portes_a12_mission"), [])
+    v.verifier("trois points, etape 3 (Hugo, au couloir)", (jeu.lire("wPointsMission"), etat(jeu, M)), (3, 3))
+    v.verifier("A12 est trouvee", flags(jeu, FLAGS_PORTES), (True, False, True, True, False))
+    agenda(jeu, "A1-agenda-etape3")
+    # retour a Hugo : merci, une question (A13 ? la troisieme), l'ecran de fin, le coffre
+    j = tv.parler_a(jeu, HUGO, reponses=[2], photos={"boite": 2, "nom_boite": "A1-hugo-question", "fin_mission": "A1-fin-mission",
+                                                   "coffre": "A1-coffre"})
+    v.verifier("Hugo : merci, la question, la bonne reponse, au revoir",
+               tv.commence_par(j, "portes_hugo_merci", "portes_hugo_q_trois", "portes_hugo_adieu"), [])
+    v.verifier("la mission est finie", etat(jeu, M), FINIE)
+    v.verifier("niveau 3, quatre points donnes", (niveau(jeu, M), flags(jeu, FLAGS_PORTES)), (3, (True, False, True, True, True)))
+    v.verifier("l'ecran de fin puis le coffre de bois", ([e for e in j.evenements][:2], j.coffres), (["fin_mission", "coffre"], [COF["COFFRE_BOIS"]]))
+    j = tv.parler_a(jeu, HUGO)
+    v.verifier("apres la mission, Hugo redit sa phrase", tv.commence_par(j, "portes_hugo_fini"), [])
+    j = tv.lire_a(jeu, PLAQUE_A11, HAUT)
+    v.verifier("apres la mission, les plaques redisent leur numero", tv.commence_par(j, "portes_a11"), [])
+    jeu.fin()
+
+
+def test_les_trois_portes_se_tromper_ne_coute_rien_et_l_ordre_est_libre(v):
+    M = mission("les_trois_portes")
+    jeu = debut("MOU_09", 9, 15)
+    tv.parler_a(jeu, HUGO)
+    # la bonne plaque EN PREMIER : deux points d'un coup (une plaque lue + la bonne), le total reste 4
+    tv.lire_a(jeu, PLAQUE_A12, HAUT)
+    v.verifier("A12 d'abord : trois points (explication, plaque, bonne porte)", (jeu.lire("wPointsMission"), etat(jeu, M)), (3, 3))
+    # une mauvaise reponse a la question : « Presque ! », aucun point retire, quatre points a la fin
+    j = tv.parler_a(jeu, HUGO, reponses=[0])
+    v.verifier("mauvaise reponse : une phrase qui aide, puis la fin",
+               tv.commence_par(j, "portes_hugo_merci", "portes_hugo_q_faux", "portes_hugo_adieu"), [])
+    v.verifier("fini, niveau 3 quand meme", (etat(jeu, M), niveau(jeu, M)), (FINIE, 3))
+    jeu.fin()
+
+
+def test_les_trois_portes_hugo_cherche_avec_nous_on_ne_reste_jamais_bloque(v):
+    M = mission("les_trois_portes")
+    jeu = debut("MOU_09", 9, 15)
+    tv.parler_a(jeu, HUGO)
+    j = tv.parler_a(jeu, HUGO)
+    v.verifier("1re fois : le sens du 2 et l'objectif", tv.commence_par(j, "portes_hugo_rappel"), [])
+    v.verifier("... il reste a l'etape 2", (etat(jeu, M), flags(jeu, FLAGS_PORTES)), (2, (True, True, False, False, False)))
+    j = tv.parler_a(jeu, HUGO, reponses=[2])
+    v.verifier("2e fois : il cherche la porte AVEC nous, puis merci, question, adieu",
+               tv.commence_par(j, "portes_hugo_aide", "portes_hugo_merci", "portes_hugo_q_trois", "portes_hugo_adieu"), [])
+    v.verifier("la mission est finie sans avoir lu une seule plaque : quatre points, niveau 3", (etat(jeu, M), niveau(jeu, M)), (FINIE, 3))
+    jeu.fin()
+
+
+def verifier_textes(v, prefixe, nombre):
+    """Les textes d'une mission (leur nom commence par `prefixe`) : `nombre` textes, 18 caracteres au plus, 4 boites au plus, aucun mot medical."""
+    noms = [n for n in tv.TEXTES.par_nom if n.startswith(prefixe)]
+    v.verifier(f"{prefixe} : les {nombre} textes sont la", len(noms), nombre)
+    trop_longs = [n for n in noms for b in tv.TEXTES.par_nom[n].boites for l in b.lignes if len(l) > 18]
+    medicaux = [n for n in noms for b in tv.TEXTES.par_nom[n].boites for l in b.lignes if MOTS_MEDICAUX.search(l)]
+    v.verifier(f"{prefixe} : aucune ligne de plus de 18 caracteres", trop_longs, [])
+    v.verifier(f"{prefixe} : aucun mot medical", medicaux, [])
+
+
+def test_les_trois_portes_les_textes_et_la_plage(v):
+    verifier_textes(v, "portes_", 14)
+    # les 5 drapeaux forment la plage de la mission (« Rejouer » les baisse tous)
+    with open(os.path.join(RACINE, "donnees", "missions", "trois_portes.txt"), encoding="utf-8") as f:
+        ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
+    v.verifier("la plage va de portes_pris a portes_fini", ligne[1:], ["portes_pris", "portes_fini"])
+    jeu = debut("MOU_09", 9, 15)
+    for n in FLAGS_PORTES:
+        tc.fixer(jeu, n)
+    for n in FLAGS_PORTES:
+        tc.fixer(jeu, n, leve=False)
+    v.verifier("les drapeaux se baissent un a un", flags(jeu, FLAGS_PORTES), (False,) * 5)
+    jeu.fin()

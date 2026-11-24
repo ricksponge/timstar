@@ -1,0 +1,26 @@
+; Paquet A du reservoir (docs/v2/25), A1 « Les trois portes » : la premiere peur de la 6e, « Ou est ma salle ? ». MODELE des autres.
+; Numero 12 : reserve par le directeur (ressources-partagees.md, « Reservations du jalon 3 »).
+; Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/trois_portes.asm ; textes : donnees/textes/trois_portes.txt ;
+; drapeaux : portes_... (donnees/drapeaux.txt).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, au plus 18 caracteres.
+; Deroule : Hugo (MOU-09, le couloir) -> les trois plaques A11, A12, A13 (MOU-09) -> Hugo (MOU-09).
+; 4 points, tous donnes en avancant (jamais retires) : seuils 1 1 = « Excellent » des qu'on a avance. L'eleve ne perd rien.
+
+[les_trois_portes]
+numero 12
+titre Les trois portes
+points 4
+seuils 1 1
+script PortesHugo
+drapeaux portes_pris portes_fini
+depart MOU-09 9 6
+etape 1 Hugo, au couloir
+etape 2 Hugo, porte A12
+etape 3 Hugo, au couloir
+note 1 Hugo : salle A12
+note 2 A : le bâtiment
+note 3 1 : l'étage
+note 4 2 : la 2e porte
+bilan 3 Tu sais lire un | numéro de salle : | A12, bâtiment A.
+bilan 2 Tu sais lire un | numéro de salle : | A12, bâtiment A.
+bilan 1 Tu sais lire un | numéro de salle : | A12, bâtiment A.
