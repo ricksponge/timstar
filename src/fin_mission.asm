@@ -26,6 +26,8 @@
 ;                     (k = 0, 1, 2) colore l'etoile k.
 ;    rangee 8       : le texte du niveau : « Excellent travail », « Bon travail » ou « Travail correct » (doc 02, 3.5)
 ;    rangees 10 a 13: Marchand et sa phrase de bilan (3 lignes au plus), propre a la mission et au niveau
+;    T94 : pour l'ELEVE (Timothee), les rangees 5 a 10 (etoiles, niveau, nom) ne sont PAS dessinees : aucun score, aucune signature
+;    d'adulte (docs/README.md). Il lit le bilan seul (ce qu'il a fait), rangees FM_RANGEE_BILAN_ELEVE a +2. Les autres heros : inchange.
 ;    rangees 14, 15 : RESERVEES (indice gagne, « Partie sauvegardee. », coffre surprise)
 ;    rangee 16      : l'invite « (A) Continuer », qui clignote
 ;  Tout ce qui apparait apres coup (texte du niveau, bilan, invite) est dessine des le debut avec une palette
@@ -69,6 +71,7 @@ DEF FM_RANGEE_ETOILES EQU 5     ; et 6
 DEF FM_RANGEE_NIVEAU  EQU 8
 DEF FM_RANGEE_NOM     EQU 10
 DEF FM_RANGEE_BILAN   EQU 11    ; 11, 12, 13
+DEF FM_RANGEE_BILAN_ELEVE EQU 8   ; T94 : l'eleve n'a ni etoiles ni niveau ni nom : son bilan monte (8, 9, 10)
 DEF FM_RANGEE_RESERVE EQU 14    ; 14 et 15 : indice, sauvegarde, coffre (plus tard)
 DEF FM_RANGEE_INVITE  EQU 16
 DEF FM_COL_ETOILE0    EQU 3     ; colonne de la premiere etoile ; les suivantes : + 6
@@ -256,6 +259,8 @@ FmPoserPalette:
 
 ; Une etoile gagnee s'allume (palette or) toutes les FM_DELAI_ETOILE images.
 FmEtoile:
+    call FmEstEleve
+    jr z, .fini                 ; T94 : l'eleve n'a aucune etoile (ni score) : on passe directement au texte
     ld a, [wFmEtoile]
     ld b, a
     ld a, [wMissionNiveau]
@@ -611,6 +616,13 @@ FmCopierTexte:
     ld a, [wFmBanque]
     jp CopierLointain
 
+; FmEstEleve (T94) : Z si le heros joue est l'eleve (Timothee). Il n'a AUCUNE appreciation : pas d'etoile, pas de niveau, pas de
+; signature d'adulte (docs/README.md) ; les autres heros gardent l'ecran du gendarme. Ne modifie que A.
+FmEstEleve:
+    ld a, [wHerosJoue]
+    cp HEROS_ELEVE
+    ret
+
 ; FmTextes : tout ce qui s'ecrit sur le cadre. Ecran eteint.
 FmTextes:
     ; l'en-tete
@@ -636,6 +648,8 @@ FmTextes:
     ld c, FM_RANGEE_TITRE
     ld e, FM_ATTR_TEXTE
     call FmEcrireCentre
+    call FmEstEleve
+    jr z, .bilan                ; T94 : l'eleve ne voit ni etoiles, ni « Excellent travail », ni « Cheffe Marchand » (aucun score)
     ; les etoiles : trois, de 2 x 2 tuiles
     ld d, 0
 .etoile
@@ -688,6 +702,7 @@ FmTextes:
     ld c, FM_RANGEE_NOM
     ld e, %00001000 | FM_PAL_NOM
     call FmEcrireChaine
+.bilan
     ld a, [wMissionNiveau]
     dec a
     add a
@@ -699,6 +714,9 @@ FmTextes:
     call FmCopierTexte          ; wFmTampon = le bilan du niveau
     ld hl, wFmTampon
     ld c, FM_RANGEE_BILAN
+    call FmEstEleve
+    jr nz, .ligneBilan
+    ld c, FM_RANGEE_BILAN_ELEVE
 .ligneBilan
     ld b, 1
     ld e, %00001000 | FM_PAL_BILAN

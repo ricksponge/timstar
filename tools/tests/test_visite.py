@@ -38,6 +38,7 @@ CAPTURES = os.path.join(RACINE, "docs", "captures")
 ETATS = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+")
 ECE = lire_constantes(os.path.join(SRC, "episode.asm"), r"ECE_[A-Z_]+")
 COF = lire_constantes(os.path.join(SRC, "coffre.asm"), r"COF_[A-Z_0-9]+|COFFRE_[A-Z]+")
+FMC = lire_constantes(os.path.join(SRC, "fin_mission.asm"), r"FM_RANGEE_BILAN_ELEVE")
 HEROS = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_[A-Z]+")
 DLG = lire_constantes(os.path.join(SRC, "dialogue.asm"), r"DLG_[A-Z_]+")
 ETAT_EXPLORATION, ETAT_SCRIPT = ETATS["ETAT_EXPLORATION"], ETATS["ETAT_SCRIPT"]
@@ -64,6 +65,7 @@ class Journal:
     """Ce que le pilote a vu : les boites (lignes lues a l'ecran), les ecrans plein cadre, les coffres."""
     def __init__(self):
         self.boites, self.evenements, self.coffres, self.choix = [], [], [], 0
+        self.ecrans_de_fin = []       # T94 : toutes les rangees de texte de chaque ecran de fin de mission
 
 
 def photo(jeu, nom):
@@ -97,6 +99,7 @@ def jouer(jeu, reponses=(), photos=None, journal=None):
         elif e == ETATS["ETAT_FIN_MISSION"]:
             if jeu.lire("wFmPhase") == tm.FM_ATTENTE and jeu.lire("wFmGarde") == 0:
                 j.evenements.append("fin_mission")
+                j.ecrans_de_fin.append([tm.texte_rangee(jeu, r) for r in range(18)])
                 if "fin_mission" in photos and photos["fin_mission"] and len(j.evenements) <= 3:
                     photo(jeu, photos["fin_mission"])
                     photos["fin_mission"] = None
@@ -289,6 +292,18 @@ def test_l_episode_se_joue_en_entier(v):
     v.verifier("Malo : la question, la reponse, la fin, puis « Partie gardee. »",
                commence_par(j, "visite_malo_cour", "visite_cour_portes", "visite_cour_fin"), [["Partie gardée."]])
     v.verifier("la mission 1 est finie", etat_mission(jeu, M1), FINIE)
+    # T94 : l'ecran de fin de l'eleve ne note pas : ni etoiles (donc aucune palette or), ni niveau, ni signature d'adulte ;
+    # il dit CE QU'IL A FAIT (le bilan de donnees/missions/visite.txt), a la rangee de l'eleve
+    ecran = " ".join(j.ecrans_de_fin[0])
+    v.verifier("fin de mission de l'eleve : ni « Cheffe », ni « Marchand », ni niveau, ni « travail »",
+               [m for m in ("Cheffe", "Marchand", "Excellent", "Bon travail", "correct", "travail") if m in ecran], [])
+    v.verifier("fin de mission de l'eleve : l'en-tete et le titre restent", (j.ecrans_de_fin[0][1].strip(), j.ecrans_de_fin[0][3].strip()),
+               ("Mission terminée", "Passer la grille"))
+    v.verifier("fin de mission de l'eleve : son bilan (ce qu'il a fait), a la rangee de l'eleve",
+               [j.ecrans_de_fin[0][FMC["FM_RANGEE_BILAN_ELEVE"] + i].strip() for i in range(3)],
+               ["Tu as tout vu :", "le collège est", "un vrai lieu."])
+    v.verifier("fin de mission de l'eleve : aucune etoile (rangees 5 et 6 vides)", (j.ecrans_de_fin[0][5].strip(), j.ecrans_de_fin[0][6].strip()),
+               ("", ""))
     v.verifier("mission 1 : niveau 3 (trois points donnes, aucun retire)", tm.lire_tab(jeu, "wMissionNiveaux", M1), 3)
     v.verifier("l'ecran de fin de mission puis le coffre", [e for e in j.evenements if e != "carton"][:2], ["fin_mission", "coffre"])
     v.verifier("le coffre de la mission est de bois", j.coffres, [COF["COFFRE_BOIS"]])

@@ -112,7 +112,7 @@ def test_eteindre_apres_quatre_lieux_sur_cinq_les_garde(v):
     lieux = ("visite_vs", "visite_infirmerie", "visite_cdi", "visite_toilettes", "visite_self")
     v.verifier("quatre lieux sur cinq : la vie scolaire et les trois du plan, pas le self",
                [tv.propre(jeu, n) for n in lieux], [True, True, True, True, False])
-    v.verifier("quatre points, mission 2 a l'etape 1", (jeu.lire("wPointsMission"), tv.etat_mission(jeu, tv.M2)), (4, 1))
+    v.verifier("quatre points, mission 2 a l etape 3 (T95 : l agenda nomme Lila, au self)", (jeu.lire("wPointsMission"), tv.etat_mission(jeu, tv.M2)), (4, 3))
     avant, ou = etat(jeu), place(jeu)
     jeu2 = eteindre_et_rallumer(jeu)
     comparer(v, "apres 4 lieux sur 5", avant, ou, jeu2)
