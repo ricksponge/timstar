@@ -257,3 +257,15 @@ Modèle : `test_les_trois_ecrans_s_enchainent` (`tools/tests/test_missions.py`).
 - Elle compte les missions **des episodes du heros joue** qui ont une appreciation (`wMissionNiveaux`, gardee en rejeu) ou l'etape `MISSION_FINIE` : calcule, jamais un total ecrit en dur. Un episode ou une mission de plus : rien a toucher.
 - **Tuiles prises dans la police** (`donnees/interface/police.txt`, mot `tuile`, sans passer par un caractere) : `barre_0` a `barre_8` = `$07` a `$0F` (zone de controle des TEXTES, mais ces tuiles ne sont jamais ecrites dans un texte : on les pose une a une dans `wCarnetImage`), `barre_debut` = `$24`. Il reste `$00` a `$06`, `$25`, `$26`, `$2B` de libres. **La banque video 1 est pleine** (police 0-159, titre 160-195, collection 196-255) : tout dessin de plus passe par une tuile libre de la police ou demande de la place.
 
+
+## Réservations du jalon 3 (24 novembre 2026, par le directeur)
+
+Un agent qui manque d'un numéro s'arrête et le demande ; il n'en choisit jamais « le suivant libre ».
+
+| Numéros de mission | Réservé à | Remarque |
+|---|---|---|
+| 12 à 17 | Paquet A du réservoir (contenu) : A1 « Les trois portes » = 12, puis A2, A3, A4, A9 = 13 à 16 ; 17 en réserve | agent contenu, branche `claude/contenu-paquet-a` |
+| 18 à 23 | Ticket T95 (découpage des « cinq lieux ») et tickets de moteur du jalon 3 | prendre 18 en premier |
+| 0 et 1 | Gendarme (branche `t78-gendarme-ep1`, non fusionnée) | ne pas prendre |
+| 24, 38, 39 | Essais et tests | ne pas prendre |
+| 25 à 37 | Libres, non réservés | demander avant de les prendre |
