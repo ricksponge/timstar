@@ -84,6 +84,7 @@ jobs:
           mkdir -p site tmp-wb
           cp web/index.html web/vercel.json site/
           cp recu/gendarme.gbc site/gendarme.gbc
+          base64 -w0 recu/gendarme.gbc > site/gendarme.b64.txt   # T96 : pour recuperer la ROM par un canal texte (essai)
           (cd tmp-wb && npm init -y >/dev/null)
           (cd tmp-wb && npm install @thenick775/mgba-wasm@2.6.0 >/dev/null)
           cp tmp-wb/node_modules/@thenick775/mgba-wasm/dist/mgba.js tmp-wb/node_modules/@thenick775/mgba-wasm/dist/mgba.wasm site/
