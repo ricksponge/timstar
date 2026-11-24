@@ -178,3 +178,69 @@ def test_les_trois_portes_les_textes_et_la_plage(v):
         tc.fixer(jeu, n, leve=False)
     v.verifier("les drapeaux se baissent un a un", flags(jeu, FLAGS_PORTES), (False,) * 5)
     jeu.fin()
+
+
+# =====================================================================================================================
+#  A4 « Cahier oublie » (mission 15) : MOU-10, Mme Chartier et Octave
+# =====================================================================================================================
+CHARTIER, OCTAVE = (7, 4), (12, 8)
+FLAGS_CAHIER = ("cahier_pris", "cahier_octave", "cahier_fini")
+
+
+def test_cahier_oublie_lever_la_main(v):
+    M = mission("cahier_oublie")
+    jeu = debut("MOU_10", 9, 15)
+    j = tv.parler_a(jeu, CHARTIER, photos={"boite": 4, "nom_boite": "A4-chartier-cahier"})
+    v.verifier("Mme Chartier : l'accueil d'avant, puis « Sortez le cahier », puis la pensee",
+               tv.commence_par(j, "college_chartier_classe", "cahier_chartier_debut"), [])
+    v.verifier("mission commencee a l'etape 2, un point", (etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
+    agenda(jeu, "A4-agenda")
+    j = tv.parler_a(jeu, CHARTIER, reponses=[0], photos={"boite": 1, "nom_boite": "A4-chartier-question", "fin_mission": "A4-fin-mission"})
+    v.verifier("la question, « Pas de cahier », la feuille", tv.commence_par(j, "cahier_chartier_question", "cahier_main"), [])
+    v.verifier("fini : niveau 3, quatre points, une seule fin de mission", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_CAHIER)),
+               (FINIE, 3, (True, False, True)))
+    v.verifier("l'ecran de fin puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
+    j = tv.parler_a(jeu, CHARTIER)
+    v.verifier("apres la mission, Mme Chartier redit son texte de la rentree", tv.commence_par(j, "college_chartier_classe"), [])
+    jeu.fin()
+
+
+def test_cahier_oublie_dire_a_octave_puis_a_mme_chartier(v):
+    M = mission("cahier_oublie")
+    jeu = debut("MOU_10", 9, 15)
+    tv.parler_a(jeu, CHARTIER)
+    j = tv.parler_a(jeu, CHARTIER, reponses=[1])
+    v.verifier("« Je vois Octave » : elle dit ou il est, rien ne se perd", tv.commence_par(j, "cahier_chartier_question", "cahier_vers_octave"), [])
+    v.verifier("... l'etape ne bouge pas, aucun point de plus", (etat(jeu, M), jeu.lire("wPointsMission")), (2, 1))
+    j = tv.parler_a(jeu, OCTAVE, photos={"boite": 1, "nom_boite": "A4-octave"})
+    v.verifier("Octave donne une feuille et renvoie vers Mme Chartier", tv.commence_par(j, "cahier_octave_aide"), [])
+    v.verifier("trois points, etape 3 (Chartier, bureau)", (jeu.lire("wPointsMission"), etat(jeu, M)), (3, 3))
+    j = tv.parler_a(jeu, CHARTIER)
+    v.verifier("Mme Chartier : « Octave t'a aide ? »", tv.commence_par(j, "cahier_chartier_octave"), [])
+    v.verifier("fini : niveau 3", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_CAHIER)), (FINIE, 3, (True, True, True)))
+    j = tv.parler_a(jeu, OCTAVE, reponses=[0])
+    v.verifier("apres la mission, Octave redit sa place (texte d'avant)", tv.commence_par(j, "college_octave_place", "college_octave_oui"), [])
+    jeu.fin()
+
+
+def test_cahier_oublie_ne_rien_dire_elle_remarque(v):
+    M = mission("cahier_oublie")
+    jeu = debut("MOU_10", 9, 15)
+    tv.parler_a(jeu, CHARTIER)
+    j = tv.parler_a(jeu, CHARTIER, reponses=[2])
+    v.verifier("« Rien, merci » : elle remarque et donne une feuille", tv.commence_par(j, "cahier_chartier_question", "cahier_rien"), [])
+    v.verifier("fini sans rien dire : niveau 3, aucun point retire", (etat(jeu, M), niveau(jeu, M)), (FINIE, 3))
+    jeu.fin()
+
+
+def test_cahier_oublie_octave_avant_la_mission_est_l_octave_d_avant(v):
+    M = mission("cahier_oublie")
+    jeu = debut("MOU_10", 9, 15)
+    j = tv.parler_a(jeu, OCTAVE, reponses=[1])
+    v.verifier("sans mission, Octave dit sa place", tv.commence_par(j, "college_octave_place", "college_octave_devant"), [])
+    v.verifier("... et ne commence rien", (etat(jeu, M), flags(jeu, FLAGS_CAHIER)), (0, (False,) * 3))
+    jeu.fin()
+
+
+def test_cahier_oublie_les_textes(v):
+    verifier_textes(v, "cahier_", 7)
