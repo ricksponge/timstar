@@ -6,7 +6,7 @@
 
 [premier_plateau]
 numero 17
-titre Le premier plateau
+titre Premier plateau
 points 4
 seuils 1 1
 script PlateauLila

@@ -444,7 +444,7 @@ def test_un_personnage_croise_avant_louane_ouvre_la_visite_et_l_ordre_est_libre(
 # ------------------------------------------------------------------ un ecran, plusieurs epoques
 def test_la_visite_finie_les_personnages_reprennent_leurs_textes_de_la_rentree(v):
     jeu = eleve_chez_maman()
-    for n in DRAPEAUX_M1 + DRAPEAUX_M2:
+    for n in DRAPEAUX_M1 + DRAPEAUX_M2 + ("oser_fini", "plateau_fini"):     # paquet A : Karim et Lila portent une mission, finie ici
         tc.fixer(jeu, n)
     m = jeu.pb.memory
     for k in (M1, M2):
