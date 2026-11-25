@@ -79,7 +79,7 @@ def placer(ecrans, depart):
         i = pile.pop()
         for c in cartes.COTES:
             v = ecrans[i].voisins[c][1]
-            if v and v not in pos:
+            if v and v in ecrans and v not in pos:        # (un voisin hors de la liste donnee : on ne le place pas)
                 pos[v] = (pos[i][0] + delta[c][0], pos[i][1] + delta[c][1])
                 pile.append(v)
     return pos

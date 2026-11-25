@@ -328,7 +328,7 @@ def test_un_bord_sans_voisin_bloque(v):
     jeu = Jeu()
     jeu.attendre(180)
     etats = faire_l_anneau(Verif_muet(), jeu, monde)
-    ferme = {"BOURG-01": ("sud", "ouest"), "BOURG-02": ("est", "sud"),
+    ferme = {"BOURG-01": ("sud", "ouest"), "BOURG-02": ("sud",),     # (son bord est mene a BOURG-16 depuis la liaison du 25 nov. 2026)
              "BOURG-04": ("nord", "est"), "BOURG-06": ("nord", "ouest")}
     n = 0
     for i, cotes in ferme.items():

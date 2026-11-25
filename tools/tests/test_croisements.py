@@ -75,28 +75,21 @@ def monde():
 
 
 def ecrans_du_village(ecrans):
-    """Les identifiants des ecrans du VILLAGE (Saint-Aubin-sur-Vere : l'aventure du gendarme), lus dans les donnees.
-    Jamais un prefixe : MOU est a la fois le hameau de Moulin-Neuf et les rues et le college de la ville, et INT melange
-    les interieurs de la brigade (village) et les maisons de Timothee (ville).
-    Regle : sont du village les ecrans de la zone de blocs du depart du gendarme (la zone de cartes.ECRAN_DEPART), et tout
-    ce qu'on atteint a pied depuis eux, par les bords (nord, est, sud, ouest) et par les portes (c'est ce qui rattache
-    les interieurs de la brigade). Un passage entre DEUX ecrans de plein air (qui ont chacun un voisin : la rame de
-    BOURG-12 a MOU-05) est un transport, pas une marche : on ne le prend pas. Le reste est la ville.
+    """Les identifiants des ecrans du VILLAGE du gendarme (Saint-Aubin-sur-Vere, « village voisin a pied »), LUS dans
+    donnees/village.txt : une liste ECRITE, plus « toute la zone bourg + ce qu'on atteint a pied ».
+    Pourquoi : depuis la liaison BOURG-02 est <-> BOURG-16 (25 nov. 2026), le village et le bourg de l'eleve (BOURG-09 a 16)
+    sont relies a pied, donc un parcours depuis la zone les melangerait ; MOU est aussi a la fois le hameau et la ville.
+    Un identifiant de la liste qui n'est pas un ecran est une erreur (faute de frappe).
     `ecrans` : les Ecran de cartes.charger_ecrans."""
-    ecrans = list(ecrans)
-    par_id = {e.ident: e for e in ecrans}
-    zone = par_id[cartes.ECRAN_DEPART].zone
-    plein_air = {e.ident for e in ecrans if any(v for _, v in e.voisins.values())}
-    vus, a_voir = set(), [e.ident for e in ecrans if e.zone == zone]
-    while a_voir:
-        ident = a_voir.pop()
-        if ident in vus or ident not in par_id:
-            continue
-        vus.add(ident)
-        e = par_id[ident]
-        a_voir += [v for _, v in e.voisins.values() if v]
-        a_voir += [p["vers"] for p in e.portes if not (ident in plein_air and p["vers"] in plein_air)]
-    return vus
+    ids = {e.ident for e in ecrans}
+    liste = set()
+    with open(os.path.join(DONNEES, "village.txt"), encoding="utf-8") as f:
+        for ligne in f:
+            ligne = ligne.split(";")[0].strip()
+            if ligne:
+                liste.add(ligne)
+    assert liste <= ids, f"donnees/village.txt cite des ecrans qui n'existent pas : {sorted(liste - ids)}"
+    return liste
 
 
 def place_libre(e, persos):
@@ -288,7 +281,11 @@ def test_la_table_de_la_cartouche_respecte_les_regles(v):
 def test_le_controle_de_la_table_mord(v):
     """On donne au controleur des tables fausses : il doit les refuser, une regle apres l'autre."""
     ecrans, par_numero, persos, jeu_de = monde()
-    ville = sorted(set(ecrans) - ecrans_du_village(ecrans.values()))[0]     # un ecran de la ville, lu dans les donnees
+    # un ecran hors village dont aucun personnage n'a de jeu de tuiles a lui, lu dans les donnees (le bourg de l'eleve
+    # BOURG-09 a 16 est hors village depuis la liaison du 25 nov. 2026 : on ne le prend pas s'il a un jeu de tuiles)
+    ville = sorted(i for i in set(ecrans) - ecrans_du_village(ecrans.values())
+                   if all(jeu_de[p["nom"]] == "base" for p in ecrans[i].persos) and ecrans[i].portes)[0]
+    porte = ecrans[ville].portes[0]         # (la faute « une porte » vise une vraie porte de CET ecran)
     col, lig = place_libre(ecrans[ville], persos)
     ok = {"ecran": ecrans[ville].numero, "joueur": _H["HEROS_GENDARME"], "moment": 0,
           "perso": _P["P_CROISE_ELEVE"], "col": col, "ligne": lig, "regard": 1, "script": 0}
@@ -300,7 +297,7 @@ def test_le_controle_de_la_table_mord(v):
         "un ecran qui a un jeu de tuiles": dict(ok, ecran=ecrans["BOURG-04"].numero, col=2, ligne=2),
         "le heros se croise lui-meme": dict(ok, perso=_P["P_CROISE_GENDARME"]),
         "un mur": dict(ok, col=0, ligne=0),
-        "une porte": dict(ok, col=9, ligne=15),
+        "une porte": dict(ok, col=porte["col"], ligne=porte["ligne"]),
         "hors de l'ecran": dict(ok, col=19, ligne=17),
         "un moment qui n'existe pas": dict(ok, moment=7),
         "un personnage qui n'est pas un heros croise": dict(ok, perso=_P["P_HABITANT"]),

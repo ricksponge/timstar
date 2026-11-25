@@ -358,10 +358,12 @@ def test_collisions_a_vitesse_2(v):
     v.verifier("B vers le haut au bord gauche : x inchange, colle a la haie (ligne 11)", b.pos(), (0, 88))
     b.fin()
 
-    # --- le bord droit, depuis un point impair, sur la route (ouverte a l'est) ---
+    # --- le bord droit, depuis un point impair, sur la route. On traverse BOURG-01 puis BOURG-02 (la route est ouverte a l'est).
+    #     Depuis la liaison avec BOURG-16 (25 nov. 2026), un buisson ferme les lignes 12 et 13 de la colonne 19 de BOURG-02 : la
+    #     course s'arrete CONTRE lui, a x = 140 (pieds sur la colonne 18), et non plus a x = 144 ; la distance reste impaire. ---
     b = Banc()
-    b.tenir("down", 21)                      # y = 99 : sur la route, x = 72 : 72 pixels jusqu'au bord droit
+    b.tenir("down", 21)                      # y = 99 : sur la route (pieds sur les lignes 13 et 14), x = 72
     b.tenir("right", 1)
     b.tenir("right", 300, avec_b=True)
-    v.verifier("B vers la droite sur la route : bord droit de l'ecran (144), pas 143", b.pos()[0], 144)
+    v.verifier("B vers la droite sur la route : colle au buisson de la liaison (140), pas 139", b.pos()[0], 140)
     b.fin()

@@ -1,0 +1,9 @@
+; Le village du gendarme (« village voisin a pied », decision de l'auteur du 25 novembre 2026).
+; Un identifiant d'ecran par ligne. Les huit autres ecrans BOURG (09 a 16) sont le bourg de l'eleve, avec la ville.
+; Lu par les tests (test_croisements : un heros ne se croise pas dans le village) ; aucun outil de fabrication ne le lit.
+BOURG-01
+BOURG-02
+BOURG-04
+BOURG-06
+INT-01
+INT-02
