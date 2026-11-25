@@ -4,6 +4,26 @@ Dernière mise à jour : **25 novembre 2026** (journaux du 25 novembre juste apr
 À lire en entier avant de relancer le moindre agent.
 
 
+### Journal du 25 novembre 2026 (BRUITAGES : le son, sans toucher à la musique)
+Branche `claude/bruitages` (depuis `claude/jalon-6`, ffac100), non fusionnée. **Onze bruitages doux de plus** (14 en tout, `BRUIT_NB` = 14), tous branchés. La musique n'est PAS touchée (voies 1 et 3 intactes, lecteur inchangé). **Aucun état, drapeau, objet, banque ni octet de sauvegarde de plus.** Banque 0 : 4 780 -> **4 758** octets libres (22 octets d appels, mesuré par `tools/budget.py`) ; banque 27 (`BANQUE_SON`) : 47 -> 221 octets pris (174 octets de partitions).
+- **Section son** : les numéros sont dans `src/son.inc` (un seul endroit), les partitions dans `src/bruitages.asm` (banque 27), le lecteur dans `src/son.asm` (inchangé). Pour en ajouter un : une ligne `DEF BRUIT_xxx` (lettres seules après `BRUIT_` : `lire_constantes` lit `BRUIT_[A-Z]+`), une partition, une ligne dans `TableBruitages` (l'`ASSERT` refuse un oubli), `BRUIT_NB` + 1. Un appel = `ld a, BRUIT_xxx` puis `call DemanderBruitage` (5 octets, ne change aucun registre sauf A, qu'on vient de poser).
+- **Où ils sonnent** (une action = un nombre d'appels, mesuré par un hook dans `test_bruitages.py`) :
+  | Bruitage | Voie | Durée | Quand | Fichier |
+  |---|---|---|---|---|
+  | `BRUIT_PAS` | 4 | 3 images | tous les **16 pixels** de marche (B tenu compris) | `joueur.asm` |
+  | `BRUIT_PORTE` | 4 | 10 | un changement d'écran (bord ou porte), une fois | `transition.asm` |
+  | `BRUIT_OBJET` | 2 | 18 | un objet donné (jamais s'il est déjà obtenu) | `donner_objet.asm` |
+  | `BRUIT_CURSEUR` | 2 | 2 | haut/bas dans un choix de réponses | `dialogue.asm` |
+  | `BRUIT_MISSION` | 2 | 50 | l'écran de fin de mission s'ouvre | `fin_mission.asm` |
+  | `BRUIT_MJBON` | 2 | 12 | coup réussi (karaté), but (foot), sac complet | `karate.asm`, `foot.asm`, `mon_sac.asm` |
+  | `BRUIT_MJRATE` | 2 | 14 | coup raté (karaté), tir arrêté (foot) | `karate.asm`, `foot.asm` |
+  | `BRUIT_PAROLE` | 2 | 5 | on adresse la parole à un habitant (A), une fois par conversation | `script.asm` |
+  | `BRUIT_SAUVE` | 2 | 17 | la commande `sauver` (« Partie gardée. »), PAS la sauvegarde automatique | `sauvegarde.asm` |
+  | `BRUIT_FIN` | 2 | 110 (1,8 s) | l'écran du trésor s'ouvre | `carnet/page6.asm` |
+  | `BRUIT_MUR` | 4 | 3 | un appui sur la croix contre un mur (UNE fois par appui, jamais en tenant la touche) | `joueur.asm` |
+- **Pas branchés** : « Je respire » (aucun coup juste ou raté dans ce mini-jeu), les menus du carnet et de l'écran titre (pas de bruit de curseur : seul le choix de réponses en a un). Le coffre garde son bruit (T61) ; le « valider » aussi.
+- **Pas jugé à l'oreille** : l'agent ne peut pas entendre. Notes et durées à écouter : voir `tools/orchestration/pr/BRUITAGES.md`. Pour couper un bruitage qui agace : retirer son appel (une ligne dans le fichier du tableau) ou mettre son volume à 0 dans la partition ; le plus susceptible d'agacer est `BRUIT_PAS`.
+
 ### Journal du 25 novembre 2026 (jalon 6, fin : les quatre dernières missions, et la fin du jeu jouée à pied)
 Branche `claude/jalon-6` (toujours non fusionnée dans `main`). **822 tests, 0 échec**, mesurés en quatre tranches de modules (206 + 206 + 205 + 205) : 314, 178, 166 et 294 s, deux tranches à la fois sur 2 cœurs (load 0,4 au départ) : environ 608 s de mur. `make test-wram WRAM=FF` et `WRAM=A5` sur les modules `fin`, `episodes`, `drapeaux`, `sauvegarde`, `episode9` : 117 tests, 0 échec, 169 s et 173 s.
 - **Fusionnée** : `quatre-missions` (épisode 9 « Un coup de main » : « Le plan du hall » 6, « À son rythme » 7, « Le jeu de rôles » 8, « Un pain merci » 9). `make clean && make` et `verifier.py` : NUMEROS COHERENTS. L'élève a maintenant **31 missions** dans ses épisodes (le foot est la 32e, hors épisode, non comptée) ; **seuil de fin à 70 % = 22** (lu dans `src/episode.asm` et dans les données, jamais écrit en dur).
