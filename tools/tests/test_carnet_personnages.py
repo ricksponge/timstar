@@ -421,3 +421,23 @@ def test_la_partie_neuve_garde_ses_valeurs_d_origine(v):
     v.verifier("son oui", lu(jeu, "wSonCoupe"), 0)
     v.verifier("eclairs oui", lu(jeu, "wCoffreEclairs"), 1)
     jeu.fin()
+
+
+def test_la_page_se_compose_quand_la_memoire_n_est_pas_videe_au_demarrage(v):
+    """T96 : PyBoy remplit la memoire de travail de zeros, mais une vraie console et mGBA y laissent un motif ($FF
+    en partie). La page Personnages ne mettait pas ses variables a zero : wP6Mode valait $FF, la page sautait dans une
+    table de 8 entrees et le jeu partait dans la memoire de travail (mesure dans mGBA). Ici la memoire est REMPLIE de
+    $FF avant le premier tour : apres le demarrage, la page doit etre au menu et se dessiner."""
+    from outils import Jeu as _Jeu
+    jeu = _Jeu()
+    m = jeu.pb.memory
+    for adresse in range(0xC000, 0xE000):
+        m[adresse] = 0xFF
+    jeu.attendre(200)
+    for nom in ("wP6Mode", "wP6Cur", "wP6Cible", "wP6Msg", "wP6Rendu", "wP6Boite", "wP6Direct", "wP6PalDark"):
+        v.verifier(f"{nom} est a zero apres le demarrage", lu(jeu, nom), 0)
+    ouvrir_page(jeu)
+    v.verifier("page 6 affichee", lu(jeu, "wCarnetPage"), NUMEROS_DE_PAGE["CARNET_PAGE_PERSONNAGES"])
+    v.verifier("le menu est dessine", ligne(jeu, 2).strip().startswith("Tu es"), True)
+    v.verifier("le carnet est toujours ouvert", ouvert(jeu), True)
+    jeu.fin()

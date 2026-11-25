@@ -1,0 +1,47 @@
+; Textes de la mission « Oser demander » (paquet A, A2). Scripts : donnees/scripts/oser_demander.asm. Mission : donnees/missions/oser_demander.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Le premier texte de Karim est celui d'avant (college_karim_hall) : le script le redit en premier, puis ajoute celui-ci.
+
+[oser_karim_debut]
+@
+Où est le self ?
+Je ne sais pas
+comment demander.
+---
+@
+Je parle encore à
+Karim, à la vie
+scolaire.
+
+[oser_karim_question] Karim
+Je t'écoute !
+Tu commences ta
+phrase comment ?
+{choix}
+> Bonjour !
+> Excusez-moi…
+> Je ne sais pas
+
+[oser_karim_bonjour] Karim
+Très bien ! Dis :
+Bonjour, où est
+le self ?
+
+[oser_karim_excusez] Karim
+Très bien ! Dis :
+Excusez-moi,
+où est le self ?
+
+[oser_karim_sais_pas] Karim
+Pas grave. Dis :
+Où est le self,
+s'il vous plaît ?
+
+[oser_karim_chemin] Karim
+Sors par le bas.
+Puis la porte, en
+haut à droite.
+---
+Voilà, tu as osé !
+Dire bonjour et
+merci, ça aide.

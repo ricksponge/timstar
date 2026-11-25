@@ -117,6 +117,8 @@ DEF ECE_DELAI_GARDER EQU 20     ; images entre l'ecran entierement visible et la
 DEF ECE_GARDE        EQU 16     ; images pendant lesquelles A est ignore une fois tout visible
 DEF ECE_CLIGNOTE     EQU 24     ; images entre deux changements de l'invite
 DEF ECE_TITRE_MAX    EQU 18     ; un titre de mission lu en banque 1 : 18 caracteres au plus (la largeur d'une ligne)
+DEF ECE_TITRE_FIN_MAX EQU 16    ; T94 : sur l'ecran de FIN d'episode (eleve, Rouxy) le titre suit la coche : colonnes 3 a 18 = 16 lettres ; au-dela le
+                                ; cadre (colonne 19) serait ecrase. Un titre de mission de l'eleve ou de Rouxy fait donc 16 caracteres AU PLUS (test_fin_eleve).
 ; les rangees (le cadre fait les rangees 0 et 17)
 DEF ECE_R_ETOILE   EQU 2        ; carton : l'etoile (rangees 2 et 3)
 DEF ECE_R_NUMERO   EQU 5        ; carton : « Episode N »

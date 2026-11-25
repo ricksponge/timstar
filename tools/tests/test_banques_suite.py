@@ -63,9 +63,9 @@ def test_les_banques_de_la_suite_sont_reservees_et_a_personne_d_autre(v):
 
 # ---------------------------------------------------------------- 2. l'outil range les missions
 def une_mission(numero, longue=True):
-    """Une mission de taille maximale : 8 etapes, 4 notes, bilans de 3 lignes de 18 caracteres."""
+    """Une mission de taille maximale : titre de 16 caracteres (T98), 8 etapes, 4 notes, bilans de 3 lignes de 18 caracteres."""
     ligne = "x" * 18
-    t = f"[m{numero}]\nnumero {numero}\ntitre {ligne}\npoints 4\nseuils 2 3\nscript PanneauNadia\n"
+    t = f"[m{numero}]\nnumero {numero}\ntitre {'x' * 16}\npoints 4\nseuils 2 3\nscript PanneauNadia\n"
     if longue:
         t += "".join(f"etape {k} {ligne}\n" for k in range(1, 9)) + "".join(f"note {k} {ligne}\n" for k in range(1, 5))
         t += "".join(f"bilan {k} {ligne} | {ligne} | {ligne}\n" for k in (3, 2, 1))
@@ -85,8 +85,8 @@ def test_l_outil_range_les_missions_dans_la_premiere_banque_puis_dans_la_suite(v
     v.verifier("on remplit la premiere banque d'abord, on ne revient jamais en arriere",
                ordre, ["premiere"] * ordre.count("premiere") + ["suite"] * ordre.count("suite"))
     v.verifier("les deux banques sont utilisees", (ordre.count("premiere") > 0, ordre.count("suite") > 0), (True, True))
-    v.verifier("la taille calculee est celle de l'assembleur (16 pointeurs + 20 chaines de 19 octets, bilans de 59)",
-               taille, 2 * 16 + 19 + 3 * (3 * 18 + 2 + 1) + 8 * 19 + 4 * 19)
+    v.verifier("la taille calculee est celle de l'assembleur (16 pointeurs + titre de 16 + 19 chaines de 19 octets, bilans de 59)",
+               taille, 2 * 16 + 17 + 3 * (3 * 18 + 2 + 1) + 8 * 19 + 4 * 19)
     # des places minuscules : la premiere banque en prend 3, la suite 2, la sixieme est refusee
     avant = (missions.PLACE_BANQUE_PREMIERE, missions.PLACE_BANQUE_SUITE)
     try:

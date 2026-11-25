@@ -58,7 +58,9 @@ InitChangement:
     ld [wChgCible], a
     ld [wChgRetour], a
     ld [wChgRefus], a
-    ld [wP6Cur], a              ; le menu de la page Personnages s'ouvre sur « Garder » (T80 : ligne 0)
+    ld a, BANQUE_CARNET         ; T96 : toutes les variables de la page Personnages (wP6Cur comprise : « Garder », ligne 0)
+    ld hl, P6Init               ; (page6.asm, corps en banque BANQUE_CARNET) : la memoire n'est pas videe au demarrage
+    call AppelLointain
     ret
 
 ; ------------------------------------------------------------

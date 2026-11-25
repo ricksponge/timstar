@@ -100,3 +100,11 @@ $(ROM): $(SAISONS_INC)
 # T37 : rejouer. tools/episodes.py lit aussi les drapeaux (donnees/drapeaux.txt), les ecrans (departs des missions) et RJ_TAILLE
 # (src/rejouer.asm) : la table de rejeu se refabrique quand l'un d'eux change.
 $(EPISODES_INC): donnees/drapeaux.txt $(wildcard donnees/ecrans/*.txt) tools/drapeaux.py tools/cartes.py src/rejouer.asm
+
+# C1 : l'emploi du temps (donnees/emploi-du-temps.txt) devient la liste des affaires de chaque jour : tools/sac.py ecrit
+# build/donnees/sac.inc, inclus par src/mon_sac.asm (le mini-jeu « Mon sac »)
+SAC_INC = build/donnees/sac.inc
+$(SAC_INC): donnees/emploi-du-temps.txt tools/sac.py
+	mkdir -p build/donnees
+	python3 tools/sac.py donnees build/donnees
+$(ROM): $(SAC_INC)

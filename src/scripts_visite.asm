@@ -95,8 +95,13 @@ Script_VisitePanneau:
     poser DR_VISITE_PANNEAU
     points 1
     note 1
-    si DR_VISITE_SAMIA, .fin        ; (ordre libre : l'etape ne recule jamais)
+    si DR_VISITE_SAMIA, .malo       ; ordre libre : Samia deja vue, l'agenda passe directement a Malo
     etape 2
+    dire TEXTE_VISITE_PANNEAU_LOUANE        ; T95 : c'est Louane, une personne, qui lit avec l'eleve et dit ou aller
+    fin
+.malo
+    etape 3
+    dire TEXTE_VISITE_PANNEAU_LOUANE_MALO
 .fin
     fin
 .normal
@@ -115,10 +120,17 @@ Script_VisiteSamia:
     aller Script_VisiteSamia        ; la mission est commencee : on rejoue la meme entree, qui prend l'autre chemin
 .visite
     dire TEXTE_VISITE_SAMIA
+    sinon DR_VISITE_PANNEAU, .louane
+    dire TEXTE_VISITE_SAMIA_MALO
+    aller .point
+.louane                             ; T95 : le panneau n'est pas lu, Samia renvoie vers Louane (Malo le demanderait de toute facon)
+    dire TEXTE_VISITE_SAMIA_LOUANE
+.point
     si DR_VISITE_SAMIA, .fin
     poser DR_VISITE_SAMIA
     points 1
     note 2
+    sinon DR_VISITE_PANNEAU, .fin   ; l'agenda reste sur Louane, au panneau
     etape 3
 .fin
     fin
@@ -267,17 +279,28 @@ Script_VisiteLila:
     aller Script_CollegeLila
 
 ; ------------------------------------------------------------
-;  Visite_LieuxSuite : apres chaque lieu. Quand les cinq sont trouves : une phrase, et la mission passe a l'etape 2.
+;  Visite_LieuxSuite : apres chaque lieu. T95 : l'agenda nomme toujours LE PREMIER lieu qui manque (ordre libre, l'etape peut reculer) :
+;    etape 1 Karim (vie scolaire) ; etape 2 le plan (infirmerie, CDI, toilettes : les trois d'un coup) ; etape 3 Lila (le self).
+;  Quand les cinq sont trouves : une phrase, et la mission passe a l'etape 4 (Malo).
 ; ------------------------------------------------------------
 Visite_LieuxSuite:
-    sinon DR_VISITE_VS, .encore
-    sinon DR_VISITE_INFIRMERIE, .encore
-    sinon DR_VISITE_CDI, .encore
-    sinon DR_VISITE_TOILETTES, .encore
-    sinon DR_VISITE_SELF, .encore
+    sinon DR_VISITE_VS, .karim
+    sinon DR_VISITE_INFIRMERIE, .plan
+    sinon DR_VISITE_CDI, .plan
+    sinon DR_VISITE_TOILETTES, .plan
+    sinon DR_VISITE_SELF, .lila
     si DR_VISITE_LIEUX_TOUT, .encore
     poser DR_VISITE_LIEUX_TOUT
-    etape 2
+    etape 4
     dire TEXTE_VISITE_TOUT_TROUVE
+    fin
+.karim
+    etape 1
+    fin
+.plan
+    etape 2
+    fin
+.lila
+    etape 3
 .encore
     fin

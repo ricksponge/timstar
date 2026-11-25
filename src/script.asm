@@ -72,7 +72,8 @@ LancerScript:
     ldh [hAnim], a
     ld a, ETAT_SCRIPT
     ldh [hEtat], a
-    ret
+    jp NoterRepere              ; T92 : le repere de l'avancement au debut du script (sauvegarde.asm) ; CmdFin le relira
+                                ; (jp : l'entree rend la main a notre appelant, comme le ret d'avant)
 
 ; AdresseEntree : A = place dans wPresents -> HL = l'entree. Modifie A, DE.
 AdresseEntree:
@@ -256,6 +257,7 @@ CmdFin:
     ld [wScriptRecalcul], a
     call RecalculerCollision
 .sansRecalcul
+    call SauverSiChange         ; T92 : si le script a fait avancer la partie, on la garde (sauvegarde.asm)
     scf
     ret
 

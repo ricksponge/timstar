@@ -119,7 +119,7 @@ def test_outil_seuils_par_defaut_suivent_le_game_design(v):
 
 
 def test_outil_refuse_une_mission_mal_formee(v):
-    refus(v, "titre de 19 caracteres", BASE.replace("Un titre", "a" * 19), "titre", "19 caractères", "maximum est 18")
+    refus(v, "titre de 17 caracteres (T98 : 16 au plus, la limite du carnet)", BASE.replace("Un titre", "a" * 17), "titre", "17 caractères", "maximum est 16")
     refus(v, "etape de 19 caracteres", BASE.replace("Premiere", "b" * 19), "étape", "19 caractères")
     refus(v, "note de 19 caracteres", BASE + "note 1 " + "c" * 19 + "\n", "note", "19 caractères")
     refus(v, "ligne de bilan de 19 caracteres", BASE.replace("bilan 2 deux", "bilan 2 " + "d" * 19), "bilan 2", "19 caractères")

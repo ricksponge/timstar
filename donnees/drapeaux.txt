@@ -120,3 +120,51 @@ visite_self              Lieu 5 : le self, vu avec Lila (MOU-11).
 visite_lieux_tout        Les cinq lieux sont trouves : il reste a retourner voir Malo.
 visite_lieux_fini        Malo a donne le plan, la mission est finie et l'episode 1 aussi.
 @commun
+
+; Mission « Les trois portes » (paquet A, A1, mission 12) : donnees/missions/trois_portes.txt, scripts donnees/scripts/trois_portes.asm,
+; textes donnees/textes/trois_portes.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+portes_pris      Hugo a donne sa mission « Les trois portes » (MOU-09) : il cherche la salle A12.
+portes_aide      Hugo a deja ete interroge une fois : la deuxieme fois, il cherche la porte AVEC l'eleve (on ne reste jamais bloque).
+portes_plaque    Une plaque de porte a ete lue pendant la mission (un point, donne une seule fois, dans n'importe quel ordre).
+portes_trouve    La porte A12 est trouvee (plaque lue, ou Hugo l'a montree) : il reste a le dire a Hugo.
+portes_fini      Hugo a dit merci, la mission est finie.
+@commun
+
+; Mission « Cahier oublie » (paquet A, A4, mission 15) : donnees/missions/cahier_oublie.txt, scripts donnees/scripts/cahier_oublie.asm,
+; textes donnees/textes/cahier_oublie.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+cahier_pris      Mme Chartier a demande le cahier de maths (MOU-10) : celui de Timothee n'est pas dans son sac.
+cahier_octave    Timothee l'a dit a Octave, qui lui a donne une feuille : il reste a prevenir Mme Chartier.
+cahier_fini      Mme Chartier est au courant, Timothee a une feuille : la mission est finie.
+@commun
+
+; Mission « Oser demander » (paquet A, A2, mission 13) : donnees/missions/oser_demander.txt, scripts donnees/scripts/oser_demander.asm,
+; textes donnees/textes/oser_demander.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+oser_pris        Karim a ete salue (MOU-08) : Timothee cherche le self et ne sait pas comment demander.
+oser_fini        Timothee a dit sa phrase a Karim, qui l'a repetee et a dit le chemin : la mission est finie.
+@commun
+
+; Mission « Le premier plateau » (paquet A, A10, mission 17) : donnees/missions/premier_plateau.txt, scripts donnees/scripts/premier_plateau.asm,
+; textes donnees/textes/premier_plateau.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+plateau_pris     Lila a montre le sens du self (MOU-11) : plateau, comptoir, table, sortie.
+plateau_fini     Timothee a choisi sa place avec Lila : la mission est finie.
+@commun
+
+; Mission « Je respire » (C2) : donnees/missions/respire.txt, script donnees/scripts/je_respire.asm, textes donnees/textes/respire.txt.
+; Propres a l'eleve. UNE plage : de respire_bis a respire_fini (« Rejouer » les baisse).
+@propre eleve
+respire_bis              Timothee a pousse trois fois la porte de Lise (le « Re-bonjour » est dit) : a la visite suivante, Lise propose de respirer.
+respire_pris             Lise a propose de respirer avec elle et Timothee a dit oui : la mission « Je respire » est commencee (MOU-12).
+respire_fini             Timothee a respire avec Lise (le mini-jeu « Je respire » est ouvert, la mission est finie).
+@commun
+
+; Mission « Mon sac, tout seul » (C1) : donnees/missions/mon_sac.txt, script donnees/scripts/mon_sac.asm, textes donnees/textes/mon_sac.txt,
+; mini-jeu src/mon_sac.asm. Propres a l'eleve. UNE plage : de sac_pris a sac_fini (« Rejouer » les baisse).
+@propre eleve
+sac_pris                 Timothee a commence la mission « Mon sac, tout seul » en examinant son bureau (INT-10).
+sac_fait                 Un sac complet a ete ferme dans le mini-jeu « Mon sac » (leve par le mini-jeu lui-meme : le script ne peut pas lire le score).
+sac_fini                 La mission « Mon sac, tout seul » est finie : Timothee a prepare son sac sans aide.
+@commun

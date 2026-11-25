@@ -39,3 +39,8 @@ Modèle complet : `mission_essai.asm`.
 | `Unable to place ... in bank $09` (rgblink) | la banque 9 est pleine : `BANK[BANQUE_SCRIPTS_SUITE]` |
 | `grew too big` (rgbasm) | un seul fichier dépasse 16 Ko : le couper en deux fichiers, chacun avec sa `SECTION` |
 | `le script « Script_X » n'existe dans aucun fichier` | la mission ou l'écran cite un script que personne n'écrit |
+
+## Un personnage qui sert plusieurs missions (T98)
+Le fichier d'ecran ne donne qu'UN script a un personnage. S'il sert deux missions ou plus, on lui ecrit un **aiguillage** dans
+`donnees/scripts/perso_<nom>.asm` (modeles : `perso_karim.asm`, `perso_lila.asm`) et le fichier d'ecran nomme l'aiguillage. Les scripts des
+missions ne se connaissent pas. Regle complete, et regle « une seule mission a la fois » : `docs/v2/42-un-personnage-plusieurs-missions.md`.

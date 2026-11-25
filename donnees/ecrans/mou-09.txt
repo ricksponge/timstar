@@ -38,5 +38,11 @@ porte 10 3 vers MOU-10 10 15
 porte 16 16 vers MOU-08 16 8
 porte 17 16 vers MOU-08 17 8
 
-; Hugo cherche sa salle : le premier jour on se perd, et tout le monde le voit (script : src/scripts_college.asm, T69).
-perso hugo 6 5 regard=haut script=CollegeHugo
+; Hugo cherche sa salle : le premier jour on se perd, et tout le monde le voit. Depuis la mission « Les trois portes » (paquet A, A1),
+; son script est donnees/scripts/trois_portes.asm : il redit d'abord le texte d'avant (college_hugo_couloir, src/scripts_college.asm, T69).
+perso hugo 6 5 regard=haut script=PortesHugo
+
+; Les trois plaques de porte, avec A (A11, A12, A13) : 3 declencheurs, la plaque au-dessus de la porte et la porte elle-meme.
+declencheur 3 1 3 5 mode=a script=PortesA11
+declencheur 9 1 3 5 mode=a script=PortesA12
+declencheur 15 1 3 5 mode=a script=PortesA13

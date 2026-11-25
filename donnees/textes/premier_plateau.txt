@@ -1,0 +1,44 @@
+; Textes de la mission « Le premier plateau » (paquet A, A10). Scripts : donnees/scripts/premier_plateau.asm. Mission : donnees/missions/premier_plateau.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Le premier texte de Lila est celui d'avant (college_lila_self) : le script le redit en premier, puis ajoute celui-ci.
+
+[plateau_lila_debut] Lila
+Le self a un sens.
+plateau, comptoir,
+table, sortie.
+---
+Reviens me voir :
+on choisit où
+s'asseoir.
+
+[plateau_lila_question] Lila
+Alors, où veux-tu
+t'asseoir ?
+{choix}
+> Près de Lila
+> Au bout
+> Tout seul
+
+[plateau_lila_pres] Lila
+Super ! Viens,
+je te fais de la
+place.
+
+[plateau_lila_bout] Lila
+Bonne idée. Il y
+a de la place au
+bout de la table.
+
+[plateau_lila_seul] Lila
+D'accord. Une
+place tranquille,
+c'est bien aussi.
+
+[plateau_lila_fin] Lila
+Après, on rapporte
+le plateau à la
+sortie. Voilà !
+---
+Tu sais comment
+marche le self !
+Bon appétit !

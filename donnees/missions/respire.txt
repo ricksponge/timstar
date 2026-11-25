@@ -1,0 +1,19 @@
+; Mission « Je respire » (C2 du reservoir, docs/v2/25 section 5) : un adulte propose de respirer, on joue au mini-jeu « Je respire »
+; (src/respire.asm, place MJ_RESPIRE de MiniJeuxTable), on garde un geste pour se calmer. AUCUN echec, aucun chrono, aucun score visible.
+; Numero 18 : reserve a ce lot (ressources-partagees.md, « Reservations du jalon 3 »). Elle n'est dans aucun episode : l'auteur du plan
+; des episodes l'y rangera (ajouter son nom dans une ligne « missions » de donnees/episodes/aventures.txt).
+; Script : donnees/scripts/je_respire.asm (Lise, MOU-12) ; textes : donnees/textes/respire.txt ; drapeaux : respire_bis, respire_pris, respire_fini.
+
+[je_respire]
+numero 18
+titre Je respire
+points 4
+seuils 2 3
+script RespireLise
+drapeaux respire_bis respire_fini
+depart MOU-12 12 10
+etape 1 Lise, son bureau
+etape 2 Respirer avec Lise
+bilan 3 Un geste pour | se calmer : il est | à toi, partout.
+bilan 2 Un geste pour | se calmer : il est | à toi, partout.
+bilan 1 Un geste pour | se calmer : il est | à toi, partout.

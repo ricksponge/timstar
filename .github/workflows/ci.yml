@@ -44,3 +44,61 @@ jobs:
           path: |
             gendarme.gbc
             build/gendarme.sym
+
+  # Envoie la cartouche sur une page web jouable (emulateur dans le navigateur).
+  # Ne tourne qu'apres des tests verts, et seulement sur un "push" (pas sur une PR en double).
+  # Demande le secret GitHub VERCEL_TOKEN ; sans lui, l'etape est sautee sans faire echouer la CI.
+  deploy-web:
+    needs: build-and-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_mZGU0fa4hodL1ObZv2Y8i8uP
+      VERCEL_PROJECT_ID: prj_QjUWSMMcajKYQC6OB32bGFIQtEmo
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Controler le jeton
+        id: jeton
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "ok=non" >> "$GITHUB_OUTPUT"
+            echo "### Page web : pas envoyee" >> "$GITHUB_STEP_SUMMARY"
+            echo "Le secret GitHub VERCEL_TOKEN n'est pas defini." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ok=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Recuperer la cartouche
+        if: steps.jeton.outputs.ok == 'oui'
+        uses: actions/download-artifact@v4
+        with:
+          name: gendarme-gbc
+          path: recu
+
+      - name: Preparer la page
+        if: steps.jeton.outputs.ok == 'oui'
+        run: |
+          mkdir -p site tmp-wb
+          cp web/index.html web/vercel.json site/
+          cp recu/gendarme.gbc site/gendarme.gbc
+          (cd tmp-wb && npm init -y >/dev/null)
+          (cd tmp-wb && npm install @thenick775/mgba-wasm@2.6.0 >/dev/null)
+          cp tmp-wb/node_modules/@thenick775/mgba-wasm/dist/mgba.js tmp-wb/node_modules/@thenick775/mgba-wasm/dist/mgba.wasm site/
+          printf '{"branche":"%s","commit":"%s"}\n' "${GITHUB_REF_NAME}" "${GITHUB_SHA}" > site/version.json
+          ls -la site
+
+      - name: Envoyer sur Vercel
+        if: steps.jeton.outputs.ok == 'oui'
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then ARGS="--prod"; else ARGS=""; fi
+          URL=$(npx --yes vercel@latest deploy site --token "$VERCEL_TOKEN" --yes $ARGS)
+          echo "Adresse : $URL"
+          {
+            echo "### Page web jouable"
+            echo "Branche : ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
+            echo ""
+            echo "$URL"
+          } >> "$GITHUB_STEP_SUMMARY"

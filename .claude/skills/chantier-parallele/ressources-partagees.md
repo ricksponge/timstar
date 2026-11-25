@@ -181,6 +181,7 @@ bc = numéro, rend a = banque et hl = adresse), jamais en direct. La collection 
 | `SauverFinMission` (`sauvegarde.asm`) | `FmFermer` (`fin_mission.asm`), quand le joueur a appuyé sur A sur le bilan | aucune | `ret` ; modifie tout ; n'affiche rien | T28 |
 | `CoffreFinMission` (`coffre.asm`) | `FmFermer`, juste après `SauverFinMission` | `wFmMission` = la mission finie | retenue 0 = pas de coffre, la fermeture continue ; retenue 1 = le coffre a pris la main (`hEtat` change), `FmFermer` ne fait rien de plus, le coffre remettra `ETAT_FIN_MISSION` et `wFmPhase = FM_ATTENTE` et rendra alors retenue 0 | T46 |
 | `EtatDeDepart` (`titre.asm`) | `Demarrage`, tout à la fin, écran de jeu déjà chargé | aucune | A = l'état où le jeu commence (`ETAT_EXPLORATION` aujourd'hui) | T32 |
+| `NoterRepere` et `SauverSiChange` (`sauvegarde.asm`, corps en banque `BANQUE_SAUVEGARDE`) | `LancerScript` (`script.asm`, dernière instruction : `jp NoterRepere`) et `CmdFin` (`script.asm`, juste avant `scf`) | aucune | modifient tout ; `SauverSiChange` appelle `SauverPartie` **seulement si** le repère de l'avancement (drapeaux communs et propres, mission en cours, étape, notes, points, tables des étapes et des appréciations) n'est plus celui du début du script | T92 |
 | `TempsDeJeuImage` (`sauvegarde.asm`) | `Boucle`, une fois par image, tous les états | aucune | `ret` ; très court | T28 par défaut : **aucun ticket du plan ne compte le temps de jeu** |
 | `InitHeros`, `InitAccueil`, `InitEpisode`, `InitChangement`, `InitCoffre`, `InitCollection`, `InitCroisements`, `InitTemps`, `InitMiniJeux`, `InitSon` (fichier de leur chantier) | `Demarrage`, dans cet ordre, après `InitMissions` (écran éteint, interruptions coupées) | aucune | `ret` ; mettent à zéro les variables du chantier | T30, T32, T35, T38, T44, T48, T50, T52, T55, T56 |
 | `CarnetPage1` à `CarnetPage6` (`src/carnet/pageN.asm`) | `CarnetComposer` (`carnet.asm`) quand T39 aura écrit la table des pages | `wCarnetImage` rempli par `CarnetFond` | `ret` ; n'écrit que dans `wCarnetImage` | T43 (1 et 2), T41 (3), T48 (4), T42 (5), T40 (6) |
@@ -256,3 +257,21 @@ Modèle : `test_les_trois_ecrans_s_enchainent` (`tools/tests/test_missions.py`).
 - Elle compte les missions **des episodes du heros joue** qui ont une appreciation (`wMissionNiveaux`, gardee en rejeu) ou l'etape `MISSION_FINIE` : calcule, jamais un total ecrit en dur. Un episode ou une mission de plus : rien a toucher.
 - **Tuiles prises dans la police** (`donnees/interface/police.txt`, mot `tuile`, sans passer par un caractere) : `barre_0` a `barre_8` = `$07` a `$0F` (zone de controle des TEXTES, mais ces tuiles ne sont jamais ecrites dans un texte : on les pose une a une dans `wCarnetImage`), `barre_debut` = `$24`. Il reste `$00` a `$06`, `$25`, `$26`, `$2B` de libres. **La banque video 1 est pleine** (police 0-159, titre 160-195, collection 196-255) : tout dessin de plus passe par une tuile libre de la police ou demande de la place.
 
+
+## Réservations du jalon 3 (24 novembre 2026, par le directeur)
+
+Un agent qui manque d'un numéro s'arrête et le demande ; il n'en choisit jamais « le suivant libre ».
+
+| Numéros de mission | Réservé à | Remarque |
+|---|---|---|
+| 12 à 17 | Paquet A du réservoir (contenu) : A1 « Les trois portes » = 12, puis A2, A3, A4, A9 = 13 à 16 ; 17 en réserve | agent contenu, branche `claude/contenu-paquet-a` |
+| 18 à 23 | Ticket T95 (découpage des « cinq lieux ») et tickets de moteur du jalon 3 | prendre 18 en premier |
+| 0 et 1 | Gendarme (branche `t78-gendarme-ep1`, non fusionnée) | ne pas prendre |
+| 24, 38, 39 | Essais et tests | ne pas prendre |
+| 25 à 37 | Libres, non réservés | demander avant de les prendre |
+
+## T98 : un personnage, plusieurs missions (25 novembre 2026)
+- Aucun numero pris : deux macros de `src/script.inc` (`aiguiller`, `proposer`), qui n'ecrivent que des `si`, `sinon`, `aller`. **0 octet de plus en banque 0** (4 821 libres avant et apres).
+- Un personnage qui sert plusieurs missions a un fichier `donnees/scripts/perso_<nom>.asm` (son aiguillage) : le fichier d'ecran nomme celui-la.
+  Une mission de plus = deux lignes dans l'aiguillage. Regle : `docs/v2/42-un-personnage-plusieurs-missions.md` (qui dit aussi : pas de missions en parallele).
+- `tools/missions.py` : `TITRE_MAX` = 16 (la limite du carnet) ; les etapes, notes et lignes de bilan restent a 18.

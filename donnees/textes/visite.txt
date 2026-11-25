@@ -51,6 +51,21 @@ Personne ici ne
 l'a vu de près.
 C'est une visite.
 
+; T95 : c'est Louane qui lit le panneau AVEC l'eleve (avant, le panneau seul faisait avancer l'agenda).
+[visite_panneau_louane] Louane
+On l'a lu
+ensemble !
+---
+Va voir Samia,
+à la grille.
+
+[visite_panneau_louane_malo] Louane
+On l'a lu
+ensemble !
+---
+Va voir Malo,
+dans la cour.
+
 [visite_panneau]
 @
 COLLÈGE
@@ -73,9 +88,15 @@ ne presse.
 Moi, c'est Samia.
 Je suis à la vie
 scolaire.
----
+
+; T95 : la derniere boite de Samia dit ou aller, selon ce qui est deja fait (ordre libre).
+[visite_samia_malo] Samia
 Va voir Malo,
 dans la cour.
+
+[visite_samia_louane] Samia
+Va voir Louane,
+au panneau.
 
 [visite_samia_apres] Samia
 Bonne visite !
