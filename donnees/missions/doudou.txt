@@ -1,27 +1,26 @@
-; Chapitre 1 : « Le doudou perdu » (ticket T22). Format complet : en tete de tools/missions.py.
-; Scripts : src/scripts_doudou.asm ; textes : donnees/textes/doudou.txt ; drapeaux : doudou_... (donnees/drapeaux.txt).
-; Deroule : Lea (BOURG-04) -> les trois temoins dans l'ordre qu'on veut (Sophie BOURG-04, Girard BOURG-02,
-; Nadia BOURG-06) -> le doudou, pres du sentier (BOURG-01) -> Lea -> compte rendu a Marchand (INT-02).
-; Les 6 points d'attention : rassurer Lea d'abord (1), le bon lieu de recherche du premier coup (1),
-; rendre le doudou a Lea et non a la mairie ou a la brigade (1), puis 3 questions du compte rendu (3).
-; Seuils par defaut du doc 02 pour 6 points : 5 ou 6 = « Excellent travail », 3 ou 4 = « Bon travail ».
+; Mission « Le doudou perdu » (numero 2), version de TIMOTHEE (decision de l'auteur, 25 nov. 2026 : il est le seul heros jouable).
+; Avant : mission du gendarme (enquete, comptes rendus a Marchand). Format complet : en tete de tools/missions.py.
+; Script : donnees/scripts/doudou_perdu.asm ; textes : donnees/textes/lea_doudou.txt ; drapeaux : lea_... (propres a l'eleve).
+; Deroule : Lea (BOURG-04) -> Sophie (BOURG-04) -> Rene Girard (BOURG-02) -> Pompon dans l'herbe (BOURG-01) -> Lea.
+; Objet donne par Lea : la grosse bille (co_bille, objet existant). Aucun echec : 4 points donnes en avancant.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un ENDROIT, 18 caracteres au plus.
 
 [doudou_perdu]
 numero 2
 titre Le doudou perdu
-points 6
-script Bourg04Lea
-drapeaux doudou_pris doudou_fini
+points 4
+seuils 1 1
+script DoudouLea
+drapeaux lea_pris lea_fini
 depart BOURG-04 6 8
-etape 1 Écouter Léa
-etape 2 Trouver 3 témoins
-etape 3 Chercher Pompon
-etape 4 Le rendre à Léa
-etape 5 Rendre compte
-note 1 Pompon vu à 8 h
-note 2 Léa : vers l'école
-note 3 Plus d'ours à 8h25
-note 4 Trouvé : sentier
-bilan 3 Bravo ! Pompon est | de retour, et vos | notes sont justes.
-bilan 2 Pompon est rentré. | Relisez vos notes, | elles aident.
-bilan 1 Notez l'heure, le | lieu et qui a vu : | on recoupe.
+etape 1 Léa, la place
+etape 2 Sophie, René
+etape 3 L'herbe, l'ouest
+etape 4 Rendre à Léa
+note 1 Pompon, ours rouge
+note 2 Vu vers le pain
+note 3 Sentier, à l'ouest
+note 4 Pompon retrouvé
+bilan 3 Léa a retrouvé | son doudou. | Quel bon coeur !
+bilan 2 Léa a retrouvé | son doudou. | Quel bon coeur !
+bilan 1 Léa a retrouvé | son doudou. | Quel bon coeur !

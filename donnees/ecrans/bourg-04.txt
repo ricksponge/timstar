@@ -33,9 +33,9 @@ fin
 
 ; Lea (a gauche de la fontaine) et Sophie Garnier (pres du banc de droite) : leurs vrais dessins (T13).
 ; Ils sont du meme jeu de tuiles de personnages (« place ») : un ecran n'en charge qu'un (T22, tools/cartes.py).
-; Lea donne la mission « Le doudou perdu » ; Sophie est l'un des trois temoins (src/scripts_doudou.asm).
-perso lea 6 9 regard=droite script=Bourg04Lea
-perso garnier 12 9 regard=gauche script=Bourg04Sophie
+; Lea donne la mission « Le doudou perdu » a Timothee ; Sophie dit l'avoir vue (donnees/scripts/doudou_perdu.asm).
+perso lea 6 9 regard=droite script=DoudouLea
+perso garnier 12 9 regard=gauche script=DoudouSophie
 
 ; Le boulanger Rene Girard sur la place (T17) : absent tant que le drapeau bourg04_girard_venu est baisse, et plus
 ; personne ne le leve depuis T22 (le boulanger de la mission est devant sa boulangerie, BOURG-02). Il garde sa

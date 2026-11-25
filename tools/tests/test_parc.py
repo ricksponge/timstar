@@ -33,7 +33,7 @@ CANARDS = tc.pos(10, 6)                                    # sur le ponton, face
 POUSSES = tc.pos(4, 10)                                    # dans le labour, sous la rangee du haut (declencheur 4 9 3 1)
 BANC = tc.pos(6, 7)                                        # sous le banc en haut a gauche du parc (declencheur 6 6 2 1)
 AUTRES_BANCS = ((tc.pos(12, 7), HAUT), (tc.pos(6, 12), BAS))   # sous le banc de droite ; au-dessus du banc du bas
-PRIS_ET_FINI = (("oser_pris", "oser_fini"), ("cahier_pris", "cahier_fini"), ("portes_pris", "portes_fini"),
+PRIS_ET_FINI = (("lea_pris", "lea_fini"), ("oser_pris", "oser_fini"), ("cahier_pris", "cahier_fini"), ("portes_pris", "portes_fini"),
                 ("coin_pris", "coin_fini"), ("recre_pris", "recre_fini"), ("karate_pris", "karate_fini"),
                 ("sac_pris", "sac_fini"), ("aider_pris", "aider_fini"), ("livre_pris", "livre_fini"), ("foot_pris", "foot_fini"))
 # une mission du parc en cours en bloque une autre : on pose « pris » de chacune des deux autres
@@ -308,6 +308,6 @@ def test_avec_rouxy_les_textes_et_la_plage(v):
 # =====================================================================================================================
 def test_l_episode_8_range_les_trois_missions_et_aucun_objet_n_est_cree(v):
     noms = [n for e in tb.te.TOUS if e.heros == "eleve" and e.rang == 8 for _, n in e.missions]
-    v.verifier("l'episode 8 de l'eleve range trois missions, les numeros que le directeur a reserves", noms, [3, 4, 5])
-    v.verifier("... dans l'ordre : etang, jardins, parc", noms, [pa.mission(n) for n in ("a_l_etang", "aux_jardins", "avec_rouxy")])
+    v.verifier("l'episode 8 de l'eleve range les trois missions du parc (3, 4, 5, les numeros reserves) puis le doudou de Lea (2)", noms, [3, 4, 5, 2])
+    v.verifier("... dans l'ordre : etang, jardins, parc, doudou", noms, [pa.mission(n) for n in ("a_l_etang", "aux_jardins", "avec_rouxy", "doudou_perdu")])
     v.verifier("les trois objets existent deja dans le jeu (aucun objet cree)", all(isinstance(o, int) for o in (CANARD, CAPUCINE, PARC)), True)

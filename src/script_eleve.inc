@@ -38,5 +38,6 @@ MACRO autres_missions
     aiguiller DR_ETANG_PRIS, DR_ETANG_FINI, \1
     aiguiller DR_JARDINS_PRIS, DR_JARDINS_FINI, \1
     aiguiller DR_PARC_PRIS, DR_PARC_FINI, \1
+    aiguiller DR_LEA_PRIS, DR_LEA_FINI, \1
 ENDM
 

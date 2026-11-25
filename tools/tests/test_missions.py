@@ -613,14 +613,14 @@ def jouer_dialogue(jeu, reponses, images_max=3000):
 
 
 def brancher_l_essai(jeu):
-    """T22 : depuis « Le doudou perdu », Nadia et Sophie sont les temoins de la vraie mission (scripts_doudou.asm) ;
+    """T22 : depuis « Le doudou perdu » (Script_DoudouSophie, 25 nov. 2026 ; Nadia garde Script_Bourg06Nadia), Sophie est dans la vraie mission ;
     la mission d'essai « Le panneau tombe » (T19) n'est plus branchee sur eux dans le jeu. Ces tests la jouent
     toujours, avec leurs scripts (Script_PanneauNadia, Script_PanneauSophie) : on remplace, dans la liste des
     personnages presents de l'ecran courant (wPresents, 6 octets par personnage, script a l'octet 4), l'adresse
     du script de Nadia ou de Sophie par celle de leur script d'essai."""
     sym = jeu.symboles
     echange = {sym["Script_Bourg06Nadia"][1]: sym["Script_PanneauNadia"][1],
-               sym["Script_Bourg04Sophie"][1]: sym["Script_PanneauSophie"][1]}
+               sym["Script_DoudouSophie"][1]: sym["Script_PanneauSophie"][1]}
     m = jeu.pb.memory
     base = jeu.adresse("wPresents")
     for i in range(jeu.lire("wNbPresents")):

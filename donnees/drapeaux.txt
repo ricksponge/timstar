@@ -328,3 +328,22 @@ parc_plus_tard   Timothee a dit « plus tard » a Rouxy : il redemande a la conv
 parc_balle       Timothee a trouve la balle sous le banc : il la rend a Rouxy.
 parc_fini        Rouxy a rapporte la balle et s'est couche pres de Timothee : la mission est finie.
 @commun
+
+; Mission « Le doudou perdu » (2), version de Timothee : donnees/missions/doudou.txt, script donnees/scripts/doudou_perdu.asm, textes donnees/textes/lea_doudou.txt.
+; Propres a l'eleve (zone BIS, apres les missions du parc). UNE plage : de lea_pris a lea_fini (« Rejouer » les baisse).
+; (Les anciens drapeaux doudou_... du gendarme restent plus haut : ils servent encore au vieux script src/scripts_doudou.asm, qu'aucun ecran ne cite.)
+@propre eleve
+lea_pris         Lea (BOURG-04) a dit qu'elle a perdu son ours Pompon : Timothee l'aide a le chercher.
+lea_plus_tard    Timothee a dit « plus tard » a Lea : elle redemande a la conversation suivante.
+lea_sophie       Sophie Garnier (BOURG-04) a dit avoir vu Lea et son ours aller chez le boulanger.
+lea_girard       Rene Girard (BOURG-02) a dit que Lea a couru vers l'ouest : Pompon doit etre dans l'herbe.
+lea_au_sol       Pompon est visible dans l'herbe de BOURG-01 (leve par Rene Girard, baisse quand on le ramasse).
+lea_trouve       Timothee a ramasse Pompon : il le rend a Lea.
+lea_fini         Lea a retrouve Pompon et a donne sa grosse bille : la mission est finie.
+@commun
+
+; Mission d'essai « Derniere place » (39, donnees/missions/essai39.txt) : depuis le 25 nov. 2026 elle sert AUSSI de seconde mission a l'episode d'essai
+; du moteur (donnees/episodes/essai.txt), a la place de « Le doudou perdu » qui est passe chez l'eleve. Deux drapeaux COMMUNS pour que les tests du rejeu
+; (tools/tests/test_rejouer.py, test_reprise.py) aient une mission a plage de drapeaux dans cet episode. Rien d'autre ne les leve.
+essai_rejeu_pris  Mission d'essai « Derniere place » commencee (sert seulement aux tests du rejeu de l'episode d'essai).
+essai_rejeu_fini  Mission d'essai « Derniere place » finie (sert seulement aux tests du rejeu de l'episode d'essai).

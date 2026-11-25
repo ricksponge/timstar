@@ -189,7 +189,7 @@ def test_un_rejeu_en_cours_survit_a_l_extinction(v):
 def test_un_rejeu_d_episode_est_garde_avec_son_episode(v):
     jeu = tr.demarrer()
     tr.pret_pour(jeu, tr.M_PANNEAU, 2, tr.plage_de("panneau_ecole"))
-    tr.pret_pour(jeu, tr.M_DOUDOU, 3, tr.plage_de("doudou_perdu"))
+    tr.pret_pour(jeu, tr.M_DOUDOU, 3, tr.plage_de("derniere_place"))
     for i, octet in enumerate(te.bits_du_rang(te.ESSAI.rang)):
         poke(jeu, "wEpisodesTermines", octet, i)             # l'episode d'essai est fini : il se rejoue
     retour = (jeu.lire("wEcranNum"), jeu.lire("hJoueurX"), jeu.lire("hJoueurY"), jeu.lire("hDirection"))
@@ -197,16 +197,16 @@ def test_un_rejeu_d_episode_est_garde_avec_son_episode(v):
     tr.attendre_exploration(jeu)
     jeu.attendre(8)
     # la premiere mission est rejouee ; on passe a la seconde (un jeton, le coffre, le depart de la seconde)
-    tr.ecrire(jeu, "wFmMission", tr.M_PANNEAU)
+    tr.ecrire(jeu, "wFmMission", tr.M_DOUDOU)
     v.verifier("fin de la premiere : coffre-jeton", appeler(jeu, "RejouerFinMission")["carry"], True)
     tr.finir_le_coffre_sans_script(jeu)
-    v.verifier("la seconde est rejouee", jeu.lire("wRejouerMission"), tr.M_DOUDOU)
+    v.verifier("la seconde est rejouee", jeu.lire("wRejouerMission"), tr.M_PANNEAU)
     appeler(jeu, "SauverPartie")
     ram = jeu.eteindre()
     jeu2 = rallumer(ram)
     v.verifier("apres extinction : la seconde mission de l'episode, l'episode et le retour de DEPART sont gardes",
                (jeu2.lire("wRejouerMission"), jeu2.lire("wRejouerEpisode"), tuple(octets(jeu2, "wRejouerRetour", 4))),
-               (tr.M_DOUDOU, EP_ESSAI, retour))
+               (tr.M_PANNEAU, EP_ESSAI, retour))
     jeu2.fin()
 
 

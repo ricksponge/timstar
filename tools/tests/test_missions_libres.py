@@ -96,9 +96,9 @@ class Partie:
         with open(chemin, "rb") as f:
             image = bytearray(f.read())
         base = ts.BANQUE_SCRIPTS * 0x4000 + (tc.ADR - 0x4000)
-        assert len(set(image[base:base + 0x100])) == 1, "place de script non libre"
+        assert len(set(image[base:base + 0x200])) == 1, "place de script non libre"      # 25 nov. 2026 : 0x200 (26 missions de l'eleve x 10 octets > 0x100)
         octets = script_des_missions(ordre)
-        assert len(octets) < 0x100
+        assert len(octets) < 0x200
         image[base:base + len(octets)] = bytes(octets)
         with open(chemin, "wb") as f:
             f.write(image)

@@ -8,6 +8,8 @@ titre Derniere place
 points 4
 seuils 2 3
 script PanneauNadia
+drapeaux essai_rejeu_pris essai_rejeu_fini
+depart BOURG-04 6 8
 etape 1 Premiere etape
 etape 2 Deuxieme etape
 note 1 Une note

@@ -128,8 +128,8 @@ def test_eleve_agenda(v):
     v.verifier("eleve : aucune note", ("Notes" in tout) or (TEXTES["note"][1] in tout), False)
     v.verifier("eleve : aucun « n/N » ni score (les chiffres des textes de la mission sont ceux de la mission)", "/" in tout, False)
     fermer(jeu)
-    ouvrir_page(jeu, "eleve", 0, MISSION, 5, 0)
-    v.verifier("eleve : derniere etape, maintenant", (tc.texte(jeu, 4) + " " + tc.texte(jeu, 5)).strip(), TEXTES["etape"][5])
+    ouvrir_page(jeu, "eleve", 0, MISSION, 4, 0)       # 25 nov. 2026 : le doudou de Timothee a 4 etapes (5 pour le gendarme avant)
+    v.verifier("eleve : derniere etape, maintenant", (tc.texte(jeu, 4) + " " + tc.texte(jeu, 5)).strip(), TEXTES["etape"][4])
     v.verifier("eleve : derniere etape, rien apres", tc.texte(jeu, 9), "C'est presque")
     fermer(jeu)
     ouvrir_page(jeu, "eleve", 0)
@@ -154,7 +154,7 @@ def test_educatrice_cahier(v):
     ouvrir_page(jeu, "educatrice", 0, MISSION, 2, 0b11)
     v.verifier("educatrice : titre", tc.onglet(jeu).strip(), "Cahier")
     v.verifier("educatrice : la mission", (tuile(jeu, 2, 2), tc.texte(jeu, 2, 4)), (PICT["dossier"], "Mission"))
-    v.verifier("educatrice : l'etape et son rang", (tuile(jeu, 5, 2), tc.texte(jeu, 5, 4)), (PICT["case"], "Étape 2/5"))
+    v.verifier("educatrice : l'etape et son rang", (tuile(jeu, 5, 2), tc.texte(jeu, 5, 4)), (PICT["case"], "Étape 2/4"))
     v.verifier("educatrice : l'etape en cours", (tc.texte(jeu, 6) + " " + tc.texte(jeu, 7)).strip(), TEXTES["etape"][2])
     v.verifier("educatrice : « Notes »", tc.texte(jeu, 8, 2), "Notes")
     v.verifier("educatrice : une coche devant chaque note", (tuile(jeu, 9, 2), tuile(jeu, 11, 2)), (COCHE, COCHE))
@@ -192,9 +192,9 @@ def test_rouxy_sans_aucun_texte(v):
     jeu = demarrer()
     ouvrir_page(jeu, "rouxy", 0, MISSION, 2, 0b01)
     v.verifier("rouxy page 1 : rien que des pictogrammes (titre compris)", pictogrammes_seulement(jeu), [])
-    v.verifier("rouxy page 1 : la truffe, puis une case par etape (faite, ici, 3 a venir)",
-               [tuile(jeu, 3, 2)] + [tuile(jeu, 3, 4 + 2 * i) for i in range(5)],
-               [PICT["truffe"], PICT["case_cochee"], PICT["fleche"], PICT["case"], PICT["case"], PICT["case"]])
+    v.verifier("rouxy page 1 : la truffe, puis une case par etape (faite, ici, 2 a venir)",
+               [tuile(jeu, 3, 2)] + [tuile(jeu, 3, 4 + 2 * i) for i in range(4)],
+               [PICT["truffe"], PICT["case_cochee"], PICT["fleche"], PICT["case"], PICT["case"]])
     v.verifier("rouxy page 1 : une case par note (trouvee, a trouver)",
                [tuile(jeu, 6, 2)] + [tuile(jeu, 6, 4 + 2 * i) for i in range(4)],
                [PICT["patte"], PICT["patte"], PICT["case"], PICT["case"], PICT["case"]])

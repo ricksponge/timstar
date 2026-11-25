@@ -45,8 +45,8 @@ EPI_NB_MISSIONS, EPI_MISSIONS, EPI_TITRE, EPI_SAISON = (_EP[n] for n in ("EPI_NB
 MISSIONS = missions_mod.charger_missions(DONNEES, police=POLICE)
 TOUS = episodes.charger_episodes(DONNEES, dossier_src=SRC, liste_missions=MISSIONS)
 ESSAI = [e for e in TOUS if e.nom == "essai_moteur"][0]
-M1 = ESSAI.missions[0][1]        # la premiere mission de l'episode d'essai (24 : « Le panneau tombe »)
-M2 = ESSAI.missions[1][1]        # la seconde (2 : « Le doudou perdu »)
+M1 = ESSAI.missions[0][1]        # la premiere mission de l'episode d'essai (39 : « Derniere place », depuis le 25 nov. 2026)
+M2 = ESSAI.missions[1][1]        # la seconde (24 : « Le panneau tombe »)
 
 
 def constante_fabriquee(nom):
@@ -97,14 +97,14 @@ def sans(ligne_debut):
 
 def test_outil_lit_un_episode(v):
     r = lire("; un commentaire\n" + BASE.replace("titre Un titre", "titre Un titre | sur deux lignes")
-             + "missions panneau_ecole, doudou_perdu\n"
+             + "missions derniere_place, panneau_ecole\n"
              + "\n[autre]\nheros rouxy\nrang 1\ntitre L'autre\nsaison été\n")
     v.verifier("deux episodes, ranges par numero", [e.nom for e in r], ["un_episode", "autre"])
     e = r[0]
     v.verifier("heros, rang, saison", (e.heros, e.rang, e.saison), ("gendarme", 4, "octobre"))
     v.verifier("le numero se calcule : heros x rangs + rang - 1", e.numero, e.heros_numero * EPISODE_RANGS_MAX + 3)
     v.verifier("les deux lignes du titre", [t for t, _ in e.titre_lignes], ["Un titre", "sur deux lignes"])
-    v.verifier("les missions, dans l'ordre du fichier", e.missions, [("panneau_ecole", M1), ("doudou_perdu", M2)])
+    v.verifier("les missions, dans l'ordre du fichier", e.missions, [("derniere_place", M1), ("panneau_ecole", M2)])
     v.verifier("le texte est code avec la police", e.titre_lignes[0][1], POLICE.encoder("Un titre"))
     v.verifier("constante", e.constante, "EP_UN_EPISODE")
     v.verifier("sans ligne missions : aucune mission", r[1].missions, [])
