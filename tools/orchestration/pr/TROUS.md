@@ -22,4 +22,5 @@ Aucun drapeau, objet, etat, commande, mission ou interieur de plus. Textes : `do
 - Les trois interieurs INT-04, 05, 06 n'existent pas (deja dit dans FINITIONS.md).
 
 ## Verifications
-Voir le compte rendu : `make clean && make`, `verifier.py`, suite complete en 4 tranches, captures `docs/captures/trous-*.png`.
+`make clean && make` : OK. `verifier.py` : NUMEROS COHERENTS. Suite complete en 4 tranches : 223 + 230 + 205 + 205 = 863 tests, 0 echec (mesure, 25 novembre 2026). Retirer le declencheur de la voiture fait echouer le test (mesure). Captures regardees : `docs/captures/trous-*.png` (voiture, fresque, guinguette x2, etal, fontaine, rame).
+Non verifie : le livre solution (aucun dessin change, `captures.py` non relance) ; rien essaye sur une vraie console.
