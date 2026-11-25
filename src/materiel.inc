@@ -149,3 +149,13 @@ DEF PLAGE_AVENTURE_BIS_DEBUT EQU 259 ; T101 : la 2e zone de l aventure (29 place
 DEF PLAGE_AVENTURE_BIS_NB  EQU 29
 DEF PLAGE_AVENTURE_DEBUT   EQU 288   ; l'aventure du personnage : une plage par mission, declaree par la mission (T37)
 DEF PLAGE_AVENTURE_NB      EQU 224
+; ZONE HAUTE (ticket PLACE, 25 nov.) : la 3e zone des drapeaux PROPRES. Un octet de drapeau de script (0 a 127 = commun) n'en
+; nommait que 127 propres (128 a 254). Les octets ZONE_HAUTE_OCTET a 127 ne designent plus un commun mais le drapeau PROPRE de
+; decalage ZONE_HAUTE_DECALAGE + (octet - ZONE_HAUTE_OCTET) : 64 places de plus par personnage, dans SVP_DRAPEAUX (decalages 127 a
+; 190, deja dans le bloc de sauvegarde : aucun octet de sauvegarde de plus). Ce ne sont PAS des PLAGE_ : elles recouvrent le milieu de
+; PLAGE_AVENTURE, que verifier.py ne doit pas voir comme une plage de plus. L'outil (tools/drapeaux.py) y range les drapeaux
+; `@propre <qui>` quand les deux autres zones sont pleines, et n'accorde plus que les octets 0 a ZONE_HAUTE_OCTET - 1 aux communs.
+; Le prix : au plus (ZONE_HAUTE_OCTET - PLAGE_EVENEMENTS_DEBUT) / 8 = 2 evenements nommables dans un script (il n'y en a qu'un).
+DEF ZONE_HAUTE_OCTET        EQU 64    ; le premier octet de drapeau qui designe un propre de la zone haute
+DEF ZONE_HAUTE_DECALAGE     EQU 127   ; le decalage propre de cet octet (PLAGE_AVENTURE : juste apres le decalage 126)
+DEF ZONE_HAUTE_NB           EQU 64    ; 64 places : octets 64 a 127

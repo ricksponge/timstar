@@ -20,6 +20,9 @@
 ;   - Le numero est le rang dans ce fichier (0, 1, 2...) : 255 drapeaux au plus.
 ;   - On AJOUTE a la FIN, on ne retire pas et on ne change pas l'ordre : la sauvegarde (T21) range les
 ;     drapeaux par numero.
+; PLACE DES DRAPEAUX PROPRES (ticket PLACE, 25 nov. 2026) : l'outil range les `@propre eleve` dans l'ordre du fichier : zone principale
+;   (95), puis zone BIS (29), puis zone HAUTE (64, octets de script 64 a 127). Une mission tient dans UNE zone. Le garde-fou
+;   tools/tests/test_place_drapeaux.py veut au moins 40 places libres pour l'eleve. On ajoute a la FIN, comme toujours.
 ; Nom conseille : l'ecran ou la mission d'abord (bourg04_, doudou_), puis le fait au passe (lea_vue).
 ; Les lignes qui commencent par « ; » sont des commentaires.
 

@@ -38,6 +38,7 @@ _DIR = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"DIR_[A-Z]+
 DIR_BAS, DIR_HAUT, DIR_GAUCHE, DIR_DROITE = _DIR["DIR_BAS"], _DIR["DIR_HAUT"], _DIR["DIR_GAUCHE"], _DIR["DIR_DROITE"]
 QUI_PARLEUR = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"QUI_PARLEUR")["QUI_PARLEUR"]
 RIEN = 0xFF
+DERNIER = drapeaux.NB_MAX - 1          # le dernier octet de drapeau COMMUN (ticket PLACE : 63 ; au-dela, la zone haute est propre)
 
 
 def constantes(chemin, motif):
@@ -178,14 +179,14 @@ def test_l_outil_refuse_les_drapeaux_faux(v):
 
 
 def test_l_outil_refuse_plus_de_128_drapeaux_communs(v):
-    # T29 : l'octet d'une commande atteint les communs 0 a 127 (le bit 7 dit « propre »)
+    # T29 : l'octet d'une commande atteint les communs 0 a NB_MAX - 1 (127 avant le ticket PLACE : les octets suivants sont la zone haute, propre)
     n = drapeaux.NB_MAX
     avec = "".join(f"d{i:03d}  Le drapeau numero {i}.\n" for i in range(n))
     with DonneesDrapeaux() as c:
         c.ecrire(avec)
         d = drapeaux.charger(c.donnees)
         v.verifier(f"{n} drapeaux communs passent", len(d), n)
-        v.verifier("le dernier a le numéro 127", d[f"d{n - 1:03d}"].numero, 127)
+        v.verifier(f"le dernier a le numéro {n - 1}", d[f"d{n - 1:03d}"].numero, n - 1)
     refus_outil(v, f"{n + 1} drapeaux", avec + "dtrop  Le drapeau de trop.\n",
                 ["trop de drapeaux communs", str(n), f"ligne {n + 1}"])
 
@@ -314,21 +315,21 @@ def lancer_et_finir(jeu):
 
 
 def test_poser_leve_le_bon_drapeau_et_oter_le_baisse(v):
-    # 7 et 8 : de part et d'autre d'une frontiere d'octet ; 127 : le dernier octet commun (le bit 7 dit « propre »)
-    script = poser_(7) + poser_(8) + poser_(127) + poser_(100) + oter_(100) + oter_(40) + FIN
+    # 7 et 8 : de part et d'autre d'une frontiere d'octet ; NB_MAX - 1 : le dernier octet commun (au-dela, la zone haute est propre)
+    script = poser_(7) + poser_(8) + poser_(DERNIER) + poser_(59) + oter_(59) + oter_(40) + FIN
     e = essai_un_parleur(script)
     jeu = e.jeu
     fixer(jeu, 40)
     fixer(jeu, 41)
     v.verifier("avant : rien n'est levé (sauf 40 et 41, posés par le test)",
-               [leve(jeu, n) for n in (7, 8, 127, 100, 40, 41)], [False, False, False, False, True, True])
+               [leve(jeu, n) for n in (7, 8, DERNIER, 59, 40, 41)], [False, False, False, False, True, True])
     lancer_et_finir(jeu)
     v.verifier("fin : exploration", ts.etat(jeu), ETAT_EXPLORATION)
-    v.verifier("poser 7, 8 et 127 les lève", [leve(jeu, n) for n in (7, 8, 127)], [True, True, True])
-    v.verifier("poser 100 puis oter 100 : baissé", leve(jeu, 100), False)
+    v.verifier("poser 7, 8 et le dernier commun les lève", [leve(jeu, n) for n in (7, 8, DERNIER)], [True, True, True])
+    v.verifier("poser 59 puis oter 59 : baissé", leve(jeu, 59), False)
     v.verifier("oter 40 le baisse", leve(jeu, 40), False)
     v.verifier("le voisin (41) n'est pas touché", leve(jeu, 41), True)
-    v.verifier("les voisins de 7 et 8 ne sont pas touchés", [leve(jeu, n) for n in (6, 9, 126)], [False, False, False])
+    v.verifier("les voisins de 7 et 8 ne sont pas touchés", [leve(jeu, n) for n in (6, 9, DERNIER - 1)], [False, False, False])
     e.fin()
 
 
@@ -407,8 +408,8 @@ def test_un_saut_en_arriere_fait_une_boucle_avec_condition(v):
 # ---------------------------------------------------------------- 3b. presence
 
 def test_un_personnage_a_drapeau_est_absent_puis_apparait_a_la_fin_du_script(v):
-    absent = th.entree(th.P_HABITANT, 2, 2, regard=th.BAS, drapeau=70)
-    script = ts.dire("essai_court") + poser_(70) + FIN
+    absent = th.entree(th.P_HABITANT, 2, 2, regard=th.BAS, drapeau=44)
+    script = ts.dire("essai_court") + poser_(44) + FIN
     e = essai_un_parleur(script, autres=[absent])
     jeu = e.jeu
     v.verifier("avant : seul le parleur est présent", jeu.lire("wNbPresents"), 1)
@@ -416,11 +417,11 @@ def test_un_personnage_a_drapeau_est_absent_puis_apparait_a_la_fin_du_script(v):
     oam_avant = [o for o in th.lire_oam(jeu, 4, 36) if o[0] or o[1]]
     ts.appuyer_a(jeu)
     jeu.attendre(60)
-    v.verifier("pendant le texte : le drapeau n'est pas encore posé", leve(jeu, 70), False)
+    v.verifier("pendant le texte : le drapeau n'est pas encore posé", leve(jeu, 44), False)
     v.verifier("pendant le texte : toujours un seul présent", jeu.lire("wNbPresents"), 1)
     ts.finir_script(jeu)
     v.verifier("fin : exploration", ts.etat(jeu), ETAT_EXPLORATION)
-    v.verifier("le drapeau est levé", leve(jeu, 70), True)
+    v.verifier("le drapeau est levé", leve(jeu, 44), True)
     v.verifier("deux présents", jeu.lire("wNbPresents"), 2)
     p = th.lire(jeu, "wPresents", 12)
     v.verifier("le nouveau est celui du fichier (code, colonne, ligne)", p[6:9], [th.P_HABITANT, 2, 2])
@@ -434,10 +435,10 @@ def test_un_personnage_a_drapeau_est_absent_puis_apparait_a_la_fin_du_script(v):
 
 
 def test_un_personnage_disparait_quand_le_script_baisse_son_drapeau(v):
-    present = th.entree(th.P_HABITANT, 2, 2, regard=th.BAS, drapeau=71)
-    e = essai_un_parleur(oter_(71) + FIN, autres=[present])
+    present = th.entree(th.P_HABITANT, 2, 2, regard=th.BAS, drapeau=45)
+    e = essai_un_parleur(oter_(45) + FIN, autres=[present])
     jeu = e.jeu
-    fixer(jeu, 71)
+    fixer(jeu, 45)
     th.appeler(jeu, "RecalculerCollision")
     jeu.attendre(3)
     v.verifier("avant : deux présents", jeu.lire("wNbPresents"), 2)
@@ -450,19 +451,19 @@ def test_un_personnage_disparait_quand_le_script_baisse_son_drapeau(v):
 
 def test_un_drapeau_qui_ne_change_pas_la_liste_la_laisse_telle_quelle(v):
     # le drapeau d'un personnage absent n'est pas touche : il reste absent
-    absent = th.entree(th.P_HABITANT, 2, 2, regard=th.BAS, drapeau=72)
-    e = essai_un_parleur(poser_(73) + FIN, autres=[absent])
+    absent = th.entree(th.P_HABITANT, 2, 2, regard=th.BAS, drapeau=46)
+    e = essai_un_parleur(poser_(47) + FIN, autres=[absent])
     lancer_et_finir(e.jeu)
-    v.verifier("un autre drapeau est levé", leve(e.jeu, 73), True)
-    v.verifier("le personnage au drapeau 72 reste absent", e.jeu.lire("wNbPresents"), 1)
+    v.verifier("un autre drapeau est levé", leve(e.jeu, 47), True)
+    v.verifier("le personnage au drapeau 46 reste absent", e.jeu.lire("wNbPresents"), 1)
     e.fin()
 
 
 def test_le_parleur_est_protege_quand_les_places_de_wpresents_changent(v):
     """L'absent est AVANT le parleur dans le fichier : quand il apparait, le parleur passe de la place 0 a la place 1.
     Le parleur doit retrouver SON regard, et l'arrivant garder celui de son fichier."""
-    absent = th.entree(th.P_HABITANT, 2, 2, regard=th.HAUT, drapeau=74)      # DIR_HAUT une fois converti
-    script = tourner_(QUI_PARLEUR, ts.VERS_JOUEUR) + ts.dire("essai_court") + poser_(74) + tourner_(QUI_PARLEUR, DIR_DROITE) + FIN
+    absent = th.entree(th.P_HABITANT, 2, 2, regard=th.HAUT, drapeau=56)      # DIR_HAUT une fois converti
+    script = tourner_(QUI_PARLEUR, ts.VERS_JOUEUR) + ts.dire("essai_court") + poser_(56) + tourner_(QUI_PARLEUR, DIR_DROITE) + FIN
     e = essai_un_parleur(script, avant=[absent])
     jeu = e.jeu
     v.verifier("avant : le parleur est seul, à la place 0", (jeu.lire("wNbPresents"), ts.regards(jeu, 1)), (1, [DIR_GAUCHE]))
@@ -495,8 +496,8 @@ def test_un_script_qui_ne_pose_rien_ne_recalcule_pas(v):
 
 def test_un_script_lance_sans_parleur_peut_poser_un_drapeau(v):
     # LancerScript appelle directement (autre module) : pas de parleur, mais le recalcul se fait
-    absent = th.entree(th.P_HABITANT, 2, 2, regard=th.BAS, drapeau=75)
-    e = ts.Essai([absent], {ts.ADR_ESSAI: poser_(75) + FIN})
+    absent = th.entree(th.P_HABITANT, 2, 2, regard=th.BAS, drapeau=57)
+    e = ts.Essai([absent], {ts.ADR_ESSAI: poser_(57) + FIN})
     jeu = e.jeu
     v.verifier("avant : personne", jeu.lire("wNbPresents"), 0)
     th.appeler(jeu, "LancerScript", A=ts.BANQUE_SCRIPTS, HL=ts.ADR_ESSAI)

@@ -36,7 +36,15 @@ FIN_PRINCIPALE = drapeaux.PROPRES_MAX                                  # le dern
 DEBUT_BIS = MAT["PLAGE_AVENTURE_BIS_DEBUT"] - PROPRE0
 NB_BIS = MAT["PLAGE_AVENTURE_BIS_NB"]
 PLACE_PRINCIPALE = FIN_PRINCIPALE - DEBUT_PRINCIPALE                   # ce que l'AVANT permettait a un personnage
-PLACE_TOTALE = PLACE_PRINCIPALE + NB_BIS
+# ticket PLACE : la 3e zone (zone haute) : les octets ZONE_HAUTE_OCTET a 127 sont des propres de decalage ZONE_HAUTE_DECALAGE et +
+HAUT = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ZONE_HAUTE_[A-Z]+")
+OCTET_HAUT, DECALAGE_HAUT, NB_HAUT = HAUT["ZONE_HAUTE_OCTET"], HAUT["ZONE_HAUTE_DECALAGE"], HAUT["ZONE_HAUTE_NB"]
+PLACE_TOTALE = PLACE_PRINCIPALE + NB_BIS + NB_HAUT
+
+
+def se_nomme_dans_un_script(octet):
+    """Un octet qu'une commande de script peut ecrire pour un propre : 128 a 254, ou la zone haute (ZONE_HAUTE_OCTET a 127)."""
+    return 128 <= octet <= 254 or OCTET_HAUT <= octet <= 127
 
 
 def charge(texte):
@@ -66,11 +74,20 @@ def test_un_personnage_depasse_l_ancienne_limite(v):
     v.verifier("les premiers suivent l'aventure, comme avant",
                octets[:PLACE_PRINCIPALE], list(range(drapeaux.BIT_PROPRE + DEBUT_PRINCIPALE, drapeaux.BIT_PROPRE + FIN_PRINCIPALE)))
     v.verifier("les suivants prennent la zone BIS, dans l'ordre",
-               octets[PLACE_PRINCIPALE:], list(range(drapeaux.BIT_PROPRE + DEBUT_BIS, drapeaux.BIT_PROPRE + DEBUT_BIS + NB_BIS)))
-    v.verifier("tous les octets sont differents, entre 128 et 254 (un script les atteint)",
-               (len(set(octets)), min(octets) >= drapeaux.BIT_PROPRE, max(octets) <= 254), (PLACE_TOTALE, True, True))
+               octets[PLACE_PRINCIPALE:PLACE_PRINCIPALE + NB_BIS],
+               list(range(drapeaux.BIT_PROPRE + DEBUT_BIS, drapeaux.BIT_PROPRE + DEBUT_BIS + NB_BIS)))
+    v.verifier("puis la zone haute (ticket PLACE) : les octets ZONE_HAUTE_OCTET a 127, dans l'ordre",
+               octets[PLACE_PRINCIPALE + NB_BIS:], list(range(OCTET_HAUT, OCTET_HAUT + NB_HAUT)))
+    v.verifier("... ce sont les decalages propres qui suivent le dernier de la zone principale (numeros qui se suivent)",
+               [x.numero - PROPRE0 for x in list(d.values())[PLACE_PRINCIPALE + NB_BIS:]],
+               list(range(DECALAGE_HAUT, DECALAGE_HAUT + NB_HAUT)))
+    v.verifier("tous les octets sont differents et un script les nomme (128 a 254 ou zone haute)",
+               (len(set(octets)), all(se_nomme_dans_un_script(o) for o in octets)), (PLACE_TOTALE, True))
+    v.verifier("aucun octet de la zone haute n'est un commun nomme (les communs s'arretent avant)",
+               min(o for o in octets if o < 128) >= drapeaux.NB_MAX, True)
     v.verifier("aucun ne marche sur le drapeau d'essai du moteur", drapeaux.BIT_PROPRE + 0 in octets, False)
-    v.verifier("le premier de la zone BIS est marque zone 1", (d["g000"].zone, d[f"g{PLACE_PRINCIPALE:03d}"].zone), (0, 1))
+    v.verifier("les zones sont marquees 0, 1 puis 2",
+               (d["g000"].zone, d[f"g{PLACE_PRINCIPALE:03d}"].zone, d[f"g{PLACE_PRINCIPALE + NB_BIS:03d}"].zone), (0, 1, 2))
     with td.DonneesDrapeaux() as c:
         c.ecrire(liste("gendarme", PLACE_TOTALE + 1))
         try:
@@ -78,7 +95,7 @@ def test_un_personnage_depasse_l_ancienne_limite(v):
         except Exception as e:                                  # ErreurDessin
             msg = str(e)
             v.verifier("un de plus que la nouvelle limite : refuse, et le message nomme la zone",
-                       ("trop de drapeaux propres" in msg, "PLAGE_AVENTURE_BIS" in msg), (True, True))
+                       ("trop de drapeaux propres" in msg, "ZONE_HAUTE" in msg), (True, True))
         else:
             v.verifier("un de plus que la nouvelle limite : refuse", False, True)
 
@@ -104,8 +121,9 @@ def test_les_vrais_drapeaux_ne_bougent_pas_et_le_vrai_fichier_en_gagne(v):
         nouveaux = [d[f"zz_{qui}_{i:03d}"].octet for i in range(reste)]
         v.verifier(f"{qui} : les nouveaux sont des octets propres tous differents, jamais deja pris par ce personnage",
                    (len(set(nouveaux)), set(nouveaux) & {x.octet for x in reel.values() if x.qui in (qui, "tous")}), (reste, set()))
-        if nouveaux:     # 25 nov. (fusion Lea) : l'eleve a rempli ses 124 places, il n'y a plus de « nouveaux » a nommer
-            v.verifier(f"{qui} : tous se nomment dans un script (128 a 254)", (min(nouveaux) >= 128, max(nouveaux) <= 254), (True, True))
+        if nouveaux:
+            v.verifier(f"{qui} : tous se nomment dans un script (128 a 254, ou la zone haute)",
+                       all(se_nomme_dans_un_script(o) for o in nouveaux), True)
         try:
             charge(texte + suite + f"zz_{qui}_trop  Un de trop.\n")
         except Exception:

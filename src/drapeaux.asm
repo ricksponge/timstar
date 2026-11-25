@@ -15,7 +15,7 @@
 ;    - TesterDrapeau / PoserDrapeau / OterDrapeau : A = un numero COMMUN 0 a 255 (comme avant T29).
 ;    - TesterPropre / PoserPropre / OterPropre   : A = un numero PROPRE 0 a 255 (decalage : le drapeau 256 + A).
 ;    - TesterOctet / PoserOctet / OterOctet      : A = l'OCTET DE DRAPEAU d'une commande de script ou d'un ecran
-;      (DR_<NOM>) : 0 a 127 = commun, 128 a 254 (bit 7 leve) = propre, decalage = octet - 128. Le format des scripts ne
+;      (DR_<NOM>) : 0 a 63 = commun, 64 a 127 = propre de la zone haute (decalage octet + 63), 128 a 254 (bit 7 leve) = propre, decalage = octet - 128. Le format des scripts ne
 ;      change pas : c'est tools/drapeaux.py qui choisit l'octet (voir son en-tete).
 ;  Hors script, apres avoir change un drapeau qui concerne l'ecran courant, appeler RecalculerCollision
 ;  (elle refait la liste des presents, la collision et le dessin).
@@ -79,7 +79,7 @@ OterPropre:
     call AdressePropre
     jr Oter
 
-; TesterOctet, PoserOctet, OterOctet : A = l'octet de drapeau d'une commande de script (0 a 127 commun, 128 a 254 propre).
+; TesterOctet, PoserOctet, OterOctet : A = l'octet de drapeau d'une commande de script (0 a 63 commun, 64 a 127 propre de la zone haute, 128 a 254 propre).
 ; Modifient AF, BC, HL.
 TesterOctet:
     call AdresseOctet
@@ -91,10 +91,15 @@ OterOctet:
     call AdresseOctet
     jr Oter
 
-; AdresseOctet : A = octet de drapeau -> HL, B comme AdresseDrapeau. Le bit 7 dit « propre » (meme choix que tools/drapeaux.py).
+; AdresseOctet : A = octet de drapeau -> HL, B comme AdresseDrapeau. Le bit 7 dit « propre » ; les octets 64 a 127 sont les propres de la zone haute (meme choix que tools/drapeaux.py).
 AdresseOctet:
     bit 7, a
-    jr z, AdresseDrapeau
+    jr nz, .propre
+    cp ZONE_HAUTE_OCTET
+    jr c, AdresseDrapeau        ; 0 a ZONE_HAUTE_OCTET - 1 : un commun
+    add ZONE_HAUTE_DECALAGE - ZONE_HAUTE_OCTET   ; zone haute : le propre de decalage 127 a 190 (voir materiel.inc)
+    jr AdressePropre
+.propre
     and $7F
 AdressePropre:                  ; A = decalage propre -> HL, B
     ld hl, wSauvePerso + SVP_DRAPEAUX

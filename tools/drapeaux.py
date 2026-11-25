@@ -27,7 +27,7 @@ ligne `@commun` ou `@propre <qui>` change de moitie pour les drapeaux qui suiven
 
 LE FORMAT D'UN SCRIPT NE CHANGE PAS : le drapeau d'une commande (poser, oter, si, sinon, presence d'un ecran)
 reste UN octet. Cet « octet de drapeau » est decide par l'outil et lu par TesterOctet / PoserOctet / OterOctet
-(drapeaux.asm) : 0 a 127 = le drapeau COMMUN de ce numero ; 128 a 254 (bit 7 leve) = le drapeau PROPRE de numero
+(drapeaux.asm) : 0 a 63 = le drapeau COMMUN de ce numero (0 a 127 avant le ticket PLACE ; 64 a 127 sont la ZONE HAUTE, voir plus bas) ; 128 a 254 (bit 7 leve) = le drapeau PROPRE de numero
 256 + (octet - 128). 255 reste « toujours » / « aucun ». DR_<NOM> vaut cet octet. Consequence : un script atteint
 128 drapeaux communs (0 a 127) et 127 drapeaux propres par personnage (decalage 0 a 126, soit les numeros 256 a
 382) ; le reste des deux moities (communs 128 a 255 : evenements, coffres ; propres 383 a 511) s'atteint depuis
@@ -39,6 +39,14 @@ T101 : DEUX ZONES POUR L'AVENTURE. Un script n'atteint que les decalages propres
 avant : AUCUN numero deja declare ne bouge, la sauvegarde les range par numero), puis, quand elle est pleine, dans la zone BIS.
 Total : 123 par personnage au lieu de 95. Une mission (ligne `drapeaux premier dernier`) tient dans UNE zone : a cheval, elle est
 refusee (episodes.table_rejouer), parce que sa plage de numeros ne se suit plus.
+
+TICKET PLACE (25 nov. 2026) : TROISIEME ZONE, la ZONE HAUTE. La place de l'eleve etait pleine (124 sur 124 : zone principale 95 +
+zone BIS 29). Un script nomme 255 octets : 128 communs (0 a 127) et 127 propres (128 a 254). Mais seuls 44 communs servaient
+(plus 1 evenement d'essai) : les octets 64 a 127 etaient reserves a des evenements qui n'existent pas. Ils designent maintenant les
+drapeaux PROPRES de decalage 127 a 190 (src/materiel.inc : ZONE_HAUTE_OCTET, ZONE_HAUTE_DECALAGE, ZONE_HAUTE_NB ; src/drapeaux.asm :
+AdresseOctet). 64 places de plus par personnage, dans le bloc de sauvegarde SVP_DRAPEAUX qui existe deja (256 bits) : aucun octet de
+sauvegarde de plus, aucun numero deja declare ne bouge. L'outil y range les `@propre <personnage>` quand la zone BIS est pleine.
+Prix : les communs n'ont plus que les octets 0 a 63, donc 2 evenements nommables dans un script (il n'y en a qu'un).
 
 LES PLAGES sont lues dans src/materiel.inc (PLAGE_...) : les drapeaux `@propre tous` tiennent dans
 PLAGE_MOTEUR_PROPRE, ceux d'un personnage dans PLAGE_AVENTURE ; les communs restent avant les coffres.
@@ -58,7 +66,7 @@ Ce que l'outil ECRIT dans le dossier de sortie (jamais suivi par git) :
 
 Il REFUSE (message en francais : fichier, ligne) : (T51) un evenement sans octet commun libre, un 11e evenement (voir
 Evenements.nommables), un script qui EXIGE un evenement vecu par un autre ; un nom invalide, un nom en double, un nom reserve
-(toujours, aucun, nb), un drapeau sans commentaire, plus de 128 drapeaux communs, plus de places propres que
+(toujours, aucun, nb), un drapeau sans commentaire, plus de NB_MAX drapeaux communs (64 depuis le ticket PLACE), plus de places propres que
 la plage (voir plus haut), un `@propre` sans personnage ou avec un personnage inconnu, et, quand on lui donne le
 dossier des sources, un symbole DR_xxx ecrit dans un fichier de src/ qui n'est pas un drapeau declare.
 Les ecrans (tools/cartes.py) font la meme verification pour presence= et drapeau=.
@@ -71,7 +79,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dessins import ErreurDessin, Source  # noqa: E402
 
 FICHIER = "drapeaux.txt"
-NB_MAX = 128             # drapeaux COMMUNS nommes : octets 0 a 127 (T29) ; $FF (255) = « toujours » / « aucun »
+# drapeaux COMMUNS nommes : octets 0 a ZONE_HAUTE_OCTET - 1 (64 depuis le ticket PLACE ; 128 avant) ; $FF = « toujours » / « aucun ».
+# Les octets ZONE_HAUTE_OCTET a 127 designent des drapeaux PROPRES (la zone haute) : voir src/materiel.inc et src/drapeaux.asm.
 BIT_PROPRE = 0x80        # octet de drapeau : bit 7 leve = drapeau PROPRE (T29). Meme chose dans src/drapeaux.asm.
 PROPRES_MAX = 127        # drapeaux propres nommes par personnage : decalages 0 a 126 (l'octet 255 reste « toujours »)
 QUI_TOUS = "tous"
@@ -80,8 +89,8 @@ RESERVES = ("toujours", "aucun", "nb", "max")
 NOM_DRAPEAU = re.compile(r"^[a-z][a-z0-9_]*$")
 # les symboles DR_ qui existent sans etre des drapeaux (definis dans ecrans.inc ou ici)
 SYMBOLES_SPECIAUX = ("DR_TOUJOURS", "DR_AUCUN", "DR_NB", "DR_MAX")
-# T51 : un script ne nomme que les communs 0 a 127 : les evenements nommables sont ceux dont l'octet tient avant 128
-# (NB_MAX - PLAGE_EVENEMENTS_DEBUT) // 8 = 10 : les 6 derniers octets de la plage ne s'atteignent que par l'assembleur
+# T51 : un script ne nomme que les communs 0 a NB_MAX - 1 (127 avant le ticket PLACE) : les evenements nommables sont ceux dont l'octet tient avant 128
+# (NB_MAX - PLAGE_EVENEMENTS_DEBUT) // 8 = 2 (10 avant le ticket PLACE) : les derniers octets de la plage ne s'atteignent que par l'assembleur
 DETAILS = 4                      # bits de detail d'un evenement ; les 4 autres sont les « vecu par » (un par personnage)
 ENTETE = "; Fichier fabrique par tools/drapeaux.py - ne pas modifier a la main.\n"
 
@@ -97,17 +106,39 @@ def lire_def(chemin, motif):
     return out
 
 
+def zone_haute(mat):
+    """(premier octet de script, decalage propre de cet octet, nombre de places) de la zone haute ; (128, 0, 0) si absente."""
+    return mat.get("ZONE_HAUTE_OCTET", 128), mat.get("ZONE_HAUTE_DECALAGE", 0), mat.get("ZONE_HAUTE_NB", 0)
+
+
+def nb_communs_max(dossier_src=None):
+    """Combien de drapeaux communs un script nomme : les octets 0 a ZONE_HAUTE_OCTET - 1 (le reste est la zone haute)."""
+    return zone_haute(plages(dossier_src)[0])[0]
+
+
 def plages(dossier_src=None):
     """Les plages (src/materiel.inc) et les personnages (src/heros.asm) : {PLAGE_X_DEBUT: n ...}, [noms des personnages]."""
     src = dossier_src or SRC_DEFAUT
     if not os.path.isfile(os.path.join(src, "materiel.inc")):
         src = SRC_DEFAUT                     # un petit dossier d'essai : on lit les plages du vrai src/
-    mat = lire_def(os.path.join(src, "materiel.inc"), r"(?:PLAGE|MOITIE)_[A-Z0-9_]+")
+    mat = lire_def(os.path.join(src, "materiel.inc"), r"(?:PLAGE|MOITIE|ZONE_HAUTE)_[A-Z0-9_]+")
     if not os.path.isfile(os.path.join(src, "heros.asm")):
         src = SRC_DEFAUT
     heros = lire_def(os.path.join(src, "heros.asm"), r"HEROS_[A-Z]+")
     noms = [k[6:].lower() for k, _ in sorted(heros.items(), key=lambda kv: kv[1]) if k != "HEROS_NB"]
     return mat, noms
+
+
+NB_MAX = nb_communs_max()   # lu dans src/materiel.inc (ZONE_HAUTE_OCTET) : jamais recopie
+
+
+def places_aventure(dossier_src=None):
+    """(zone principale, zone BIS, zone haute) : le nombre de drapeaux propres qu'un personnage peut declarer dans chacune.
+    Lu dans src/materiel.inc : les tests et le controle de la place libre ne recopient jamais ces nombres."""
+    mat, _ = plages(dossier_src)
+    debut = mat["PLAGE_AVENTURE_DEBUT"] - mat["MOITIE_PROPRE_DEBUT"]
+    principale = min(debut + mat["PLAGE_AVENTURE_NB"], PROPRES_MAX) - debut
+    return principale, mat.get("PLAGE_AVENTURE_BIS_NB", 0), zone_haute(mat)[2]
 
 
 class Drapeau:
@@ -120,7 +151,7 @@ class Drapeau:
         self.ligne = ligne
         self.qui = qui
         self.octet = numero if octet is None else octet
-        self.zone = 0            # T101 : 0 = zone principale de l'aventure, 1 = zone BIS (PLAGE_AVENTURE_BIS)
+        self.zone = 0            # T101 : 0 = zone principale de l'aventure, 1 = zone BIS (PLAGE_AVENTURE_BIS) ; PLACE : 2 = zone haute
         self.evenement = None    # T51 : (nom de l'evenement, « vu » ou « detail », personnage ou rang du detail)
 
     @property
@@ -152,7 +183,12 @@ def charger(donnees):
     # n'utilise plus). Les drapeaux deja declares ne bougent pas : la sauvegarde les range par numero.
     debut_bis = mat.get("PLAGE_AVENTURE_BIS_DEBUT", 0) - moitie_propre
     fin_bis = debut_bis + mat.get("PLAGE_AVENTURE_BIS_NB", 0)
+    # TICKET PLACE : une 3e zone, la ZONE HAUTE : les decalages propres 127 a 190, qu'un script nomme par les octets 64 a 127
+    # (ceux qui ne sont plus des communs ; src/materiel.inc, src/drapeaux.asm). Elle s'ouvre quand la zone BIS est pleine.
+    haut_octet, haut_decalage, haut_nb = zone_haute(mat)
+    fin_haut = haut_decalage + haut_nb
     en_bis = set()                     # les personnages dont la zone principale est pleine
+    en_haut = set()                    # ... puis ceux dont la zone BIS est pleine aussi
     qui = None
     nb_communs = 0
     out = {}
@@ -207,15 +243,21 @@ def charger(donnees):
                 if qui != QUI_TOUS and qui not in en_bis and decalage == fin_aventure and fin_bis > debut_bis:
                     decalage = prochain[qui] = debut_bis              # T101 : la zone principale est pleine : zone BIS
                     en_bis.add(qui)
-                zone = 1 if qui in en_bis else 0
-                limite = fin_moteur if qui == QUI_TOUS else (fin_bis if zone else fin_aventure)
+                if qui != QUI_TOUS and qui in en_bis and qui not in en_haut and decalage == fin_bis and haut_nb:
+                    decalage = prochain[qui] = haut_decalage          # PLACE : la zone BIS est pleine : zone haute
+                    en_haut.add(qui)
+                zone = 2 if qui in en_haut else (1 if qui in en_bis else 0)
+                limite = fin_moteur if qui == QUI_TOUS else (fin_haut if zone == 2 else (fin_bis if zone else fin_aventure))
                 if decalage >= limite:
-                    plage = "PLAGE_MOTEUR_PROPRE" if qui == QUI_TOUS else ("PLAGE_AVENTURE_BIS" if zone else "PLAGE_AVENTURE")
+                    plage = ("PLAGE_MOTEUR_PROPRE" if qui == QUI_TOUS else
+                             ("ZONE_HAUTE" if zone == 2 else ("PLAGE_AVENTURE_BIS" if zone else "PLAGE_AVENTURE")))
                     raise src.erreur(n, f"trop de drapeaux propres « {qui} » : la place s'arrête au décalage {limite - 1} "
-                                        f"({plage} de src/materiel.inc ; un script n'atteint que les décalages 0 à "
-                                        f"{PROPRES_MAX - 1})")
+                                        f"({plage} de src/materiel.inc ; un script nomme les décalages 0 à "
+                                        f"{PROPRES_MAX - 1} par les octets 128 à 254, et la zone haute par les octets "
+                                        f"{haut_octet} à 127)")
                 prochain[qui] = decalage + 1
-                out[nom] = Drapeau(nom, moitie_propre + decalage, mots[1].strip(), n, qui, BIT_PROPRE + decalage)
+                octet = (haut_octet + decalage - haut_decalage) if zone == 2 else BIT_PROPRE + decalage
+                out[nom] = Drapeau(nom, moitie_propre + decalage, mots[1].strip(), n, qui, octet)
                 out[nom].zone = zone
     return out
 
@@ -225,7 +267,7 @@ class Evenements:
     def __init__(self, mat, personnages):
         self.debut = mat["PLAGE_EVENEMENTS_DEBUT"]
         self.places = mat["PLAGE_EVENEMENTS_NB"] // 8            # 16 octets
-        self.nommables = max(0, (NB_MAX - self.debut) // 8)       # 10 : l'octet de drapeau d'une commande va jusqu'a 127
+        self.nommables = max(0, (NB_MAX - self.debut) // 8)       # 2 : l'octet d'un drapeau COMMUN va jusqu'a NB_MAX - 1 (zone haute au-dela)
         self.personnages = personnages
         self.noms = []
         self.numeros = {}
@@ -499,7 +541,7 @@ def verifier_sources(drapeaux, dossier_src, racine=None, scripts=None):
 
 def asm_drapeaux(drapeaux):
     o = [ENTETE, "; Un drapeau = un numero (son rang dans donnees/drapeaux.txt). Voir tools/drapeaux.py.", ""]
-    o.append("; T29 : la valeur est l'OCTET DE DRAPEAU des commandes de script : 0 a 127 commun, 128 a 254 propre au personnage.")
+    o.append("; T29 : la valeur est l'OCTET DE DRAPEAU des commandes de script : commun sous ZONE_HAUTE_OCTET (src/materiel.inc), propre au personnage au-dessus (zone haute, puis 128 a 254).")
     for d in drapeaux.values():
         marque = f"[propre {d.qui}] " if d.propre else ""
         o.append(f"DEF {d.symbole} EQU {d.octet}".ljust(44) + f"; {marque}{d.commentaire}")

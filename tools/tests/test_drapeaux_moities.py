@@ -70,9 +70,9 @@ def test_l_outil_decide_la_moitie_et_l_octet(v):
     v.verifier("le suivant du même personnage prend la place d'après", d["g1"].octet, d["g0"].octet + 1)
     v.verifier("un autre personnage a les MÊMES numéros (chacun a sa copie)", d["e0"].octet, d["g0"].octet)
     v.verifier("qui a posé quoi", (d["moteur"].qui, d["g0"].qui, d["e0"].qui, d["c1"].qui), ("tous", "gendarme", "eleve", None))
-    v.verifier("tout propre a le bit 7 levé, tout commun non",
+    v.verifier("tout propre des deux premieres zones a le bit 7 levé, tout commun non (la zone haute : voir test_drapeaux_recuperes)",
                [bool(x.octet & drapeaux.BIT_PROPRE) == x.propre for x in d.values()], [True] * len(d))
-    v.verifier("le bit de l'outil est le bit 7 de TesterOctet (127 communs en dessous)", drapeaux.BIT_PROPRE, 0x80)
+    v.verifier("le bit de l'outil est le bit 7 de TesterOctet (les communs et la zone haute en dessous)", drapeaux.BIT_PROPRE, 0x80)
 
 
 def test_l_outil_fait_respecter_les_plages(v):
@@ -86,10 +86,11 @@ def test_l_outil_fait_respecter_les_plages(v):
                                                                          f"ligne {n_moteur + 2}"])
     # PLAGE_AVENTURE : un script atteint au plus 127 decalages ; l'aventure commence apres le moteur
     # T101 : + la zone BIS (PLAGE_AVENTURE_BIS), ouverte quand la premiere est pleine (voir test_drapeaux_recuperes.py)
-    place = drapeaux.PROPRES_MAX - (MAT["PLAGE_AVENTURE_DEBUT"] - MAT["MOITIE_PROPRE_DEBUT"]) + MAT["PLAGE_AVENTURE_BIS_NB"]
+    # ticket PLACE : + la zone haute (octets ZONE_HAUTE_OCTET a 127), ouverte quand la zone BIS est pleine
+    place = sum(drapeaux.places_aventure())
     g = "@propre gendarme\n" + "".join(f"g{i:03d}  Le propre {i}.\n" for i in range(place))
     v.verifier("PLAGE_AVENTURE : tout ce qu'un script atteint passe", len(charge(g)), place)
-    refus(v, "un propre « gendarme » de trop", g + "gtrop  De trop.\n", ["trop de drapeaux propres", "gendarme", "PLAGE_AVENTURE_BIS"])
+    refus(v, "un propre « gendarme » de trop", g + "gtrop  De trop.\n", ["trop de drapeaux propres", "gendarme", "ZONE_HAUTE"])
     refus(v, "@propre sans personnage", "@propre\nx  Un.\n", ["@propre", "ligne 1"])
     refus(v, "@propre d'un inconnu", "@propre pirate\nx  Un.\n", ["pirate", "inconnu", "gendarme"])
     refus(v, "directive inconnue", "@partout\nx  Un.\n", ["@partout", "inconnue"])
