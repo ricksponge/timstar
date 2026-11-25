@@ -4,6 +4,17 @@ Dernière mise à jour : **25 novembre 2026** (journaux du 25 novembre juste apr
 À lire en entier avant de relancer le moindre agent.
 
 
+### Journal du 25 novembre 2026 (jalon 6, par l'intégrateur : rencontres, Karim, Carte)
+Branche `claude/jalon-6` (toujours non fusionnée dans `main`). **795 tests, 0 échec**, mesurés en quatre tranches de modules (213 + 187 + 204 + 191) : 211, 107, 318 et 141 s, deux tranches à la fois sur 2 cœurs (load 0,2 au départ). Fusionnées dans l'ordre, une à la fois : `rencontres`, puis `defauts-carte-karim`. `make clean && make` et `verifier.py` : NUMEROS COHERENTS après chacune.
+- **Rencontres** : Timothée croise son papa (en civil) dans la rue du collège (MOU-03) et sa maman dans le square (MOU-02) : deux petites boîtes chacun, répétables, sans drapeau. Rouxy avait déjà sa rencontre au parc : rien d'ajouté. **À valider par l'auteur : « Je t'embrasse » (maman)**, et tous les textes de `donnees/textes/rencontres.txt`.
+- **Karim (défaut corrigé)** : A devant le guichet lui parle (un déclencheur sur le comptoir, même script que Karim). Effet attendu : la flèche d'aide du hall va au guichet une fois le plan servi (`test_signal` mis à jour).
+- **Carte (défaut corrigé)** : la page Carte liste le collège, papa (MOU-01) et maman (MOU-02) pour Timothée ; elle ne disait « Aucun lieu connu » que parce qu'aucun écran de l'élève n'avait de ligne. Seul l'élève les voit.
+- **Le mélange (mesuré)** : la rue du collège (MOU-03, où est papa) n'est PAS un lieu de la carte : rien n'y clignote ; le « Papa » de la carte est sa maison (MOU-01). Maman : le square MOU-02 est à la fois son lieu de la carte et l'endroit de la rencontre, sans conflit de numéro ni de table (la suite entière passe ; le tracé exact du personnage par rapport à la porte n'a pas été mesuré à part). `test_rencontres`, `test_defauts` et `test_croisements` passent ensemble.
+- **Mesuré, partie neuve depuis le titre** (Start, mémoire vierge) : lieux connus = l'écran de départ seul (121) ; le bit 0 (brigade) n'est PAS posé ; la page Carte dit « Aucun lieu connu. ». L'inquiétude du rapport DEFAUTS (« Brigade » sur la carte de Timothée) ne se produit pas ici. Rien corrigé. Le bit 0 vu dans les tests vient du jeu de test (`Jeu()` saute le titre).
+- **Pas vérifié** : jeu sur mGBA ou vraie console ; partie entière à pied avec la carte ; une partie « Nouveau » par-dessus une vraie sauvegarde déjà remplie ; textes non relus par l'auteur ; pas de traits (routes) entre les trois lieux du quartier. `PROVISOIRE` qui restent : inchangés (`grep -rn PROVISOIRE src donnees`).
+
+---
+
 ### Journal du 25 novembre 2026 (jalon 6, fusion de quatre branches : brigade, vestiaire, objets, Léa)
 Branche `claude/jalon-6` (toujours non fusionnée dans `main`). **787 tests, 0 échec**, mesurés en quatre tranches de modules (197 + 197 + 197 + 196) : 126, 128, 203 et 339 s, deux tranches à la fois sur 2 cœurs. Fusionnées dans l'ordre, une à la fois : `indice-brigade`, `vestiaire`, `objets-promis`, `lea-doudou`.
 - **Brigade (INDICE)** : un habitant dans le bois (BOURG-16) montre le chemin vers la brigade ; le passage ouest se voit en chemin. Aucun drapeau, aucune mission.
@@ -159,9 +170,6 @@ Puis : écrire les missions, en piochant dans le paquet A du réservoir.
 
 ## 5. Défauts connus, non corrigés
 
-- **Karim** : appuyer sur A devant le guichet, là où on se met naturellement, ne fait rien et ne dit
-  rien. Il faut le contourner par la droite.
-- **La page Carte** dit « Aucun lieu connu » même à la fin de l'aventure.
 - **Les notes de mission** existent dans les données et ne sont jamais affichées.
 - **L'écran de fin d'épisode coupe les titres à 16 caractères** alors que la constante dit 18.
 - **Hugo, Lise et Agathe** ressemblent à des quêtes sans suite.
