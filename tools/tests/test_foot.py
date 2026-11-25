@@ -142,7 +142,9 @@ def lancer_et_attendre(jeu):
 
 def a_la_cour(visite=True):
     """Timothee dans la cour (MOU-07), la visite finie : Malo propose « Tir au but » tout de suite."""
-    return tq.debut("MOU_07", 9, 15, visite=visite)
+    jeu = tq.debut("MOU_07", 9, 15, visite=visite)
+    tc.fixer(jeu, "vest_fini")                  # « Le vestiaire » (test_vestiaire.py) : Malo ne le propose pas ici, ces tests parlent du foot
+    return jeu
 
 
 def malo_parle(jeu):
@@ -475,6 +477,7 @@ def test_une_seule_mission_a_la_fois_malo_ne_propose_rien_pendant_une_autre(v):
 def test_malo_propose_le_foot_meme_avant_la_visite_et_la_visite_vient_ensuite(v):
     """Ordre libre : Malo propose « Tir au but » a qui n'a rien commence, meme la visite ; « Plus tard » : la fois suivante, il ouvre la visite."""
     jeu = tv.eleve_chez_maman()
+    tc.fixer(jeu, "vest_fini")                  # « Le vestiaire » : idem
     tc.aller_dans(jeu, "MOU_07", 9, 14)
     malo_parle(jeu)
     vu = tr.pilote(jeu, reponses=(1,))

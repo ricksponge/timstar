@@ -68,7 +68,7 @@ heros eleve
 rang 7
 titre Les lieux calmes
 saison octobre
-missions le_cdi, ma_permanence, un_livre_court
+missions le_cdi, ma_permanence, un_livre_court, le_vestiaire
 
 ; Episode 8 de l'eleve (jalon 6, missions 3 a 5) : le bourg, dehors. Un nom simple, pas un jour.
 [eleve_08_au_grand_air]

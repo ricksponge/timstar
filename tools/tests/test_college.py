@@ -204,7 +204,7 @@ def etat_visite_finie(jeu):
     Sans cela, Louane, Samia, Malo... diraient leurs textes de la visite (tools/tests/test_visite.py les verifie)."""
     for nom in ("visite_grille_pris", "visite_panneau", "visite_samia", "visite_grille_fini", "visite_lieux_pris", "visite_vs",
                 "visite_infirmerie", "visite_cdi", "visite_toilettes", "visite_self", "visite_lieux_tout", "visite_lieux_fini",
-                "quatre_fini", "coin_fini", "retard_fini", "parler_fini", "aider_fini", "karate_fini", "foot_fini"):   # M2 : les adultes proposent leurs missions des le debut (plus de visite obligatoire) ; ici elles sont finies, pour tester leurs textes ordinaires de la rentree
+                "quatre_fini", "coin_fini", "retard_fini", "parler_fini", "aider_fini", "karate_fini", "foot_fini", "vest_fini"):   # M2 : les adultes proposent leurs missions des le debut (plus de visite obligatoire) ; ici elles sont finies, pour tester leurs textes ordinaires de la rentree
         fixer(jeu, nom)
 
 

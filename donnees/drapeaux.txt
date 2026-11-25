@@ -328,3 +328,13 @@ parc_plus_tard   Timothee a dit « plus tard » a Rouxy : il redemande a la conv
 parc_balle       Timothee a trouve la balle sous le banc : il la rend a Rouxy.
 parc_fini        Rouxy a rapporte la balle et s'est couche pres de Timothee : la mission est finie.
 @commun
+
+; Mission « Le vestiaire » (38) : donnees/missions/le_vestiaire.txt, script donnees/scripts/le_vestiaire.asm, textes donnees/textes/le_vestiaire.txt.
+; Propres a l'eleve (zone BIS). UNE plage : de vest_pris a vest_fini. vest_pris sert aussi de presence au Malo du vestiaire (MOU-15).
+@propre eleve
+vest_pris        Malo (cour, MOU-07) a montre la porte « EPS » : Timothee va au vestiaire (MOU-15). Le Malo du vestiaire est la.
+vest_plus_tard   Timothee a dit « plus tard » a Malo pour le vestiaire : Malo propose autre chose d'abord.
+vest_choisi      Timothee a dit a Malo comment il se change : il pose son sac sur un banc.
+vest_sac         Timothee a pose son sac sur un banc du vestiaire : il retourne voir Malo.
+vest_fini        Malo a dit que chacun fait comme il veut : la mission est finie.
+@commun
