@@ -5,8 +5,9 @@
 ;  CE QUE FAIT LE MOTEUR
 ;    Un morceau, ce sont 4 FLUX de notes, un par voie de la puce : melodie (voie 1), accompagnement (voie 2),
 ;    basse (voie 3), percussions (voie 4). Un flux est une suite de paires `note, longueur` ; la longueur se
-;    compte en PAS de MUS_TEMPO images (8 images = un pas = 0,13 seconde). Le flux finit par $FF : le morceau
-;    reboucle. Les 4 flux d'un morceau ont la meme duree (tools/musiques.py le verifie).
+;    compte en PAS de MUS_TEMPO images (8 images = un pas = 0,13 seconde). Le flux finit par $FF (MUS_BOUCLE) : le morceau
+;    reboucle ; ou par $FE (MUS_FINI, ticket INTRO-MUSIQUE, ligne « sans_boucle » du fichier) : la voie se tait pour de bon et
+;    ne lit plus rien. Les 4 flux d'un morceau ont la meme duree (tools/musiques.py le verifie).
 ;    Les morceaux sont ecrits dans donnees/musiques/*.txt ; tools/musiques.py en fait build/donnees/musique_donnees.inc.
 ;
 ;  UN PAS, UNE VOIE A LA FOIS
@@ -32,7 +33,12 @@
 ;  POUR LES AUTRES TICKETS
 ;    LancerMusique : a = numero de morceau (MUS_xxx de musique_donnees.inc), ou MUS_ARRET pour se taire.
 ;    Commande de script `musique N` : meme chose (CmdMusique, ci-dessous).
-;    Le morceau continue d'un ecran a l'autre : rien dans le jeu ne l'arrete, sauf cette demande.
+;    Le morceau continue d'un ecran a l'autre : rien dans le jeu ne l'arrete, sauf cette demande (ou sa propre fin, s'il est sans boucle).
+;    QUI LA DEMANDE (INTRO-MUSIQUE, 25 novembre 2026 : la musique n'a lieu qu'a trois moments, partout ailleurs silence) :
+;      titre.asm   TiCommencer : MUS_TITRE (boucle) ; TiSortir : MUS_ARRET quand le titre finit
+;      intro.asm   InCharger : MUS_INTRO (une fois) ; InPasser : MUS_ARRET (B, Start, dernier A)
+;      carnet/page6.asm   P6TresorEntrer : MUS_FIN (une fois) ; P6TresorSortir : MUS_ARRET (l'ecran du tresor se ferme)
+;    Un ticket qui ajoute de la musique ailleurs change cette regle de l'auteur : il demande d'abord.
 ;    LCD eteint (chargement d'un ecran) : pas d'interruption, la musique attend (la note qui sonne continue).
 ;
 ;  Nommer ses sections ROM Son_xxx : tools/budget.py les reconnait ainsi.
@@ -47,6 +53,7 @@ EXPORT wMusDemande, wMusMorceau, wMusCanal, hMusPhase
 DEF MUS_TEMPO     EQU 8      ; images par pas (60 images = 1 seconde)
 DEF MUS_ARRET     EQU $FF    ; LancerMusique : se taire
 DEF MUS_BOUCLE    EQU $FF    ; dans un flux : retour au debut
+DEF MUS_FINI      EQU $FE    ; dans un flux : fin SANS boucle (INTRO-MUSIQUE) : la voie se tait pour de bon (tools/musiques.py : « sans_boucle »)
 
 ; hMusPhase : ou on en est dans le pas
 DEF MUS_PHASE_ARRET   EQU 0      ; pas de musique
@@ -192,6 +199,8 @@ MusVoie:
     ; --- la note est finie : evenement suivant (les donnees sont en banque BANQUE_MUSIQUE) ---
     call MusOuvrir
     ld a, [de]
+    cp MUS_FINI
+    jr z, .fini
     cp MUS_BOUCLE
     jr nz, .lire
     push hl                         ; fin du flux : retour au debut, dont l'adresse est dans l'en-tete du morceau
@@ -226,6 +235,18 @@ MusVoie:
     inc hl
     inc hl                          ; hl pointe MUSC_PAS de nouveau
     ld b, 1
+    jr .memeNote
+.fini                               ; INTRO-MUSIQUE : fin sans boucle. La voie ne lira plus rien (pointeur a 0) et passe au silence.
+    dec hl
+    xor a
+    ld [hld], a                     ; MUSC_PTR, octet haut = 0
+    ld [hl], a                      ; MUSC_PTR, octet bas = 0 : MusVoie sortira tout de suite aux pas suivants
+    inc hl
+    inc hl
+    inc hl
+    ld [hl], a                      ; MUSC_NOTE = 0 : silence
+    dec hl                          ; hl pointe MUSC_PAS de nouveau
+    ld b, 1                         ; « nouvelle note » : le silence s'ecrit dans la voie
 .memeNote
     inc hl                          ; hl pointe MUSC_NOTE
     ld a, [hli]

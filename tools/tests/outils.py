@@ -180,6 +180,30 @@ class Jeu:
         return sortie.getvalue()
 
 
+def intro_attend(jeu):
+    """INTRO-MUSIQUE : vrai quand l'intro de la partie neuve est a l'ecran ET attend une touche (phase IN_ATTENTE, touches de nouveau
+    prises en compte). Les numeros sont lus dans src/choix.asm (CH_INTRO) et src/intro.asm (IN_ATTENTE), jamais recopies."""
+    ch = lire_constantes(os.path.join(RACINE, "src", "choix.asm"), r"CH_INTRO")["CH_INTRO"]
+    attente = lire_constantes(os.path.join(RACINE, "src", "intro.asm"), r"IN_ATTENTE")["IN_ATTENTE"]
+    etats = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_CHOIX")
+    return (jeu.lire("hEtat") == etats["ETAT_CHOIX"] and jeu.lire("wChPhase") == ch
+            and jeu.lire("wInPhase") == attente and jeu.lire("wInGarde") == 0)
+
+
+def jusqu_a_l_exploration(jeu, limite=1200, passer_l_intro=True):
+    """INTRO-MUSIQUE : attend ETAT_EXPLORATION (apres le titre). Si l'intro de la partie neuve passe par la, la saute avec B
+    (passer_l_intro) ; sinon elle reste a l'ecran. Rend le nombre d'images attendues, ou None si l'exploration ne vient pas."""
+    exploration = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_EXPLORATION")["ETAT_EXPLORATION"]
+    for n in range(limite):
+        if jeu.lire("hEtat") == exploration:
+            return n
+        if passer_l_intro and intro_attend(jeu):
+            jeu.tenir("b", 3)
+        else:
+            jeu.attendre(1)
+    return None
+
+
 class Verificateur:
     """Compte les verifications et affiche OK / ECHEC pour chacune."""
 

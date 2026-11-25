@@ -25,7 +25,7 @@ import subprocess
 import sys
 import tempfile
 
-from outils import Jeu, RACINE, lire_constantes
+from outils import Jeu, RACINE, lire_constantes, intro_attend
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import textes  # noqa: E402
@@ -68,8 +68,8 @@ def du_titre_a_la_chambre(j, v, avec_captures):
     for n in range(1200):
         if j.lire("hEtat") == ETAT["ETAT_EXPLORATION"]:
             break
-        if j.lire("hEtat") == ETAT["ETAT_CHOIX"] and n % 30 == 0:
-            j.tenir("a", 3)
+        if intro_attend(j):
+            j.tenir("b", 3)                    # INTRO-MUSIQUE : l'intro de la partie neuve ; B la saute (test_intro.py la joue en entier)
         j.pb.tick(1)
     v.verifier("le jeu arrive dans l'exploration avec les touches seules", j.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
     j.attendre(20)

@@ -1,0 +1,46 @@
+; Dessins de l'intro (ticket INTRO-MUSIQUE). Originaux, dessines a la main pour ce jeu.
+; Chaque chiffre est un pixel : numero de couleur dans la palette de l'objet (0 = le fond, qui est la nuit).
+;   etoile : la petite etoile du ciel (1 = le coeur, 2 = les branches). Sa palette scintille.
+;   point  : un point lumineux : la traine de l'etoile filante (palette de la grande etoile : 1 = creme).
+;   grande : la grande etoile (16 x 16 pixels = 4 tuiles : haut gauche, haut droite, bas gauche, bas droite).
+;            1 = le coeur creme, 2 = le corps or, 3 = le contour orange.
+; Ordre des tuiles dans src/intro.asm (Tuiles_Intro) : etoile, point, grande (4 tuiles).
+; tools/tests/test_intro.py relit ce fichier et le compare aux tuiles de la cartouche.
+;
+dessin etoile
+00000000
+00020000
+00020000
+02212200
+00020000
+00020000
+00000000
+00000000
+
+dessin point
+00000000
+00000000
+00000000
+00011000
+00011000
+00000000
+00000000
+00000000
+
+dessin grande
+0000000330000000
+0000000330000000
+0000003223000000
+0000003223000000
+0000032112300000
+0003332112333000
+0332222112222330
+3222221111222223
+3222221111222223
+0332222112222330
+0003332112333000
+0000032112300000
+0000003223000000
+0000003223000000
+0000000330000000
+0000000330000000

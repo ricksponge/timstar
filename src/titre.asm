@@ -137,7 +137,7 @@ TitreTour:
 
 ; TI_DEBUT fini : on passe au dessin.
 TiCommencer:
-    ld a, MUS_ESSAI             ; T61 : la musique d'essai part au titre et continue ensuite (choix, exploration)
+    ld a, MUS_TITRE             ; INTRO-MUSIQUE : le theme du titre (il boucle) ; il s'arrete a la sortie du titre (TiSortir)
     call LancerMusique
     ld a, TI_CHARGE
     ld [wTitrePhase], a
@@ -200,6 +200,8 @@ TiSortir:
     ld [wTitreAttente], a
     ret
 .fini
+    ld a, MUS_ARRET             ; INTRO-MUSIQUE : plus de musique apres le titre (l'intro lance la sienne, la fin aussi)
+    call LancerMusique
     ld a, ETAT_CHOIX
     ldh [hEtat], a
     ret

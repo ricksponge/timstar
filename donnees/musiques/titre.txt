@@ -1,0 +1,16 @@
+# Theme du titre (ticket INTRO-MUSIQUE) : doux, en do majeur, il BOUCLE. 8 mesures de 16 pas = 128 pas = 17 secondes.
+# Accords : do - sol - la mineur - fa - do - sol - fa - sol (le dernier sol ramene au do du debut).
+# Voies 1 (melodie), 3 (basse) et 4 (percussions, tres discretes). La voie 2 reste aux bruitages.
+# ATTENTION : la basse (voie 3) sonne UNE OCTAVE PLUS BAS que le nom ecrit (limite de la puce).
+
+morceau titre
+
+voie 1 melodie    timbre=50 enveloppe=$94
+voie 3 basse      volume=50
+voie 4 percussion
+
+onde 0123456789ABCDEFFEDCBA9876543210
+
+1: mi5:4 sol5:4 do6:6 si5:2  re6:4 si5:4 sol5:8  do6:4 la5:4 mi5:8  fa5:4 la5:4 do6:4 la5:4  sol5:4 mi5:4 do6:6 si5:2  re6:4 si5:4 re6:8  do6:4 la5:4 fa5:4 la5:4  sol5:12 -:4
+3: do4:8 sol4:8  sol3:8 re4:8  la3:8 mi4:8  fa3:8 do4:8  do4:8 sol4:8  sol3:8 re4:8  fa3:8 do4:8  sol3:8 re4:8
+4: bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6

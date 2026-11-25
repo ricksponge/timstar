@@ -899,6 +899,8 @@ LancerTresor_corps:
 P6TresorEntrer:
     ld a, BRUIT_FIN             ; BRUITAGES : l'arpege lumineux de la fin (une fois a l'ouverture de l'ecran du tresor)
     call DemanderBruitage
+    ld a, MUS_FIN               ; INTRO-MUSIQUE : le theme de la fin (une fois, 19 secondes) ; P6TresorSortir l'arrete
+    call LancerMusique
     ld a, P6_TRESOR
     ld [wP6Mode], a
     xor a
@@ -921,6 +923,8 @@ P6TresorEntrer:
 
 ; P6TresorSortir : remet la palette 7 et le menu. Rend B = 1 si le tresor avait ete lance par LancerTresor. Modifie tout sauf B.
 P6TresorSortir:
+    ld a, MUS_ARRET             ; INTRO-MUSIQUE : on quitte l'ecran du tresor (A final, B, Start) : la musique s'arrete
+    call LancerMusique
     ld a, [wP6PalDark]
     and a
     jr z, .pasSombre

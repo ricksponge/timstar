@@ -1,0 +1,52 @@
+; Textes de l'intro (ticket INTRO-MUSIQUE).
+; 18 caracteres au plus par ligne, trois lignes au plus par ecran. Les lignes sont centrees a l'ecran.
+; Aucun mot medical, aucun nom d'etablissement, aucun indice sur un vrai lieu ou un vrai cadeau.
+; tools/tests/test_intro.py verifie que la cartouche dit la meme chose que ce fichier.
+; L'ordre des blocs est l'ordre des ecrans : ecran1 est le premier.
+
+; la nuit etoilee
+ecran1
+Il fait nuit.
+Le ciel est plein
+d'étoiles.
+fin
+
+; l'etoile filante traverse le ciel (animation)
+ecran2
+Oh ! Regarde !
+fin
+
+ecran3
+Une étoile est
+tombée du ciel.
+fin
+
+ecran4
+Elle attend celui
+qui la méritera.
+fin
+
+ecran5
+Timothée,
+c'est toi.
+fin
+
+ecran6
+Fais des missions.
+Trouve les
+indices.
+fin
+
+; le dernier : A lance la partie, dans la chambre
+ecran7
+Réveille-toi !
+fin
+
+; la ligne d'aide, tout en bas : pour les ecrans 1 a 6, puis pour le dernier
+aide
+A suite  B passer
+fin
+
+aide_fin
+A pour commencer
+fin

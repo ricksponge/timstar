@@ -54,6 +54,10 @@
 ;  il lit la sauvegarde (ChLireTout), pose wChHeros = HEROS_ELEVE et saute a CH_LANCE. Tout ce qui suit (ChLancer,
 ;  ChPreparerPartie, ChgApresLecture, fondu d'entree, hEtat = ETAT_EXPLORATION) est inchange. L'ecran et son code
 ;  restent, pour quand l'auteur ouvrira d'autres personnages : mettre wChMontrer a 1 avant le titre le fait revenir.
+;
+;  INTRO-MUSIQUE : une PARTIE NEUVE (Timothee n'a jamais joue) passe par l'intro avant la chambre. Dans le chemin T80, ChCharger appelle
+;  IntroDemarrer (src/intro.asm) : phase CH_INTRO (une phase de plus, apres CH_REENTREE ; hEtat reste ETAT_CHOIX) pour une partie neuve,
+;  CH_LANCE comme avant pour une partie gardee. L'intro rend la main avec CH_LANCE, ecran allume et tout blanc : ChLancer ne change pas.
 ; ============================================================
 
 ; les phases
@@ -64,6 +68,7 @@ DEF CH_CONFIRME  EQU 3
 DEF CH_SORTIE    EQU 4
 DEF CH_LANCE     EQU 5
 DEF CH_REENTREE  EQU 6
+DEF CH_INTRO     EQU 7          ; INTRO-MUSIQUE : l'intro (src/intro.asm) est a l'ecran ; elle rend la main avec CH_LANCE
 
 ; la place de chaque chose (colonnes et rangees de la carte)
 DEF CH_LARGEUR         EQU 10   ; une vignette : 10 cases de large
@@ -183,6 +188,8 @@ ChoixTour:
     jp z, ChSortir
     cp CH_LANCE
     jp z, ChLancer
+    cp CH_INTRO
+    jp z, IntroTour             ; INTRO-MUSIQUE : l'intro (intro.asm, meme banque)
     jp ChReentrer
 
 ; ------------------------------------------------------------
@@ -200,9 +207,7 @@ ChCharger:
     ld [wChHeros], a
     xor a
     ld [wChSortie], a
-    ld a, CH_LANCE
-    ld [wChPhase], a
-    ret
+    jp IntroDemarrer            ; INTRO-MUSIQUE : partie neuve -> CH_INTRO ; partie gardee -> CH_LANCE (comme avant)
 .montrer
     call ChPlacerCurseur
     call FermerBoite            ; par surete : la fenetre reste eteinte pendant tout l'ecran
@@ -1354,3 +1359,6 @@ Tuiles_ChoixFin:
 ASSERT Tuiles_ChoixFin - Tuiles_Choix == CH_NB_TUILES * 16
 
 ASSERT CH_RANGS_MAX == EPISODE_RANGS_MAX, "l'ecran de choix compte 32 rangs d'episode par aventure, pas episode.asm"
+
+; INTRO-MUSIQUE : l'intro de la partie neuve, entre le titre et la chambre. Incluse ici parce que main.asm est gele.
+INCLUDE "intro.asm"
