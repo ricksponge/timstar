@@ -43,6 +43,9 @@ porte 17 7 vers MOU-09 17 15
 ; Karim, le surveillant, derriere le guichet de la vie scolaire (script : src/scripts_college.asm, T69).
 ; Depuis T98, son script est son AIGUILLAGE (donnees/scripts/perso_karim.asm) : il choisit entre la visite, « Oser demander » et le Karim ordinaire.
 perso karim 6 4 regard=bas script=KarimAiguillage
+; Defaut corrige (docs/reprise.md, section 5) : le comptoir (colonnes 4 a 10, lignes 6 et 7 ; le declencheur couvre les colonnes 4 a 9, centre sur Karim) est solide et epais de deux cases, donc A, qui sonde
+; 6 pixels devant les pieds, n'atteignait Karim que de cote. Ce declencheur laisse A parler a Karim depuis le sol, sous le comptoir (meme script).
+declencheur 4 6 6 2 mode=a script=KarimAiguillage
 
 ; Mission « A qui parler ? » (paquet A, A9, mission 16) : Lise et Samia passent dans le hall le temps de la mission (presence=parler_la :
 ; levee par le script de Karim, baissee a la fin). 3 personnages au plus avec Karim. Scripts : donnees/scripts/a_qui_parler.asm.
