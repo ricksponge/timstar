@@ -270,6 +270,7 @@ def test_oser_demander_les_trois_facons_de_commencer_sa_phrase(v):
         v.verifier(f"reponse {k} : fini, niveau 3, quatre points donnes", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_OSER)),
                    (FINIE, 3, (True, True)))
         v.verifier(f"reponse {k} : l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
+        tc.fixer(jeu, "parler_fini")        # A9 (paquet A, suite) : Karim la proposerait ensuite ; elle est jouee dans test_paquet_a3_a9.py
         j = tv.parler_a(jeu, KARIM)
         v.verifier("apres la mission, Karim redit son texte de la rentree", tv.commence_par(j, "college_karim_numeros"), [])
         jeu.fin()

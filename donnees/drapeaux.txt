@@ -168,3 +168,21 @@ sac_pris                 Timothee a commence la mission « Mon sac, tout seul »
 sac_fait                 Un sac complet a ete ferme dans le mini-jeu « Mon sac » (leve par le mini-jeu lui-meme : le script ne peut pas lire le score).
 sac_fini                 La mission « Mon sac, tout seul » est finie : Timothee a prepare son sac sans aide.
 @commun
+
+; Mission « Le mot de retard » (paquet A, A3, mission 14) : donnees/missions/mot_de_retard.txt, scripts donnees/scripts/mot_de_retard.asm,
+; textes donnees/textes/mot_de_retard.txt. Propres a l'eleve. UNE plage : de retard_pris a retard_fini (« Rejouer » les baisse).
+@propre eleve
+retard_pris              Samia a dit « ce n'est pas grave » a la grille (MOU-06) : la mission « Le mot de retard » est commencee.
+retard_mot               Karim a donne le mot de retard (MOU-08) : il reste a le montrer en classe.
+retard_fini              Timothee a montre son mot a Mme Chartier (MOU-10) et s'est assis : la mission est finie.
+@commun
+
+; Mission « A qui parler ? » (paquet A, A9, mission 16) : donnees/missions/a_qui_parler.txt, scripts donnees/scripts/a_qui_parler.asm,
+; textes donnees/textes/a_qui_parler.txt. Propres a l'eleve. UNE plage : de parler_pris a parler_fini (« Rejouer » les baisse).
+@propre eleve
+parler_pris              Karim a explique qu'on peut parler a plusieurs adultes du hall (MOU-08) : la mission « A qui parler ? » est commencee.
+parler_la                Lise et Samia sont dans le hall (MOU-08) : elles y sont le temps de la mission (presence=parler_la).
+parler_s1                La situation 1 (« je suis perdu ») a ete confiee a un adulte : on passe a la situation 2.
+parler_s2                La situation 2 (« j'ai oublie mon carnet ») a ete confiee a un adulte : on passe a la situation 3.
+parler_fini              La situation 3 (« un endroit calme ») a ete confiee a un adulte : la mission est finie.
+@commun
