@@ -33,6 +33,8 @@ def visite_finie(jeu):
     """La visite (« Derriere la grille » puis « Cinq lieux ») est finie : les drapeaux qu'elle laisse."""
     for n in ("visite_grille_pris", "visite_grille_fini", "visite_lieux_pris", "visite_lieux_fini"):
         tc.fixer(jeu, n)
+    # Fusion jalon 4 : Samia propose d'abord « Quatre adultes » (A8, perso_samia.asm), puis « Le mot de retard » : ici A8 est deja finie.
+    tc.fixer(jeu, "quatre_fini")
 
 
 def debut(ident, col=9, ligne=15):
@@ -136,13 +138,34 @@ def test_mot_de_retard_ne_commence_qu_apres_la_visite_et_jamais_pendant_une_autr
     v.verifier("... « Le mot de retard » n'est pas commencee", (pa.etat(jeu, M), flags(jeu, FLAGS_RETARD)), (0, (False,) * 3))
     jeu.fin()
     # une autre mission est en cours : une seule a la fois, Samia ne propose rien (une partie pour chaque mission, chacune posee a la main)
-    for pris in ("portes_pris", "oser_pris", "cahier_pris", "plateau_pris", "parler_pris", "respire_pris", "sac_pris"):
+    for pris in ("portes_pris", "oser_pris", "cahier_pris", "plateau_pris", "parler_pris", "respire_pris", "sac_pris",
+                 "sport_pris", "chemin_pris", "coin_pris", "recre_pris"):             # + A6, A7, A11, A12 (fusion jalon 4)
         jeu = debut("MOU_06")
         tc.fixer(jeu, pris)
         j = tv.parler_a(jeu, SAMIA)
         v.verifier(f"{pris} en cours : Samia est la Samia ordinaire", tv.commence_par(j, "college_samia_grille"), [])
         v.verifier(f"{pris} en cours : le retard n'est pas commence", (pa.etat(jeu, M), flags(jeu, FLAGS_RETARD)), (0, (False,) * 3))
         jeu.fin()
+
+
+def test_samia_propose_quatre_adultes_puis_le_mot_de_retard_jamais_les_deux(v):
+    """Fusion jalon 4 : Samia (MOU-06) porte A8 « Quatre adultes » ET A3 « Le mot de retard » dans UN seul aiguillage (perso_samia.asm).
+    Les deux commencent chez elle : A8 d'abord ; A3 seulement quand A8 est finie ; jamais les deux en meme temps."""
+    MQ, MR = pa.mission("quatre_adultes"), pa.mission("mot_de_retard")
+    jeu = pa.debut("MOU_06", 9, 15)
+    for n in ("visite_grille_pris", "visite_grille_fini", "visite_lieux_pris", "visite_lieux_fini"):
+        tc.fixer(jeu, n)                                # la visite est finie, rien d'autre
+    tv.parler_a(jeu, SAMIA)
+    v.verifier("visite finie : Samia commence « Quatre adultes » (pas le retard)", (pa.etat(jeu, MQ) != 0, pa.etat(jeu, MR), flags(jeu, FLAGS_RETARD)),
+               (True, 0, (False,) * 3))
+    j = tv.parler_a(jeu, SAMIA)
+    v.verifier("« Quatre adultes » en cours : Samia redit son objectif (jamais le retard)", (tv.commence_par(j, "quatre_samia_rappel"), pa.etat(jeu, MR)), ([], 0))
+    tc.fixer(jeu, "quatre_fini")
+    jeu.pb.memory[jeu.adresse("wMissionEtapes") + MQ] = FINIE
+    jeu.pb.memory[jeu.adresse("wMissionEnCours")] = tm.AUCUNE
+    tv.parler_a(jeu, SAMIA)
+    v.verifier("« Quatre adultes » finie : Samia commence « Le mot de retard »", (pa.etat(jeu, MR) != 0, jeu.lire("wMissionEnCours")), (True, MR))
+    jeu.fin()
 
 
 def test_karim_sert_quatre_missions_dans_la_meme_partie(v):
@@ -259,7 +282,8 @@ def test_a_qui_parler_chaque_adulte_repond_a_chaque_situation(v):
 
 def test_a_qui_parler_ne_commence_pas_pendant_une_autre_mission(v):
     M = pa.mission("a_qui_parler")
-    for pris in ("portes_pris", "cahier_pris", "plateau_pris", "respire_pris", "sac_pris", "retard_pris"):
+    for pris in ("portes_pris", "cahier_pris", "plateau_pris", "respire_pris", "sac_pris", "retard_pris",
+                 "sport_pris", "chemin_pris", "coin_pris", "recre_pris"):             # + A6, A7, A11, A12 (fusion jalon 4)
         jeu = debut_parler()
         tc.fixer(jeu, pris)
         j = tv.parler_a(jeu, KARIM)

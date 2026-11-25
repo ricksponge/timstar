@@ -29,7 +29,8 @@ KARIM_COUR, AGATHE, MALO = (17, 10), (11, 7), (6, 6)
 BANC = tc.pos(2, 8)                                # sous le banc de gauche (declencheur 2 7 2 1), face au haut
 PRIS_ET_FINI = (("oser_pris", "oser_fini"), ("cahier_pris", "cahier_fini"), ("plateau_pris", "plateau_fini"),
                 ("portes_pris", "portes_fini"), ("respire_pris", "respire_fini"), ("sac_pris", "sac_fini"),
-                ("quatre_pris", "quatre_fini"), ("coin_pris", "coin_fini"), ("recre_pris", "recre_fini"))
+                ("quatre_pris", "quatre_fini"), ("coin_pris", "coin_fini"), ("recre_pris", "recre_fini"),
+                ("retard_pris", "retard_fini"), ("parler_pris", "parler_fini"), ("sport_pris", "sport_fini"), ("chemin_pris", "chemin_fini"))   # + A3, A9, A6, A7 (fusion jalon 4)
 
 
 def visite_finie(jeu):
@@ -122,7 +123,10 @@ def test_quatre_adultes_ne_commence_ni_pendant_la_visite_ni_pendant_une_autre_mi
         jeu = debut("MOU_06", 9, 15)
         occupe(jeu, pris)
         j = tv.parler_a(jeu, SAMIA)
-        v.verifier(f"{pris} en cours : Samia reste la Samia ordinaire", tv.commence_par(j, "college_samia_grille"), [])
+        if pris == "retard_pris":                       # A3 est portee par Samia elle-meme : en cours, elle redit son objectif
+            v.verifier("retard_pris en cours : Samia redit l'objectif de A3", tv.commence_par(j, "retard_samia_rappel"), [])
+        else:
+            v.verifier(f"{pris} en cours : Samia reste la Samia ordinaire", tv.commence_par(j, "college_samia_grille"), [])
         v.verifier("... « Quatre adultes » n'est pas commencee", (pa.etat(jeu, M), pa.flags(jeu, FLAGS_QUATRE)), (0, (False,) * 6))
         jeu.fin()
 

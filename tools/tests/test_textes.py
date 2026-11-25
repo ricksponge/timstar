@@ -233,9 +233,10 @@ def test_lancer_texte_inconnu_ne_change_rien(v):
     v.verifier("numero inconnu : etat exploration", jeu.lire("hEtat"), ETAT_EXPLORATION)
     v.verifier("numero inconnu : boite fermee", jeu.lire("hBoite"), 0)
     v.verifier("numero inconnu : image inchangee", bool((image(jeu) == avant).all()), True)
-    appeler(jeu, "LancerTexte", bc=0x0100)       # un numero de 16 bits tres grand
+    # un numero de 16 bits tres grand. Avant : 0x0100 (256) ; il y a plus de 256 textes depuis le jalon 4 (284 : 256 est un vrai texte)
+    appeler(jeu, "LancerTexte", bc=0xFF00)
     jeu.attendre(3)
-    v.verifier("numero 256 : etat exploration", jeu.lire("hEtat"), ETAT_EXPLORATION)
+    v.verifier("numero 65280 : etat exploration", jeu.lire("hEtat"), ETAT_EXPLORATION)
     jeu.fin()
 
 
