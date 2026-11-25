@@ -32,3 +32,7 @@ grille
 ÀÀÀÀÀÀÀÀÈÈÇÇÀÀÀÀÀÀÀÆ
 ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
 fin
+
+; A7 « Le bon chemin » (mission 27), le passage pieton : A depuis la route, devant la bande (lignes 1 a 3, colonnes 8 a 11).
+; `mode=marche` n'est pas lu par le moteur : on regarde le passage avec A.
+declencheur 8 1 4 3 mode=a script=ChemPassage

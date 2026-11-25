@@ -40,3 +40,7 @@ porte 5 7 vers INT-07 10 15
 
 ; La plaque de la rue (T69) : A devant le mur (plaque et soubassement) la lit.
 declencheur 12 5 8 3 mode=a script=PlaqueRuePaulRivet
+
+; A7 « Le bon chemin » (mission 27), le depart chez papa : A sur le trottoir, devant la porte (en descendant, on regarde vers le bas).
+; `mode=marche` n'est pas lu par le moteur : le depart se regarde avec A.
+declencheur 2 9 6 2 mode=a script=ChemDepartPapa

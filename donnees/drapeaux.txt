@@ -168,3 +168,21 @@ sac_pris                 Timothee a commence la mission « Mon sac, tout seul »
 sac_fait                 Un sac complet a ete ferme dans le mini-jeu « Mon sac » (leve par le mini-jeu lui-meme : le script ne peut pas lire le score).
 sac_fini                 La mission « Mon sac, tout seul » est finie : Timothee a prepare son sac sans aide.
 @commun
+
+; Mission « Le sac de sport » (paquet A, A6, mission 26) : donnees/missions/sac_de_sport.txt, scripts donnees/scripts/sac_de_sport.asm,
+; textes donnees/textes/sac_de_sport.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+sport_pris       Timothee a lu l'agenda (EPS demain) dans sa chambre chez papa (INT-11) : la mission est commencee, papa est dans la chambre.
+sport_dit        Timothee a dit a papa ou est son sac de sport : il reste a regarder le sac, pres du lit.
+sport_maman      Le sac de sport est chez maman : on s'arrange, demain on le rapporte (rien n'est perdu).
+sport_fini       Timothee a regarde le sac (ou sait qu'on le rapporte) : la mission est finie.
+@commun
+
+; Mission « Le bon chemin » (paquet A, A7, mission 27) : donnees/missions/bon_chemin.txt, scripts donnees/scripts/bon_chemin.asm,
+; textes donnees/textes/bon_chemin.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
+@propre eleve
+chemin_pris      Timothee a refait le depart du trajet devant la maison de papa (MOU-01) ou de maman (MOU-02).
+chemin_passage   Timothee a regarde a gauche et a droite au passage pieton (MOU-03) : il traverse sans courir.
+chemin_panneau   Timothee a repere le panneau du college (MOU-05).
+chemin_fini      Timothee est a la grille (MOU-06) : la mission est finie.
+@commun

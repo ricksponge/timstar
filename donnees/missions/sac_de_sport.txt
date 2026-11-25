@@ -1,0 +1,26 @@
+; Paquet A du reservoir (docs/v2/25), A6 « Le sac de sport » : « EPS demain », et le sac est peut-etre a l'autre maison.
+; Numero 26 : reserve (A5 = 25 n'est pas ecrite : doublon de « Mon sac », mission 19, voir tools/orchestration/pr/A5-A7.md).
+; Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/sac_de_sport.asm ; textes : donnees/textes/sac_de_sport.txt ;
+; drapeaux : sport_... (donnees/drapeaux.txt). Lieu : INT-11, la chambre chez papa (bureau, papa en civil, le sac par terre).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, au plus 18 caracteres.
+; Deroule : le bureau (l'agenda) -> papa (« il est ou, ton sac ? », trois reponses, toutes bonnes) -> le sac, par terre.
+; 4 points donnes en avancant (jamais retires) : seuils 1 1. Un sac qui est chez maman, ca s'arrange : « demain, on le rapporte ».
+
+[le_sac_de_sport]
+numero 26
+titre Le sac de sport
+points 4
+seuils 1 1
+script SportBureau
+drapeaux sport_pris sport_fini
+depart INT-11 5 7
+etape 1 Bureau, chez papa
+etape 2 Papa, chez papa
+etape 3 Sac, chez papa
+note 1 EPS demain
+note 2 Où est le sac ?
+note 3 On s'arrange
+note 4 Sac de sport prêt
+bilan 3 Tu as pensé à ton | sac de sport. | Bravo !
+bilan 2 Tu as pensé à ton | sac de sport. | Bravo !
+bilan 1 Tu as pensé à ton | sac de sport. | Bravo !
