@@ -1,0 +1,91 @@
+; Textes de la mission « Ma permanence » (paquet B, B5, numero 36). Scripts : donnees/scripts/ma_permanence.asm. Mission : donnees/missions/ma_permanence.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Karim surveille la permanence. « Ce n'est pas une punition » est dit UNE seule fois (perm_debut). Aucun mot de sante.
+
+[perm_offre] Karim
+Ton cours est
+supprimé. Tu viens
+en permanence ?
+{choix}
+> Oui, j'arrive
+> Plus tard
+
+[perm_offre_non] Karim
+D'accord. La
+permanence est
+ouverte.
+
+[perm_debut] Karim
+Voilà la perm. Ce
+n'est pas une
+punition.
+---
+Installe-toi à
+une table. Tu peux
+travailler, lire.
+
+[perm_rappel] Karim
+Choisis une table
+et installe-toi.
+
+[perm_table]
+Tu t'installes.
+Que fais-tu ?
+{choix}
+> Je travaille
+> Je lis
+> Je veux demander
+
+[perm_travaille]
+Tu sors un cahier.
+Tout est calme.
+
+[perm_lis]
+Un livre ouvert.
+Le temps passe
+vite.
+
+[perm_demande]
+Une question ?
+Karim peut aider.
+
+[perm_table_fin]
+Bonne place !
+Karim est là, au
+cas où.
+
+[perm_table_deja]
+Tu es bien
+installé. Karim
+est là, au cas où.
+
+[perm_table_simple]
+Une table calme.
+Il y a de la
+place.
+
+[perm_karim_fin] Karim
+Tout va bien en
+permanence ?
+{choix}
+> Oui, ça va
+> Une question
+
+[perm_karim_oui] Karim
+Parfait. Je suis
+là si besoin.
+
+[perm_karim_question] Karim
+Demande-moi quand
+tu veux. C'est mon
+rôle.
+
+[perm_fin] Karim
+Une heure libre,
+ça se gère. C'est
+toi qui choisis.
+
+[perm_ordinaire] Karim
+La permanence est
+calme. On y lit,
+on y travaille.

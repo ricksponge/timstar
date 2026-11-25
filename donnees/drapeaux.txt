@@ -268,3 +268,30 @@ karate_pris      Karim a propose un coup de karate et Timothee a dit oui : la mi
 karate_plus_tard         Timothee a dit « plus tard » a Karim pour le karate : « Oser demander » ou « A qui parler ? » est proposee d'abord (M2). Different de karate_bis (la redemande plus courte).
 karate_fini      Timothee a fait du karate avec Karim (le mini-jeu « Karate » est ouvert, la mission est finie).
 @commun
+
+; Missions « Le CDI » (35), « Ma permanence » (36), « Un livre court » (37) : donnees/missions/*.txt, scripts donnees/scripts/le_cdi.asm,
+; ma_permanence.asm, un_livre_court.asm, textes donnees/textes/le_cdi.txt, ma_permanence.txt, un_livre_court.txt. Propres a l'eleve.
+; Une plage par mission : du drapeau « pris » au drapeau « fini ».
+@propre eleve
+cdi_pris         Lise (CDI, MOU-13) a demande le sujet : Timothee va choisir un livre sur l'etagere.
+cdi_plus_tard    Timothee a dit « plus tard » a Lise du CDI : elle redemande a la conversation suivante.
+cdi_livre        Timothee a choisi un livre sur l'etagere du CDI : il le rapporte a Lise.
+cdi_fini         Lise a tamponne l'emprunt : la mission est finie.
+@commun
+
+@propre eleve
+perm_pris        Karim (permanence, MOU-14) a dit que le cours est supprime : Timothee choisit sa place.
+perm_plus_tard   Timothee a dit « plus tard » a Karim de la permanence : il redemande a la conversation suivante.
+perm_place       Timothee s'est installe a une table et a choisi quoi faire : il repasse voir Karim.
+perm_fini        Karim a dit qu'on peut demander : la mission est finie.
+@commun
+
+@propre eleve
+reserve_jonction  Drapeau de reserve, jamais utilise : il remplit la fin de la zone principale pour que la plage de « Un livre court » tienne d'un seul cote de la jonction (T101).
+reserve_jonction_2 Drapeau de reserve, jamais utilise : il remplit la fin de la zone principale pour que la plage de « Un livre court » tienne d'un seul cote de la jonction (T101).
+reserve_jonction_3 Drapeau de reserve, jamais utilise : il remplit la fin de la zone principale pour que la plage de « Un livre court » tienne d'un seul cote de la jonction (T101).
+livre_pris       Mamie Myriam (mediatheque, INT-14) a dit qu'un livre court se trouve au rayon du fond.
+livre_plus_tard  Timothee a dit « plus tard » a mamie Myriam : elle redemande a la conversation suivante.
+livre_choisi     Timothee a choisi un des trois livres courts : il le montre a mamie Myriam.
+livre_fini       Mamie Myriam a fait la carte de la mediatheque : la mission est finie.
+@commun

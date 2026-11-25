@@ -1,0 +1,24 @@
+; Paquet B du reservoir (docs/v2/25), B5 « Ma permanence » : un cours est supprime, on va en permanence, on s'installe, on peut demander a l'adulte. Numero 36 : reserve.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/ma_permanence.asm ; textes : donnees/textes/ma_permanence.txt.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Karim (permanence, MOU-14, a l'etage, par la porte du CDI) dit que le cours est supprime (« ce n'est pas une punition », dit une seule fois)
+; -> une table de la permanence : on s'installe et on choisit (travailler, lire, demander) -> Karim : « tu peux demander ». Aucun echec : 4 points.
+
+[ma_permanence]
+numero 36
+titre Ma permanence
+points 4
+seuils 1 1
+script PermKarim
+drapeaux perm_pris perm_fini
+depart MOU-14 9 14
+etape 1 Karim, permanence
+etape 2 Une table, perm.
+etape 3 Karim, permanence
+note 1 Cours supprimé
+note 2 Je m'installe
+note 3 Ma place choisie
+note 4 Je peux demander
+bilan 3 Une heure libre, | ça se gère : tu | choisis ta place.
+bilan 2 Une heure libre, | ça se gère : tu | choisis ta place.
+bilan 1 Une heure libre, | ça se gère : tu | choisis ta place.

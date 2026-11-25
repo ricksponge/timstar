@@ -32,5 +32,9 @@ i>@@@?MM\~MMPJMM\~Mo
 77777777788777777777
 fin
 
-; Mamie Myriam, devant la mediatheque (sa porte, vers l'interieur, est a poser quand cet ecran existera). Pas encore de dialogue : script a ecrire (src/).
+; La porte de la mediatheque (colonnes 12-13) mene a l'interieur (INT-14, mission 37).
+porte 12 6 vers INT-14 9 15
+porte 13 6 vers INT-14 10 15
+
+; Mamie Myriam, devant la mediatheque. Pas de dialogue ici : elle parle dans la mediatheque (INT-14).
 perso myriam 14 7 regard=bas

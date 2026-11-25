@@ -1,0 +1,88 @@
+; Textes de la mission « Le CDI » (paquet B, B1, numero 35). Scripts : donnees/scripts/le_cdi.asm. Mission : donnees/missions/le_cdi.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Lise tient le CDI, a l'etage. Aucun mot de sante : le CDI est un endroit calme, ouvert a tous.
+
+[cdi_offre] Lise
+Bonjour ! Tu veux
+un livre ?
+{choix}
+> Oui, merci
+> Plus tard
+
+[cdi_offre_non] Lise
+Pas de souci. Le
+CDI est ouvert.
+Reviens vite !
+
+[cdi_debut] Lise
+Bienvenue au CDI !
+C'est un endroit
+calme, pour tous.
+---
+Un livre sur quel
+sujet ?
+{choix}
+> Les animaux
+> L'espace
+> Les volcans
+
+[cdi_sujet_a] Lise
+Les animaux ? Il y
+en a plein ! Va
+sur une étagère.
+
+[cdi_sujet_b] Lise
+L'espace ? Beau
+sujet ! Cherche
+sur une étagère.
+
+[cdi_sujet_c] Lise
+Les volcans ? Il y
+a de beaux livres.
+Cherche l'étagère.
+
+[cdi_rappel] Lise
+Cherche sur une
+étagère. Choisis
+un livre. Reviens.
+
+[cdi_etagere]
+Des livres rangés
+par sujet. Lequel
+prendre ?
+{choix}
+> Un album
+> Un petit roman
+> Un grand livre
+
+[cdi_etagere_ok]
+Celui-ci me plaît.
+Je le montre à
+Lise.
+
+[cdi_etagere_deja]
+J'ai mon livre. Je
+le montre à Lise.
+
+[cdi_etagere_simple]
+Des livres rangés
+par sujet. On peut
+les emprunter.
+
+[cdi_emprunt] Lise
+Un beau choix !
+Je tamponne ta
+fiche d'emprunt.
+---
+Tu le gardes deux
+semaines, puis tu
+le rapportes.
+---
+Le CDI est calme.
+Tu peux revenir
+quand tu veux.
+
+[cdi_ordinaire] Lise
+Le CDI est ouvert
+pour tous. Reviens
+quand tu veux.

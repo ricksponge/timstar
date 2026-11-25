@@ -285,8 +285,8 @@ def test_pendant_une_mission_la_page_est_inerte(v):
 def test_une_liste_de_trente_deux_episodes_defile(v):
     """La table prevoit 32 episodes par aventure, le jalon 2 en a 6 au plus : on fabrique une liste de 32 episodes finis en memoire
     (wP5Nb, wP5Etat) et on appelle P5Ajuster et P5Deplacer a la main. La fenetre doit suivre le curseur, qui boucle."""
-    jeu = jeu_page(heros="HEROS_ELEVE", fini=(1, 2, 3, 4, 5, 6), missions_finies=())
     nb = len(titres_du_heros("eleve"))
+    jeu = jeu_page(heros="HEROS_ELEVE", fini=tuple(range(1, nb + 1)), missions_finies=())     # jalon 6 : 7 episodes pour l'eleve (plus 6 en dur)
     v.verifier("six episodes finis, tous dans la liste, et rien de plus (T85 : l'essai de la fin est retire)", jeu.lire("wP5Nb"), nb)
     v.verifier("curseur sur le premier", curseur(jeu), [RANGEE_0])
     for k in range(1, nb):

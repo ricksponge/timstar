@@ -76,7 +76,7 @@ def test_la_garde_couvre_toutes_les_missions_de_l_eleve(v):
     gardes = re.findall(r"aiguiller DR_(\w+?)_PRIS, DR_(\w+?)_FINI, \\1", macro)
     lues = sorted((p.lower() + "_pris", f.lower() + "_fini") for p, f in gardes)
     voulues = sorted((re.sub(r"_(pris|bis)$", "", premier) + "_pris", dernier) for premier, dernier in missions_de_l_eleve().values())
-    v.verifier("19 missions dans les episodes de l'eleve (la visite en compte deux)", len(missions_de_l_eleve()), 19)
+    v.verifier("au moins 19 missions dans les episodes de l'eleve (la visite en compte deux ; le jalon 6 en ajoute 3, un autre lot en ajoute d'autres)", len(missions_de_l_eleve()) >= 19, True)
     v.verifier("la garde nomme exactement les drapeaux « pris » et « fini » de ces missions (aucune oubliee, aucune en trop)", lues, voulues)
     v.verifier("aucune mission nommee deux fois", len(gardes), len(set(gardes)))
 

@@ -1,0 +1,24 @@
+; Paquet B du reservoir (docs/v2/25), B1 « Le CDI » : demander un livre a une adulte, le choisir sur l'etagere, l'emprunter. Numero 35 : reserve.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/le_cdi.asm ; textes : donnees/textes/le_cdi.txt.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Lise (CDI, MOU-13, a l'etage) demande le sujet -> une etagere du CDI : choisir un livre (trois, tous conviennent) -> Lise tamponne l'emprunt.
+; Aucun echec : 4 points donnes en avancant. L'autocollant « le CDI » est donne avant la fin.
+
+[le_cdi]
+numero 35
+titre Le CDI
+points 4
+seuils 1 1
+script CdiLise
+drapeaux cdi_pris cdi_fini
+depart MOU-13 12 9
+etape 1 Lise, au CDI
+etape 2 Une étagère, CDI
+etape 3 Lise, l'emprunt
+note 1 Un livre à choisir
+note 2 Livre choisi
+note 3 Lise tamponne
+note 4 Je sais chercher
+bilan 3 Tu sais demander | un livre au CDI : | c'est un refuge.
+bilan 2 Tu sais demander | un livre au CDI : | c'est un refuge.
+bilan 1 Tu sais demander | un livre au CDI : | c'est un refuge.

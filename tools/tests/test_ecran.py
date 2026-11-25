@@ -228,7 +228,7 @@ def fabriquer_rom_d_essai(dossier):
     dans la place libre de la banque 6. Rend (chemin de la ROM, description de l'ecran d'essai)."""
     sym = lire_symboles()
     banque = sym["Ecran_BOURG_01"][0]
-    adr = 0x7000                                   # place libre en fin de banque
+    adr = 0x7C00                                   # place libre en fin de banque
     with open(ROM, "rb") as f:
         rom = bytearray(f.read())
     base = banque * 0x4000 + (adr - 0x4000)

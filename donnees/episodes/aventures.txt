@@ -63,6 +63,13 @@ titre Vendredi
 saison septembre
 missions la_recreation, un_coin_calme, aider_louane, karate
 
+[eleve_07_les_lieux_calmes]
+heros eleve
+rang 7
+titre Les lieux calmes
+saison octobre
+missions le_cdi, ma_permanence, un_livre_court
+
 ; ---------------------------------------------------------------- l'educatrice (docs/v2/22, partie 5)
 [educatrice_01_premier_matin]
 heros educatrice

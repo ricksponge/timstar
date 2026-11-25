@@ -1,0 +1,69 @@
+; Textes de la mission « Un livre court » (paquet B, B6, numero 37). Scripts : donnees/scripts/un_livre_court.asm. Mission : donnees/missions/un_livre_court.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Mamie Myriam parle bas, a la mediatheque (jeu de personnages « ville »). Aucun mot de sante.
+
+[livre_offre] Mamie
+Bonjour mon grand.
+Tu cherches un
+livre ?
+{choix}
+> Oui, mamie
+> Plus tard
+
+[livre_offre_non] Mamie
+Pas de souci. Je
+reste ici, à voix
+basse.
+
+[livre_debut] Mamie
+Un exposé ? Parle
+bas, c'est une
+médiathèque.
+---
+Il te faut un
+livre court. Va au
+rayon du fond.
+
+[livre_rappel] Mamie
+Le rayon du fond.
+Choisis un livre
+court.
+
+[livre_rayon]
+Trois livres
+courts. Lequel ?
+{choix}
+> Les fourmis
+> La lune
+> Les pirates
+
+[livre_rayon_ok]
+Celui-là ! Il est
+court. Je le
+montre à mamie.
+
+[livre_rayon_deja]
+J'ai mon livre. Je
+le montre à mamie.
+
+[livre_rayon_simple]
+Des livres de
+toutes tailles.
+
+[livre_fin] Mamie
+Très bon choix !
+Un livre court,
+c'est plus facile.
+---
+Je te fais ta
+carte. Tu pourras
+emprunter.
+---
+Chut, on lit tout
+bas. À bientôt,
+mon grand.
+
+[livre_ordinaire] Mamie
+Bienvenue, mon
+grand. Ici, on lit
+tout bas.

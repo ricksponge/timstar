@@ -1,0 +1,45 @@
+; MOU-14 : la salle de permanence, a l'etage du batiment A (mission 36 « Ma permanence »). Copie de MOU-10 (une salle de classe) : tables, chaises, tableau.
+; On y entre par la porte « PERM » du CDI (MOU-13). Six doubles tables, aucune place attribuee. Karim, le surveillant, est a son bureau.
+
+ecran MOU-14
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhhhhhhwWhd_
+_lmxXmmmαβγδmmmxXmr_
+_LppppppεζηθppppppR_
+_[,...:,...:,.BJ:,]_
+_[,...:,...:,.KM:,]_
+_[,.yY:,.yY:,.yY:,]_
+_[,.SS:,.SS:,.SS:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,.yY:,.yY:,.yY:,]_
+_[,.SS:,.SS:,.SS:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers MOU-13 9 4
+porte 10 16 vers MOU-13 10 4
+
+; Karim surveille la permanence (script de la mission 36 : donnees/scripts/ma_permanence.asm).
+perso karim 12 4 regard=bas script=PermKarim
+
+; Les tables : A depuis la case en dessous. Les trois doubles tables du haut et du bas disent la meme chose.
+declencheur 4 6 2 1 mode=a script=PermTable
+declencheur 9 6 2 1 mode=a script=PermTable
+declencheur 14 6 2 1 mode=a script=PermTable
+declencheur 4 10 2 1 mode=a script=PermTable
+declencheur 9 10 2 1 mode=a script=PermTable
+declencheur 14 10 2 1 mode=a script=PermTable

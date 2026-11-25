@@ -119,7 +119,7 @@ def fabriquer_rom(dossier, entrees):
     """Copie de la cartouche dont l'ecran 0 est une prairie vide avec ces personnages."""
     sym = lire_symboles()
     banque = sym["Ecran_BOURG_01"][0]
-    adr = 0x7000
+    adr = 0x7C00
     with open(ROM, "rb") as f:
         rom = bytearray(f.read())
     base = banque * 0x4000 + (adr - 0x4000)

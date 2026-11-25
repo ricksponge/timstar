@@ -1,0 +1,46 @@
+; MOU-13 : le CDI, a l'etage du batiment A (mission 35 « Le CDI »). Copie de MOU-12 (le bureau de Lise) : etageres, table, tapis, SANS tuile neuve.
+; On y entre par la porte A11 de MOU-09 (colonnes 3-4). La porte du fond (colonnes 9-10), sous la plaque « PERM », mene a la permanence (MOU-14).
+; Quatre etageres (declencheurs A), une table de lecture au milieu, un tapis et un banc. Lise est la, debout, tournee vers la porte.
+
+ecran MOU-13
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhДàèåhhhwWhd_
+_lmxXmmmm12mmmmxXmr_
+_Lppppppp34pppppppR_
+_[,.ZZ:,...:,.ZZ:,]_
+_[,.zz:,...:,.zz:,]_
+_[,...:,...:,...:,]_
+_[,...:,...:,...:,]_
+_[,.ZZ:,...:,.ZZ:,]_
+_[,.zz:,...:,.zz:,]_
+_[,...:,.BJ:,...:,]_
+_[,uUv:,.KM:,...:,]_
+_[,tTe:,.SS:,.yY:,]_
+_[,fij:,...:,...:,]_
+_[P...:,...:,...:P]_
+_[V...:,...:,...:V]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 3 vers MOU-14 9 15
+porte 10 3 vers MOU-14 10 15
+porte 9 16 vers MOU-09 3 4
+porte 10 16 vers MOU-09 4 4
+
+; Lise, au CDI. Son script est celui de la mission 35 (donnees/scripts/le_cdi.asm).
+perso lise 12 6 regard=bas script=CdiLise
+
+; Les quatre etageres : A depuis la case juste en dessous, face a l'etagere.
+declencheur 4 4 2 2 mode=a script=CdiEtagere
+declencheur 14 4 2 2 mode=a script=CdiEtagere
+declencheur 4 8 2 2 mode=a script=CdiEtagere
+declencheur 14 8 2 2 mode=a script=CdiEtagere
