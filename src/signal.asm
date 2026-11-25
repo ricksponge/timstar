@@ -148,11 +148,37 @@ SignalDessiner:
 
 entree_lointaine SignalChoisir
 entree_lointaine SignalServi
+entree_lointaine SignalInit
 
 ; ------------------------------------------------------------
 ;  En banque BANQUE_HEROS : le choix de la cible, et la marque « a servi »
 ; ------------------------------------------------------------
 SECTION "Signal_moteur", ROMX, BANK[BANQUE_HEROS]
+
+; SignalInit_corps (T97) : une fois au demarrage (demarrage.asm). La memoire de travail n'est PAS videe : PyBoy la met a
+; zero, une vraie console et mGBA non. wSignalDecl (« remis a zero a l'extinction de la console ») ne l'etait nulle part :
+; des declencheurs paraissaient deja servis. Mesure : TIMSTAR_WRAM=FF, test_signal. Modifie tout.
+SignalInit_corps:
+    xor a
+    ld [wSignalActif], a
+    ld [wSignalCompteur], a
+    ld [wSignalCompteur + 1], a ; (SignalRepos remet le delai des la premiere image hors exploration)
+    ld [wSignalX], a
+    ld [wSignalY], a
+    ld [wSignalFaitEcran], a
+    ld hl, wSignalFaitPerso
+    ld b, PRESENTS_MAX
+.perso
+    ld [hli], a
+    dec b
+    jr nz, .perso
+    ld hl, wSignalDecl
+    ld b, NB_ECRANS_TABLE
+.decl
+    ld [hli], a
+    dec b
+    jr nz, .decl
+    ret
 
 ; SignalChoisir_corps : la chose jouable la plus proche du heros, qui n'a pas deja servi. Entree : wLireListe = la liste des
 ; declencheurs de l'ecran (LireCopierListe). Sortie : wSignalActif = 1, wSignalX et wSignalY posees, s'il y a une chose ;

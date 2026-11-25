@@ -19,6 +19,8 @@ L'auteur lit sur son téléphone et apprend en même temps : français simple, r
     make                      fabrique gendarme.gbc et build/gendarme.sym
     timeout 1500 make test    tous les tests ; environ 4 min machine au repos (590 tests, 254 s, 18 nov. apres T85)
     python3 -I .claude/skills/chantier-parallele/verifier.py     contrôle des numéros partagés jeu / tests
+    make test-wram WRAM=FF    T97 : les tests avec la mémoire de travail pré-remplie (FF, A5, alea:3 ; HRAM=FF en plus ;
+                              TESTS="carnet titre" = seulement ces modules). PyBoy la met à zéro, la vraie console non.
 
 Il faut RGBDS et Python 3 avec `pyboy` (2.9.0) et `pillow`.
 
