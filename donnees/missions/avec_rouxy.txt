@@ -1,0 +1,23 @@
+; Mission « Avec Rouxy » (numero 5, reserve par le directeur) : retrouver la balle de Rouxy sous un banc du parc, puis jouer un moment avec lui.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/avec_rouxy.asm ; textes : donnees/textes/avec_rouxy.txt.
+; Lieu : le parc (BOURG-13). Rouxy y est le dessin `croise_rouxy` (existant, deja utilise en PNJ dans INT-10) : aucun dessin cree.
+; Objet existant : co_parc (« Le parc »). Aucun echec : 4 points donnes en avancant.
+
+[avec_rouxy]
+numero 5
+titre Avec Rouxy
+points 4
+seuils 1 1
+script ParcRouxy
+drapeaux parc_pris parc_fini
+depart BOURG-13 9 10
+etape 1 Rouxy, le parc
+etape 2 Le banc du parc
+etape 3 Rouxy, le parc
+note 1 La balle perdue
+note 2 Balle trouvée
+note 3 On a joué ensemble
+note 4 Un moment calme
+bilan 3 Tu sais passer | un bon moment | avec Rouxy.
+bilan 2 Tu sais passer | un bon moment | avec Rouxy.
+bilan 1 Tu sais passer | un bon moment | avec Rouxy.

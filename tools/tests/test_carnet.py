@@ -260,7 +260,7 @@ def test_le_texte_suit_la_mission(v):
     jeu.tenir("b", 3)
     jeu.attendre(5)
     # --- numeros absurdes : le carnet n'affiche rien de faux
-    poser_mission(jeu, 3, 1, 0)     # une case vide de TableMissions
+    poser_mission(jeu, 6, 1, 0)     # une case vide de TableMissions (la 3, 4 et 5 sont prises par les missions du parc : on prend la 6)
     ouvrir(jeu)
     v.verifier("mission sans donnees : comme aucune mission", texte(jeu, 4), "Aucune mission")
     jeu.tenir("b", 3)

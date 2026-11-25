@@ -649,7 +649,7 @@ def test_sans_mission_rien_n_est_invente(v):
 
 def test_une_mission_incoherente_est_ignoree(v):
     """Une copie dont les sommes sont justes mais dont la mission est absurde : la partie reprend, sans mission."""
-    for nom, mission, etape in [("numero hors limites", 99, 1), ("case vide de TableMissions", 4, 1),
+    for nom, mission, etape in [("numero hors limites", 99, 1), ("case vide de TableMissions", 7, 1),   # la valeur sauvee est le numero + 1 : 7 = la mission 6, vide (3, 4, 5 sont prises)
                                 ("etape 0", MISSION + 1, 0), ("etape trop grande", MISSION + 1, 9)]:
         ram = deux_copies(copie_simple(E_BOURG_01, *DEPART, DIR_BAS, points=POINTS, drapeaux=DRAPEAUX,
                                        mission=mission, etape=etape))

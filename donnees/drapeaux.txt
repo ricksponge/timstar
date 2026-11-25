@@ -304,3 +304,27 @@ foot_pris        Malo a propose un tir au but et Timothee a dit oui : la mission
 foot_plus_tard   Timothee a dit « plus tard » a Malo pour le tir au but : Malo propose autre chose d'abord (M2). Different de foot_bis (la redemande plus courte).
 foot_fini        Timothee a tire au but avec Malo (le mini-jeu « Foot » est ouvert, la mission est finie).
 @commun
+
+; Missions « À l'étang » (3), « Aux jardins » (4), « Avec Rouxy » (5) : donnees/missions/a_l_etang.txt, aux_jardins.txt, avec_rouxy.txt,
+; scripts donnees/scripts/a_l_etang.asm, aux_jardins.asm, avec_rouxy.asm, textes donnees/textes/ du meme nom. Propres a l'eleve (zone BIS : 140 et suivants).
+; Une plage par mission : du drapeau « pris » au drapeau « fini ».
+@propre eleve
+etang_pris       Papy Pierre (ponton, BOURG-14) a propose de regarder les canards : Timothee va les voir depuis le ponton.
+etang_plus_tard  Timothee a dit « plus tard » a papy Pierre : il redemande a la conversation suivante.
+etang_canards    Timothee a regarde les canards de l'etang : il retourne voir papy Pierre.
+etang_fini       Papy Pierre a donne la carte du canard : la mission est finie.
+@commun
+
+@propre eleve
+jardins_pris      Papi Jacques (jardins partages, BOURG-16) a propose d'arroser les pousses : Timothee va les voir.
+jardins_plus_tard Timothee a dit « plus tard » a papi Jacques : il redemande a la conversation suivante.
+jardins_pousses   Timothee a pris soin des pousses du jardin : il retourne voir papi Jacques.
+jardins_fini      Papi Jacques a donne des graines de capucine : la mission est finie.
+@commun
+
+@propre eleve
+parc_pris        Rouxy (le parc, BOURG-13) a perdu sa balle : Timothee la cherche pres du banc.
+parc_plus_tard   Timothee a dit « plus tard » a Rouxy : il redemande a la conversation suivante.
+parc_balle       Timothee a trouve la balle sous le banc : il la rend a Rouxy.
+parc_fini        Rouxy a rapporte la balle et s'est couche pres de Timothee : la mission est finie.
+@commun

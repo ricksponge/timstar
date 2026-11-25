@@ -1,0 +1,23 @@
+; Mission « Aux jardins » (numero 4, reserve par le directeur) : arroser les pousses avec papi Jacques, aux jardins partages.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/aux_jardins.asm ; textes : donnees/textes/aux_jardins.txt.
+; Lieu : les jardins partages (BOURG-16), jeu de personnages « ville » (papi Jacques est deja sur l'ecran). Objet existant : co_gr_capucine.
+; Aucun echec : 4 points donnes en avancant.
+
+[aux_jardins]
+numero 4
+titre Aux jardins
+points 4
+seuils 1 1
+script JardinsJacques
+drapeaux jardins_pris jardins_fini
+depart BOURG-16 4 10
+etape 1 Papi, le jardin
+etape 2 Les pousses
+etape 3 Papi, le jardin
+note 1 Elles ont soif
+note 2 Pousses arrosées
+note 3 Graines reçues
+note 4 Il faut attendre
+bilan 3 Tu as aidé au | jardin, sans te | presser. Bravo !
+bilan 2 Tu as aidé au | jardin, sans te | presser. Bravo !
+bilan 1 Tu as aidé au | jardin, sans te | presser. Bravo !

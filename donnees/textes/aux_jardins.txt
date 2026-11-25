@@ -1,0 +1,88 @@
+; Textes de la mission « Aux jardins » (numero 4). Scripts : donnees/scripts/aux_jardins.asm. Mission : donnees/missions/aux_jardins.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse.
+; Papi Jacques a sa parcelle aux jardins partages (BOURG-16). Aucun mot de sante, rien sur la famille.
+
+[jardins_offre] Papi
+Salut, mon grand !
+Tu m'aides à
+arroser ?
+{choix}
+> Oui, papi
+> Plus tard
+
+[jardins_offre_non] Papi
+Pas de souci. Les
+pousses attendent.
+Reviens vite !
+
+[jardins_debut] Papi
+Voici mon jardin.
+On le partage avec
+d'autres.
+---
+Les pousses ont
+soif. Va les voir,
+près de moi.
+
+[jardins_rappel] Papi
+Les pousses sont
+près de moi. Tu
+les arroses ?
+
+[jardins_pousses]
+De petites pousses
+vertes. Elles ont
+soif.
+---
+Que fais-tu ?
+{choix}
+> J'arrose
+> Je regarde
+> Je touche
+
+[jardins_pousses_a]
+Un peu d'eau, tout
+doucement. Les
+pousses boivent.
+
+[jardins_pousses_b]
+Si petites ! Elles
+grandiront, avec
+du temps.
+
+[jardins_pousses_c]
+La terre est douce
+sous tes doigts.
+Ça sent bon.
+
+[jardins_pousses_fin]
+Papi Jacques est
+sur sa parcelle.
+Va le voir.
+
+[jardins_deja]
+Les pousses vont
+bien. Va voir
+papi Jacques.
+
+[jardins_simple]
+Un carré de terre
+et de pousses.
+
+[jardins_fin] Papi
+Merci, mon grand !
+Les pousses sont
+contentes.
+---
+Un jardin, ça
+grandit doucement.
+Il faut attendre.
+---
+Tiens, des graines
+de capucine. À
+semer un jour.
+
+[jardins_ordinaire] Papi
+Salut, mon grand !
+Le jardin pousse
+doucement.
