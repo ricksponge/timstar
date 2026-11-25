@@ -203,7 +203,8 @@ def etat_visite_finie(jeu):
     ce que la visite laisse derriere elle (ses drapeaux, ses deux missions finies), un seul endroit pour tous les tests d'ici.
     Sans cela, Louane, Samia, Malo... diraient leurs textes de la visite (tools/tests/test_visite.py les verifie)."""
     for nom in ("visite_grille_pris", "visite_panneau", "visite_samia", "visite_grille_fini", "visite_lieux_pris", "visite_vs",
-                "visite_infirmerie", "visite_cdi", "visite_toilettes", "visite_self", "visite_lieux_tout", "visite_lieux_fini"):
+                "visite_infirmerie", "visite_cdi", "visite_toilettes", "visite_self", "visite_lieux_tout", "visite_lieux_fini",
+                "quatre_fini", "coin_fini", "retard_fini", "parler_fini"):   # A8, A11, A3, A9 : Samia, Octave et Karim proposent une mission des la visite finie ; ici elles sont finies
         fixer(jeu, nom)
 
 

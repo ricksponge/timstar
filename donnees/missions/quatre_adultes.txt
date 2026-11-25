@@ -1,0 +1,27 @@
+; Paquet A du reservoir (docs/v2/25), A8 « Quatre adultes » : reconnaitre quatre adultes a qui parler, par leur nom. Numero 28 : reserve par le directeur.
+; Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/quatre_adultes.asm ; textes : donnees/textes/quatre_adultes.txt.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Samia (MOU-06, la grille) commence la mission apres la visite ; puis Karim (MOU-08), Lise (MOU-12) et Mme Chartier (MOU-10), DANS L'ORDRE QU'ON VEUT.
+; Chaque adulte dit son nom et UNE chose pour laquelle on peut le voir : un point et une note (le carnet). Le dernier finit la mission.
+; L'agenda montre le prochain adulte pas encore vu (Karim, puis Lise, puis Mme Chartier). Aucun echec : 4 points donnes en avancant.
+; Les adultes ont chacun un AIGUILLAGE (donnees/scripts/perso_*.asm) : ce fichier ne connait aucune autre mission.
+
+[quatre_adultes]
+numero 28
+titre Quatre adultes
+points 4
+seuils 1 1
+script QuatreSamia
+drapeaux quatre_pris quatre_fini
+depart MOU-06 12 10
+etape 1 Samia, à la grille
+etape 2 Karim, au hall
+etape 3 Lise, son bureau
+etape 4 Mme Chartier, A12
+note 1 Arrivée : Samia
+note 2 Un chemin : Karim
+note 3 Du calme : Lise
+note 4 Un cours : Mme C.
+bilan 3 Tu sais à qui | parler : quatre | adultes, par nom.
+bilan 2 Tu sais à qui | parler : quatre | adultes, par nom.
+bilan 1 Tu sais à qui | parler : quatre | adultes, par nom.

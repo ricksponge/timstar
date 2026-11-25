@@ -221,7 +221,7 @@ def test_les_textes_de_lise_sont_simples_et_sans_mot_medical(v):
 
 def test_lise_est_ou_la_donnee_la_met(v):
     texte = open(os.path.join(DONNEES, "ecrans", "mou-12.txt"), encoding="utf-8").read()
-    m = re.search(r"perso lise (\d+) (\d+) .*script=RespireLise", texte)
+    m = re.search(r"perso lise (\d+) (\d+) .*script=(?:RespireLise|LiseAiguillage)", texte)   # A8 : depuis « Quatre adultes », l'ecran nomme l'aiguillage de Lise
     v.verifier("Lise de MOU-12 porte le script RespireLise, a la case prevue par ce test", (m is not None) and (int(m[1]), int(m[2])), LISE)
 
 

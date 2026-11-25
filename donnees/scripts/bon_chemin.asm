@@ -42,6 +42,10 @@ Script_ChemDepartPapa:
     aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_ChemOccupe
     aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ChemOccupe
     aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_ChemOccupe
+    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_ChemOccupe
+    aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_ChemOccupe
+    aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_ChemOccupe
+    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_ChemOccupe
     mission M_LE_BON_CHEMIN         ; la mission commence : etape 1, zero point
     dire TEXTE_CHEMIN_PAPA_DEPART
     aller Script_ChemSuiteDepart
@@ -65,6 +69,10 @@ Script_ChemDepartMaman:
     aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_ChemOccupe
     aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ChemOccupe
     aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_ChemOccupe
+    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_ChemOccupe
+    aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_ChemOccupe
+    aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_ChemOccupe
+    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_ChemOccupe
     mission M_LE_BON_CHEMIN
     dire TEXTE_CHEMIN_MAMAN_DEPART
     aller Script_ChemSuiteDepart
