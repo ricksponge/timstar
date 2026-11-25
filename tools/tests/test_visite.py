@@ -65,7 +65,54 @@ class Journal:
     """Ce que le pilote a vu : les boites (lignes lues a l'ecran), les ecrans plein cadre, les coffres."""
     def __init__(self):
         self.boites, self.evenements, self.coffres, self.choix = [], [], [], 0
+        self.boites_brutes = []       # M2 : avec les offres (« Tu as un moment ? »), que `boites` ne montre plus
+        self.offres = 0               # M2 : combien d'offres ont ete acceptees (ou refusees, voir `refus`)
         self.ecrans_de_fin = []       # T94 : toutes les rangees de texte de chaque ecran de fin de mission
+
+
+def reponses_des_offres():
+    """M2 : les reponses des trois « Tu as un moment ? » (Karim, Samia, Louane ; donnees/textes/propositions.txt), lues dans les textes."""
+    rep = {}
+    for nom in ("offre_karim", "offre_samia", "offre_louane"):
+        rep[nom] = [texte for texte, _ in TEXTES.par_nom[nom].boites[-1].reponses]
+    return rep
+
+
+OFFRES = reponses_des_offres()
+
+
+def est_une_offre(lu):
+    """La boite des reponses a l'ecran est-elle celle d'une offre (« Oui, je t'ecoute » / « Plus tard »...) ? `lu` : les lignes lues."""
+    texte = " ".join(lu)
+    return any(all(r in texte for r in rep) for rep in OFFRES.values())
+
+
+def retirer_les_offres(boites):
+    """Les boites vues, sans les offres (leur texte, puis la boite des reponses ; si la question est courte, la boite des reponses la
+    contient deja) : une offre accueille chaque mission d'un personnage qui en a plusieurs ; les tests anterieurs a M2 parlent de la
+    mission, pas de l'offre. Les tests de l'offre lisent `j.boites_brutes`."""
+    sans, i = [], 0
+    voulus = []
+    for nom in OFFRES:
+        q, rep = boites_du_texte(nom), OFFRES[nom]
+        voulus.append((q, [">" + rep[0]] + rep[1:]))
+    while i < len(boites):
+        for q, reps in voulus:
+            if boites[i:i + len(q)] == q:                                   # la question, puis une boite des reponses a part
+                if boites[i + len(q):i + len(q) + 1] == [reps]:
+                    i += len(q) + 1
+                    break
+            if boites[i:i + len(q) - 1] == q[:-1] and boites[i + len(q) - 1:i + len(q)] == [q[-1] + reps]:   # question et reponses ensemble
+                i += len(q)
+                break
+        else:
+            sans.append(boites[i])
+            i += 1
+    return sans
+
+
+def boites_du_texte(nom):
+    return [[l.strip() for l in b.lignes if l.strip()] for b in TEXTES.par_nom[nom].boites]
 
 
 def photo(jeu, nom):
@@ -73,9 +120,11 @@ def photo(jeu, nom):
     tc.prendre_photo(jeu, nom)
 
 
-def jouer(jeu, reponses=(), photos=None, journal=None):
+def jouer(jeu, reponses=(), photos=None, journal=None, refus=0):
     """Joue tout ce qui se presente jusqu'au retour a l'exploration : boites (A pour continuer, bas puis A pour repondre),
-    carton, ecran de fin de mission, coffre, ecran de fin d'episode. `photos` : {evenement: nom de capture}."""
+    carton, ecran de fin de mission, coffre, ecran de fin d'episode. `photos` : {evenement: nom de capture}.
+    M2 : une offre (« Tu as un moment ? ») est ACCEPTEE toute seule (Oui) sans compter dans `reponses`, et ses boites ne sont pas dans
+    `j.boites` (mais dans `j.boites_brutes`) ; `refus` = combien d'offres, a la suite, on refuse (« Plus tard ») avant d'accepter."""
     j = journal or Journal()
     photos = photos or {}
     faits = 0
@@ -86,7 +135,14 @@ def jouer(jeu, reponses=(), photos=None, journal=None):
         if e != ETATS["ETAT_COFFRE"]:
             dans_un_coffre = False
         if e == ETAT_EXPLORATION:
-            break
+            # M1 : `fin` pose l'exploration, GARDE la partie (quelques images), puis le moteur peut lancer la scene finale (FinJeuControler) :
+            # une exploration qui ne dure pas n'est pas la fin du script. On laisse a la scene le temps de partir avant de conclure.
+            jeu.attendre(10)
+            if jeu.lire("hEtat") == ETAT_EXPLORATION:
+                break
+            continue
+        if e == ETATS["ETAT_CARNET"]:
+            break                       # l'etoile du tresor (commande `tresor`) : l'appelant la lit et la ferme
         if e == ETATS["ETAT_CARTON"]:
             if jeu.lire("wEcPhase") == ECE["ECE_ATTENTE"]:
                 j.evenements.append("carton")
@@ -128,11 +184,20 @@ def jouer(jeu, reponses=(), photos=None, journal=None):
                 jeu.tenir("a", 3)
         elif e == ETAT_SCRIPT and jeu.lire("hBoite") == 1 and jeu.lire("wDlgPhase") in (DLG["DLG_ATTENTE"], DLG["DLG_CHOIX"]):
             lu = [l for l in tc.lignes(jeu) if l]
-            if lu and (not j.boites or j.boites[-1] != lu):
-                j.boites.append(lu)
+            if lu and (not j.boites_brutes or j.boites_brutes[-1] != lu):
+                j.boites_brutes.append(lu)
+                j.boites = retirer_les_offres(j.boites_brutes)
                 if "boite" in photos and photos["boite"] == len(j.boites):
                     photo(jeu, photos["nom_boite"])
-            if jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"]:
+            if jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"] and not lu:
+                pass                                # la boite des reponses vient d'etre validee : deja effacee, on attend la suite
+            elif jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"] and est_une_offre(lu):
+                jeu.attendre(tm.tc.GARDE + 3)
+                if j.offres < refus:
+                    tm.tc.presser(jeu, "down")      # « Plus tard »
+                tm.tc.presser(jeu, "a")
+                j.offres += 1
+            elif jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"]:
                 jeu.attendre(tm.tc.GARDE + 3)
                 for _ in range(reponses[faits]):
                     tm.tc.presser(jeu, "down")
@@ -142,7 +207,7 @@ def jouer(jeu, reponses=(), photos=None, journal=None):
             else:
                 jeu.tenir("a", 2)
         jeu.attendre(2)
-    assert jeu.lire("hEtat") == ETAT_EXPLORATION, f"le jeu ne revient pas a l'exploration (hEtat={jeu.lire('hEtat')})"
+    assert jeu.lire("hEtat") in (ETAT_EXPLORATION, ETATS["ETAT_CARNET"]), f"le jeu ne revient pas a l'exploration (hEtat={jeu.lire('hEtat')})"
     jeu.attendre(5)
     return j
 
@@ -166,9 +231,9 @@ def aborder(jeu, col, ligne):
     raise AssertionError(f"personne ne peut etre approche en ({col}, {ligne})")
 
 
-def parler_a(jeu, perso, reponses=(), photos=None):
+def parler_a(jeu, perso, reponses=(), photos=None, refus=0):
     aborder(jeu, *perso)
-    return jouer(jeu, reponses, photos)
+    return jouer(jeu, reponses, photos, refus=refus)
 
 
 def lire_a(jeu, a_pied, d, reponses=(), photos=None):
@@ -326,7 +391,6 @@ def test_l_episode_se_joue_en_entier(v):
     v.verifier("Malo donne les cinq lieux", commence_par(j, "visite_malo_lieux"), [])
     v.verifier("la mission 2 est commencee, etape 1", (etat_mission(jeu, M2), propre(jeu, "visite_lieux_pris")), (1, True))
     v.verifier("les points de la mission 2 repartent de zero", jeu.lire("wPointsMission"), 0)
-    v.verifier("l'episode attend la mission 2", jeu.lire("wEpisodeAttendue"), M2)
 
     # --- le hall : Karim (vie scolaire), puis le plan, avec UNE erreur (se tromper ne coute que du temps)
     au_hall(jeu)
@@ -408,7 +472,7 @@ def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_
     etat_apres_la_mission_1(jeu)
     j = parler_a(jeu, MALO)
     v.verifier("Malo donne la mission 2 meme sans avoir rejoue la mission 1", commence_par(j, "visite_malo_lieux"), [])
-    v.verifier("mission 2 commencee", (etat_mission(jeu, M2), jeu.lire("wEpisodeAttendue")), (1, M2))
+    v.verifier("mission 2 commencee", etat_mission(jeu, M2), 1)
     j = parler_a(jeu, MALO)
     v.verifier("Malo redit ou est le plan tant que tout n'est pas trouve", commence_par(j, "visite_malo_rappel"), [])
     # le self D'ABORD
@@ -475,7 +539,7 @@ def test_un_personnage_croise_avant_louane_ouvre_la_visite_et_l_ordre_est_libre(
 # ------------------------------------------------------------------ un ecran, plusieurs epoques
 def test_la_visite_finie_les_personnages_reprennent_leurs_textes_de_la_rentree(v):
     jeu = eleve_chez_maman()
-    for n in DRAPEAUX_M1 + DRAPEAUX_M2 + ("oser_fini", "plateau_fini", "parler_fini", "retard_fini", "quatre_fini"):     # paquet A : Karim, Lila et Samia portent une mission, finie ici
+    for n in DRAPEAUX_M1 + DRAPEAUX_M2 + ("oser_fini", "plateau_fini", "parler_fini", "retard_fini", "quatre_fini", "aider_fini", "karate_fini"):     # paquet A : Karim, Lila et Samia portent une mission, finie ici
         tc.fixer(jeu, n)
     m = jeu.pb.memory
     for k in (M1, M2):

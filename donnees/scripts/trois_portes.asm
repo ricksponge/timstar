@@ -21,7 +21,7 @@
 ; AVENTURE: eleve
 ; ============================================================
 
-SECTION "ScriptsTroisPortes", ROMX, BANK[BANQUE_SCRIPTS]
+SECTION "ScriptsTroisPortes", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 
 ; Une plaque lue pendant la mission : un point et deux notes, une seule fois, quelle que soit la plaque.
 MACRO PortesPlaqueLue
@@ -40,6 +40,7 @@ Script_PortesHugo:
     si DR_PORTES_FINI, .fini
     si DR_PORTES_TROUVE, .rendre
     si DR_PORTES_PRIS, .rappel
+    autres_missions Script_CollegeHugo ; une autre mission est en cours : le Hugo d'avant (une seule mission a la fois)
     mission M_LES_TROIS_PORTES      ; la mission commence : etape 1, zero point
     dire TEXTE_COLLEGE_HUGO_COULOIR ; son accueil d'avant
     dire TEXTE_PORTES_HUGO_DEBUT

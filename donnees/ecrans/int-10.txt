@@ -37,3 +37,11 @@ porte 10 16 vers INT-09 4 4
 
 ; Le bureau, sous la fenetre (C1) : A devant lui, le soir, on prepare le sac (mini-jeu « Mon sac », donnees/scripts/mon_sac.asm).
 declencheur 4 4 2 2 mode=a script=SacChambre
+
+; B3 « Carnet a signer » (mission 25, « Le carnet de liaison ») : l'etagere, en haut a droite : A depuis la case sous elle (colonnes 14 et 15, ligne 6).
+; Le carnet est dans le sac : on va le montrer a maman, dans la piece de vie (INT-09). Scripts : donnees/scripts/carnet_de_liaison.asm.
+declencheur 14 4 2 2 mode=a script=CarnetEtagere
+
+; B3 « Carnet a signer » (mission 25) : Rouxy (`croise_rouxy`) suit Timothee dans sa chambre des que la mission est commencee (presence=carnet_pris) ;
+; il y est quand on revient dans la chambre. Un ecran ne charge qu'un jeu d'autre heros : maman, elle, est dans la piece de vie (INT-09).
+perso croise_rouxy 12 8 regard=gauche presence=carnet_pris script=CarnetRouxy

@@ -6,7 +6,7 @@
 ;  drapeaux : quatre_... (propres a l'eleve) ; ecrans : mou-06 (Samia), mou-08 (Karim), mou-12 (Lise), mou-10 (Mme Chartier).
 ;
 ;  DEROULE (une etape = une personne et un endroit) :
-;    1. Samia, a la grille (MOU-06) : elle commence la mission APRES la visite (« Cinq lieux » finie) : son nom, un carnet oublie.
+;    1. Samia, a la grille (MOU-06) : elle propose la mission quand rien d'autre n'est en cours (M2 : sans avoir fait la visite) : son nom, un carnet oublie.
 ;    2-4. Karim (hall), Lise (son bureau), Mme Chartier (A12) : DANS L'ORDRE QU'ON VEUT. Chacun dit son nom et UNE chose pour laquelle
 ;         on peut le voir ; un point et une note. L'agenda montre le prochain adulte pas encore vu (Karim, Lise, puis Mme Chartier).
 ;         Le dernier finit la mission. Reparler a un adulte deja vu : il redit son texte, sans point de plus.
@@ -28,24 +28,11 @@
 SECTION "ScriptsQuatreAdultes", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 
 ; ------------------------------------------------------------
-;  Samia (MOU-06) : appelee par son aiguillage quand la mission est en cours, ou a commencer (la visite est finie)
+;  Samia (MOU-06) : appelee par son aiguillage quand la mission est en cours, ou a commencer (M2 : elle demande « Tu as une minute ? », « Plus tard » passe a la mission suivante de Samia)
 ; ------------------------------------------------------------
 Script_QuatreSamia:
     si DR_QUATRE_PRIS, .rappel
-    aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, Script_VisiteSamia        ; une autre mission est en cours : la Samia ordinaire
-    aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, Script_VisiteSamia
-    aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_VisiteSamia
-    aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_VisiteSamia
-    aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, Script_VisiteSamia
-    aiguiller DR_SAC_PRIS, DR_SAC_FINI, Script_VisiteSamia
-    aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_VisiteSamia
-    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_VisiteSamia
-    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_VisiteSamia
-    aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_VisiteSamia
-    aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_VisiteSamia
-    aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_VisiteSamia
-    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_VisiteSamia
-    aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, Script_VisiteSamia
+    autres_missions Script_CollegeSamia
     mission M_QUATRE_ADULTES            ; la mission commence : etape 1, zero point
     dire TEXTE_QUATRE_SAMIA
     points 1

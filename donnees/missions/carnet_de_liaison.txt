@@ -1,0 +1,26 @@
+; Paquet A du reservoir (docs/v2/25), A5 « Le carnet de liaison » : le soir, on montre le carnet a maman, qui le signe.
+; Remplace A5 « Le sac de demain » (doublon de « Mon sac », voir tools/orchestration/pr/A5-A7.md). Numero 25 : reserve (B3).
+; Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/carnet_de_liaison.asm ; textes : donnees/textes/carnet_de_liaison.txt ;
+; drapeaux : carnet_... (donnees/drapeaux.txt). Lieux : INT-10 (la chambre chez maman : l'etagere), INT-09 (la piece de vie : maman) ; Rouxy dans la chambre (INT-10).
+; TITRE : 16 caracteres au plus (« Carnet de liaison » en ferait 17).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, 18 caracteres au plus.
+; Deroule : le carnet, dans la chambre -> maman, dans la piece de vie : « Y a-t-il un mot dans le carnet ? » trois reponses, toutes bonnes -> elle signe.
+; 4 points donnes en avancant (jamais retires) : seuils 1 1. Libre : aucune autre mission n'est requise ; une seule mission a la fois.
+
+[carnet_de_liaison]
+numero 25
+titre Carnet à signer
+points 4
+seuils 1 1
+script CarnetEtagere
+drapeaux carnet_pris carnet_fini
+depart INT-10 14 6
+etape 1 Carnet, ma chambre
+etape 2 Maman, au séjour
+note 1 Carnet dans le sac
+note 2 Un mot ? Montre
+note 3 Rien : on regarde
+note 4 Carnet signé
+bilan 3 Le carnet est | signé. Tu l'as | montré à maman !
+bilan 2 Le carnet est | signé. Tu l'as | montré à maman !
+bilan 1 Le carnet est | signé. Tu l'as | montré à maman !

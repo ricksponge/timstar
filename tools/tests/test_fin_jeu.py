@@ -6,12 +6,15 @@ mission 1 : le panneau, Samia, Malo ; coffre ; mission 2 : Karim, le plan, Lila,
 d'episode (SANS « A suivre ») -> coffre dore -> fin douce -> la lettre des parents (six boites, celles du fichier) -> l'etoile
 (l'ecran du tresor) -> l'exploration.
 
-Ce que ce test garde :
-  - si la ligne `apres_episode` disparait de la fin de l'episode 1 (src/scripts_visite.asm), la partie n'arrive jamais a la
-    lettre ni a l'etoile : le test ECHOUE (mesure le 18 novembre : voir le compte rendu de T85) ;
-  - « le jour ou on ajoute une mission a l'episode 2, la fin recule toute seule » : on fabrique une COPIE du jeu (dans un dossier
-    temporaire) ou l'episode 2 de l'eleve a une mission, on joue la meme partie, et au lieu de la fin on arrive dans l'episode 2,
-    avec « A suivre » a l'ecran. Aucune ligne de code du jeu n'est changee entre les deux copies : seulement une donnee.
+M1 (25 novembre 2026) : la fin ne vient plus « apres le dernier episode » mais a 70 % des missions de l'eleve, dans n'importe quel ordre
+(src/episode.asm, FinJeuControler, appelee par CmdFin ; le script de la scene : Script_FinDuJeu, src/scripts_lettre.asm).
+Ce que ce fichier garde :
+  - sur une COPIE du jeu ou les episodes 2 a 6 de l'eleve n'ont pas de mission (le total est alors 2 : la visite), la scene finale se joue
+    aux vraies touches des que la 2e mission est finie : ecran de fin, coffre, scene du bus, fin d'episode, coffre dore, fin douce, lettre,
+    etoile. Si le moteur ne lance plus Script_FinDuJeu (la ligne `call FinJeuControler` de CmdFin), le test ECHOUE ;
+  - sur le VRAI jeu (15 missions), finir l'episode 1 (2 sur 15) ne termine PAS le jeu : « A suivre », aucune lettre, aucune etoile ;
+  - les ordres libres, la 11e mission, « une fois gagnee, elle reste gagnee » et « une mission de plus recule la fin » sont dans
+    test_missions_libres.py.
 Les numeros d'etat, de phase, de drapeau sont LUS dans les sources. On attend des ETATS, avec des limites en images.
 Captures : docs/captures/T85-*.png (a regarder).
 """
@@ -168,8 +171,8 @@ def jouer_la_partie(v, rom=None, sym=None, avec_captures=True, captures_sur_boit
 
 
 def fabriquer_la_copie_de_l_aventure_courte(dossier):
-    """Copie du jeu OU LES EPISODES 2 A 6 DE L'ELEVE N'ONT PAS DE MISSION : la fin arrive apres l'episode 1 (le jeu d'avant le jalon 4).
-    Le vrai jeu range maintenant ses missions dans ces episodes : la fin vient bien plus tard et se joue a la main (non testee ici)."""
+    """Copie du jeu OU LES EPISODES 2 A 6 DE L'ELEVE N'ONT PAS DE MISSION : le total est 2 (la visite), donc la fin (70 %) arrive des la
+    2e mission (le jeu d'avant le jalon 4). Le vrai jeu range maintenant 15 missions : sa fin est jouee dans test_missions_libres.py."""
     for nom in ("src", "donnees", "tools", "Makefile"):
         a, b = os.path.join(RACINE, nom), os.path.join(dossier, nom)
         if os.path.isdir(a):
@@ -245,8 +248,9 @@ bilan 1 A refaire.
 """
 
 
-def fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier):
-    """Copie le jeu (sources et donnees seulement) dans `dossier`, ajoute UNE mission a l'episode 2 de l'eleve (une ligne `missions`
+def fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier, en_plus=0):
+    """(`en_plus` : autant de missions bidon de plus, dans l'episode 4, pour les tests de seuil : a 19 missions, UNE de plus ne recule plus la fin a 70 %.)
+    Copie le jeu (sources et donnees seulement) dans `dossier`, ajoute UNE mission a l'episode 2 de l'eleve (une ligne `missions`
     et un fichier de mission : de la DONNEE, pas une ligne de code), fabrique la cartouche. Rend (rom, sym)."""
     for nom in ("src", "donnees", "tools", "Makefile"):
         a, b = os.path.join(RACINE, nom), os.path.join(dossier, nom)
@@ -256,29 +260,33 @@ def fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier):
             shutil.copy(a, b)
     pris = {int(m) for f in os.listdir(os.path.join(dossier, "donnees", "missions"))
             for m in re.findall(r"^numero (\d+)", open(os.path.join(dossier, "donnees", "missions", f), encoding="utf-8").read(), re.M)}
-    libre = min(set(range(40)) - pris)
-    with open(os.path.join(dossier, "donnees", "missions", "bidon_t85.txt"), "w", encoding="utf-8") as f:
-        f.write(MISSION_BIDON.format(numero=libre))
+    libres = sorted(set(range(40)) - pris)[:1 + en_plus]
+    for k, libre in enumerate(libres):
+        with open(os.path.join(dossier, "donnees", "missions", "bidon_t85.txt" if k == 0 else f"bidon_t85_{k}.txt"), "w", encoding="utf-8") as f:
+            f.write(MISSION_BIDON.format(numero=libre).replace("[bidon_t85]", "[bidon_t85]" if k == 0 else f"[bidon_t85_{k}]"))
     chemin = os.path.join(dossier, "donnees", "episodes", "aventures.txt")
     texte = open(chemin, encoding="utf-8").read()
     ancre = "missions mon_sac, le_sac_de_sport, je_respire\n"   # l'episode 2 a maintenant ses missions (jalon 4) : on en ajoute une
     assert texte.count(ancre) == 1 and EPISODE_2 in texte, "l'episode 2 de l'eleve a change : adapter le test"
-    open(chemin, "w", encoding="utf-8").write(texte.replace(ancre, ancre.rstrip("\n") + ", bidon_t85\n"))
+    texte = texte.replace(ancre, ancre.rstrip("\n") + ", bidon_t85\n")
+    if en_plus:
+        ancre4 = "missions oser_demander, a_qui_parler, carnet_de_liaison\n"       # l'episode 4 (3 missions, 4 au plus)
+        assert texte.count(ancre4) == 1 and en_plus == 1, "l'episode 4 de l'eleve a changé : adapter le test"
+        texte = texte.replace(ancre4, ancre4.rstrip("\n") + ", bidon_t85_1\n")
+    open(chemin, "w", encoding="utf-8").write(texte)
     r = subprocess.run(["make"], cwd=dossier, capture_output=True, text=True)
     assert r.returncode == 0, f"la copie ne se fabrique pas :\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}"
     return os.path.join(dossier, "gendarme.gbc"), os.path.join(dossier, "build", "gendarme.sym")
 
 
-def test_une_mission_de_plus_a_l_episode_2_fait_reculer_la_fin(v):
-    with tempfile.TemporaryDirectory(prefix="t85_") as dossier:
-        rom, sym = fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier)
-        j, vus, boites = jouer_la_partie(v, rom=rom, sym=sym, avec_captures=False)
-        v.verifier("l'ecran de fin d'episode DIT « A suivre » (un episode avec une mission reste a jouer)",
-                   "A_SUIVRE=True" in vus, True)
-        v.verifier("pas d'etoile : le jeu rend la main dans l'exploration", j.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
-        v.verifier("on est entre dans l'episode 2, tout seul", j.lire("wEpisodeEnCours"), te.constante_fabriquee("EP_ELEVE_02_LA_VEILLE"))
-        v.verifier("la fin douce n'a pas ete dite", any(b == ["La journée est", "finie. Tu rentres.", "Rouxy t'attend."] for b in boites), False)
-        v.verifier("le drapeau « aventure finie » reste baisse", td.leve(j, DR["DR_ELEVE_AVENTURE_FINIE"]), False)
-        v.verifier("la lettre n'est pas donnee", a_l_objet(j, objet()[1].numero), False)
-        v.verifier("aucun carnet de tresor ouvert", j.lire("hCarnet"), 0)
-        j.fin()
+def test_finir_l_episode_1_ne_termine_pas_le_jeu(v):
+    """M1 : sur le vrai jeu, la visite (2 missions sur 15) ne fait PAS la fin : « A suivre », on entre dans l'episode 2, ni lettre ni etoile."""
+    j, vus, boites = jouer_la_partie(v, avec_captures=False)
+    v.verifier("l'ecran de fin d'episode DIT « A suivre » (d'autres episodes ont des missions)", "A_SUIVRE=True" in vus, True)
+    v.verifier("pas d'etoile : le jeu rend la main dans l'exploration", j.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
+    v.verifier("on est entre dans l'episode 2, tout seul", j.lire("wEpisodeEnCours"), te.constante_fabriquee("EP_ELEVE_02_LA_VEILLE"))
+    v.verifier("la fin douce n'a pas ete dite", any(b == ["La journée est", "finie. Tu rentres.", "Rouxy t'attend."] for b in boites), False)
+    v.verifier("le drapeau « aventure finie » reste baisse", td.leve(j, DR["DR_ELEVE_AVENTURE_FINIE"]), False)
+    v.verifier("la lettre n'est pas donnee", a_l_objet(j, objet()[1].numero), False)
+    v.verifier("aucun carnet de tresor ouvert", j.lire("hCarnet"), 0)
+    j.fin()

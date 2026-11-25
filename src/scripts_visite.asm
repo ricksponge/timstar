@@ -148,6 +148,7 @@ Script_VisiteMalo:
     sinon DR_VISITE_LIEUX_FINI, .lieux
     aller Script_CollegeMalo
 .debut1
+    autres_missions Script_CollegeMalo ; M2 : une autre mission est en cours : Malo n'ouvre pas la visite (une seule mission a la fois)
     VisiteDebut
     aller Script_VisiteMalo
 ; --- mission 1 : « Qu'est-ce que tu vois ? » (trois reponses, toutes bonnes) ---
@@ -180,6 +181,7 @@ Script_VisiteMalo:
     fin
 ; --- mission 2 : donner les cinq lieux ---
 .debut2
+    autres_missions Script_CollegeMalo ; M2 : idem pour « Cinq lieux »
     mission M_CINQ_LIEUX
     poser DR_VISITE_LIEUX_PRIS
     dire TEXTE_VISITE_MALO_LIEUX

@@ -25,6 +25,7 @@ SECTION "ScriptsMonSac", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 Script_SacChambre:
     si DR_SAC_FINI, .encore
     si DR_SAC_PRIS, .reprise
+    autres_missions Script_SacOccupe           ; une autre mission est en cours : on ne commence rien (une seule mission a la fois)
     dire TEXTE_SAC_CHAMBRE_DEBUT
     mission M_MON_SAC                          ; etape 1, zero point
     poser DR_SAC_PRIS
@@ -47,4 +48,8 @@ Script_SacChambre:
 .encore
     dire TEXTE_SAC_CHAMBRE_ENCORE
     minijeu_ouvre MJ_SAC
+    fin
+
+Script_SacOccupe:                          ; une autre mission est en cours : on ne commence rien
+    dire TEXTE_SAC_OCCUPE
     fin

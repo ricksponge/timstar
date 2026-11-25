@@ -183,7 +183,7 @@ def test_les_numeros_et_les_donnees_de_mon_sac(v):
 
 def test_les_textes_de_mon_sac_sont_simples_et_sans_mot_medical(v):
     noms = [n for n in TEXTES.par_nom if n.startswith("sac_")]
-    v.verifier("cinq textes du bureau", len(noms), 5)
+    v.verifier("six textes du bureau (M2 : + « une autre mission est en cours »)", len(noms), 6)
     for n in noms:
         t = TEXTES.par_nom[n]
         corps = " ".join(l for b in t.boites for l in b.lignes)

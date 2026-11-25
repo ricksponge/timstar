@@ -30,7 +30,10 @@ BANC = tc.pos(2, 8)                                # sous le banc de gauche (dec
 PRIS_ET_FINI = (("oser_pris", "oser_fini"), ("cahier_pris", "cahier_fini"), ("plateau_pris", "plateau_fini"),
                 ("portes_pris", "portes_fini"), ("respire_pris", "respire_fini"), ("sac_pris", "sac_fini"),
                 ("quatre_pris", "quatre_fini"), ("coin_pris", "coin_fini"), ("recre_pris", "recre_fini"),
-                ("retard_pris", "retard_fini"), ("parler_pris", "parler_fini"), ("sport_pris", "sport_fini"), ("chemin_pris", "chemin_fini"))   # + A3, A9, A6, A7 (fusion jalon 4)
+                ("retard_pris", "retard_fini"), ("parler_pris", "parler_fini"), ("sport_pris", "sport_fini"), ("chemin_pris", "chemin_fini"),
+                ("karate_pris", "karate_fini"), ("carnet_pris", "carnet_fini"), ("affiche_pris", "affiche_fini"),
+                ("aider_pris", "aider_fini"), ("visite_grille_pris", "visite_grille_fini"),
+                ("visite_lieux_pris", "visite_lieux_fini"))   # + A3, A9, A6, A7 (fusion jalon 4), « Karate » (33), B3 (25, 31, 32), la visite (M2 : une mission comme les autres)
 
 
 def visite_finie(jeu):
@@ -120,9 +123,13 @@ def test_quatre_adultes_ne_commence_ni_pendant_la_visite_ni_pendant_une_autre_mi
     for pris, fini in PRIS_ET_FINI:
         if pris == "quatre_pris":
             continue
-        jeu = debut("MOU_06", 9, 15)
+        jeu = debut("MOU_06", 9, 15, visite=not pris.startswith("visite_"))     # (la visite « en cours » : pas posee finie)
         occupe(jeu, pris)
         j = tv.parler_a(jeu, SAMIA)
+        if pris.startswith("visite_"):                  # la visite est portee par Samia elle-meme : en cours, elle dit son texte de la visite
+            v.verifier(f"{pris} en cours : « Quatre adultes » ne commence pas", (pa.etat(jeu, M), pa.flags(jeu, FLAGS_QUATRE)), (0, (False,) * 6))
+            jeu.fin()
+            continue
         if pris == "retard_pris":                       # A3 est portee par Samia elle-meme : en cours, elle redit son objectif
             v.verifier("retard_pris en cours : Samia redit l'objectif de A3", tv.commence_par(j, "retard_samia_rappel"), [])
         else:
@@ -184,7 +191,7 @@ def test_un_coin_calme_parcours_exemplaire_et_trois_reponses(v):
         jeu.fin()
 
 
-def test_un_coin_calme_chez_lise_sans_octave_rien_n_est_perdu_et_pas_avant_la_visite(v):
+def test_un_coin_calme_chez_lise_sans_octave_rien_n_est_perdu_et_sans_la_visite_il_se_joue_aussi(v):
     M = pa.mission("un_coin_calme")
     jeu = debut("MOU_10", 9, 15)
     tv.parler_a(jeu, OCTAVE_CLASSE, reponses=[0])
@@ -193,11 +200,11 @@ def test_un_coin_calme_chez_lise_sans_octave_rien_n_est_perdu_et_pas_avant_la_vi
     v.verifier("Lise, Octave pas encore venu : « Octave peut venir avec toi »", tv.commence_par(j, "coin_lise_seul"), [])
     v.verifier("... rien n'avance, rien n'est perdu", (pa.etat(jeu, M), jeu.lire("wPointsMission"), pa.flags(jeu, FLAGS_COIN)), (2, 1, (True, True, False, False, False)))
     jeu.fin()
-    # avant la visite : l'Octave d'avant
+    # M2 : la visite n'est plus obligatoire. Sans l'avoir faite, Octave propose « Un coin calme » comme apres (cf. test_ordre_libre.py)
     jeu = debut("MOU_10", 9, 15, visite=False)
     j = tv.parler_a(jeu, OCTAVE_CLASSE, reponses=[0])
-    v.verifier("avant la visite : l'Octave d'avant", tv.commence_par(j, "college_octave_place", "college_octave_oui"), [])
-    v.verifier("... la mission n'est pas commencee", (pa.etat(jeu, M), pa.flags(jeu, FLAGS_COIN)), (0, (False,) * 5))
+    v.verifier("sans la visite : Octave propose « Un coin calme »", tv.commence_par(j, "coin_octave_debut", "coin_octave_oui"), [])
+    v.verifier("... la mission est commencee, la visite pas", (pa.etat(jeu, M), pa.flags(jeu, FLAGS_COIN)[0], pa.etat(jeu, tv.M1)), (2, True, 0))
     jeu.fin()
 
 
@@ -206,7 +213,7 @@ def test_un_coin_calme_une_seule_mission_a_la_fois(v):
     for pris, _ in PRIS_ET_FINI:
         if pris == "coin_pris" or pris == "cahier_pris":
             continue
-        jeu = debut("MOU_10", 9, 15)
+        jeu = debut("MOU_10", 9, 15, visite=not pris.startswith("visite_"))
         occupe(jeu, pris)
         j = tv.parler_a(jeu, OCTAVE_CLASSE, reponses=[0])
         v.verifier(f"{pris} en cours : Octave reste l'Octave d'avant", tv.commence_par(j, "college_octave_place", "college_octave_oui"), [])
@@ -263,7 +270,7 @@ def test_la_recreation_trois_places_trois_bonnes_reponses(v):
 
 def test_la_recreation_pas_avant_la_visite_et_une_seule_mission_a_la_fois(v):
     M = pa.mission("la_recreation")
-    # avant la visite : le banc n'est qu'un banc ; Karim n'est pas encore dans la cour
+    # avant la visite : le banc n'est qu'un banc tant que la mission n'est pas commencee (M2 : Karim est dans la cour des le debut)
     jeu = debut("MOU_07", 9, 15, visite=False)
     j = tv.lire_a(jeu, BANC, HAUT)
     v.verifier("avant la visite : le banc n'est qu'un banc", tv.commence_par(j, "recre_banc_simple"), [])
@@ -272,7 +279,7 @@ def test_la_recreation_pas_avant_la_visite_et_une_seule_mission_a_la_fois(v):
     for pris, _ in PRIS_ET_FINI:
         if pris == "recre_pris":
             continue
-        jeu = debut("MOU_07", 9, 15)
+        jeu = debut("MOU_07", 9, 15, visite=not pris.startswith("visite_"))
         occupe(jeu, pris)
         j = tv.parler_a(jeu, KARIM_COUR)
         v.verifier(f"{pris} en cours : Karim dit seulement « Bonne recre ! »", tv.commence_par(j, "recre_karim_fini"), [])

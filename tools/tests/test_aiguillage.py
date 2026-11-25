@@ -49,8 +49,10 @@ def test_karim_deux_missions_aux_vraies_touches_dans_la_meme_partie(v):
     j = tv.parler_a(jeu, KARIM, reponses=[0])
     v.verifier("Karim 2 : la question, la reponse, le chemin", tv.commence_par(j, "oser_karim_question", "oser_karim_bonjour", "oser_karim_chemin"), [])
     v.verifier("« Oser demander » est finie, niveau 3", (pa.etat(jeu, MO), pa.niveau(jeu, MO)), (FINIE, 3))
-    # 3. finie : l'aiguillage rend le Karim ordinaire (A9 « A qui parler ? » est finie aussi : elle se joue dans test_paquet_a3_a9.py)
+    # 3. finie : l'aiguillage rend le Karim ordinaire (A9 « A qui parler ? » et « Karate » (M2) sont finies aussi : elles se jouent dans
+    #    test_paquet_a3_a9.py et test_karate.py)
     tc.fixer(jeu, "parler_fini")
+    tc.fixer(jeu, "karate_fini")
     j = tv.parler_a(jeu, KARIM)
     v.verifier("Karim 3 : le Karim de la rentree", tv.commence_par(j, "college_karim_numeros"), [])
     # 4. la deuxieme mission du meme personnage : « Cinq lieux » en cours

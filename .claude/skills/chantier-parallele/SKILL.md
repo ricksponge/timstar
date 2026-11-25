@@ -23,7 +23,7 @@ Deux leçons, et tout le skill en découle :
 | Quoi | Valeur normale | Si c'est beaucoup plus |
 |---|---|---|
 | `make clean && make` | quelques secondes | une donnée fausse : lire le message de l'outil |
-| `make test` (686 tests) | environ 8 min (483 s mesurees le 25 nov. apres la fusion du jalon 4, 2 coeurs, load moyen 0,8 au depart ; 462 s avec 685 tests ; 254 s le 18 nov. avec 590 tests apres T85, machine seule ; 244 s avec 549 tests apres T65, machine seule ; 236 s avec 539 tests apres T66 et T68 ; 151 s avec 505 tests ; 90 s le 17 nov. avec 236 tests). **La suite grossit a chaque ticket : remesurer et redater cette ligne plutot que de croire un vieux repere.** | **c'est une panne, pas de la lenteur** : aller a « Un test bloque » |
+| `make test` (721 tests) | environ 10 a 11 min (637 s mesurees le 25 nov. apres le jalon 5 en trois tranches de modules, 2 coeurs, load moyen 0,8 : `timeout 598` ne suffit plus pour la suite entiere, la lancer en tranches ; 483 s avec 686 tests apres la fusion du jalon 4 mesurees le 25 nov. apres la fusion du jalon 4, 2 coeurs, load moyen 0,8 au depart ; 462 s avec 685 tests ; 254 s le 18 nov. avec 590 tests apres T85, machine seule ; 244 s avec 549 tests apres T65, machine seule ; 236 s avec 539 tests apres T66 et T68 ; 151 s avec 505 tests ; 90 s le 17 nov. avec 236 tests). **La suite grossit a chaque ticket : remesurer et redater cette ligne plutot que de croire un vieux repere.** | **c'est une panne, pas de la lenteur** : aller a « Un test bloque » |
 | Un test seul | moins de 3 secondes | il attend quelque chose qui ne vient pas |
 
 Mettre ces chiffres à jour quand on les remesure, avec la date.

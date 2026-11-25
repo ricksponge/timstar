@@ -28,6 +28,7 @@ SECTION "ScriptsCahierOublie", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 Script_CahierChartier:
     si DR_CAHIER_FINI, .fini
     si DR_CAHIER_PRIS, .suite
+    autres_missions Script_CollegeChartier ; une autre mission est en cours : la Mme Chartier d'avant (une seule mission a la fois)
     mission M_CAHIER_OUBLIE         ; la mission commence : etape 1, zero point
     dire TEXTE_COLLEGE_CHARTIER_CLASSE ; son accueil d'avant
     dire TEXTE_CAHIER_CHARTIER_DEBUT

@@ -1,0 +1,24 @@
+; Paquet A du reservoir (docs/v2/25), A14 « Lire le panneau » : l'affiche du hall dit que la classe change de salle aujourd'hui.
+; Numero 31 : reserve (B3). Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/lire_le_panneau.asm ;
+; textes : donnees/textes/lire_le_panneau.txt ; drapeaux : affiche_... (donnees/drapeaux.txt). Lieux : MOU-08 (l'affiche, au mur du hall), MOU-09 (la porte A13).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, 18 caracteres au plus.
+; Deroule : l'affiche du hall (« A12 : francais en A13 aujourd'hui ») -> la porte A13, a l'etage : une voix dit « C'est ici, entrez ! », on salue (trois facons, toutes bonnes).
+; La porte reste fermee comme les autres (aucun ecran de plus). 4 points donnes en avancant : seuils 1 1. Libre : aucune autre mission n'est requise.
+
+[lire_le_panneau]
+numero 31
+titre Lire le panneau
+points 4
+seuils 1 1
+script AfficheMur
+drapeaux affiche_pris affiche_fini
+depart MOU-08 10 4
+etape 1 Affiche, au hall
+etape 2 Porte A13, étage
+note 1 A12 : salle A13
+note 2 Je lis le panneau
+note 3 Porte A13
+note 4 Bonne salle !
+bilan 3 Tu as lu le | panneau : tu sais | où aller !
+bilan 2 Tu as lu le | panneau : tu sais | où aller !
+bilan 1 Tu as lu le | panneau : tu sais | où aller !

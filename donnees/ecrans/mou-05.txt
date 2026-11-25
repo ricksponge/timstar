@@ -38,7 +38,8 @@ fin
 ; Deux eleves de 6e arrives en avance : le premier jour, eux aussi regardent le panneau.
 ; Leurs scripts (donnees/textes/college.txt) sont dans src/scripts_college.asm (T69).
 perso ryan 6 10 regard=haut script=VisiteRyan
-perso louane 12 10 regard=haut script=VisiteLouane
+; Louane a un AIGUILLAGE (donnees/scripts/perso_louane.asm, B3) : la visite, « Aider Louane » (A15, mission 32), puis la Louane ordinaire.
+perso louane 12 10 regard=haut script=LouaneAiguillage
 
 ; Les panneaux (T69, coupes en deux par T91) : A les lit depuis la ligne 9, devant l'un des deux ou dans l'allee (colonnes 8 a 11 :
 ; la case en face est le milieu du mur de panneaux, on lit le nom du college d'ou qu'on le regarde).

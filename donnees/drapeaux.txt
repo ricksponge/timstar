@@ -107,6 +107,7 @@ tresor_vu                L'enfant a lu l'indice du tresor jusqu'au bout une fois
 ; Plage de « Derriere la grille » : de visite_grille_pris a visite_grille_fini.
 @propre eleve
 visite_grille_pris       La mission « Derriere la grille » est commencee (Louane, Samia ou Malo l'ont lancee).
+visite_grille_plus_tard  Timothee a dit « plus tard » quand Louane ou Samia lui a propose la visite : une autre mission du meme personnage est proposee d'abord (M2).
 visite_panneau           Timothee a lu le grand panneau du parvis (MOU-05). Un point.
 visite_samia             Timothee a dit bonjour a Samia, a la grille (MOU-06). Un point.
 visite_grille_fini       Malo a pose sa question dans la cour, la mission est finie (MOU-07). Un point.
@@ -143,6 +144,7 @@ cahier_fini      Mme Chartier est au courant, Timothee a une feuille : la missio
 ; textes donnees/textes/oser_demander.txt. Propres a l'eleve. UNE plage (premier a dernier) : « Rejouer » les baisse toutes.
 @propre eleve
 oser_pris        Karim a ete salue (MOU-08) : Timothee cherche le self et ne sait pas comment demander.
+oser_plus_tard           Timothee a dit « plus tard » quand Karim lui a propose « Oser demander » : « A qui parler ? » ou « Karate » est proposee d'abord (M2).
 oser_fini        Timothee a dit sa phrase a Karim, qui l'a repetee et a dit le chemin : la mission est finie.
 @commun
 
@@ -173,6 +175,7 @@ sac_fini                 La mission « Mon sac, tout seul » est finie : Timothe
 ; textes donnees/textes/mot_de_retard.txt. Propres a l'eleve. UNE plage : de retard_pris a retard_fini (« Rejouer » les baisse).
 @propre eleve
 retard_pris              Samia a dit « ce n'est pas grave » a la grille (MOU-06) : la mission « Le mot de retard » est commencee.
+retard_plus_tard         Timothee a dit « plus tard » quand Samia lui a propose « Le mot de retard » (M2).
 retard_mot               Karim a donne le mot de retard (MOU-08) : il reste a le montrer en classe.
 retard_fini              Timothee a montre son mot a Mme Chartier (MOU-10) et s'est assis : la mission est finie.
 @commun
@@ -181,6 +184,7 @@ retard_fini              Timothee a montre son mot a Mme Chartier (MOU-10) et s'
 ; textes donnees/textes/a_qui_parler.txt. Propres a l'eleve. UNE plage : de parler_pris a parler_fini (« Rejouer » les baisse).
 @propre eleve
 parler_pris              Karim a explique qu'on peut parler a plusieurs adultes du hall (MOU-08) : la mission « A qui parler ? » est commencee.
+parler_plus_tard         Timothee a dit « plus tard » quand Karim lui a propose « A qui parler ? » (M2).
 parler_la                Lise et Samia sont dans le hall (MOU-08) : elles y sont le temps de la mission (presence=parler_la).
 parler_s1                La situation 1 (« je suis perdu ») a ete confiee a un adulte : on passe a la situation 2.
 parler_s2                La situation 2 (« j'ai oublie mon carnet ») a ete confiee a un adulte : on passe a la situation 3.
@@ -207,6 +211,7 @@ chemin_fini      Timothee est a la grille (MOU-06) : la mission est finie.
 ; textes donnees/textes/quatre_adultes.txt. Propres a l'eleve. UNE plage : de quatre_pris a quatre_fini (« Rejouer » les baisse).
 @propre eleve
 quatre_pris      Samia a commence la mission « Quatre adultes » a la grille (MOU-06) : Timothee va voir les autres adultes.
+quatre_plus_tard         Timothee a dit « plus tard » quand Samia lui a propose « Quatre adultes » : « Le mot de retard » est proposee d'abord (M2).
 quatre_samia     Samia a dit son nom et ce pour quoi on peut la voir.
 quatre_karim     Karim (MOU-08) a dit son nom et ce pour quoi on peut le voir.
 quatre_lise      Lise (MOU-12) a dit son nom et ce pour quoi on peut la voir.
@@ -230,4 +235,36 @@ coin_fini        Timothee a choisi quoi faire dans le coin calme : la mission es
 @propre eleve
 recre_pris       Karim, qui surveille la cour (MOU-07), a dit que c'est la recre : Timothee choisit sa place.
 recre_fini       Timothee a choisi sa place (pres d'Agathe, pres de Malo ou sur le banc) : la mission est finie.
+@commun
+
+; Mission « Carnet a signer » (B3, mission 25, « Le carnet de liaison ») : donnees/missions/carnet_de_liaison.txt, scripts donnees/scripts/carnet_de_liaison.asm,
+; textes donnees/textes/carnet_de_liaison.txt. Propres a l'eleve. UNE plage : de carnet_pris a carnet_fini. carnet_pris sert aussi de
+; drapeau de PRESENCE : maman (Emilie, INT-09) et Rouxy (INT-10) sont la des que la mission est commencee.
+@propre eleve
+carnet_pris      Timothee a vu son carnet dans sa chambre chez maman (INT-10) : maman est dans la piece de vie (INT-09) et Rouxy dans la chambre (INT-10), presence=carnet_pris.
+carnet_fini      Maman a lu le carnet et l'a signe : la mission est finie.
+@commun
+
+; Mission « Lire le panneau » (B3, A14, mission 31) : donnees/missions/lire_le_panneau.txt, scripts donnees/scripts/lire_le_panneau.asm,
+; textes donnees/textes/lire_le_panneau.txt. Propres a l'eleve. UNE plage : de affiche_pris a affiche_fini.
+@propre eleve
+affiche_pris     Timothee a lu l'affiche du hall (MOU-08) : « A12 : francais en A13 aujourd'hui ». Il va voir la porte A13 (MOU-09).
+affiche_fini     Timothee a salue a la porte A13 : la mission est finie.
+@commun
+
+; Mission « Aider Louane » (B3, A15, mission 32) : donnees/missions/aider_louane.txt, scripts donnees/scripts/aider_louane.asm,
+; textes donnees/textes/aider_louane.txt. Propres a l'eleve. UNE plage : de aider_pris a aider_fini.
+@propre eleve
+aider_pris       Louane (MOU-05) a dit qu'elle a un peu peur : elle demande a Timothee ce qu'il sait du college.
+aider_plus_tard          Timothee a dit « plus tard » quand Louane lui a propose de l'aider : la visite est proposee d'abord (M2).
+aider_fini       Timothee a explique ce qu'il sait : Louane le remercie, la mission est finie.
+@commun
+
+; Mission « Karate » (mini-jeu, mission 33) : donnees/missions/karate.txt, script donnees/scripts/karate.asm, textes donnees/textes/karate.txt,
+; mini-jeu src/karate.asm. Propres a l'eleve. UNE plage : de karate_bis a karate_fini (« Rejouer » les baisse).
+@propre eleve
+karate_bis       Karim (MOU-08) a propose un coup de karate et Timothee a dit « plus tard » : la fois suivante, Karim le redemande plus court.
+karate_pris      Karim a propose un coup de karate et Timothee a dit oui : la mission « Karate » est commencee (MOU-08).
+karate_plus_tard         Timothee a dit « plus tard » a Karim pour le karate : « Oser demander » ou « A qui parler ? » est proposee d'abord (M2). Different de karate_bis (la redemande plus courte).
+karate_fini      Timothee a fait du karate avec Karim (le mini-jeu « Karate » est ouvert, la mission est finie).
 @commun

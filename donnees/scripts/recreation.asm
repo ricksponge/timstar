@@ -6,7 +6,7 @@
 ;  drapeaux : recre_... (propres a l'eleve) ; ecran : mou-07 (Karim qui surveille, Agathe, Malo, le banc).
 ;
 ;  DEROULE (une etape = une personne et un endroit) :
-;    1. Karim, en recre (MOU-07) : il surveille la cour (present apres la visite : presence=visite_lieux_fini). La mission commence :
+;    1. Karim, en recre (MOU-07) : il surveille la cour (toujours la, M2 : plus de presence=visite_lieux_fini). La mission commence :
 ;                                  « C'est la recre ! Va ou tu veux : Agathe, Malo, ou le banc. »
 ;    2. Agathe, Malo, le banc    : TROIS places, trois bonnes reponses. On choisit en allant vers l'un (A) : il accueille, et la mission
 ;                                  finit tout de suite. Le banc est une zone qu'on regarde avec A (depuis la case en dessous, face au banc).
@@ -31,20 +31,7 @@ SECTION "ScriptsRecreation", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 Script_RecreKarim:
     si DR_RECRE_FINI, .bonne
     si DR_RECRE_PRIS, .rappel
-    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_RecreKarimOrdinaire   ; une autre mission est en cours : un simple mot
-    aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_SAC_PRIS, DR_SAC_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_RecreKarimOrdinaire
-    aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, Script_RecreKarimOrdinaire
+    autres_missions Script_RecreKarimOrdinaire
     mission M_LA_RECREATION             ; la mission commence : etape 1, zero point
     dire TEXTE_RECRE_KARIM_DEBUT
     points 1                            ; on sait qu'on choisit sa place

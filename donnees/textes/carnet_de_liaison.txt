@@ -1,0 +1,90 @@
+; Textes de la mission « Carnet a signer » (A5 remplacee, B3, « Le carnet de liaison »). Scripts : donnees/scripts/carnet_de_liaison.asm. Mission : donnees/missions/carnet_de_liaison.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Deux maisons = la vie ordinaire (donnees/textes/deux_maisons.txt) : le carnet se montre le soir, a la maison ou l'on est.
+; Un « mot dans le carnet » est un mot de l'ecole comme un autre (une sortie, une date) : jamais un mot grave, jamais une punition.
+
+[carnet_etagere]
+@
+Ce soir, mon
+carnet de liaison
+est dans le sac.
+---
+@
+Je le montre à
+maman. Elle est
+dans le séjour.
+
+[carnet_etagere_rappel]
+@
+Mon carnet est
+prêt. Maman est
+dans le séjour.
+
+[carnet_etagere_fini]
+@
+Le carnet est
+signé. Il peut
+retourner au sac.
+
+[carnet_occupe]
+@
+Une autre chose
+d'abord. Finis-la,
+puis reviens.
+
+[carnet_maman_question] Maman
+Tu as ton carnet ?
+Y a-t-il un mot
+dedans ?
+{choix}
+> Oui, un mot
+> Non, rien
+> Regarde avec moi
+
+[carnet_maman_mot] Maman
+Un mot ? Montre.
+Je lis tranquille,
+puis je signe.
+---
+@
+Maman écrit son
+nom en bas. Voilà,
+c'est signé !
+
+[carnet_maman_rien] Maman
+Pas de mot ? Alors
+je signe la page,
+comme chaque soir.
+---
+@
+Maman écrit son
+nom en bas. Voilà,
+c'est signé !
+
+[carnet_maman_ensemble] Maman
+Bonne idée.
+On tourne les
+pages ensemble.
+---
+@
+Rien d'important.
+Maman écrit son
+nom en bas. Fait !
+
+[carnet_maman_fin] Maman
+Merci de me le
+montrer, Timothée.
+Bonne soirée !
+
+[carnet_maman_fini] Maman
+Le carnet est
+signé. Bonne nuit,
+mon grand.
+
+[carnet_rouxy] Rouxy
+Ouaf !
+---
+@
+Rouxy remue la
+queue. Il veut une
+caresse.

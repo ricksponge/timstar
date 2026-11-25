@@ -264,18 +264,14 @@ MACRO tresor            ; tresor : ferme le script (comme `fin`) puis ouvre l'ec
 ENDM
 
 ; apres_episode : A METTRE JUSTE APRES `fin_episode`, dans le dernier script de CHAQUE episode (il n'y a rien d'autre a ecrire).
-;   - il reste un episode a jouer : on y est entre sans bruit (l'ecran de fin disait « A suivre ») et le script finit ici ;
-;   - il n'en reste plus : la fin douce, la lettre des parents, le drapeau « aventure finie » (qui debloque le tresor), l'etoile.
-; La condition est CALCULEE (episode_suivant) : ajouter un episode avec des missions fait reculer la fin, sans rouvrir ce code.
-; Le drapeau est baisse par le moteur (EpisodeRecalculer, episode.asm) des qu'un episode avec des missions apparait.
+;   Il reste un episode a jouer : on y est entre sans bruit (l'ecran de fin disait « A suivre ») ; puis le script finit.
+; M1 : la fin du jeu n'est PLUS ici. Elle se gagne a 70 % des missions de l'eleve (FIN_POURCENT, episode.asm) et se joue a la fin du
+; script de la mission qui franchit le seuil (CmdFin appelle FinJeuControler, qui lance Script_FinDuJeu, scripts_lettre.asm). Un episode
+; n'est qu'un chapitre : aucun ordre n'est impose.
 MACRO apres_episode
-    episode_suivant .fin_du_jeu\@
+    episode_suivant .fini\@
+.fini\@
     fin
-.fin_du_jeu\@
-    dire TEXTE_FIN_DOUCE
-    lettre
-    poser DR_ELEVE_AVENTURE_FINIE
-    tresor
 ENDM
 
 ; --- T98 : un personnage, plusieurs missions (aiguillage). AUCUNE commande de plus : ces deux macros n'ecrivent que des `si`, `sinon` et
@@ -300,4 +296,40 @@ MACRO proposer          ; proposer DR_PRIS, DR_FINI, Script_Cible : la mission n
     si \2, .pas_a_commencer\@
     sinon \1, \3
 .pas_a_commencer\@
+ENDM
+
+; --- M2 (25 novembre 2026) : missions LIBRES. `autres_missions` (la liste de toutes les missions de l'eleve) est dans src/script_eleve.inc
+;     (le seul fichier de src/ qui nomme des drapeaux propres a l'eleve en dehors de ses scripts) ; `proposer_offre` et
+;     `proposer_reporte` sont ici, ils ne nomment aucun drapeau.
+INCLUDE "script_eleve.inc"
+
+; 2. Deux missions proposees par le MEME personnage : la 2e est proposee quand la 1re est finie OU REPORTEE (« Plus tard »).
+;    Sans cela, la 2e serait inatteignable tant que la 1re n'est pas finie (le jeu ne connait pas l'abandon : une mission commencee
+;    se finit). Chaque mission proposee a un drapeau « plus tard » (dans sa plage, donnees/drapeaux.txt) : on le leve en disant non.
+;      proposer_offre   DR_PRIS, DR_FINI, DR_PLUS_TARD, Script_X, TEXTE_OFFRE, TEXTE_NON : le personnage DEMANDE (Oui / Plus tard).
+;                       Oui : Script_X (qui commence la mission). Plus tard : le drapeau se leve, le personnage repond, `fin`.
+;      proposer_reporte DR_PRIS, DR_FINI, DR_PLUS_TARD, Script_X : comme `proposer`, mais passe son tour si la mission a ete reportee
+;                       (pour une mission dont le script pose lui-meme la question, comme « Karate » : il leve DR_PLUS_TARD en disant non).
+;    A la fin de la liste, si une mission n'est pas finie, le personnage recommence le tour (voir perso_karim.asm : `oter` des
+;    drapeaux « plus tard », puis `aller` a son propre aiguillage). Une mission n'est donc jamais cachee derriere une autre.
+MACRO proposer_offre
+    si \2, .suivant\@
+    si \1, .suivant\@
+    si \3, .suivant\@
+    choix \5
+    selon .oui\@, .non\@
+.oui\@
+    aller \4
+.non\@
+    poser \3
+    dire \6
+    fin
+.suivant\@
+ENDM
+
+MACRO proposer_reporte
+    si \2, .suivant\@
+    si \3, .suivant\@
+    sinon \1, \4
+.suivant\@
 ENDM
