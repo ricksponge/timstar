@@ -306,11 +306,12 @@ def test_pas_d_ouverture_pendant_un_dialogue(v):
     jeu = partie(GENDARME, RUE)
     ecrire(jeu, "hEtat", DIALOGUE)
     pos = jeu.position()
+    niveau = jeu.lire("wTrNiveau")      # T97 : pas « 0 » en dur : avec la memoire pre-remplie (TIMSTAR_WRAM) il ne l'est pas au depart
     vg = Voyage(jeu)
     v.verifier("la routine revient tout de suite", attendre_retour(vg, 20), True)
     v.verifier("retenue 0", vg.carry, False)
     v.verifier("l'etat n'a pas change", jeu.lire("hEtat"), DIALOGUE)
-    v.verifier("rien n'a ete eteint ni fondu", jeu.lire("wTrNiveau"), 0)
+    v.verifier("rien n'a ete eteint ni fondu (le niveau de fondu n'a pas bouge)", jeu.lire("wTrNiveau"), niveau)
     vg.fermer()
     jeu.fin()
 

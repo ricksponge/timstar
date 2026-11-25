@@ -55,6 +55,24 @@ def ecrans_libres():
     return dans, hors
 
 
+def motif_memoire(reglage, taille):
+    """T97 : `reglage` est le texte d'une variable d'environnement. Rend les `taille` octets a poser en memoire
+    de travail avant le demarrage, ou None (variable absente ou vide : passage normal, rien ne change).
+      "A5" ou "FF"  : tous les octets valent cette valeur (hexadecimal) ;
+      "alea"        : octets au hasard, toujours les memes (graine 1) ;
+      "alea:7"      : idem avec la graine 7 (pour rejouer un echec).
+    Pourquoi : PyBoy met la memoire a zero, la vraie console et mGBA non. Une variable jamais ecrite
+    passe donc les tests et plante sur le materiel (page 6 du carnet, T96)."""
+    reglage = (reglage or "").strip()
+    if not reglage:
+        return None
+    if reglage.lower().startswith("alea"):
+        import random
+        graine = int(reglage.split(":")[1]) if ":" in reglage else 1
+        return random.Random(graine).randbytes(taille)
+    return bytes([int(reglage, 16)]) * taille
+
+
 class Jeu:
     """Une cartouche lancee dans PyBoy, sans fenetre."""
 
@@ -79,6 +97,15 @@ class Jeu:
         self.arrete = False
         reglages = {"sound_emulated": True} if son else {}     # (sans `son`, on ne touche pas au reglage par defaut)
         self.pb = PyBoy(rom, window="null", cgb=True, ram_file=io.BytesIO(bytes(ram)), **reglages)
+        # T97 : memoire de travail (WRAM $C000-$DFFF) et memoire rapide (HRAM $FF80-$FFFE) pre-remplies
+        # AVANT la premiere image, comme sur une vraie console. Variables TIMSTAR_WRAM et TIMSTAR_HRAM
+        # (voir motif_memoire). Absentes : on ne touche a rien, le passage normal ne change pas.
+        remplissage = motif_memoire(os.environ.get("TIMSTAR_WRAM"), 0x2000)
+        if remplissage is not None:
+            self.pb.memory[0xC000:0xE000] = remplissage
+        remplissage = motif_memoire(os.environ.get("TIMSTAR_HRAM"), 0x7F)
+        if remplissage is not None:
+            self.pb.memory[0xFF80:0xFFFF] = remplissage
         os.makedirs(SORTIE, exist_ok=True)
         self.depart = depart
         self.demarre = (depart != "exploration")

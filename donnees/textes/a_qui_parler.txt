@@ -1,0 +1,89 @@
+; Textes de la mission « À qui parler ? » (paquet A, A9). Scripts : donnees/scripts/a_qui_parler.asm. Mission : donnees/missions/a_qui_parler.txt.
+; Trois situations dans le hall, trois adultes visibles (Karim, Lise, Samia). Aucun n'est « faux » : chacun aide, ou oriente
+; vers l'adulte le plus utile. Regles de confort : une consigne par boite, aucun chrono, B pour relire.
+
+[parler_karim_debut] Karim
+Dans le hall, on
+peut parler à
+plusieurs adultes.
+---
+Lise et Samia
+passent nous
+voir.
+
+[parler_sit1]
+@
+Je suis perdu : je
+ne trouve plus ma
+salle.
+---
+À qui je parle ?
+Karim, Lise ou
+Samia ?
+
+[parler_sit2]
+@
+J'ai oublié mon
+carnet.
+---
+À qui je le dis ?
+Je choisis.
+
+[parler_sit3]
+@
+J'ai besoin d'un
+endroit calme.
+---
+À qui je demande ?
+Je choisis.
+
+[parler_fin]
+@
+Chaque adulte peut
+aider, ou dire
+vers qui aller.
+
+[parler_karim_s1] Karim
+Perdu ? Regarde le
+plan, au mur. Je
+t'explique aussi.
+
+[parler_karim_s2] Karim
+Pas de carnet ?
+Ça arrive. Dis-le
+aussi à ta prof.
+
+[parler_karim_s3] Karim
+Un endroit calme ?
+Lise a un bureau
+tranquille, là.
+
+[parler_lise_s1] Lise
+Bravo d'avoir
+demandé ! Karim
+montre les salles.
+
+[parler_lise_s2] Lise
+Un carnet oublié,
+c'est courant. Va
+voir Karim.
+
+[parler_lise_s3] Lise
+Viens quand tu
+veux. Mon bureau
+est calme, ouvert.
+
+[parler_samia_s1] Samia
+Tu cherches ta
+salle ? Karim sait
+tous les numéros.
+
+[parler_samia_s2] Samia
+Un carnet oublié ?
+Pas grave. Je
+note un mot.
+
+[parler_samia_s3] Samia
+Un endroit calme ?
+Lise t'accueille
+dans son bureau.

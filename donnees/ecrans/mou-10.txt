@@ -36,7 +36,8 @@ porte 9 16 vers MOU-09 9 4
 porte 10 16 vers MOU-09 10 4
 
 ; Mme Chartier, la professeure principale, accueille. Octave, de la 6e 2, est deja la (scripts : src/scripts_college.asm, T69).
+; Depuis A8 et A11, leurs scripts sont des AIGUILLAGES (donnees/scripts/perso_chartier.asm, perso_octave.asm).
 ; Depuis la mission « Cahier oublie » (paquet A, A4) : leurs scripts sont dans donnees/scripts/cahier_oublie.asm ; ils redisent d'abord
 ; le texte d'avant (college_chartier_classe, college_octave_place : src/scripts_college.asm).
-perso chartier 7 4 regard=bas script=CahierChartier
-perso octave 12 8 regard=gauche script=CahierOctave
+perso chartier 7 4 regard=bas script=ChartierAiguillage
+perso octave 12 8 regard=gauche script=OctaveAiguillage

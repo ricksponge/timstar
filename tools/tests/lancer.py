@@ -18,7 +18,11 @@ from outils import Verificateur  # noqa: E402
 def main():
     nb_tests = 0
     tests_en_echec = []
+    # T97 : des mots en arguments = seulement les modules dont le nom les contient (sans argument : tous)
+    mots = sys.argv[1:]
     for chemin in sorted(glob.glob(os.path.join(ICI, "test_*.py"))):
+        if mots and not any(m in os.path.basename(chemin) for m in mots):
+            continue
         module = importlib.import_module(os.path.basename(chemin)[:-3])
         for nom in sorted(dir(module)):
             if not nom.startswith("test_"):

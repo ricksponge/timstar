@@ -33,30 +33,35 @@ heros eleve
 rang 2
 titre La veille
 saison fin août
+missions mon_sac, le_sac_de_sport, je_respire
 
 [eleve_03_le_jour_de_la_rentree]
 heros eleve
 rang 3
 titre Le jour de | la rentrée
 saison mardi 1er sept.
+missions le_bon_chemin, les_trois_portes, quatre_adultes, mot_de_retard
 
 [eleve_04_mercredi_matin]
 heros eleve
 rang 4
 titre Mercredi matin
 saison septembre
+missions oser_demander, a_qui_parler
 
 [eleve_05_jeudi]
 heros eleve
 rang 5
 titre Jeudi
 saison septembre
+missions cahier_oublie, premier_plateau
 
 [eleve_06_vendredi]
 heros eleve
 rang 6
 titre Vendredi
 saison septembre
+missions la_recreation, un_coin_calme
 
 ; ---------------------------------------------------------------- l'educatrice (docs/v2/22, partie 5)
 [educatrice_01_premier_matin]

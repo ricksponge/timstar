@@ -62,8 +62,12 @@ def hexa(c):
 
 def jouer_commande(jeu, commande, valeur):
     """Execute `commande valeur` (SC_MOMENT ou SC_SAISON) par l'interpreteur de script, avec un petit script ecrit en
-    memoire vive (l'interpreteur lit la memoire vive comme la cartouche). Rend les appels de DemanderPalettes comptes."""
-    adr = jeu.adresse("wTempsBloc")        # 5 octets libres en dehors d'un calcul de palettes
+    memoire vive (l'interpreteur lit la memoire vive comme la cartouche). Rend les appels de DemanderPalettes comptes.
+    Fusion jalon 4 : le script n'est plus dans wTempsBloc. `moment N` lance le calcul des palettes, qui ecrit wTempsR/G/B juste
+    apres wTempsBloc : l'octet SC_FIN (3e octet, en wTempsR) etait ecrase avant d'etre lu, et la suite du script dependait de
+    l'avancement du calcul (mesure : le script finissait en 1 image avant la fusion, ne finissait jamais apres). wCoffreTampon
+    (32 octets, tampon du coffre) n'est touche que par l'ouverture d'un coffre : jamais pendant ces tests."""
+    adr = jeu.adresse("wCoffreTampon")
     for k, o in enumerate([_SC[commande], valeur, _SC["SC_FIN"]]):
         jeu.pb.memory[adr + k] = o
     appels = []

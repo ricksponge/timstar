@@ -34,4 +34,8 @@ grille
 fin
 
 ; Samia accueille a la grille : elle regarde les carnets (script : src/scripts_college.asm, T69).
-perso samia 13 10 regard=gauche script=VisiteSamia
+; Son script est son AIGUILLAGE (donnees/scripts/perso_samia.asm) : la visite, « Quatre adultes » (A8), « Le mot de retard » (A3), puis la Samia ordinaire.
+perso samia 13 10 regard=gauche script=SamiaAiguillage
+
+; A7 « Le bon chemin » (mission 27), la grille : A depuis l'allee (lignes 7 et 8, colonnes 8 a 11), devant le portail ouvert.
+declencheur 8 7 4 2 mode=a script=ChemGrille

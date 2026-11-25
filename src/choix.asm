@@ -142,7 +142,8 @@ InitChoix:
     ld [wChSlot], a
     ld [wChHeros], a
     ld [wChCopies], a
-    ret
+    ld [wChMontrer], a          ; T97 : 0 = l'ecran n'est pas montre (jamais ecrit avant : sur une vraie console
+    ret                         ;       la memoire n'est pas a zero, et Start menait a l'ecran de choix)
 
 ; ------------------------------------------------------------
 ; EtatChoix : l'etat « Qui veux-tu etre ? » (un tour par image). Le code est en banque BANQUE_ACCUEIL.

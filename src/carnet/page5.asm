@@ -66,7 +66,7 @@ wP5Rendu:    ds 1           ; la retenue de P5Touches (AppelLointain ne rend pas
 SECTION "CarnetPage5_banque0", ROM0
 
 EXPORT CarnetPage5, CarnetPage5Touches, P5Lire, P5Ajuster, P5Deplacer, P5Composer
-EXPORT wP5Mode, wP5Cur, wP5Haut, wP5ChoixCur, wP5Ep, wP5Msg, wP5Nb, wP5Liste, wP5Etat, wP5Entree, wP5Titre, wP5Inerte
+EXPORT wP5Mode, wP5Cur, wP5Haut, wP5ChoixCur, wP5Ep, wP5Msg, wP5Nb, wP5Liste, wP5Etat, wP5Entree, wP5Titre, wP5Inerte, P5Init
 
 ; CarnetPage5 : la page « Épisodes ».
 ;   Entree : le tampon wCarnetImage vient d'etre rempli par CarnetFond et CarnetReperes ; wCarnetPage = CARNET_PAGE_EPISODES.
@@ -372,6 +372,27 @@ P5Deplacer:
 .trouve
     ld a, d
     ld [wP5Cur], a
+    ret
+
+; ------------------------------------------------------------
+; P5Init (T97) : mise a zero des variables de la page, UNE fois au demarrage (InitChangement l'appelle, comme P6Init).
+; Pourquoi : la memoire de travail n'est pas videe au demarrage (PyBoy la met a zero, une vraie console et mGBA non).
+; wP5Haut valait $FF : la liste d'episodes s'ouvrait defilee tout en bas (mesure : TIMSTAR_WRAM=FF, test_carnet_episodes).
+; Modifie AF.
+; ------------------------------------------------------------
+P5Init:
+    xor a
+    ld [wP5Mode], a             ; la liste
+    ld [wP5Cur], a
+    ld [wP5Haut], a             ; la premiere ligne en haut
+    ld [wP5ChoixCur], a
+    ld [wP5Ep], a
+    ld [wP5Msg], a
+    ld [wP5Nb], a
+    ld [wP5Inerte], a
+    ld [wP5Lancer], a
+    ld [wP5Cible], a
+    ld [wP5Rendu], a
     ret
 
 ; ------------------------------------------------------------

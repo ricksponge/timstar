@@ -32,10 +32,18 @@ $(TAMPON): $(DONNEES) tools/dessins.py tools/cartes.py tools/textes.py
 test: $(ROM)
 	python3 -I tools/tests/lancer.py
 
+# T97 : la suite avec la memoire de travail pre-remplie (WRAM, et HRAM avec HRAM=...). Une vraie console et mGBA
+# ne la mettent pas a zero, PyBoy si. Un echec = une variable lue avant d'etre ecrite, ou un etat qui compte sur le zero.
+#   make test-wram WRAM=FF      ou  WRAM=A5  ou  WRAM=alea:3     (HRAM=FF en plus : memoire rapide)
+#   make test-wram WRAM=FF TESTS="carnet dialogue"               (seulement les modules dont le nom contient un mot)
+WRAM ?= FF
+test-wram: $(ROM)
+	TIMSTAR_WRAM=$(WRAM) TIMSTAR_HRAM=$(HRAM) python3 -I tools/tests/lancer.py $(TESTS)
+
 clean:
 	rm -rf build/* $(ROM)
 
-.PHONY: test clean
+.PHONY: test test-wram clean
 
 # T14 : le module police est aussi une dependance des donnees fabriquees
 $(TAMPON): tools/police.py

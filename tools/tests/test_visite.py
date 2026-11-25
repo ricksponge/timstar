@@ -202,10 +202,14 @@ def etat_mission(jeu, m):
     return tm.lire_tab(jeu, "wMissionEtapes", m)
 
 
-def eleve_chez_maman():
+def eleve_chez_maman(rom=None, sym=None):
     """Un jeu neuf ou l'on joue Timothee, a SA place de depart (T72 : sa chambre chez maman). Les drapeaux sont ceux d'une partie neuve.
     On fait comme choix.asm : HerosPoser, puis ChgPoserRetour (la place), puis on charge l'ecran par une vraie transition."""
-    jeu = tt_.demarrer()
+    if rom:
+        jeu = Jeu(rom=rom, sym=sym)
+        jeu.attendre(180)
+    else:
+        jeu = tt_.demarrer()
     appeler(jeu, "HerosPoser", A=HEROS["HEROS_ELEVE"])
     appeler(jeu, "ChgPoserRetour")      # pose hJoueurX, hJoueurY et le regard ; A = l'ecran (INT-10 chez maman)
     x, y = jeu.position()
@@ -247,7 +251,16 @@ def du_self_a_la_cour(jeu):
 
 # ------------------------------------------------------------------ le grand test : tout l'episode
 def test_l_episode_se_joue_en_entier(v):
-    jeu = eleve_chez_maman()
+    # jalon 4 : les episodes 2 a 6 ont leurs missions, la fin du jeu vient bien plus tard. Ce test rejoue la fin apres l'episode 1 sur
+    # une COPIE ou ils n'en ont pas (le meme choix que test_fin_jeu.py).
+    import atexit
+    import shutil
+    import tempfile
+    import test_fin_jeu as tfj
+    dossier = tempfile.mkdtemp(prefix="t77c_")
+    atexit.register(shutil.rmtree, dossier, True)
+    rom, sym = tfj.fabriquer_la_copie_de_l_aventure_courte(dossier)
+    jeu = eleve_chez_maman(rom, sym)
     v.verifier("on commence chez maman, dans la chambre", jeu.lire("wEcranNum"), E["INT_10"])
     v.verifier("aucun episode en cours au depart", jeu.lire("wEpisodeEnCours"), te.EPISODE_AUCUN)
     aller_au_parvis(jeu)
@@ -462,7 +475,7 @@ def test_un_personnage_croise_avant_louane_ouvre_la_visite_et_l_ordre_est_libre(
 # ------------------------------------------------------------------ un ecran, plusieurs epoques
 def test_la_visite_finie_les_personnages_reprennent_leurs_textes_de_la_rentree(v):
     jeu = eleve_chez_maman()
-    for n in DRAPEAUX_M1 + DRAPEAUX_M2 + ("oser_fini", "plateau_fini"):     # paquet A : Karim et Lila portent une mission, finie ici
+    for n in DRAPEAUX_M1 + DRAPEAUX_M2 + ("oser_fini", "plateau_fini", "parler_fini", "retard_fini", "quatre_fini"):     # paquet A : Karim, Lila et Samia portent une mission, finie ici
         tc.fixer(jeu, n)
     m = jeu.pb.memory
     for k in (M1, M2):

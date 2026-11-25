@@ -1,0 +1,25 @@
+; Paquet A du reservoir (docs/v2/25), A3 « Le mot de retard » : la chaine d'un retard, sans chrono. Numero 14 : reserve par le directeur.
+; Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/mot_de_retard.asm ; textes : donnees/textes/mot_de_retard.txt.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Samia (MOU-06, la grille) -> Karim (MOU-08, vie scolaire : le mot) -> Mme Chartier (MOU-10, A12 : on le montre, on s'assoit).
+; Chaque adulte dit « Ce n'est pas grave ». 4 points donnes en avancant (seuils 1 1), l'eleve ne perd rien.
+; Elle ne commence qu'apres « Cinq lieux » (la visite) et seulement si aucune autre mission n'est en cours (aiguillage de Samia).
+
+[mot_de_retard]
+numero 14
+titre Le mot de retard
+points 4
+seuils 1 1
+script RetardSamia
+drapeaux retard_pris retard_fini
+depart MOU-06 11 11
+etape 1 Samia, la grille
+etape 2 Karim, guichet
+etape 3 Mme Chartier, A12
+note 1 Un peu en retard
+note 2 D'abord le guichet
+note 3 Mot montré
+note 4 Pas grave !
+bilan 3 Retard ? Vie | scolaire d'abord. | Pas de souci !
+bilan 2 Retard ? Vie | scolaire d'abord. | Pas de souci !
+bilan 1 Retard ? Vie | scolaire d'abord. | Pas de souci !

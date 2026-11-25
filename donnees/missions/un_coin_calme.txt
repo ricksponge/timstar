@@ -1,0 +1,26 @@
+; Paquet A du reservoir (docs/v2/25), A11 « Un coin calme » : il existe un endroit calme ou l'on entre quand on veut. Numero 29 : reserve par le directeur.
+; Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/un_coin_calme.asm ; textes : donnees/textes/un_coin_calme.txt.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Octave (MOU-10) a trop de bruit autour de lui -> il « suit » : il apparait au hall (MOU-08), puis au bureau de Lise (MOU-12) ;
+; Lise ouvre sans question, on s'assoit, un livre, on repart quand on veut. AUCUNE explication, AUCUN mot de sante : un adulte qui aide.
+; Le moteur ne deplace pas un personnage : Octave « suit » en apparaissant d'un ecran a l'autre par drapeaux (presence=). 4 points en avancant.
+
+[un_coin_calme]
+numero 29
+titre Un coin calme
+points 4
+seuils 1 1
+script CoinOctave
+drapeaux coin_pris coin_fini
+depart MOU-10 11 8
+etape 1 Octave, en A12
+etape 2 Octave, au hall
+etape 3 Lise, son bureau
+etape 4 Lise, un livre
+note 1 Octave a du bruit
+note 2 Je l'accompagne
+note 3 Le bureau de Lise
+note 4 Un coin calme
+bilan 3 Tu sais qu'il y a | un coin calme : | on y entre.
+bilan 2 Tu sais qu'il y a | un coin calme : | on y entre.
+bilan 1 Tu sais qu'il y a | un coin calme : | on y entre.

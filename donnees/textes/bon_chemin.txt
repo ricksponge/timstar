@@ -1,0 +1,87 @@
+; Textes de la mission « Le bon chemin » (paquet A, A7). Scripts : donnees/scripts/bon_chemin.asm. Mission : donnees/missions/bon_chemin.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Les deux departs (papa, maman) disent le meme fait : deux maisons, un seul carrefour (donnees/textes/deux_maisons.txt).
+
+[chemin_papa_depart]
+@
+Demain matin, je
+pars d'ici. Je
+refais le trajet.
+---
+@
+Chemin : la rue,
+le passage, puis
+le collège.
+
+[chemin_maman_depart]
+@
+Demain matin, je
+pars d'ici. Je
+refais le trajet.
+---
+@
+Chemin : square,
+le passage, puis
+le collège.
+
+[chemin_depart_deja]
+@
+Je suis déjà en
+route : passage,
+puis le collège.
+
+[chemin_depart_fini]
+@
+Je connais le
+chemin : passage,
+puis la grille.
+
+[chemin_passage]
+@
+Je m'arrête. Je
+regarde à gauche,
+à droite.
+---
+@
+Rien ne vient. Je
+traverse sans
+courir.
+
+[chemin_passage_libre]
+@
+Le passage piéton.
+On regarde avant
+de traverser.
+
+[chemin_panneau]
+@
+COLLÈGE ROMAIN
+ROLLAND. C'est le
+bon panneau !
+
+[chemin_panneau_libre]
+@
+Le panneau du
+collège est là.
+
+[chemin_grille]
+@
+La grille est
+ouverte. J'y suis,
+sans courir !
+---
+@
+Demain matin, je
+sais le chemin.
+
+[chemin_grille_libre]
+@
+La grille du
+collège est grande
+ouverte.
+
+[chemin_occupe]
+@
+Une autre chose
+d'abord. Finis-la,
+puis reviens.
