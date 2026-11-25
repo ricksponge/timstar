@@ -5,9 +5,10 @@ Une commande :    python3 tools/solution/site.py          (relancable : le dossi
 Entrees (lues, jamais modifiees) :
     docs/solution/*.md                          les pages (README.md = ordre des episodes)
     docs/archive/captures-solution/             les captures et parcours.json (chemin vraiment marche)
+    tools/solution/masques/                     les modeles des zones a cacher dans les captures COPIEES (voir MASQUES)
     donnees/ecrans/*.txt, donnees/village.txt   les sorties et portes de chaque ecran (pour la carte)
 Sortie : index.html + assets/ (style.css, app.js, img/...). Aucun appel reseau, aucune police distante, aucun CDN.
-Python 3 standard seulement (pas de dependance : un petit convertisseur markdown est ecrit ici).
+Python 3 standard + Pillow (le masque des captures, plus bas ; un petit convertisseur markdown est ecrit ici).
 Les sources du site (modele HTML, CSS, JS) sont dans tools/solution/site_src/.
 """
 import glob
@@ -17,6 +18,8 @@ import os
 import re
 import shutil
 import sys
+
+from PIL import Image
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(os.path.dirname(ICI))
@@ -36,6 +39,97 @@ REMPLACE = [
     (r"devant la brigade", "au bout du village"),
     (r"la brigade", "le village"),
 ]
+
+# Masques des captures (finitions du 26 novembre 2026) : le dessin du parvis (MOU-05) et deux boites de dialogue montrent le nom d'un
+# etablissement reel. Le jeu n'est pas touche, ni docs/archive/captures-solution (les sources) : SEULES les copies du site sont masquees.
+# Chaque masque a un MODELE (tools/solution/masques/*.png : la zone telle qu'elle est dans une capture non masquee), la zone (x0, y0, x1, y1)
+# dans la capture (480 x 432), et ce qui est de l'« encre » (clair sur fond bleu pour l'enseigne, sombre sur blanc pour une boite).
+# Une capture contient la zone quand son contraste encre / fond atteint 90 % de celui du modele (taux_de_zone). Masquer = repeindre l'encre de la couleur du fond. Pour l'enseigne on ne repeint que les pixels d'encre du modele :
+# un personnage qui passe devant (le heros, par exemple) reste visible. Pour une boite on repeint toute l'encre de la zone.
+MASQUES = [
+    dict(nom="enseigne du parvis", modele="parvis-enseigne.png", zone=(296, 136, 480, 200), encre="clair"),
+    dict(nom="boite : nom du college", modele="boite-nom-du-college.png", zone=(16, 326, 432, 412), encre="sombre"),
+    dict(nom="boite : le bon panneau", modele="boite-bon-panneau.png", zone=(16, 326, 432, 412), encre="sombre"),
+]
+SEUIL_MASQUE = 0.9      # une capture CONTIENT la zone a partir de ce taux
+SEUIL_RESTE = 0.6       # apres masquage, un taux plus haut fait ECHOUER le generateur (un autre texte de boite monte jusqu a 0,5 : mesure)
+
+
+def _lum(p):
+    return (p[0] * 299 + p[1] * 587 + p[2] * 114) / 1000
+
+
+def _est_encre(p, sorte):
+    return _lum(p) > 150 if sorte == "clair" else _lum(p) < 110
+
+
+def charger_masques():
+    res = []
+    for m in MASQUES:
+        chemin = os.path.join(ICI, "masques", m["modele"])
+        if not os.path.exists(chemin):
+            sys.exit("ERREUR : le modele du masque %r manque : %s" % (m["nom"], chemin))
+        modele = Image.open(chemin).convert("RGB")
+        px = modele.load()
+        w, h = modele.size
+        x0, y0, x1, y1 = m["zone"]
+        if (w, h) != (x1 - x0, y1 - y0):
+            sys.exit("ERREUR : le modele du masque %r fait %dx%d, la zone %dx%d" % (m["nom"], w, h, x1 - x0, y1 - y0))
+        encre = [(x, y) for x in range(w) for y in range(h) if _est_encre(px[x, y], m["encre"])]
+        fond = [(x, y) for x in range(w) for y in range(h) if not _est_encre(px[x, y], m["encre"])]
+        if not encre or not fond:
+            sys.exit("ERREUR : le modele du masque %r n'a aucun pixel d'encre" % m["nom"])
+        fond_couleurs = [px[x, y] for x, y in fond]
+        contraste = abs(sum(_lum(px[x, y]) for x, y in encre) / len(encre) - sum(_lum(px[x, y]) for x, y in fond) / len(fond))
+        res.append(dict(m, encre_pos=encre, fond_pos=fond, fond=max(set(map(tuple, fond_couleurs)), key=fond_couleurs.count), contraste=contraste))
+    return res
+
+
+def taux_de_zone(im, m):
+    """Ressemblance de la zone de la capture avec le modele, de 0 a 1 : le CONTRASTE entre les pixels d'encre et les pixels de fond du
+    modele (leur luminance moyenne), mesure dans la capture et divise par celui du modele. Il vaut ~1 quand la zone est la meme
+    (meme si la lumiere du moment change les couleurs), et ~0 quand l'encre a ete repeinte ou que la zone montre autre chose."""
+    x0, y0 = m["zone"][:2]
+    px = im.load()
+    lum_encre = sum(_lum(px[x0 + x, y0 + y]) for x, y in m["encre_pos"]) / len(m["encre_pos"])
+    lum_fond = sum(_lum(px[x0 + x, y0 + y]) for x, y in m["fond_pos"]) / len(m["fond_pos"])
+    signe = 1 if m["encre"] == "clair" else -1
+    return max(0.0, min(1.0, signe * (lum_encre - lum_fond) / m["contraste"]))
+
+
+def masquer_capture(chemin, masques):
+    """Repeint, dans la COPIE `chemin`, chaque zone du MASQUES qu'elle contient. Rend la liste des masques appliques."""
+    im = Image.open(chemin).convert("RGB")
+    appliques = []
+    for m in masques:
+        if taux_de_zone(im, m) < SEUIL_MASQUE:
+            continue
+        x0, y0, x1, y1 = m["zone"]
+        px = im.load()
+        if m["encre"] == "sombre":
+            cases = [(x, y) for x in range(x1 - x0) for y in range(y1 - y0) if _est_encre(px[x0 + x, y0 + y], m["encre"])]
+        else:
+            cases = [(x, y) for x, y in m["encre_pos"] if _est_encre(px[x0 + x, y0 + y], m["encre"])]
+        for x, y in cases:
+            px[x0 + x, y0 + y] = m["fond"]
+        appliques.append(m["nom"])
+    if appliques:
+        im.save(chemin, optimize=True)
+    return appliques
+
+
+def verifier_masques(dossier, masques):
+    """Echoue si une capture COPIEE contient encore une zone a cacher (masquage rate, nouvelle capture, modele change)."""
+    restes = []
+    for chemin in sorted(glob.glob(os.path.join(dossier, "**", "*.png"), recursive=True)):
+        im = Image.open(chemin).convert("RGB")
+        for m in masques:
+            t = taux_de_zone(im, m)
+            if t >= SEUIL_RESTE:
+                restes.append("%s : %s (%.0f %%)" % (os.path.relpath(chemin, dossier), m["nom"], 100 * t))
+    if restes:
+        sys.exit("ERREUR : une capture du site montre encore une zone a cacher :\n  " + "\n  ".join(restes))
+
 
 # Carte : (colonne, ligne) de chaque lieu dans son panneau. Les lieux de plein air suivent les sorties N/E/S/O des ecrans
 # (verifie plus bas contre donnees/ecrans) ; les interieurs sont poses a la main, a cote de leur porte (carte schematique).
@@ -316,14 +410,19 @@ def main():
         shutil.rmtree(SORTIE)
     os.makedirs(os.path.join(SORTIE, "assets", "img"))
     copiees = 0
+    masques = charger_masques()
+    masquees = {}
     for s, mi in missions.items():
         for c in mi["caps"]:
             src = os.path.join(CAPTURES, c["src"])
             dst = os.path.join(SORTIE, "assets", "img", c["src"])
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
+            for nom_masque in masquer_capture(dst, masques):       # la COPIE seulement : la source n'est jamais modifiee
+                masquees.setdefault(nom_masque, []).append(c["src"])
             c["src"] = "assets/img/" + c["src"]
             copiees += 1
+    verifier_masques(os.path.join(SORTIE, "assets", "img"), masques)
     for nom in ("style.css", "app.js"):
         shutil.copyfile(os.path.join(SRC, nom), os.path.join(SORTIE, "assets", nom))
     modele = lire(os.path.join(SRC, "index.tpl.html"))
@@ -345,6 +444,7 @@ def main():
     print("  %d missions (%d comptées pour la fin, seuil %d), %d lieux, %d captures copiées"
           % (len(missions), total, -(-total * FIN_POURCENT // 100), len(carte["noeuds"]), copiees))
     print("  carte : %s" % carte["verif"])
+    print("  masques : %s" % (", ".join("%s (%d)" % (k, len(v)) for k, v in masquees.items()) or "aucune capture a masquer"))
     print("  poids total : %.0f Ko" % (poids / 1024))
 
 
