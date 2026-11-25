@@ -1,6 +1,8 @@
 """Tests des ecrans du bourg (ticket T08) : BOURG-01, -02, -04, -06 forment un anneau ferme.
 
 Pas besoin de l'emulateur, sauf le dernier test (le rendu de l'outil d'images est compare a la console).
+Depuis le 25 novembre 2026 l'anneau a UNE sortie a pied de plus : BOURG-02 est <-> BOURG-16 (la lisiere du bois, bourg de
+l'eleve : « village voisin a pied »). L'anneau reste ferme sur ses quatre ecrans ; la liaison est testee dans test_acces_bourg.
 Tout se calcule sur les fichiers donnees/ecrans/*.txt avec les memes controles que le jeu (tools/cartes.py).
 """
 import os
@@ -59,7 +61,7 @@ def test_les_quatre_ecrans_existent_et_se_repondent(v):
     ecrans, *_ = charger()
     v.verifier("les quatre ecrans du bourg sont la", all(i in ecrans for i in ANNEAU), True)
     attendu = {"BOURG-01": {"nord": "BOURG-06", "est": "BOURG-02"},
-               "BOURG-02": {"nord": "BOURG-04", "ouest": "BOURG-01"},
+               "BOURG-02": {"nord": "BOURG-04", "ouest": "BOURG-01", "est": "BOURG-16"},   # est : la liaison du 25 nov. 2026
                "BOURG-04": {"sud": "BOURG-02", "ouest": "BOURG-06"},
                "BOURG-06": {"sud": "BOURG-01", "est": "BOURG-04"}}
     for i, voisins in attendu.items():
@@ -79,8 +81,12 @@ def test_l_anneau_est_praticable_dans_les_deux_sens(v):
     ecrans, _, _, _, coll = charger()
     depart = ("BOURG-01", DEPART_COL, DEPART_LIGNE)
     v.verifier("le depart est une case libre", coll["BOURG-01"][DEPART_LIGNE][DEPART_COL], 0)
-    vus = atteignables(ecrans, coll, depart)
+    liaison = (("BOURG-02", "est"),)         # la sortie vers BOURG-16 (25 nov. 2026) mene hors de l'anneau : on la ferme ici
+    vus = atteignables(ecrans, coll, depart, interdits=liaison)
     v.verifier("on atteint les quatre ecrans", sorted({i for i, _, _ in vus}), ANNEAU)
+    vus_tout = atteignables(ecrans, coll, depart)
+    v.verifier("avec la liaison a pied, on sort de l'anneau par la lisiere du bois (BOURG-16, ... )",
+               ("BOURG-16" in {i for i, _, _ in vus_tout}, {i for i, _, _ in vus_tout} > set(ANNEAU)), (True, True))
     # le tour dans le sens B1 > B2 > B4 > B6 > B1 : on interdit les passages « a rebours »
     sens = [("BOURG-01", "est"), ("BOURG-02", "nord"), ("BOURG-04", "ouest"), ("BOURG-06", "sud")]
     contre = [(i, c) for i in ANNEAU for c in cartes.COTES if (i, c) not in sens]

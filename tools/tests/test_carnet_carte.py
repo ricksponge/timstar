@@ -23,7 +23,7 @@ DONNEES = os.path.join(RACINE, "build", "donnees")
 _ETATS = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+")
 EXPLORATION, TRANSITION = _ETATS["ETAT_EXPLORATION"], _ETATS["ETAT_TRANSITION"]
 HEROS = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_[A-Z]+")
-GENDARME, ELEVE = HEROS["HEROS_GENDARME"], HEROS["HEROS_ELEVE"]
+GENDARME, ELEVE, EDUCATRICE = HEROS["HEROS_GENDARME"], HEROS["HEROS_ELEVE"], HEROS["HEROS_EDUCATRICE"]
 ECRANS = lire_constantes(os.path.join(DONNEES, "ecrans.inc"), r"E_[A-Z0-9_]+")
 ECOLE, MAIRIE, BRIGADE, RUE = (ECRANS[n] for n in ("E_BOURG_06", "E_BOURG_04", "E_BOURG_01", "E_BOURG_02"))
 INT_BRIGADE = ECRANS["E_INT_01"]
@@ -256,13 +256,42 @@ def test_le_point_d_exclamation_marque_le_lieu_de_l_episode_suivant(v):
 
 
 def test_un_heros_sans_lieu_voit_un_texte_et_aucun_point_clignotant(v):
-    jeu = carte(heros=ELEVE, decouverts=(BRIGADE, RUE))
-    v.verifier("aucun lieu dessine pour l'eleve", [lieu_dessine(jeu, e) for e in VILLAGE], [False] * len(VILLAGE))
+    # l'educatrice : aucun lieu dans la table (son service n'a pas d'ecran). L'eleve, lui, voit le village depuis le 25 nov. 2026.
+    jeu = carte(heros=EDUCATRICE, decouverts=(BRIGADE, RUE))
+    v.verifier("aucun lieu dessine pour l'educatrice", [lieu_dessine(jeu, e) for e in VILLAGE], [False] * len(VILLAGE))
     v.verifier("rien ne clignote", jeu.lire("wCarteIci"), 0)
     v.verifier("aucun lieu compte", jeu.lire("wCarteNb"), 0)
     v.verifier("le texte dit qu'il n'y a rien", rangee(jeu, 7)[1:18].strip(), "Aucun lieu connu.")
     v.verifier("la page garde son titre", rangee(jeu, 0)[1:8], " Carte ")
     copier_capture(jeu, "T41-carte-vide")
+    jeu.fin()
+
+
+def test_l_eleve_voit_le_village_voisin_sur_sa_carte(v):
+    """25 nov. 2026 : Timothee est le seul heros jouable et le village du gendarme est un village voisin, a pied. Les quatre
+    lieux et les quatre routes ont donc le bit de l'ELEVE (en plus de celui du gendarme), lu dans la cartouche ; l'educatrice et
+    Rouxy ne les voient toujours pas. Puis la carte de l'eleve, dessinee comme celle du gendarme."""
+    lieux = table("CarteTableLieux", _DONNEES["CL_TAILLE"])
+    traits = table("CarteTableTraits", _DONNEES["CT_TAILLE"])
+    ecrans_village = {ECOLE, MAIRIE, BRIGADE, RUE}
+    du_village = [l for l in lieux if l[_DONNEES["CL_ECRAN"]] in ecrans_village]
+    v.verifier("les quatre lieux du village sont dans la table", len(du_village), 4)
+    for h, nom in ((ELEVE, "l'eleve"), (GENDARME, "le gendarme")):
+        v.verifier(f"{nom} voit les quatre lieux", [bool(l[_DONNEES["CL_MASQUE"]] & (1 << h)) for l in du_village], [True] * 4)
+        v.verifier(f"{nom} voit les quatre routes", [bool(t[_DONNEES["CT_MASQUE"]] & (1 << h)) for t in traits], [True] * len(traits))
+    for h, nom in ((EDUCATRICE, "l'educatrice"), (HEROS["HEROS_ROUXY"], "Rouxy")):
+        v.verifier(f"{nom} ne voit ni lieu ni route du village",
+                   [bool(x[0] & (1 << h)) for x in du_village + traits], [False] * (len(du_village) + len(traits)))
+    jeu = carte(heros=ELEVE, decouverts=(ECOLE, MAIRIE, BRIGADE, RUE), ecran=RUE)
+    for e in (ECOLE, MAIRIE, BRIGADE, RUE):
+        v.verifier(f"l'eleve : lieu {e} dessine", (lieu_dessine(jeu, e), nom_dessine(jeu, e)), (True, True))
+    for t in TRAITS:
+        sens = TRAIT_H if t[_DONNEES["CT_SENS"]] == _DONNEES["CTS_H"] else TRAIT_V
+        v.verifier("l'eleve : route entre deux lieux connus", [tuile(jeu, c, r) for c, r in cases_du_trait(t)],
+                   [sens] * len(cases_du_trait(t)))
+    c, r = VILLAGE[RUE][:2]
+    v.verifier("l'eleve est dans la rue : c'est elle qui clignote",
+               (jeu.lire("wCarteIci"), jeu.lire("wCarteCol"), jeu.lire("wCarteRangee")), (1, c, r))
     jeu.fin()
 
 

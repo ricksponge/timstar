@@ -57,23 +57,26 @@ MACRO CARTE_LANCEMENT   ; \1 = heros, \2 = rang de l'episode (1 a 32), \3 = l'ec
 ENDM
 
 ; --- les lieux ---------------------------------------------------------------------------------------------------
+; Depuis le 25 novembre 2026, Timothee (HEROS_ELEVE) est le seul heros jouable et le village du gendarme est un « village voisin
+; a pied » (liaison BOURG-02 est <-> BOURG-16) : le village se voit donc avec le masque du gendarme ET celui de l'eleve.
+DEF MASQUE_VILLAGE EQU (1 << HEROS_GENDARME) | (1 << HEROS_ELEVE)
 ; Le village du gendarme (les quatre ecrans du bourg), comme la carte de la version 1 :
 ;       ecole --- mairie
 ;         |         |
 ;      brigade --- rue
 CarteTableLieux:
-    CARTE_LIEU 1 << HEROS_GENDARME, E_BOURG_06, 5, 5, 3, 4, CarteNomEcole
-    CARTE_LIEU 1 << HEROS_GENDARME, E_BOURG_04, 13, 5, 11, 4, CarteNomMairie
-    CARTE_LIEU 1 << HEROS_GENDARME, E_BOURG_01, 5, 10, 2, 11, CarteNomBrigade
-    CARTE_LIEU 1 << HEROS_GENDARME, E_BOURG_02, 13, 10, 11, 11, CarteNomRue
+    CARTE_LIEU MASQUE_VILLAGE, E_BOURG_06, 5, 5, 3, 4, CarteNomEcole
+    CARTE_LIEU MASQUE_VILLAGE, E_BOURG_04, 13, 5, 11, 4, CarteNomMairie
+    CARTE_LIEU MASQUE_VILLAGE, E_BOURG_01, 5, 10, 2, 11, CarteNomBrigade
+    CARTE_LIEU MASQUE_VILLAGE, E_BOURG_02, 13, 10, 11, 11, CarteNomRue
     db CARTE_FIN
 
 ; --- les traits (les routes) ---------------------------------------------------------------------------------------
 CarteTableTraits:
-    CARTE_TRAIT 1 << HEROS_GENDARME, E_BOURG_06, E_BOURG_04, 7, 5, CTS_H, 5
-    CARTE_TRAIT 1 << HEROS_GENDARME, E_BOURG_01, E_BOURG_02, 7, 10, CTS_H, 5
-    CARTE_TRAIT 1 << HEROS_GENDARME, E_BOURG_06, E_BOURG_01, 5, 6, CTS_V, 4
-    CARTE_TRAIT 1 << HEROS_GENDARME, E_BOURG_04, E_BOURG_02, 13, 6, CTS_V, 4
+    CARTE_TRAIT MASQUE_VILLAGE, E_BOURG_06, E_BOURG_04, 7, 5, CTS_H, 5
+    CARTE_TRAIT MASQUE_VILLAGE, E_BOURG_01, E_BOURG_02, 7, 10, CTS_H, 5
+    CARTE_TRAIT MASQUE_VILLAGE, E_BOURG_06, E_BOURG_01, 5, 6, CTS_V, 4
+    CARTE_TRAIT MASQUE_VILLAGE, E_BOURG_04, E_BOURG_02, 13, 6, CTS_V, 4
     db CARTE_FIN
 
 ; --- les interieurs : dedans, c'est le lieu de la porte qui clignote ----------------------------------------------------

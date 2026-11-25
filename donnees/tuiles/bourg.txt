@@ -147,10 +147,10 @@ _  banc_g         83  4  solide
 Ì  ens_ecole_h2   124 5  solide
 Í  ens_ecole_h3   125 5  solide
 Î  ens_ecole_b3   126 5  solide
-; --- T31 : passages bas (libres pour Rouxy, pleins pour tous les autres) ---
-Ï  trou_haie        59  0  bas
-Ö  dessous_banc     60  2  bas
-Ü  dessous_barriere 61  2  bas
+; --- T31 : passages bas. 25 nov. 2026 : MURES (solide) : Timothee est le seul heros, Rouxy ne joue plus ; le code « bas » du moteur reste ---
+Ï  trou_haie        59  0  solide
+Ö  dessous_banc     60  2  solide
+Ü  dessous_barriere 61  2  solide
 
 ; --- T146 : les vrais lieux du Plessis-Robinson (ecrans BOURG-09 a BOURG-16 : l'etang, la Grand'Place, la Grande Rue,
 ; la guinguette dans l'arbre, la station du T10, la fresque, les bois). Les tuiles a palette 6 sont dessinees avec les

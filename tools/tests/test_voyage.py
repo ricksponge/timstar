@@ -219,9 +219,30 @@ def test_le_voyage_est_propre_a_chaque_personnage(v):
         vg.fermer()
         jeu.fin()
     v.verifier("le gendarme : la brigade et la rue", res["gendarme"], [BRIGADE, RUE])
-    v.verifier("l'eleve : chez papa, chez maman, le college (plus l'ecole du village)", res["eleve"], [PAPA, MAMAN, COLLEGE])
+    v.verifier("l'eleve : la brigade et la rue (village voisin a pied, 25 nov. 2026), chez papa, chez maman, le college",
+               res["eleve"], [BRIGADE, RUE, PAPA, MAMAN, COLLEGE])
     v.verifier("l'educatrice : rien (son service n'a pas encore d'ecran)", res["educatrice"], [])
     v.verifier("Rouxy : chez maman et le parc", res["rouxy"], [MAMAN, PARC])
+
+
+def test_l_eleve_voyage_jusqu_au_village_voisin(v):
+    """25 nov. 2026 : le village du gendarme est un village voisin a pied pour Timothee. Il le voit dans le voyage rapide
+    (la brigade, la rue) des qu'il y est passe, et le voyage l'y amene, dans le bon ecran, a la case de la table."""
+    jeu = partie(ELEVE, BRIGADE, RUE, COLLEGE)
+    vg = ouvrir(jeu)
+    v.verifier("la liste de l'eleve : brigade, rue, college", ecrans_de(jeu, liste(jeu)), [BRIGADE, RUE, COLLEGE])
+    appuyer(jeu, touche(jeu, "BAS"))                  # la rue
+    appuyer(jeu, touche(jeu, "A"))
+    v.verifier("A part en voyage", attendre_retour(vg), True)
+    v.verifier("retenue 1 : le voyage est parti", vg.carry, True)
+    for _ in range(LIMITE):
+        jeu.pb.tick(1)
+        if jeu.lire("hEtat") == EXPLORATION:
+            break
+    v.verifier("l'eleve arrive dans la rue du village (hEtat, ecran, heros)",
+               (jeu.lire("hEtat"), jeu.lire("wEcranNum"), jeu.lire("wHerosJoue")), (EXPLORATION, RUE, ELEVE))
+    vg.fermer()
+    jeu.fin()
 
 
 def test_le_trajet_arrive_a_la_bonne_case(v):
@@ -280,7 +301,7 @@ def test_b_annule_et_rien_ne_bouge(v):
 
 
 def test_une_liste_vide_ne_laisse_que_le_retour(v):
-    jeu = partie(ELEVE)                           # l'eleve n'a decouvert aucun de ses lieux
+    jeu = partie(EDUCATRICE)                      # l'educatrice n'a aucune ligne dans la table (son service n'a pas d'ecran)
     jeu.attendre(10)
     pos = jeu.position()
     vg = ouvrir(jeu)

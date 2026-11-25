@@ -19,9 +19,12 @@ Ce que le test regarde, dans l'emulateur avec les vraies touches :
   - l'outil : un bloc `bas` sans passage (cul-de-sac) ou sous un personnage est refuse, avec l'ecran et la case.
 Les numeros (heros, actions, etats) sont lus a la source, jamais recopies.
 """
+import atexit
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
 
 from outils import Jeu, RACINE, lire_constantes, lire_symboles
 from test_cartes import Copie, refus
@@ -65,12 +68,77 @@ def aller_a(jeu, ident, ecrans):
     assert not res["carry"], f"{ident} ne se charge pas"
 
 
-def test_la_case_bas_laisse_passer_rouxy_seul(v):
-    ecrans, _, _, persos = cartes.charger_ecrans(os.path.join(RACINE, "donnees"))
-    v.verifier("le type `bas` est le cinquieme", DEFAUT["bas"], 4)
-    v.verifier("l'outil la compte pleine pour un humain", cartes.collision(ecrans["BOURG-06"], persos)[LIGNE_BAS][COL_BAS], 1)
-    for heros in TOUS:
+# 25 nov. 2026 : Timothee est le seul heros jouable, les passages reserves a Rouxy sont MURES dans les vraies donnees (les trois
+# blocs de donnees/tuiles/bourg.txt sont `solide`). Le CODE `bas` du moteur reste, et ces tests de mecanique aussi : ils jouent sur
+# une COPIE jetable du jeu ou les trois blocs sont remis en `bas` (la grille de BOURG-06, colonne 8, ligne 13, etait l'un d'eux).
+BLOCS_MURES = [("trou_haie        59  0  ", "solide", "bas"), ("dessous_banc     60  2  ", "solide", "bas"),
+               ("dessous_barriere 61  2  ", "solide", "bas")]
+_ESSAI_BAS = {}
+
+
+def remettre_bas(texte):
+    """Le texte de donnees/tuiles/bourg.txt avec les trois blocs murés remis en `bas`."""
+    for debut, mur, bas in BLOCS_MURES:
+        assert debut + mur in texte, f"le test attendait « {debut}{mur} » dans donnees/tuiles/bourg.txt"
+        texte = texte.replace(debut + mur, debut + bas, 1)
+    return texte
+
+
+def jeu_avec_passages_bas():
+    """(rom, sym) d'une copie du jeu ou les trois blocs sont `bas` : copie de l'arbre (sans build/), `make`, une seule fois."""
+    if "essai" in _ESSAI_BAS:
+        return _ESSAI_BAS["essai"]
+    tmp = tempfile.mkdtemp(prefix="t31-bas-")
+    atexit.register(shutil.rmtree, tmp, True)
+    arbre = os.path.join(tmp, "jeu")
+    shutil.copytree(RACINE, arbre, ignore=shutil.ignore_patterns("build", ".git", "*.gbc", "__pycache__", "captures"))
+    chemin = os.path.join(arbre, "donnees", "tuiles", "bourg.txt")
+    with open(chemin, encoding="utf-8") as f:
+        texte = f.read()
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(remettre_bas(texte))
+    r = subprocess.run(["make", "-C", arbre], capture_output=True, text=True)
+    assert r.returncode == 0, f"make de la copie avec passages bas : {r.stderr.strip()[-400:]}"
+    _ESSAI_BAS["essai"] = (os.path.join(arbre, "gendarme.gbc"), os.path.join(arbre, "build", "gendarme.sym"))
+    return _ESSAI_BAS["essai"]
+
+
+def test_les_passages_bas_sont_mures_dans_les_vraies_donnees(v):
+    """Les trois blocs murés sont `solide` (donnees/tuiles/bourg.txt) : plus aucune case `bas` dans le jeu, et Rouxy bute
+    comme un humain sur la grille de BOURG-06 et sur le trou de la haie de BOURG-16."""
+    ecrans, _, _, persos = cartes.charger_ecrans(DONNEES)
+    types = {}
+    for e in ecrans.values():
+        for rang in e.blocs:
+            for b in rang:
+                types.setdefault(b.nom, set()).add(b.collision)
+    for nom in ("trou_haie", "dessous_banc", "dessous_barriere"):
+        v.verifier(f"le bloc {nom} est `solide`", types.get(nom, {"absent"}), {"solide"})
+    v.verifier("aucune case `bas` dans les ecrans du jeu", sorted(n for n, t in types.items() if "bas" in t), [])
+    for ident, (col, lig) in (("BOURG-06", (COL_BAS, LIGNE_BAS)), ("BOURG-16", (12, 4))):
+        v.verifier(f"{ident} : la case ({col}, {lig}) est pleine pour tout le monde",
+                   cartes.collision(ecrans[ident], persos)[lig][col], 1)
+    for heros in (HUMAINS[1], ROUXY):          # l'eleve, et Rouxy (qui ne joue plus mais dont le code reste)
         jeu = Jeu()
+        jeu.attendre(180)
+        aller_a(jeu, "BOURG-06", ecrans)
+        ecrire(jeu, "wHerosJoue", heros)
+        poser(jeu, X_BAS, Y_AU_DESSUS)
+        jeu.tenir("down", 24)
+        v.verifier(f"heros {heros} bute sur la grille de BOURG-06 (murée)", jeu.position(), (X_BAS, Y_AU_DESSUS))
+        jeu.fin()
+
+
+def test_la_case_bas_laisse_passer_rouxy_seul(v):
+    rom, sym = jeu_avec_passages_bas()
+    with Copie(vraies=True) as c:                    # les donnees, avec les trois blocs remis en `bas`
+        c.ecrire(remettre_bas(c.lire("tuiles", "bourg.txt")), "tuiles", "bourg.txt")
+        ecrans, _, _, persos = cartes.charger_ecrans(c.donnees)
+        pleine = cartes.collision(ecrans["BOURG-06"], persos)[LIGNE_BAS][COL_BAS]
+    v.verifier("le type `bas` est le cinquieme", DEFAUT["bas"], 4)
+    v.verifier("l'outil la compte pleine pour un humain", pleine, 1)
+    for heros in TOUS:
+        jeu = Jeu(rom=rom, sym=sym)
         jeu.attendre(180)
         aller_a(jeu, "BOURG-06", ecrans)
         v.verifier(f"heros {heros} : la case bas est dans la carte de collision",
@@ -171,16 +239,19 @@ def test_la_table_de_a_pour_rouxy_est_celle_du_doc_23(v):
 def test_l_outil_refuse_une_case_bas_sans_passage(v):
     """Une case `bas` doit se traverser (case libre de chaque cote sur un axe) et ne porte aucun personnage."""
     with Copie(vraies=True) as c:
+        c.ecrire(remettre_bas(c.lire("tuiles", "bourg.txt")), "tuiles", "bourg.txt")
         c.charger()
-        v.verifier("la vraie case bas (BOURG-06) est acceptee", True, True)
+        v.verifier("la case bas de BOURG-06 (blocs remis en `bas`) est acceptee", True, True)
     # cul-de-sac : on bouche la case sous la case bas (colonne 8, ligne 14), il ne reste que le haut
     with Copie(vraies=True) as c:
+        c.ecrire(remettre_bas(c.lire("tuiles", "bourg.txt")), "tuiles", "bourg.txt")
         c.remplacer("5.()cBB..BBB.().b::5", "5.()cBB.BBBB.().b::5", "ecrans", "bourg-06.txt")
         msg = refus(v, "case bas sans passage", c, ["BOURG-06", "case « bas » sans passage",
                                                     f"colonne {COL_BAS}, ligne {LIGNE_BAS}"])
         v.verifier("le message cite le fichier", "bourg-06.txt" in (msg or ""), True)
     # un habitant pose sur la case bas : refuse comme sur une case solide
     with Copie(vraies=True) as c:
+        c.ecrire(remettre_bas(c.lire("tuiles", "bourg.txt")), "tuiles", "bourg.txt")
         t = c.lire("ecrans", "bourg-06.txt")
         c.ecrire(t.replace("\nfin\n", "\nfin\n", 1) + f"\nperso habitant {COL_BAS} {LIGNE_BAS}\n", "ecrans", "bourg-06.txt")
         refus(v, "personnage sur une case bas", c, ["bourg-06.txt", "case bas", "colonne 8, ligne 13"])

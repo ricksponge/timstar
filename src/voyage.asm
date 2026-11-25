@@ -656,6 +656,8 @@ ASSERT VoyPalettesFin - VoyPalettes == 64
 TablePointsVoyage:
     VOYAGE_POINT HEROS_GENDARME, E_BOURG_01, 11, 11, VoyNomBrigade       ; la voiture est devant la brigade
     VOYAGE_POINT HEROS_GENDARME, E_BOURG_02, 6, 12, VoyNomRue
+    VOYAGE_POINT HEROS_ELEVE, E_BOURG_01, 11, 11, VoyNomBrigade          ; 25 nov. 2026 : le village voisin, a pied (liaison BOURG-02 <-> BOURG-16)
+    VOYAGE_POINT HEROS_ELEVE, E_BOURG_02, 6, 12, VoyNomRue
     VOYAGE_POINT HEROS_ELEVE, E_MOU_01, 4, 8, VoyNomPapa                  ; la rue devant chez papa (la porte est en 4-5, ligne 7)
     VOYAGE_POINT HEROS_ELEVE, E_MOU_02, 5, 9, VoyNomMaman                 ; le square devant chez maman (la porte est en 5-6, ligne 8)
     VOYAGE_POINT HEROS_ELEVE, E_MOU_05, 9, 10, VoyNomCollege              ; le parvis du college, au pied de l'allee

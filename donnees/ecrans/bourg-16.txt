@@ -1,7 +1,8 @@
 ; BOURG-16 : la lisiere du bois (jardins partages de papi Jacques, clairiere cachee)
-; Voisins : le parc (BOURG-13) au nord (colonnes 9-10), la guinguette dans l'arbre (BOURG-15) a l'est (lignes 8 a 11).
+; Voisins : le parc (BOURG-13) au nord (colonnes 9-10), la guinguette dans l'arbre (BOURG-15) a l'est (lignes 8 a 11), et a l'OUEST
+; la rue principale du village du gendarme (BOURG-02), par les lignes 14 et 15 (les lignes 6, 7 et 16 de la colonne 0 sont des buissons).
 ; A gauche, la parcelle de papi Jacques (jardins partages, cloture). En haut a droite, une clairiere fermee par une haie :
-; le « trou_haie » (ligne 4, colonne 12) ne laisse passer que Rouxy.
+; le « trou_haie » (ligne 4, colonne 12) est mure depuis le 25 nov. 2026 (Timothee est le seul heros).
 
 ecran BOURG-16
 zone bourg
@@ -10,7 +11,7 @@ accent sous_bois
 nord BOURG-13
 est BOURG-15
 sud aucun
-ouest aucun
+ouest BOURG-02
 
 grille
 ΒΓΒΓΒΓΒΓB::ΒΓΒΓΒΓΒΓB
@@ -19,8 +20,8 @@ grille
 ΔΕΔΕΔΕΔΕχ::χ5ψψχψΑ4B
 ΒΓΒΓΒΓΒΓχ::χÏχχχψψ5B
 ΔΕΔΕΔΕΔΕχ::ψ5ωψχωχ4B
-χψψχχψχψχ::χ7777777B
-χχχψχχψχχ::χψχχχψχχB
+Bψψχχψχψχ::χ7777777B
+Bχχψχχψχχ::χψχχχψχχB
 ][[[[[[]χ:::::::::::
 ]ΗΗΗΗΗΗ]χ:::::::::::
 ]ΖΖΖΖΖΖχ:::::ψχχχχψχ
@@ -29,7 +30,7 @@ grille
 ][[[[[[]χχψχχχχχψψχB
 χχψωχψψχχχχχχχχχχψψB
 χχχψψχχψψχχΒΓΒΓΒΓΒΓB
-χχχψψχΑχχχχΔΕΔΕΔΕΔΕB
+BχχψψχΑχχχχΔΕΔΕΔΕΔΕB
 22222222222222222222
 fin
 
