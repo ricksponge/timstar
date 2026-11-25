@@ -365,6 +365,7 @@ def test_l_episode_se_joue_en_entier(v):
 
     # --- Malo, dans la cour : une question (la reponse 1, « deux portes »), la fin de la mission 1, le coffre de bois
     tc.fixer(jeu, "foot_fini")          # « Tir au but » (Malo le propose d'abord a qui n'a aucune mission en cours) : fait, ce test parle de la visite
+    tc.fixer(jeu, "vest_fini")          # « Le vestiaire » (Malo le propose ensuite) : fait aussi
     tc.par_le_bord(jeu, HAUT, 68, "MOU_07")
     j = parler_a(jeu, MALO, reponses=[1], photos={"boite": 3, "nom_boite": "T77-cour-malo", "fin_mission": "T77-fin-mission-1",
                                                   "coffre": "T77-coffre-mission-1"})
@@ -466,6 +467,7 @@ def etat_apres_la_mission_1(jeu):
     m[jeu.adresse("wMissionNiveaux") + M1] = 3
     m[jeu.adresse("wEpisodeEnCours")] = EP
     tc.fixer(jeu, "foot_fini")          # « Tir au but » : Malo ne le propose pas ici (ces tests parlent de la visite)
+    tc.fixer(jeu, "vest_fini")          # « Le vestiaire » : idem
 
 
 def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_quel_ordre(v):
@@ -514,6 +516,7 @@ def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_
 def test_un_personnage_croise_avant_louane_ouvre_la_visite_et_l_ordre_est_libre(v):
     jeu = eleve_chez_maman()
     tc.fixer(jeu, "foot_fini")          # « Tir au but » (test_foot.py) : Malo ne le propose pas ici
+    tc.fixer(jeu, "vest_fini")          # « Le vestiaire » (test_vestiaire.py) : idem
     tc.aller_dans(jeu, "MOU_07", 9, 14)
     j = parler_a(jeu, MALO)
     v.verifier("Malo, croise le premier, ouvre l'episode : le carton se montre", "carton" in j.evenements, True)
@@ -542,7 +545,7 @@ def test_un_personnage_croise_avant_louane_ouvre_la_visite_et_l_ordre_est_libre(
 # ------------------------------------------------------------------ un ecran, plusieurs epoques
 def test_la_visite_finie_les_personnages_reprennent_leurs_textes_de_la_rentree(v):
     jeu = eleve_chez_maman()
-    for n in DRAPEAUX_M1 + DRAPEAUX_M2 + ("oser_fini", "plateau_fini", "parler_fini", "retard_fini", "quatre_fini", "aider_fini", "karate_fini", "foot_fini"):     # paquet A : Karim, Lila et Samia portent une mission, finie ici
+    for n in DRAPEAUX_M1 + DRAPEAUX_M2 + ("oser_fini", "plateau_fini", "parler_fini", "retard_fini", "quatre_fini", "aider_fini", "karate_fini", "foot_fini", "vest_fini"):     # paquet A : Karim, Lila et Samia portent une mission, finie ici
         tc.fixer(jeu, n)
     m = jeu.pb.memory
     for k in (M1, M2):

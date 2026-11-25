@@ -1,0 +1,48 @@
+; MOU-15 : le vestiaire (mission 38 « Le vestiaire »). Copie de la famille des interieurs : bancs, sacs de sport, armoires, plantes, SANS tuile neuve.
+; On y entre par la porte du milieu de la cour (MOU-07), sous la plaque « EPS » (colonnes 10 et 11, entre le hall et le self).
+; Six armoires en haut (decor), quatre bancs avec un sac de sport a cote, un tapis devant la sortie. Malo (jeu de personnages « college », comme dans la cour)
+; est la une fois la mission commencee (presence=vest_pris). Jamais d'autre jeu de personnages sur cet ecran.
+
+ecran MOU-15
+zone interieur
+accent college
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhhhhhhwWhd_
+_lmxXmmmkmmmmmmxXmr_
+_LppppppppppppppppR_
+_[νξNNNξνξνξνNNNνξ]_
+_[ξνnnnνξνξνξnnnξν]_
+_[νξνξνξνξνξνξνξνξ]_
+_[ξνξνξνξνξνξνξνξν]_
+_[νξνξνξνξνξνξνξνξ]_
+_[ξνyYЦνξνξνЦyYνξν]_
+_[νξνξνξνξνξνξνξνξ]_
+_[ξνξνξνξνξνξνξνξν]_
+_[νξyYЦξνξνξЦyYξνξ]_
+_[ξνξνξνξνξνξνξνξν]_
+_[PξνξνξuUUvνξνξνP]_
+_[VνξνξνfiijξνξνξV]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+
+porte 9 16 vers MOU-07 10 5
+porte 10 16 vers MOU-07 11 5
+
+; Malo se change ici. Il n'apparait qu'une fois la mission commencee, et il reste ensuite (son script : donnees/scripts/le_vestiaire.asm).
+perso malo 9 7 regard=bas presence=vest_pris script=VestMalo
+
+; Les quatre bancs (avec le sac de sport a cote) : A depuis la case juste en dessous, face au banc.
+declencheur 4 9 3 1 mode=a script=VestBanc
+declencheur 12 9 3 1 mode=a script=VestBanc
+declencheur 4 12 3 1 mode=a script=VestBanc
+declencheur 12 12 3 1 mode=a script=VestBanc
+
+; Les armoires sont un decor (elles ne repondent pas) : le moteur ne lit que 4 declencheurs par ecran (src/lecture.asm, LIRE_MAX), les quatre bancs les prennent.

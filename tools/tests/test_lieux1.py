@@ -277,7 +277,7 @@ def test_un_livre_court_les_textes_et_la_plage(v):
 # =====================================================================================================================
 def test_l_episode_7_range_les_trois_missions_et_aucun_objet_n_est_cree(v):
     noms = [n for e in tb.te.TOUS if e.heros == "eleve" and e.rang == 7 for _, n in e.missions]
-    v.verifier("l'episode 7 de l'eleve range trois missions", len(noms), 3)
-    v.verifier("ce sont les numeros 35, 36 et 37, que le directeur a reserves", noms, [pa.mission(n) for n in ("le_cdi", "ma_permanence", "un_livre_court")])
-    v.verifier("... et ces numeros sont bien 35, 36, 37", noms, [35, 36, 37])
+    v.verifier("l'episode 7 de l'eleve range quatre missions (les trois lieux, puis « Le vestiaire », test_vestiaire.py)", len(noms), 4)
+    v.verifier("les trois premieres sont les numeros 35, 36 et 37, que le directeur a reserves", noms[:3], [pa.mission(n) for n in ("le_cdi", "ma_permanence", "un_livre_court")])
+    v.verifier("... et ces numeros sont bien 35, 36, 37 (le 38 est le vestiaire)", noms, [35, 36, 37, 38])
     v.verifier("les trois objets existent deja dans le jeu (aucun objet cree)", all(isinstance(o, int) for o in (CDI_OBJET, ETIQUETTE, CARTE)), True)

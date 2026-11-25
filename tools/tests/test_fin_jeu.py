@@ -147,6 +147,7 @@ def jouer_l_episode_1(j, v, avec_captures=True):
     tc.par_le_bord(j, tv.HAUT, 68, "MOU_06")
     tv.parler_a(j, tv.SAMIA)
     tc.fixer(j, "foot_fini")                                 # « Tir au but » (test_foot.py) : Malo ne le propose pas ici
+    tc.fixer(j, "vest_fini")                                 # « Le vestiaire » (test_vestiaire.py) : idem
     tc.par_le_bord(j, tv.HAUT, 68, "MOU_07")
     tv.parler_a(j, tv.MALO, reponses=[1])
     tv.parler_a(j, tv.MALO)                                  # la mission 2

@@ -1,0 +1,87 @@
+; Textes de la mission « Le vestiaire » (paquet B, B3, numero 38). Scripts : donnees/scripts/le_vestiaire.asm. Mission : donnees/missions/le_vestiaire.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Malo, un eleve de 4e, montre le vestiaire. Aucun mot de sante : un vestiaire est un endroit comme un autre, chacun s'y change a sa facon.
+
+[vest_offre] Malo
+On a sport demain.
+Tu veux voir le
+vestiaire ?
+{choix}
+> Oui, merci
+> Plus tard
+
+[vest_offre_non] Malo
+Pas de souci. La
+porte EPS est
+ouverte. Reviens !
+
+[vest_debut] Malo
+La porte EPS, au
+milieu du mur.
+Je suis dedans.
+
+[vest_rappel_cour] Malo
+Je t'attends là.
+Porte EPS, au
+milieu du mur.
+
+[vest_accueil] Malo
+Le vestiaire, ici.
+On s'y change. Et
+toi, comment ?
+{choix}
+> Je me change ici
+> Dans un coin
+> Déjà en tenue
+
+[vest_choix_a] Malo
+Très bien ! Il y a
+des bancs pour ça.
+Pas de souci.
+
+[vest_choix_b] Malo
+Un coin, parfait.
+Il y a de la place
+pour tous.
+
+[vest_choix_c] Malo
+Bonne idée ! Tu as
+juste ton sac à
+poser.
+
+[vest_malo_sac] Malo
+Pose ton sac sur
+un banc, à côté
+d'un autre sac.
+
+[vest_banc_tot]
+Un banc, avec un
+sac posé dessus.
+Parle à Malo.
+
+[vest_banc]
+Tu poses ton sac
+sur le banc.
+Il t'attend là.
+
+[vest_banc_deja]
+Ton sac est posé.
+Va voir Malo.
+
+[vest_banc_simple]
+Un banc, et un sac
+de sport posé là.
+
+[vest_fin] Malo
+Voilà, ton sac est
+bien posé. Tu sais
+où te changer.
+---
+Ici, chacun fait
+comme il veut.
+Bon sport !
+
+[vest_ordinaire] Malo
+Je me change ici,
+à côté de mon sac.
+Bon sport !

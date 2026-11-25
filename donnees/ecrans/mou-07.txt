@@ -1,5 +1,5 @@
 ; MOU-07 : la cour du college (ticket #162)
-; Le batiment A en haut : a gauche la porte du hall (MOU-08), a droite celle du self (MOU-11, enseigne SELF).
+; Le batiment A en haut : a gauche la porte du hall (MOU-08), au milieu celle du vestiaire (MOU-15, plaque EPS), a droite celle du self (MOU-11, enseigne SELF).
 ; L'allee de la grille (colonnes 8 a 11) revient par le bas (MOU-06). Les petits groupes d'eleves sont des decors :
 ; ils bloquent leur case, il reste toujours de la place pour les contourner.
 
@@ -15,9 +15,9 @@ ouest aucun
 grille
 ÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓÓ
 ÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔÔ
-ÕÙÚÕÕÕÕÙÚÕÙÚÕéàäáÙÚÕ
-ÕÛÜÕ12ÕÛÜÕÛÜÕÕ12ÕÛÜÕ
-ÖÖÖÖ34ÖÖÖÖÖÖÖÖ34ÖÖÖÖ
+ÕÙÚÕÕÕÕÙÚàДéÕéàäáÙÚÕ
+ÕÛÜÕ12ÕÛÜÕ12ÕÕ12ÕÛÜÕ
+ÖÖÖÖ34ÖÖÖÖ34ÖÖ34ÖÖÖÖ
 ÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
 ÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉ
 ÉÈÐÑÇÉÈÇÇÇÉÈÇÇÇÉÐÑÇÇ
@@ -37,6 +37,10 @@ porte 4 4 vers MOU-08 9 15
 porte 5 4 vers MOU-08 10 15
 porte 14 4 vers MOU-11 9 15
 porte 15 4 vers MOU-11 10 15
+
+; Le vestiaire (mission 38) : la porte du milieu, entre le hall et le self, sous la plaque « EPS ». On arrive en dessous (colonnes 10 et 11, ligne 5).
+porte 10 4 vers MOU-15 9 15
+porte 11 4 vers MOU-15 10 15
 
 ; Malo (4e) accueille les nouveaux ; Agathe (5e) connait deja tout le monde (scripts : src/scripts_college.asm, T69).
 perso malo 6 6 regard=bas script=MaloAiguillage
