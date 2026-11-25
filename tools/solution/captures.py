@@ -84,8 +84,9 @@ def ma_photo(jeu, nom):
     Rangement.vues.append(nom)
 
 
-tv.photo = ma_photo
-tc.prendre_photo = ma_photo
+if __name__ == "__main__":      # seulement quand on lance l'outil : un test qui importe ce fichier (test_fin_a_pied.py) ne doit pas changer les photos des autres tests
+    tv.photo = ma_photo
+    tc.prendre_photo = ma_photo
 
 
 # ------------------------------------------------------------------------------------------------ les ecrans

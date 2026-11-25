@@ -17,7 +17,7 @@ L'auteur lit sur son téléphone et apprend en même temps : français simple, r
 ## Commandes
 
     make                      fabrique gendarme.gbc et build/gendarme.sym
-    timeout 1500 make test    tous les tests ; environ 9 min machine au repos (795 tests, 4 tranches de 107 a 318 s deux a la fois, 25 nov. apres rencontres + Karim + Carte ; 787 tests, 4 tranches de 126 a 339 s, apres la fusion des quatre branches du jalon 6 ; 778 tests, 4 tranches de 201 a 259 s, apres le suivi du jalon 6 ; 721 tests, 637 s en trois tranches, apres le jalon 5 : au-dela de `timeout 598`, lancer par tranches de modules ; 686 tests en 483 s apres le jalon 4 ; 254 s pour 590 tests le 18 nov.)
+    timeout 1500 make test    tous les tests ; environ 10 min machine au repos (822 tests, 4 tranches de 166 a 314 s deux a la fois, 25 nov. apres l'episode 9 et test_fin_a_pied ; 795 tests, 4 tranches de 107 a 318 s, apres rencontres + Karim + Carte ; 787 tests, 4 tranches de 126 a 339 s, apres la fusion des quatre branches du jalon 6 ; 778 tests, 4 tranches de 201 a 259 s, apres le suivi du jalon 6 ; 721 tests, 637 s en trois tranches, apres le jalon 5 : au-dela de `timeout 598`, lancer par tranches de modules ; 686 tests en 483 s apres le jalon 4 ; 254 s pour 590 tests le 18 nov.)
     python3 -I .claude/skills/chantier-parallele/verifier.py     contrôle des numéros partagés jeu / tests
     make test-wram WRAM=FF    T97 : les tests avec la mémoire de travail pré-remplie (FF, A5, alea:3 ; HRAM=FF en plus ;
                               TESTS="carnet titre" = seulement ces modules). PyBoy la met à zéro, la vraie console non.
