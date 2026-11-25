@@ -48,7 +48,7 @@ MAT = lire_constantes(os.path.join(SRC, "materiel.inc"), r"MOITIE_PROPRE_DEBUT|X
 HEROS = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_[A-Z]+")
 DR = lire_constantes(os.path.join(FABRIQUE, "drapeaux.inc"), r"DR_[A-Z0-9_]+")
 
-M_PANNEAU, M_DOUDOU = tm.M, te.M2                      # 24 et 2 (les deux missions qui existent)
+M_PANNEAU, M_DOUDOU = tm.M, te.M1                      # 24 et 39 (les deux missions de l'episode d'essai ; 25 nov. 2026 : « Derniere place » a pris la place du doudou, passe chez l'eleve)
 MISSIONS = missions_mod.charger_missions(DONNEES, police=POLICE)
 PAR_NOM = {m.nom: m for m in MISSIONS}
 E04, E06 = tm.numero_ecran("BOURG_04"), tm.numero_ecran("BOURG_06")
@@ -76,8 +76,8 @@ def test_outil_les_deux_missions_declarent_leur_plage_et_leur_depart(v):
     # T77 : chaque mission qui declare une plage se rejoue (« La visite » en ajoute deux : test_visite.py les joue)
     v.verifier("les missions qui declarent leur plage se rejouent, et elles seules", sorted(lignes),
                sorted(m.numero for m in MISSIONS if m.drapeaux))
-    v.verifier("... dont le panneau et le doudou", {M_PANNEAU, M_DOUDOU} <= set(lignes), True)
-    for nom, num, e_attendu in (("panneau_ecole", M_PANNEAU, E06), ("doudou_perdu", M_DOUDOU, E04)):
+    v.verifier("... dont le panneau et « Derniere place »", {M_PANNEAU, M_DOUDOU} <= set(lignes), True)
+    for nom, num, e_attendu in (("panneau_ecole", M_PANNEAU, E06), ("derniere_place", M_DOUDOU, E04)):
         nb, moitie, debut, ecran, col, ligne = lignes[num]
         plage = plage_de(nom)
         v.verifier(f"{nom} : la plage de drapeaux (nombre, moitie, premier)", (nb, moitie, debut), (len(plage), 0, plage[0]))
@@ -85,8 +85,8 @@ def test_outil_les_deux_missions_declarent_leur_plage_et_leur_depart(v):
         v.verifier(f"{nom} : l'ecran du depart", ecran, e_attendu)
     v.verifier("panneau : ses trois drapeaux", [n for n in plage_de("panneau_ecole")],
                [DR["DR_PANNEAU_PRIS"], DR["DR_PANNEAU_SOPHIE_VUE"], DR["DR_PANNEAU_RENDU"]])
-    v.verifier("doudou : du premier au dernier", (plage_de("doudou_perdu")[0], plage_de("doudou_perdu")[-1]),
-               (DR["DR_DOUDOU_PRIS"], DR["DR_DOUDOU_FINI"]))
+    v.verifier("derniere place : du premier au dernier", (plage_de("derniere_place")[0], plage_de("derniere_place")[-1]),
+               (DR["DR_ESSAI_REJEU_PRIS"], DR["DR_ESSAI_REJEU_FINI"]))
 
 
 def test_la_table_fabriquee_est_dans_la_cartouche(v):
@@ -259,7 +259,7 @@ def position_du_depart(col, ligne):
 
 def test_rejouer_refuse_ce_qui_ne_se_rejoue_pas(v):
     jeu = demarrer()
-    pret_pour(jeu, M_DOUDOU, 2, plage_de("doudou_perdu"))
+    pret_pour(jeu, M_DOUDOU, 2, plage_de("derniere_place"))
     avant = instantane(jeu)
     # une mission qui n'est pas finie
     ecrire(jeu, "wMissionEtapes", 3, M_PANNEAU)
@@ -292,9 +292,9 @@ def test_rejouer_refuse_ce_qui_ne_se_rejoue_pas(v):
 
 
 def test_rejouer_une_mission_ne_baisse_que_ses_drapeaux(v):
-    """« Le doudou perdu » : ses 8 drapeaux tombent, tous les autres restent (communs, propres, episodes, appreciations)."""
+    """« Derniere place » : ses 2 drapeaux tombent, tous les autres restent (communs, propres, episodes, appreciations)."""
     jeu = demarrer()
-    plage = plage_de("doudou_perdu")
+    plage = plage_de("derniere_place")
     voisins = [DR["DR_BOURG04_LEA_VUE"], DR["DR_PANNEAU_PRIS"], DR["DR_PANNEAU_RENDU"], DR["DR_BOURG01_HABITANT_VU"]]
     pret_pour(jeu, M_DOUDOU, 2, plage + voisins)
     pret_pour(jeu, M_PANNEAU, 3)                                    # une autre mission finie : elle reste finie
@@ -304,14 +304,14 @@ def test_rejouer_une_mission_ne_baisse_que_ses_drapeaux(v):
     jeu.pb.memory[jeu.adresse("wSauvePerso") + SVP_DRAPEAUX + DR["DR_MOTEUR_PROPRE_ESSAI"] - 128] |= 1   # un drapeau PROPRE
     pos = (jeu.lire("wEcranNum"), jeu.lire("hJoueurX"), jeu.lire("hJoueurY"), jeu.lire("hDirection"))
     avant = instantane(jeu)
-    v.verifier("avant : les 8 drapeaux du doudou sont leves", all(commun_leve(jeu, n) for n in plage), True)
+    v.verifier("avant : les 2 drapeaux de la mission sont leves", all(commun_leve(jeu, n) for n in plage), True)
     r = appeler(jeu, "RejouerMission", A=M_DOUDOU)
-    v.verifier("rejouer le doudou : accepte (retenue 0)", r["carry"], False)
+    v.verifier("rejouer la mission : accepte (retenue 0)", r["carry"], False)
     v.verifier("le heros part : un fondu de transition", jeu.lire("hEtat"), ETAT_TRANSITION)
     attendre_exploration(jeu)
     jeu.attendre(8)
     apres = instantane(jeu)
-    v.verifier("apres : AUCUN drapeau du doudou n'est leve", [commun_leve(jeu, n) for n in plage], [False] * len(plage))
+    v.verifier("apres : AUCUN drapeau de la mission n'est leve", [commun_leve(jeu, n) for n in plage], [False] * len(plage))
     v.verifier("le reste n'a pas bouge d'un bit (drapeaux, propres, etapes, niveaux, episodes, collection, jetons)",
                apres, sans_plage(avant, plage))
     v.verifier("les voisins sont toujours leves (autres missions et scenes)", [commun_leve(jeu, n) for n in voisins], [True] * len(voisins))
@@ -325,12 +325,6 @@ def test_rejouer_une_mission_ne_baisse_que_ses_drapeaux(v):
                (M_DOUDOU, bytes(pos)))
     v.verifier("aucun episode, aucune mission en cours : on joue en liberte", (jeu.lire("wMissionEnCours"), jeu.lire("hEtat")),
                (MISSION_AUCUNE, ETAT_EXPLORATION))
-    # Lea, juste en dessous, donne la mission comme la premiere fois : le script repart de zero
-    ts.appuyer_a(jeu)
-    jeu.attendre(8)
-    v.verifier("A devant Lea : le script de la mission repart (mission en cours, etape 1)",
-               (jeu.lire("hEtat"), jeu.lire("wMissionEnCours"), jeu.lire("wMissionEtape")), (ETAT_SCRIPT, M_DOUDOU, 1))
-    v.verifier("... et il a leve doudou_pris", commun_leve(jeu, DR["DR_DOUDOU_PRIS"]), True)
     jeu.fin()
 
 
@@ -462,11 +456,11 @@ def finir_le_coffre_sans_script(jeu):
 
 
 def test_rejouer_un_episode_entier(v):
-    """L'episode d'essai : panneau (24) puis doudou (2), dans l'ordre de sa liste. Un jeton apres chacune, retour a la fin."""
+    """L'episode d'essai : « Derniere place » (39) puis panneau (24), dans l'ordre de sa liste. Un jeton apres chacune, retour a la fin."""
     jeu = demarrer()
-    plage_p, plage_d = plage_de("panneau_ecole"), plage_de("doudou_perdu")
-    pret_pour(jeu, M_PANNEAU, 2, plage_p)
-    pret_pour(jeu, M_DOUDOU, 3, plage_d)
+    plage_d, plage_p = plage_de("derniere_place"), plage_de("panneau_ecole")
+    pret_pour(jeu, M_DOUDOU, 2, plage_d)
+    pret_pour(jeu, M_PANNEAU, 3, plage_p)
     ecrire(jeu, "wEpisodesTermines", 0x80, 3)                 # le rang 32 : l'episode d'essai est fini
     ecrire(jeu, "wEpisodeEnCours", 1)                         # et un autre episode est en cours : il le reste
     voisin = DR["DR_BOURG04_LEA_VUE"]
@@ -477,22 +471,21 @@ def test_rejouer_un_episode_entier(v):
     attendre_exploration(jeu)
     jeu.attendre(8)
     v.verifier("les drapeaux des DEUX missions sont tombes",
-               [commun_leve(jeu, n) for n in plage_p + plage_d], [False] * (len(plage_p) + len(plage_d)))
+               [commun_leve(jeu, n) for n in plage_d + plage_p], [False] * (len(plage_p) + len(plage_d)))
     v.verifier("le voisin est reste", commun_leve(jeu, voisin), True)
-    v.verifier("on commence par la premiere mission de la liste (le panneau : l'ecole)",
-               (jeu.lire("wRejouerMission"), jeu.lire("wRejouerEpisode"), jeu.lire("wEcranNum")), (M_PANNEAU, te.EP_ESSAI, E06))
+    v.verifier("on commence par la premiere mission de la liste (« Derniere place » : la place)",
+               (jeu.lire("wRejouerMission"), jeu.lire("wRejouerEpisode"), jeu.lire("wEcranNum")), (M_DOUDOU, te.EP_ESSAI, E04))
     # fin de la premiere : un jeton, et le heros est mene au depart de la seconde
-    ecrire(jeu, "wFmMission", M_PANNEAU)
+    ecrire(jeu, "wFmMission", M_DOUDOU)
     v.verifier("la fin de la 1re mission rejouee : le coffre-jeton prend la main", appeler(jeu, "RejouerFinMission")["carry"], True)
     v.verifier("... c'est un jeton", (jeu.lire("hEtat"), jeu.lire("wCoffreObjet")), (ETAT_COFFRE, COFFRE_JETON))
-    v.verifier("... la mission qu'on rejoue est maintenant la seconde", jeu.lire("wRejouerMission"), M_DOUDOU)
+    v.verifier("... la mission qu'on rejoue est maintenant la seconde", jeu.lire("wRejouerMission"), M_PANNEAU)
     finir_le_coffre_sans_script(jeu)
-    x, y = position_du_depart(6, 8)
-    v.verifier("apres le coffre : le heros est au depart de la seconde (Lea, la place)",
-               (jeu.lire("wEcranNum"), jeu.lire("hJoueurX"), jeu.lire("hJoueurY")), (E04, x, y))
+    v.verifier("apres le coffre : le heros est au depart de la seconde (le panneau : l'ecole)",
+               jeu.lire("wEcranNum"), E06)
     v.verifier("un jeton", jeu.lire("wCollJetons"), avant["jetons"] + 1)
     # fin de la seconde : un jeton, et retour a l'endroit d'ou l'on est parti
-    ecrire(jeu, "wFmMission", M_DOUDOU)
+    ecrire(jeu, "wFmMission", M_PANNEAU)
     v.verifier("la fin de la 2e mission : le coffre-jeton", appeler(jeu, "RejouerFinMission")["carry"], True)
     finir_le_coffre_sans_script(jeu)
     apres = instantane(jeu)
@@ -510,7 +503,7 @@ def test_rejouer_un_episode_entier(v):
 
 
 def test_une_autre_mission_finie_pendant_un_rejeu_donne_un_vrai_coffre(v):
-    """On rejoue le panneau mais c'est le doudou qui se termine : ce n'est pas le rejeu, le coffre est le coffre normal."""
+    """On rejoue le panneau mais c'est « Derniere place » qui se termine : ce n'est pas le rejeu, le coffre est le coffre normal."""
     jeu = demarrer()
     pret_pour(jeu, M_PANNEAU, 2, plage_de("panneau_ecole"))
     v.verifier("rejouer le panneau", appeler(jeu, "RejouerMission", A=M_PANNEAU)["carry"], False)

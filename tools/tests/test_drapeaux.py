@@ -573,9 +573,10 @@ def aller_sur_la_place(jeu):
 
 
 def test_lea_change_de_replique_apres_la_premiere_conversation(v):
-    """T17, repris par T22 : Lea donne maintenant la mission « Le doudou perdu » a la 1re conversation (texte
-    doudou_lea_a), puis redit qui interroger (doudou_lea_rappel). Le boulanger de la PLACE n'arrive plus tout seul :
-    on leve son drapeau a la main (test suivant)."""
+    """T17, repris par T22, puis par le doudou de Timothee (25 nov. 2026) : Lea propose la mission « Le doudou perdu » a la 1re
+    conversation (texte lea_offre ; finir_script accepte l'offre), puis redit qui aller voir (lea_rappel). Le drapeau « Lea vue » de T17
+    n'est plus leve par personne (la mission a ses drapeaux propres, lea_...) : on regarde que la mission est commencee.
+    Le boulanger de la PLACE n'arrive plus tout seul : on leve son drapeau a la main (test suivant)."""
     jeu = Jeu()
     jeu.attendre(180)
     aller_sur_la_place(jeu)
@@ -587,9 +588,10 @@ def test_lea_change_de_replique_apres_la_premiere_conversation(v):
     jeu.photo("T17-place-avant")
     shutil.copy(os.path.join(RACINE, "build", "tests", "T17-place-avant.png"), os.path.join(CAPTURES, "T17-place-avant.png"))
     premiere = parler(jeu)
-    v.verifier("1re conversation : le texte de Léa (la mission)", premiere, texte("doudou_lea_a"))
+    v.verifier("1re conversation : le texte de Léa (l'offre de la mission)", premiere, texte("lea_offre"))
     ts.finir_script(jeu)
-    v.verifier("le drapeau « Léa vue » est levé ; le boulanger de la place reste absent", (leve(jeu, lea), leve(jeu, girard)), (True, False))
+    v.verifier("la mission du doudou est commencee (offre acceptee) ; le boulanger de la place reste absent",
+               (jeu.lire("wMissionEnCours") != 0xFF, leve(jeu, girard)), (True, False))
     v.verifier("toujours deux présents", jeu.lire("wNbPresents"), 2)
     v.verifier("Léa a repris son regard (droite)", ts.regards(jeu, 2)[0], DIR_DROITE)
     jeu.attendre(10)
@@ -597,7 +599,7 @@ def test_lea_change_de_replique_apres_la_premiere_conversation(v):
     shutil.copy(os.path.join(RACINE, "build", "tests", "T17-place-apres.png"), os.path.join(CAPTURES, "T17-place-apres.png"))
     # 2e conversation avec Lea
     deuxieme = parler(jeu)
-    v.verifier("2e conversation : le texte de rappel de Léa", deuxieme, texte("doudou_lea_rappel"))
+    v.verifier("2e conversation : le texte de rappel de Léa", deuxieme, texte("lea_rappel"))
     v.verifier("la 2e est différente de la 1re", deuxieme != premiere, True)
     ts.finir_script(jeu)
     v.verifier("toujours deux présents", jeu.lire("wNbPresents"), 2)

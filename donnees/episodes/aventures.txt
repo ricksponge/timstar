@@ -76,7 +76,7 @@ heros eleve
 rang 8
 titre Au grand air
 saison octobre
-missions a_l_etang, aux_jardins, avec_rouxy
+missions a_l_etang, aux_jardins, avec_rouxy, doudou_perdu
 
 ; ---------------------------------------------------------------- l'educatrice (docs/v2/22, partie 5)
 [educatrice_01_premier_matin]

@@ -96,7 +96,7 @@ class Partie:
         with open(chemin, "rb") as f:
             image = bytearray(f.read())
         base = ts.BANQUE_SCRIPTS * 0x4000 + (tc.ADR - 0x4000)
-        assert len(set(image[base:base + 0x200])) == 1, "place de script non libre"   # 0x7E00 a 0x7FFF : le script de 10 octets par mission passe 255 octets avec la 26e mission (le vestiaire)
+        assert len(set(image[base:base + 0x200])) == 1, "place de script non libre"      # 25 nov. 2026 : 0x200 (26 missions de l'eleve x 10 octets > 0x100)   # 0x7E00 a 0x7FFF : 10 octets par mission de l'eleve (26 missions avec le vestiaire, 27 avec Lea)
         octets = script_des_missions(ordre)
         assert len(octets) < 0x200
         image[base:base + len(octets)] = bytes(octets)

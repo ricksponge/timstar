@@ -1,0 +1,115 @@
+; Textes de la mission « Le doudou perdu » (numero 2), jouee par TIMOTHEE (decision de l'auteur, 25 nov. 2026 : il est le seul heros jouable).
+; Scripts : donnees/scripts/doudou_perdu.asm. Mission : donnees/missions/doudou.txt. (Les anciens textes du gendarme restent dans doudou.txt, sans servir.)
+; Ton : doux, phrases courtes, aucune enquete, rien de serieux. Lea est une petite fille du village ; Timothee l'aide a chercher son ours « Pompon ».
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse.
+; L'histoire : ce matin Lea a vu Sophie (la factrice) sur la place, puis elle est allee chez Rene Girard (le boulanger) acheter du pain,
+; puis elle a couru vers l'ouest sur le sentier de l'ecole. Pompon est tombe dans l'herbe, a l'ouest de la rue (BOURG-01).
+; Aucun mot de sante, rien sur la famille de Timothee.
+
+; ============================================================
+;  BOURG-04 : Lea (la mission commence)
+; ============================================================
+[lea_offre] Léa
+Timothée ! J'ai
+perdu Pompon, mon
+doudou. Aide-moi ?
+{choix}
+> Oui, je t'aide
+> Plus tard
+
+[lea_offre_non] Léa
+D'accord... Mais
+reviens vite. Je
+cherche Pompon.
+
+[lea_debut] Léa
+Merci ! Pompon est
+un petit ours tout
+rouge, bien usé.
+---
+Demande à Sophie
+et au boulanger,
+René. Je reste là.
+
+[lea_rappel] Léa
+Pompon est petit
+et rouge. Va voir
+Sophie, puis René.
+
+[lea_cherche] Léa
+Cherche bien dans
+l'herbe à l'ouest,
+près du sentier.
+
+[lea_retrouve] Léa
+Pompon ! Pompon !
+Tu l'as trouvé !
+Merci, Timothée !
+---
+Tiens, ma grosse
+bille. Elle porte
+bonheur !
+
+[lea_ordinaire] Léa
+Pompon, mon ours,
+est perdu... Passe
+me voir bientôt ?
+
+[lea_fini] Léa
+Pompon dort avec
+moi. Merci,
+Timothée !
+
+; ============================================================
+;  BOURG-04 : Sophie Garnier, la factrice
+; ============================================================
+[lea_sophie] Sophie Garnier
+Léa et son ours ?
+Vus ce matin, vers
+la boulangerie.
+
+[lea_sophie_deja] Sophie Garnier
+Elle allait chez
+René. Va le voir.
+
+; ============================================================
+;  BOURG-02 : Rene Girard, le boulanger
+; ============================================================
+[lea_girard] René Girard
+Léa ? Elle a pris
+du pain, avec son
+ours rouge.
+---
+Puis elle a couru
+vers l'ouest. Va
+voir dans l'herbe.
+
+[lea_girard_deja] René Girard
+Elle a couru vers
+l'ouest. Regarde
+dans l'herbe !
+
+; ============================================================
+;  BOURG-01 : le doudou, dans l'herbe a gauche du sentier
+; ============================================================
+[lea_trouve]
+Dans l'herbe, un
+petit ours tout
+rouge : Pompon !
+---
+Il est un peu sale
+mais entier. Que
+fais-tu ?
+{choix}
+> Je le secoue
+> Je file chez Léa
+
+[lea_trouve_a]
+Hop, hop ! Plus de
+poussière. Allons
+voir Léa.
+
+[lea_trouve_b]
+Tu serres Pompon
+et tu files. Léa
+doit l'attendre !

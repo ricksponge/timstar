@@ -279,17 +279,23 @@ cdi_livre        Timothee a choisi un livre sur l'etagere du CDI : il le rapport
 cdi_fini         Lise a tamponne l'emprunt : la mission est finie.
 @commun
 
+
+; Place de la zone principale (decalages 32 a 126) : « Le doudou perdu » (7 drapeaux) remplit EXACTEMENT les 7 places qu'occupaient « Ma permanence » (4) et les 3
+; reserve_jonction* (retirees). « Ma permanence » est maintenant en zone BIS, tout en bas de ce fichier. Voir ressources-partagees.md, jalon 6 (fusion Lea).
+; Mission « Le doudou perdu » (2), version de Timothee : donnees/missions/doudou.txt, script donnees/scripts/doudou_perdu.asm, textes donnees/textes/lea_doudou.txt.
+; Propres a l'eleve (zone BIS, apres les missions du parc). UNE plage : de lea_pris a lea_fini (« Rejouer » les baisse).
+; (Les anciens drapeaux doudou_... du gendarme restent plus haut : ils servent encore au vieux script src/scripts_doudou.asm, qu'aucun ecran ne cite.)
 @propre eleve
-perm_pris        Karim (permanence, MOU-14) a dit que le cours est supprime : Timothee choisit sa place.
-perm_plus_tard   Timothee a dit « plus tard » a Karim de la permanence : il redemande a la conversation suivante.
-perm_place       Timothee s'est installe a une table et a choisi quoi faire : il repasse voir Karim.
-perm_fini        Karim a dit qu'on peut demander : la mission est finie.
+lea_pris         Lea (BOURG-04) a dit qu'elle a perdu son ours Pompon : Timothee l'aide a le chercher.
+lea_plus_tard    Timothee a dit « plus tard » a Lea : elle redemande a la conversation suivante.
+lea_sophie       Sophie Garnier (BOURG-04) a dit avoir vu Lea et son ours aller chez le boulanger.
+lea_girard       Rene Girard (BOURG-02) a dit que Lea a couru vers l'ouest : Pompon doit etre dans l'herbe.
+lea_au_sol       Pompon est visible dans l'herbe de BOURG-01 (leve par Rene Girard, baisse quand on le ramasse).
+lea_trouve       Timothee a ramasse Pompon : il le rend a Lea.
+lea_fini         Lea a retrouve Pompon et a donne sa grosse bille : la mission est finie.
 @commun
 
 @propre eleve
-reserve_jonction  Drapeau de reserve, jamais utilise : il remplit la fin de la zone principale pour que la plage de « Un livre court » tienne d'un seul cote de la jonction (T101).
-reserve_jonction_2 Drapeau de reserve, jamais utilise : il remplit la fin de la zone principale pour que la plage de « Un livre court » tienne d'un seul cote de la jonction (T101).
-reserve_jonction_3 Drapeau de reserve, jamais utilise : il remplit la fin de la zone principale pour que la plage de « Un livre court » tienne d'un seul cote de la jonction (T101).
 livre_pris       Mamie Myriam (mediatheque, INT-14) a dit qu'un livre court se trouve au rayon du fond.
 livre_plus_tard  Timothee a dit « plus tard » a mamie Myriam : elle redemande a la conversation suivante.
 livre_choisi     Timothee a choisi un des trois livres courts : il le montre a mamie Myriam.
@@ -337,4 +343,19 @@ vest_plus_tard   Timothee a dit « plus tard » a Malo pour le vestiaire : Malo 
 vest_choisi      Timothee a dit a Malo comment il se change : il pose son sac sur un banc.
 vest_sac         Timothee a pose son sac sur un banc du vestiaire : il retourne voir Malo.
 vest_fini        Malo a dit que chacun fait comme il veut : la mission est finie.
+@commun
+
+
+; Mission d'essai « Derniere place » (39, donnees/missions/essai39.txt) : depuis le 25 nov. 2026 elle sert AUSSI de seconde mission a l'episode d'essai
+; du moteur (donnees/episodes/essai.txt), a la place de « Le doudou perdu » qui est passe chez l'eleve. Deux drapeaux COMMUNS pour que les tests du rejeu
+; (tools/tests/test_rejouer.py, test_reprise.py) aient une mission a plage de drapeaux dans cet episode. Rien d'autre ne les leve.
+essai_rejeu_pris  Mission d'essai « Derniere place » commencee (sert seulement aux tests du rejeu de l'episode d'essai).
+essai_rejeu_fini  Mission d'essai « Derniere place » finie (sert seulement aux tests du rejeu de l'episode d'essai).
+
+; Mission « Ma permanence » (36) : rangee EN DERNIER pour tenir dans la zone BIS (voir plus haut). Meme texte qu'avant, seul le numero change.
+@propre eleve
+perm_pris        Karim (permanence, MOU-14) a dit que le cours est supprime : Timothee choisit sa place.
+perm_plus_tard   Timothee a dit « plus tard » a Karim de la permanence : il redemande a la conversation suivante.
+perm_place       Timothee s'est installe a une table et a choisi quoi faire : il repasse voir Karim.
+perm_fini        Karim a dit qu'on peut demander : la mission est finie.
 @commun

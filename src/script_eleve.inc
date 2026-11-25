@@ -1,10 +1,8 @@
-; ============================================================
-;  `autres_missions` : LA liste des missions de Timothee (M2, 25 novembre 2026). UN SEUL ENDROIT pour tout le jeu.
+; =====================================================;  `autres_missions` : LA liste des missions de Timothee (M2, 25 novembre 2026). UN SEUL ENDROIT pour tout le jeu.
 ;  Inclus a la fin de script.inc.
 ;
 ; AVENTURE: eleve
-; ============================================================
-
+; =====================================================
 ;
 ; `autres_missions Script_Cible` : « une autre mission de Timothee est en cours : on ne commence rien, on va a Script_Cible ».
 ;    LA LISTE DE TOUTES LES MISSIONS DE L'ELEVE est ici, et nulle part ailleurs : une mission de plus = UNE ligne de plus ici (le test
@@ -39,5 +37,6 @@ MACRO autres_missions
     aiguiller DR_JARDINS_PRIS, DR_JARDINS_FINI, \1
     aiguiller DR_PARC_PRIS, DR_PARC_FINI, \1
     aiguiller DR_VEST_PRIS, DR_VEST_FINI, \1
+    aiguiller DR_LEA_PRIS, DR_LEA_FINI, \1
 ENDM
 
