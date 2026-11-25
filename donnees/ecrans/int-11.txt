@@ -36,5 +36,12 @@ fin
 porte 9 16 vers INT-07 14 4
 porte 10 16 vers INT-07 15 4
 
-; Le sac de sport, par terre pres du lit (T69) : A devant lui.
-declencheur 4 8 1 1 mode=a script=OubliSacSport
+; Le sac de sport, par terre pres du lit (T69) : A devant lui. A6 « Le sac de sport » (mission 26) : son script passe la main a
+; l'ancien (Script_OubliSacSport) tant que la mission n'est pas commencee.
+declencheur 4 8 1 1 mode=a script=SportSac
+
+; A6 : le bureau, sous la fenetre : A devant lui, l'agenda dit « EPS demain » (meme place que le bureau de la chambre chez maman, INT-10).
+declencheur 4 4 2 2 mode=a script=SportBureau
+
+; A6 : papa, en civil (jamais un mot de son travail), entre dans la chambre quand l'agenda a ete lu (drapeau sport_pris).
+perso croise_gendarme 12 8 regard=gauche presence=sport_pris script=SportPapa

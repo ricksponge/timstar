@@ -29,6 +29,8 @@ Script_KarimAiguillage:
     aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, .ordinaire
     aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, .ordinaire
     aiguiller DR_SAC_PRIS, DR_SAC_FINI, .ordinaire
+    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, .ordinaire
+    aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, .ordinaire
     proposer DR_OSER_PRIS, DR_OSER_FINI, Script_OserKarim                       ; « Oser demander » a commencer
     proposer DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim                 ; « A qui parler ? » a commencer
 .ordinaire

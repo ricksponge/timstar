@@ -1,0 +1,28 @@
+; Paquet A du reservoir (docs/v2/25), A7 « Le bon chemin » : refaire le trajet de demain matin, de la porte jusqu'a la grille.
+; Numero 27 : reserve (voir tools/orchestration/pr/A5-A7.md). Format complet : en tete de tools/missions.py.
+; Scripts : donnees/scripts/bon_chemin.asm ; textes : donnees/textes/bon_chemin.txt ; drapeaux : chemin_... (donnees/drapeaux.txt).
+; LIMITE DU MOTEUR (docs/v2/40) : `mode=marche` n'est pas lu. Chaque etape est donc une zone qu'on regarde avec A (`mode=a`), pas une zone
+; qu'on traverse. Lieux : MOU-01 (depart chez papa) ou MOU-02 (depart chez maman), MOU-03 (passage), MOU-05 (panneau), MOU-06 (grille).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un ENDROIT, 18 caracteres au plus.
+; Deroule : la porte (papa ou maman, au choix) -> le passage pieton (MOU-03) -> le panneau (MOU-05) -> la grille (MOU-06), dans l'ordre qu'on veut.
+; 4 points donnes en avancant (jamais retires) : seuils 1 1. La grille finit toujours la mission (elle donne les points qui manquent).
+
+[le_bon_chemin]
+numero 27
+titre Le bon chemin
+points 4
+seuils 1 1
+script ChemDepartPapa
+drapeaux chemin_pris chemin_fini
+depart MOU-01 6 8
+etape 1 Ma porte, départ
+etape 2 Passage piéton
+etape 3 Panneau collège
+etape 4 Grille collège
+note 1 Départ : ma porte
+note 2 Je regarde d'abord
+note 3 Panneau : collège
+note 4 Sans courir !
+bilan 3 Tu sais ton | chemin : passage, | panneau, grille.
+bilan 2 Tu sais ton | chemin : passage, | panneau, grille.
+bilan 1 Tu sais ton | chemin : passage, | panneau, grille.

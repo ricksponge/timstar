@@ -1,0 +1,86 @@
+; Textes de la mission « Le sac de sport » (paquet A, A6). Scripts : donnees/scripts/sac_de_sport.asm. Mission : donnees/missions/sac_de_sport.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Deux maisons = la vie ordinaire (donnees/textes/deux_maisons.txt) : personne n'explique, personne ne plaint, un sac oublie s'arrange toujours.
+
+[sport_bureau_agenda]
+@
+Agenda de demain :
+maths, anglais,
+EPS.
+---
+@
+Pour l'EPS, il
+faut le sac de
+sport. Voir papa.
+
+[sport_bureau_rappel]
+@
+EPS demain.
+Je demande à papa
+où est mon sac.
+
+[sport_bureau_fini]
+@
+Demain, EPS.
+Le sac est prêt.
+
+[sport_occupe]
+@
+Une autre chose
+d'abord. Finis-la,
+puis reviens.
+
+[sport_papa_question] Papa
+EPS demain ! Il
+est où, ton sac de
+sport ?
+{choix}
+> Par terre
+> Sur l'armoire
+> Chez maman
+
+[sport_papa_terre] Papa
+Oui, près du lit.
+Parfait : il est
+prêt pour demain.
+
+[sport_papa_armoire] Papa
+Sur l'armoire ?
+Regarde : il est
+près du lit !
+
+[sport_papa_maman] Papa
+Chez maman ? Ça
+arrive. Demain, on
+le rapporte.
+---
+Pour demain, un
+tee-shirt se
+demande au prof.
+
+[sport_papa_rappel] Papa
+Va voir près du
+lit. Je suis là.
+
+[sport_papa_nuit] Papa
+Bonne nuit, mon
+grand. Demain,
+EPS : tu es prêt !
+
+[sport_sac_tot]
+@
+Un sac de sport.
+Papa sait où est
+le mien.
+
+[sport_sac_pret]
+@
+Le sac de sport
+est prêt : demain,
+EPS !
+
+[sport_sac_maman]
+@
+Pas de sac ici.
+Demain, on le
+rapporte. Ça va !

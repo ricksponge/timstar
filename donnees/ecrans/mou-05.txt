@@ -47,3 +47,6 @@ declencheur 0 5 20 4 mode=a script=VisitePanneau
 ; L'arret de la ville (T69) : le banc de gauche ramene a la station du T10 (BOURG-12). On arrive devant lui, a la case pres.
 porte 3 11 vers BOURG-12 8 7
 porte 4 11 vers BOURG-12 9 7
+
+; A7 « Le bon chemin » (mission 27), le panneau du college : A depuis l'allee (lignes 9 et 10, colonnes 8 a 11), apres le passage pieton.
+declencheur 8 9 4 2 mode=a script=ChemPanneau

@@ -27,6 +27,8 @@ Script_SamiaAiguillage:
     aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, .ordinaire                        ; « A qui parler ? » en cours
     aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, .ordinaire                      ; « Je respire » en cours
     aiguiller DR_SAC_PRIS, DR_SAC_FINI, .ordinaire                              ; « Mon sac, tout seul » en cours
+    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, .ordinaire                              ; « Mon sac, tout seul » en cours
+    aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, .ordinaire                              ; « Mon sac, tout seul » en cours
     proposer DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardSamia                 ; « Le mot de retard » a commencer
 .ordinaire
     aller Script_CollegeSamia                                                   ; la Samia ordinaire
