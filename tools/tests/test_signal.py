@@ -115,9 +115,9 @@ def test_le_hall_la_fleche_sur_le_plan_puis_elle_s_eteint(v):
     n = attendre_fleche(jeu, DELAI + 60)
     v.verifier("un nouveau delai la rallume", n is not None and DELAI - 40 <= n <= DELAI + 5, True)
     f = fleches(jeu)
-    # le plan a servi : elle va a la chose jouable la plus proche qui n'a pas servi. Depuis A14 (mission 31), c'est l'affiche du hall
-    # (declencheur 9 2 4 2 : centre X = 9 * 8 + 16 = 88, haut = 16), plus proche du plan que Karim (perso 6 4 : centre X = 56, haut = 32).
-    v.verifier("le plan a servi : la fleche est sur l'affiche (la plus proche)", abs((f[0][1][1] - 8 + 4) - 88) <= 1 and f[0][1][0] - 16 <= 16, True)
+    # le plan a servi : elle va a la chose jouable la plus proche qui n'a pas servi. Depuis le correctif de Karim (reprise.md, section 5),
+    # c'est le guichet (declencheur 4 6 6 2 : centre X = 4 * 8 + 24 = 56, haut = 48), plus proche du plan que l'affiche (declencheur 9 2 4 2) et que Karim.
+    v.verifier("le plan a servi : la fleche est sur le guichet (le plus proche)", abs((f[0][1][1] - 8 + 4) - 56) <= 1 and f[0][1][0] - 16 <= 48, True)
     jeu.attendre(2)
     photo(jeu, "T89-hall-karim")
     # on quitte le hall et on y revient : le plan est toujours « servi »
