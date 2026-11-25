@@ -27,9 +27,9 @@ Bχχψχχψχχ::χψχχχψχχB
 ]ΖΖΖΖΖΖχ:::::ψχχχχψχ
 ]ΖΖΖΖΖΖχ::::ωχψχχχψψ
 ]ΗΗΗΗΗΗ]χ::χψχψχωχχB
-][[[[[[]χχψχχχχχψψχB
-χχψωχψψχχχχχχχχχχψψB
-χχχψψχχψψχχΒΓΒΓΒΓΒΓB
+][[[[[[]χ::χχχχχψψχB
+:::::::::::χχχχχχψψB
+:::::::::::ΒΓΒΓΒΓΒΓB
 BχχψψχΑχχχχΔΕΔΕΔΕΔΕB
 22222222222222222222
 fin
@@ -40,3 +40,6 @@ perso jacques 2 10 regard=bas script=JardinsJacques
 ; Les pousses : la rangee du haut (ligne 9) et celle du bas (ligne 12) de la parcelle. A depuis le labour (lignes 10 et 11), colonnes 4 a 6.
 declencheur 4 9 3 1 mode=a script=JardinsPousses
 declencheur 4 12 3 1 mode=a script=JardinsPousses
+
+; L'habitant du bois : il montre le chemin de la brigade (indice, hors mission : donnees/scripts/indice_brigade.asm). Au bord de l'allee, a droite.
+perso habitant 12 12 regard=gauche script=IndiceBrigade

@@ -1,0 +1,15 @@
+; Texte de l'indice « Ou est la brigade ? » (jalon 6, decision de l'auteur du 25 nov. 2026) : un habitant du bois (BOURG-16) montre le
+; chemin a pied vers le village voisin. Aucun drapeau, aucun point, aucune mission. Aucun mot de sante, rien sur la famille.
+
+[indice_brigade] Habitant
+La brigade ? C'est
+au village voisin.
+Pas loin d'ici !
+---
+Passe par le bas
+du bois, à gauche.
+Suis le chemin.
+---
+Puis va tout droit
+dans la rue.
+Bonne balade !
