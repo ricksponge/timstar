@@ -18,7 +18,8 @@
 ;  UNE SEULE MISSION A LA FOIS : Karim ne commence rien si une autre mission est en cours : il dit « Bonne recre ! ».
 ;  LISTE ECRITE A LA MAIN (une mission de plus = une ligne de plus ici).
 ;
-;  PROVISOIRE : la carte d'Agathe n'est pas donnee (aucune commande de script ne donne un objet).
+;  OBJET (OBJETS2) : la fin donne la carte d'Agathe, quelle que soit la place choisie, une seule fois. Objet REUTILISE EN PLACE : la ligne
+;  `ed_carte_lefevre` de donnees/collection/objets.txt (son numero ne change pas) s'affiche maintenant « Agathe » (l'id garde l'ancien nom).
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -77,5 +78,6 @@ Script_RecreFin:
     note 4
     points 3
     poser DR_RECRE_FINI
+    donner_objet OBJET_ED_CARTE_LEFEVRE ; la carte d'Agathe (OBJETS2) : avant fin_mission, qui sauve la partie
     fin_mission                         ; l'ecran de fin ; le script reprend ensuite
     fin

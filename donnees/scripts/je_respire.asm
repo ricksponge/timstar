@@ -15,7 +15,7 @@
 ;  ON NE PEUT NI PERDRE NI SE BLOQUER : le mini-jeu n'a ni chrono ni echec ; B en sort a tout moment, et Lise dit la meme chose
 ;  qu'on ait fait les quatre respirations ou non. Les 4 points sont donnes en avancant (jamais retires) : niveau 3, aucun score vu.
 ;
-;  PROVISOIRE (C2, ticket de l'accessoire) : « la carte pause » (accessoire) n'est pas donnee ; aucun objet de collection.
+;  SANS OBJET, par decision de l'auteur (« pas d'objet : C2 ») : aucune « carte pause » dans la collection, aucun `donner_objet` ici (OBJETS2).
 ;
 ; AVENTURE: eleve
 ; ============================================================

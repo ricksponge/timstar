@@ -19,8 +19,9 @@
 ;  UNE SEULE MISSION A LA FOIS (docs/v2/42, section 2) : Samia ne commence rien si une autre mission de Timothee est en cours : elle redevient la
 ;  Samia ordinaire. LISTE ECRITE A LA MAIN (une mission de plus = une ligne de plus ici).
 ;
-;  PROVISOIRE : les quatre cartes d'adultes (el_carte_samia, el_carte_karim, el_carte_chartier, et celle de Lise a ajouter) ne sont pas
-;  donnees : aucune commande de script ne donne un objet.
+;  OBJETS (OBJETS2) : CHAQUE adulte donne sa carte la premiere fois qu'on lui parle (une boite « Tu as recu un objet ! » apres son texte), une seule
+;  fois : se reparler ne redonne rien. Samia, Karim, Mme Chartier : `el_carte_samia`, `el_carte_karim`, `el_carte_chartier`. Lise : objet REUTILISE EN
+;  PLACE, la ligne `ed_carte_chevalier` de donnees/collection/objets.txt (son numero ne change pas) s'affiche maintenant « Lise ».
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -39,6 +40,7 @@ Script_QuatreSamia:
     note 1
     poser DR_QUATRE_SAMIA
     poser DR_QUATRE_PRIS
+    donner_objet OBJET_EL_CARTE_SAMIA   ; la carte de Samia (OBJETS2)
     aller Script_QuatreSuite
 .rappel
     dire TEXTE_QUATRE_SAMIA_RAPPEL
@@ -53,6 +55,7 @@ Script_QuatreKarim:
     poser DR_QUATRE_KARIM
     points 1
     note 2
+    donner_objet OBJET_EL_CARTE_KARIM   ; la carte de Karim (OBJETS2)
     aller Script_QuatreSuite
 .fin
     fin
@@ -63,6 +66,7 @@ Script_QuatreLise:
     poser DR_QUATRE_LISE
     points 1
     note 3
+    donner_objet OBJET_ED_CARTE_CHEVALIER ; la carte de Lise (OBJETS2)
     aller Script_QuatreSuite
 .fin
     fin
@@ -73,6 +77,7 @@ Script_QuatreChartier:
     poser DR_QUATRE_CHARTIER
     points 1
     note 4
+    donner_objet OBJET_EL_CARTE_CHARTIER ; la carte de Mme Chartier (OBJETS2) : le dernier adulte, donc avant fin_mission
     aller Script_QuatreSuite
 .fin
     fin

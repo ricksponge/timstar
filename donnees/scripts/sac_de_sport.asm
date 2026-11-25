@@ -16,7 +16,7 @@
 ;
 ;  UNE SEULE MISSION A LA FOIS (docs/v2/42, section 2) : le bureau ne commence rien si une autre mission de Timothee est en cours.
 ;
-;  PROVISOIRE (ticket d'accessoires) : la gourde (`el_acc_gourde`) n'est pas donnee par le script ; aucune commande ne donne un objet.
+;  OBJET (OBJETS2) : la fin donne la gourde (`donner_objet OBJET_EL_ACC_GOURDE`), une seule fois, que le sac soit chez papa ou chez maman.
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -95,6 +95,7 @@ Script_SportSac:
     note 4
     points 1
     poser DR_SPORT_FINI
+    donner_objet OBJET_EL_ACC_GOURDE    ; la gourde de couleur (OBJETS2) : avant fin_mission, qui sauve la partie
     fin_mission                     ; l'ecran de fin ; le script reprend ensuite
     fin
 .tot                                ; on n'a pas encore parle a papa : il sait, lui

@@ -202,11 +202,13 @@ ge_carte_faure carte        courant  gendarme   : Henri Faure | Retraité, ancie
 ge_carte_leroy carte        courant  gendarme   : Thomas Leroy | Lycéen de 16 ans. | Il roule à scooter | le soir.
 ge_carte_perrin carte        courant  gendarme   : Alain Perrin | Brocanteur. Il | vend au marché.
 ; educatrice : les 5 collegues (l'entraineur et les adultes du college : a nommer)
+; OBJETS2 : trois lignes sont REUTILISEES EN PLACE pour l'eleve (la collection est pleine : 255/256). Meme numero, meme bit, seul le NOM change :
+;   ed_carte_lefevre = carte d'Agathe (« La recreation »), ed_carte_masson = carte de Louane (« Aider Louane »), ed_carte_chevalier = carte de Lise (« Quatre adultes »).
 ed_carte_renaud carte        courant  educatrice : Catherine Renaud
 ed_carte_haddad carte        courant  educatrice : Mehdi Haddad
-ed_carte_lefevre carte        courant  educatrice : Isabelle Lefèvre
-ed_carte_masson carte        courant  educatrice : Julie Masson
-ed_carte_chevalier carte        courant  educatrice : Denis Chevalier
+ed_carte_lefevre carte        courant  educatrice : Agathe
+ed_carte_masson carte        courant  educatrice : Louane
+ed_carte_chevalier carte        courant  educatrice : Lise
 ; rouxy : les 6 amis animaux
 ro_ami_moustache carte_ami    courant  rouxy      : Moustache
 ro_ami_plume   carte_ami    courant  rouxy      : Plume

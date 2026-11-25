@@ -14,7 +14,8 @@
 ;
 ;  LIBRE, MAIS UNE SEULE MISSION A LA FOIS (docs/v2/42, section 2) : l'aiguillage de Louane ne la propose pas si une autre mission est en cours.
 ;
-;  PROVISOIRE : la carte de Louane n'est pas donnee (aucune commande de script ne donne un objet).
+;  OBJET (OBJETS2) : la fin donne la carte de Louane, quelle que soit la reponse, une seule fois. Objet REUTILISE EN PLACE : la ligne
+;  `ed_carte_masson` de donnees/collection/objets.txt (son numero ne change pas) s'affiche maintenant « Louane » (l'id garde l'ancien nom).
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -47,5 +48,6 @@ Script_AiderLouane:
     note 4
     points 3                        ; il a explique : les trois derniers points d'un coup
     poser DR_AIDER_FINI
+    donner_objet OBJET_ED_CARTE_MASSON  ; la carte de Louane (OBJETS2) : avant fin_mission, qui sauve la partie
     fin_mission                     ; l'ecran de fin ; le script reprend ensuite
     fin

@@ -20,6 +20,7 @@ import sys
 
 from outils import RACINE, lire_constantes
 import test_college as tc
+import test_donner_objet as tdo
 import test_minijeux as tmj
 import test_missions as tm
 import test_respire as tr
@@ -315,11 +316,14 @@ def test_la_mission_se_joue_au_bureau_aux_vraies_touches(v):
     jeu = au_bureau_neuf = au_bureau()
     avant = (tc.drapeau(jeu, "sac_pris"), tc.drapeau(jeu, "sac_fini"), tmj.est_ouvert(jeu, SAC_MJ))
     v.verifier("avant : ni mission, ni mini-jeu ouvert", avant, (False, False, False))
+    PORTE_CLES = tdo.objet("OBJET_EL_ACC_PORTE_CLES")
+    v.verifier("OBJETS2 : avant, pas de porte-cles", tdo.a_l_objet(jeu, PORTE_CLES), False)
     lire_le_bureau(jeu)
     vu = tr.pilote(jeu, minijeu=jouer_sac_complet, jeu_attendu=SAC_MJ)
-    attendues = [tr.vues("sac_chambre_debut"), tr.vues("sac_chambre_fin")]
-    v.verifier("le bureau a dit le texte du soir, puis le mot de la fin (les boites lues a l'ecran)",
+    attendues = [tr.vues("sac_chambre_debut"), tr.vues("sac_chambre_fin"), tr.vues("objet_recu")]
+    v.verifier("le bureau a dit le texte du soir, puis le mot de la fin, puis « Tu as recu un objet ! » (les boites lues a l'ecran)",
                vu["boites"], [b for t in attendues for b in t])
+    v.verifier("OBJETS2 : le porte-cles de sac est dans la collection", tdo.a_l_objet(jeu, PORTE_CLES), True)
     v.verifier("le mini-jeu s'est lance une fois", vu["minijeux"], 1)
     v.verifier("l'ecran de fin de mission est venu, puis le coffre", (vu["fin_mission"] >= 1, vu["coffres"] >= 1), (True, True))
     v.verifier("apres : mission commencee et finie, mini-jeu ouvert, record 1",
@@ -345,6 +349,7 @@ def test_sortir_sans_finir_ne_perd_rien_et_on_y_revient(v):
     v.verifier("B tout de suite : le bureau dit « tu peux y revenir »", vu["boites"][-1], tr.vues("sac_chambre_pas_fini")[-1])
     v.verifier("la mission est commencee mais pas finie, et la porte reste ouverte (pas de coffre, pas d'ecran de fin)",
                (tc.drapeau(jeu, "sac_pris"), tc.drapeau(jeu, "sac_fini"), vu["fin_mission"], vu["coffres"]), (True, False, 0, 0))
+    v.verifier("OBJETS2 : pas de porte-cles tant que le sac n'est pas fini", tdo.a_l_objet(jeu, tdo.objet("OBJET_EL_ACC_PORTE_CLES")), False)
     v.verifier("... elle est a l'etape 2 (« Fermer mon sac »)", mission_en_etape(jeu), 2)
     # un sac fermé mais incomplet n'est pas un sac prêt : meme chose
     lire_le_bureau(jeu)
@@ -356,5 +361,6 @@ def test_sortir_sans_finir_ne_perd_rien_et_on_y_revient(v):
     lire_le_bureau(jeu)
     vu = tr.pilote(jeu, minijeu=jouer_sac_complet, jeu_attendu=SAC_MJ)
     v.verifier("on revient et on finit : le mot de la fin, la mission est finie",
-               (vu["boites"], tc.drapeau(jeu, "sac_fini"), mission_en_etape(jeu)), ([b for b in tr.vues("sac_chambre_reprise") + tr.vues("sac_chambre_fin")], True, tm.FINIE))
+               (vu["boites"], tc.drapeau(jeu, "sac_fini"), mission_en_etape(jeu)), ([b for b in tr.vues("sac_chambre_reprise") + tr.vues("sac_chambre_fin") + tr.vues("objet_recu")], True, tm.FINIE))
+    v.verifier("OBJETS2 : le sac fini, le porte-cles est la", tdo.a_l_objet(jeu, tdo.objet("OBJET_EL_ACC_PORTE_CLES")), True)
     jeu.fin()
