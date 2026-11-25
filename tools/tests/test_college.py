@@ -325,11 +325,13 @@ def test_chaque_personnage_du_college_dit_son_texte(v):
     # Paquet A : quatre de ces personnages portent maintenant une mission (donnees/scripts/{trois_portes,cahier_oublie,oser_demander,
     # premier_plateau}.asm). Leur PREMIERE parole est testee dans test_paquet_a.py ; ici ils sont tels qu'apres leur mission (drapeau pose) :
     # Karim, Mme Chartier et Lila redisent leur texte d'avant ; Hugo dit sa phrase de fin de mission.
-    apres_la_mission = {"Karim": "oser_fini", "Hugo": "portes_fini", "Chartier": "cahier_fini", "Lila": "plateau_fini"}
+    # A3 et A9 (paquet A, suite) : Samia porte « Le mot de retard » ; Karim porte aussi « A qui parler ? » (test_paquet_a3_a9.py).
+    apres_la_mission = {"Karim": ("oser_fini", "parler_fini"), "Hugo": ("portes_fini",), "Chartier": ("cahier_fini",), "Lila": ("plateau_fini",),
+                        "Samia": ("retard_fini",)}
     for ident, (c, l), pc, pl, texte, nom in essais:
         jeu = demarrer_dans(ident, c, l)
-        if nom in apres_la_mission:
-            fixer(jeu, apres_la_mission[nom])
+        for drapeau_fini in apres_la_mission.get(nom, ()):
+            fixer(jeu, drapeau_fini)
         dit(v, nom, jeu, pc, pl, "portes_hugo_fini" if nom == "Hugo" else texte)
         jeu.fin()
 
@@ -351,6 +353,7 @@ def test_les_choix_donnent_la_bonne_suite_et_ne_coutent_rien(v):
 def test_les_deuxiemes_fois(v):
     """Samia, Malo, Karim et Ryan disent autre chose la fois suivante ; Lise : visite, question, puis bonjour."""
     jeu = demarrer_dans("MOU_06", 9, 15)
+    fixer(jeu, "retard_fini")               # A3 : Samia porte « Le mot de retard » ; ici, apres sa mission (voir test_paquet_a3_a9.py)
     dit(v, "Samia 1", jeu, 13, 10, "college_samia_grille")
     dit(v, "Samia 2", jeu, 13, 10, "college_samia_grille_bis")
     jeu.fin()
@@ -360,6 +363,7 @@ def test_les_deuxiemes_fois(v):
     jeu.fin()
     jeu = demarrer_dans("MOU_08", 9, 15)
     fixer(jeu, "oser_fini")                 # paquet A : Karim porte « Oser demander » ; ici, apres sa mission (voir test_paquet_a.py)
+    fixer(jeu, "parler_fini")               # A9 : puis « A qui parler ? », finie aussi (voir test_paquet_a3_a9.py)
     dit(v, "Karim 1", jeu, 6, 4, "college_karim_hall")
     dit(v, "Karim 2", jeu, 6, 4, "college_karim_numeros")
     jeu.fin()

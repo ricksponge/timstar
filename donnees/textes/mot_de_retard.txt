@@ -1,0 +1,82 @@
+; Textes de la mission « Le mot de retard » (paquet A, A3). Scripts : donnees/scripts/mot_de_retard.asm. Mission : donnees/missions/mot_de_retard.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Chaque adulte dit la meme chose : « Ce n'est pas grave. » La vie scolaire (Karim) vient d'abord, puis la classe.
+
+[retard_samia_debut] Samia
+Tu arrives un peu
+tard ? Ce n'est
+pas grave !
+---
+D'abord, la vie
+scolaire : Karim
+te donne un mot.
+
+[retard_samia_rappel] Samia
+Karim t'attend à
+la vie scolaire,
+dans le hall.
+
+[retard_samia_mot] Samia
+Tu as ton mot ?
+Alors va en A12.
+Sans courir !
+
+[retard_karim_mot] Karim
+Un retard ? Ça
+arrive à tout le
+monde.
+---
+Voilà ton mot.
+Montre-le à ton
+professeur.
+---
+Ta classe, c'est
+A12, au premier
+étage.
+
+[retard_karim_rappel] Karim
+Tu as ton mot.
+Va en A12 le
+montrer à ta prof.
+
+[retard_chartier_pas_mot] Mme Chartier
+Tu arrives en
+retard ? Pas de
+souci. Passe voir
+---
+Karim, à la vie
+scolaire. Il te
+donne un mot.
+
+[retard_chartier_question] Mme Chartier
+Bonjour ! Tu as
+un mot de la vie
+scolaire ?
+{choix}
+> Voilà mon mot.
+> Désolé !
+> Je ne sais pas
+
+[retard_chartier_mot] Mme Chartier
+Merci, c'est
+parfait. Tu as
+bien fait.
+
+[retard_chartier_desole] Mme Chartier
+Pas de souci !
+Bravo : tu es allé
+à la vie scolaire.
+
+[retard_chartier_sais_pas] Mme Chartier
+Pas de souci.
+Montre-moi juste
+ton mot. Voilà.
+
+[retard_chartier_assis] Mme Chartier
+Tu peux t'asseoir.
+Ce n'est pas grave
+d'être en retard.
+---
+Retiens : la vie
+scolaire d'abord.
+Puis, la classe.

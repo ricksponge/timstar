@@ -44,5 +44,12 @@ porte 17 7 vers MOU-09 17 15
 ; Depuis T98, son script est son AIGUILLAGE (donnees/scripts/perso_karim.asm) : il choisit entre la visite, « Oser demander » et le Karim ordinaire.
 perso karim 6 4 regard=bas script=KarimAiguillage
 
+; Mission « A qui parler ? » (paquet A, A9, mission 16) : Lise et Samia passent dans le hall le temps de la mission (presence=parler_la :
+; levee par le script de Karim, baissee a la fin). 3 personnages au plus avec Karim. Scripts : donnees/scripts/a_qui_parler.asm.
+; Pourquoi Samia et pas Mme Chartier : les 8 palettes de personnages. Samia (habit rouge) occupe la palette 4, que la fleche du signal (T89) emprunte ;
+; avec Mme Chartier, l'accessoire du gendarme prendrait cette palette dans ce hall (test_signal). Voir tools/orchestration/pr/A3-A9.md.
+perso lise 15 10 regard=gauche presence=parler_la script=ParlerLise
+perso samia 3 10 regard=droite presence=parler_la script=ParlerSamia
+
 ; Le plan du college, au mur (T69) : A devant lui le lit.
 declencheur 12 8 2 2 mode=a script=VisitePlan

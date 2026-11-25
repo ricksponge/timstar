@@ -1,0 +1,25 @@
+; Paquet A du reservoir (docs/v2/25), A9 « A qui parler ? » : trois situations dans le hall, trois adultes. Numero 16 : reserve par le directeur.
+; Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/a_qui_parler.asm ; textes : donnees/textes/a_qui_parler.txt.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
+; Deroule : Karim (MOU-08) explique -> Lise et Samia apparaissent dans le hall -> trois situations (perdu, carnet oublie, endroit calme) :
+; on va voir l'adulte qu'on veut (Karim, Lise ou Samia). Aucun n'est « faux » : chacun aide ou oriente. 4 points donnes en avancant.
+
+[a_qui_parler]
+numero 16
+titre À qui parler ?
+points 4
+seuils 1 1
+script ParlerKarim
+drapeaux parler_pris parler_fini
+depart MOU-08 9 5
+etape 1 Karim, hall
+etape 2 Hall : perdu ?
+etape 3 Hall : carnet ?
+etape 4 Hall : un coin ?
+note 1 Trois adultes
+note 2 Perdu : je dis
+note 3 Carnet : je dis
+note 4 Calme : je dis
+bilan 3 Tu sais à qui | parler : chaque | adulte aide.
+bilan 2 Tu sais à qui | parler : chaque | adulte aide.
+bilan 1 Tu sais à qui | parler : chaque | adulte aide.
