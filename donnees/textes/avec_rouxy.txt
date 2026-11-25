@@ -1,0 +1,87 @@
+; Textes de la mission « Avec Rouxy » (numero 5). Scripts : donnees/scripts/avec_rouxy.asm. Mission : donnees/missions/avec_rouxy.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse.
+; Rouxy, le cocker, au parc (BOURG-13) : il dit « Ouaf ». Aucun mot de sante, rien sur la famille.
+
+[parc_offre] Rouxy
+Ouaf ! Ouaf !
+Rouxy remue la
+queue. On joue ?
+{choix}
+> Oui, on joue
+> Plus tard
+
+[parc_offre_non] Rouxy
+Rouxy s'assoit et
+attend. Reviens
+vite !
+
+[parc_debut] Rouxy
+Ouaf ! Rouxy a
+perdu sa balle. Il
+la cherche.
+---
+Cherche avec lui.
+Il renifle près
+d'un banc.
+
+[parc_rappel] Rouxy
+Ouaf ! Il renifle
+le banc. Cherche
+la balle.
+
+[parc_banc]
+Sous le banc, une
+balle. C'est celle
+de Rouxy.
+---
+Tu la prends.
+Rouxy va être
+content !
+
+[parc_banc_deja]
+Tu as la balle.
+Rouxy t'attend.
+
+[parc_banc_simple]
+Un banc tranquille
+sous les arbres.
+
+[parc_retour] Rouxy
+Ouaf ! Ouaf ! Il
+voit la balle et
+remue la queue.
+---
+Que fais-tu ?
+{choix}
+> Doucement
+> Plus loin
+> Une caresse
+
+[parc_retour_a]
+Hop ! La balle
+vole. Rouxy court
+et la rapporte.
+
+[parc_retour_b]
+Wouf ! Rouxy file
+comme le vent et
+rapporte la balle.
+
+[parc_retour_c]
+Rouxy ferme les
+yeux. Il aime ça.
+Tu souris.
+
+[parc_fin] Rouxy
+Ouaf ! Rouxy est
+content. Il se met
+à côté de toi.
+---
+Un moment tout
+calme, au parc. Ça
+fait du bien.
+
+[parc_ordinaire] Rouxy
+Ouaf ! Rouxy remue
+la queue. Il est
+bien, au parc.

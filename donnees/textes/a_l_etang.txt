@@ -1,0 +1,88 @@
+; Textes de la mission « À l'étang » (numero 3). Scripts : donnees/scripts/a_l_etang.asm. Mission : donnees/missions/a_l_etang.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse.
+; Papy Pierre pêche au bout du ponton (BOURG-14). Aucun mot de sante, rien sur la famille.
+
+[etang_offre] Papy
+Salut, petit ! Tu
+viens voir les
+canards ?
+{choix}
+> Oui, papy
+> Plus tard
+
+[etang_offre_non] Papy
+Pas de souci. Je
+pêche ici. Passe
+quand tu veux.
+
+[etang_debut] Papy
+Chut, tout doux.
+Les canards fuient
+quand on crie.
+---
+Regarde-les, là,
+sur l'eau, à côté
+du ponton.
+
+[etang_rappel] Papy
+Les canards sont
+sur l'eau, près du
+ponton. Tout doux.
+
+[etang_canards]
+Sur l'eau : des
+canards et un
+cormoran.
+---
+Que fais-tu ?
+{choix}
+> Je les regarde
+> Je les compte
+> J'écoute l'eau
+
+[etang_canards_a]
+Ils glissent sur
+l'eau, tout lents.
+Quel calme !
+
+[etang_canards_b]
+Un, deux, trois,
+quatre canards, et
+un cormoran !
+
+[etang_canards_c]
+Plouf... plouf...
+L'eau fait un doux
+bruit. Tu souris.
+
+[etang_canards_fin]
+Papy Pierre est au
+bout du ponton.
+Va le voir.
+
+[etang_deja]
+Tu as bien regardé
+Retourne voir
+papy Pierre.
+
+[etang_simple]
+L'eau est calme.
+Il y a des canards
+
+[etang_fin] Papy
+Tu les as vus ?
+Moi, je n'ai pris
+aucun poisson.
+---
+Ça ne fait rien.
+J'aime être ici,
+au calme.
+---
+Tiens, voilà la
+carte du canard.
+À bientôt, petit !
+
+[etang_ordinaire] Papy
+Je pêche. Ici, on
+parle tout bas.
+À bientôt, petit !

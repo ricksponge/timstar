@@ -32,3 +32,13 @@ grille
 777777777::777777777
 fin
 
+
+; Rouxy, le cocker, au parc : mission 5 « Avec Rouxy » (donnees/scripts/avec_rouxy.asm). Le dessin `croise_rouxy` existe deja (PNJ aussi dans INT-10) ;
+; BOURG-13 n'avait aucun personnage : un seul jeu de personnages sur l'ecran. Il est sur la pelouse de gauche, tourne vers l'allee (colonnes 9-10).
+perso croise_rouxy 7 9 regard=droite script=ParcRouxy
+
+; Le banc en haut a gauche (colonnes 6-7, ligne 6) : la balle de Rouxy. A depuis la case en dessous (ligne 7).
+declencheur 6 6 2 1 mode=a script=ParcBanc
+; Les deux autres bancs (colonnes 12-13 ligne 6, colonnes 6-7 ligne 13) : seulement des bancs.
+declencheur 12 6 2 1 mode=a script=ParcBancSimple
+declencheur 6 13 2 1 mode=a script=ParcBancSimple

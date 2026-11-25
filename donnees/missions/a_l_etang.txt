@@ -1,0 +1,24 @@
+; Mission « À l'étang » (numero 3, reserve par le directeur) : regarder les canards depuis le ponton avec papy Pierre, qui pêche.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/a_l_etang.asm ; textes : donnees/textes/a_l_etang.txt.
+; Lieu : l'étang (BOURG-14), jeu de personnages « ville » (papy Pierre est deja sur l'ecran). Objet existant : co_carte_canard.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un ENDROIT, 18 caracteres au plus.
+; Aucun echec : 4 points donnes en avancant.
+
+[a_l_etang]
+numero 3
+titre À l'étang
+points 4
+seuils 1 1
+script EtangPierre
+drapeaux etang_pris etang_fini
+depart BOURG-14 9 6
+etape 1 Papy, l'étang
+etape 2 Les canards
+etape 3 Papy, le ponton
+note 1 Chut, tout doux
+note 2 Canards vus
+note 3 Carte du canard
+note 4 J'aime le calme
+bilan 3 Tu sais te poser | au bord de l'eau. | C'est reposant.
+bilan 2 Tu sais te poser | au bord de l'eau. | C'est reposant.
+bilan 1 Tu sais te poser | au bord de l'eau. | C'est reposant.

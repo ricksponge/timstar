@@ -136,12 +136,12 @@ def test_outil_refuse_un_episode_mal_forme(v):
 
 def test_les_vrais_episodes_sont_valides(v):
     """Les 14 episodes de la premiere version (docs/v2/08, question 3) et l'episode d'essai du moteur."""
-    attendu = {"eleve": 7, "gendarme": 2, "educatrice": 3, "rouxy": 3}
+    attendu = {"eleve": 8, "gendarme": 2, "educatrice": 3, "rouxy": 3}
     vrais = [e for e in TOUS if not e.nom.startswith("essai")]
     par_heros = {}
     for e in vrais:
         par_heros.setdefault(e.heros, []).append(e)
-    v.verifier("14 vrais episodes, et un episode d'essai", (len(vrais), len(TOUS) - len(vrais)), (15, 1))   # jalon 6 : + l'episode 7 de l'eleve   # T85 : l'essai de la fin est retire
+    v.verifier("14 vrais episodes, et un episode d'essai", (len(vrais), len(TOUS) - len(vrais)), (16, 1))   # jalon 6 : + les episodes 7 et 8 de l eleve   # T85 : l'essai de la fin est retire
     v.verifier("combien par aventure", {h: len(x) for h, x in par_heros.items()}, attendu)
     for h, liste in sorted(par_heros.items()):
         v.verifier(f"{h} : les rangs se suivent a partir de 1", sorted(e.rang for e in liste),

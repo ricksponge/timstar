@@ -33,5 +33,8 @@ grille
 77777777777777...777
 fin
 
-; Papy Pierre, au bout du ponton (sa canne a peche). Pas encore de dialogue : un script reste a ecrire (src/).
-perso pierre 9 3 regard=bas
+; Papy Pierre, au bout du ponton (sa canne a peche) : mission 3 « A l'etang » (donnees/scripts/a_l_etang.asm). On lui parle depuis le ponton, en dessous.
+perso pierre 9 3 regard=bas script=EtangPierre
+
+; Les canards (quatre canards et un cormoran dans le bassin) : A depuis le ponton, face a l'eau a droite (colonne 11, lignes 5 a 8).
+declencheur 11 5 1 4 mode=a script=EtangCanards

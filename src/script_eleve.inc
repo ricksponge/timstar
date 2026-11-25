@@ -35,5 +35,8 @@ MACRO autres_missions
     aiguiller DR_CDI_PRIS, DR_CDI_FINI, \1
     aiguiller DR_PERM_PRIS, DR_PERM_FINI, \1
     aiguiller DR_LIVRE_PRIS, DR_LIVRE_FINI, \1
+    aiguiller DR_ETANG_PRIS, DR_ETANG_FINI, \1
+    aiguiller DR_JARDINS_PRIS, DR_JARDINS_FINI, \1
+    aiguiller DR_PARC_PRIS, DR_PARC_FINI, \1
 ENDM
 
