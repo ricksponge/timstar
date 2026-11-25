@@ -77,7 +77,7 @@ def dire_plus_tard_a_karim(jeu, fois):
 def test_la_garde_couvre_toutes_les_missions_de_l_eleve(v):
     """`autres_missions` (src/script_eleve.inc) nomme les drapeaux « pris » et « fini » de CHAQUE mission de l'eleve, ni plus, ni moins."""
     macro = re.search(r"MACRO autres_missions(.*?)ENDM", lire(os.path.join(RACINE, "src", "script_eleve.inc")), re.S)[1]
-    gardes = re.findall(r"aiguiller DR_(\w+?)_PRIS, DR_(\w+?)_FINI, \\1", macro)
+    gardes = re.findall(r"aiguiller DR_(\w+?)_PRIS, DR_(\w+?)_FINI, \.enc\\@", macro)
     lues = sorted((p.lower() + "_pris", f.lower() + "_fini") for p, f in gardes)
     voulues = sorted((re.sub(r"_(pris|bis)$", "", premier) + "_pris", dernier) for premier, dernier in missions_de_l_eleve(True).values())
     v.verifier("au moins 19 missions dans les episodes de l'eleve (la visite en compte deux ; le jalon 6 en ajoute 3, un autre lot en ajoute d'autres) ; « Tir au but » n'est dans aucun",

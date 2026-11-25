@@ -69,6 +69,7 @@ EXPORT RejouerInit, wRejouerMission, wRejouerEpisode, wRejouerRetour
 entree_lointaine RejouerMission
 entree_lointaine RejouerEpisode
 entree_lointaine RejouerFinMission
+entree_lointaine AbandonnerMission      ; CINQ-LIEUX : une mission laissee pour une autre (CmdMission, missions.asm)
 
 ; RejouerInit : au demarrage (InitEpisode). Aucun rejeu. Modifie AF.
 RejouerInit:
@@ -151,6 +152,31 @@ RejouerEntree:
     add hl, de                  ; 6 x (RJ_TAILLE)
     ld de, TableRejouer
     add hl, de
+    ret
+
+; AbandonnerMission (CINQ-LIEUX, 25 nov. 2026) : A = la mission qu'on LAISSE parce que le joueur en commence une autre (CmdMission).
+; Elle redevient « jamais commencee » : ses drapeaux sont baisses (sa plage, TableRejouer : « pris » compris, donc son donneur la
+; repropose), sa case de wMissionEtapes revient a 0. Son appreciation (wMissionNiveaux) ne bouge pas. Rien d'autre ne bouge.
+; Plus aucune mission en cours ne peut donc BLOQUER les autres. Garde BC. Modifie AF, DE, HL.
+AbandonnerMission_corps:
+    push bc
+    ld c, a
+    cp MISSIONS_MAX
+    jr nc, .fin
+    call RejouerPossible        ; retenue 1 = pas de plage de drapeaux : seules les etapes sont remises a zero
+    jr c, .etapes
+    call RejouerEffacer
+    ld a, 1
+    ld [wScriptRecalcul], a     ; les personnages que ses drapeaux faisaient apparaitre sont a refaire (comme apres un `oter`)
+.etapes
+    ld hl, wMissionEtapes
+    ld e, c
+    ld d, 0
+    add hl, de
+    xor a
+    ld [hl], a
+.fin
+    pop bc
     ret
 
 ; RejouerPossible : C = numero de mission. Retenue 0 = elle existe et se rejoue (HL = son entree) ; retenue 1 = non.

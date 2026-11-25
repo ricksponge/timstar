@@ -9,21 +9,23 @@
 
 Le parvis du collège `MOU-05` → la grille et la loge `MOU-06` → la cour `MOU-07`.
 
-Pendant la mission, tu passes ensuite par : le hall (bâtiment A) `MOU-08` → la cour `MOU-07` → le self `MOU-11` → la cour `MOU-07`.
+Pendant la mission, tu passes ensuite par : le hall (bâtiment A) `MOU-08` → la cour `MOU-07` → le self `MOU-11`. La mission finit au dernier des trois lieux.
 
 *Mesuré : rejoué à pied par `tools/solution/captures.py`.*
 
 ## Les étapes
 
-1. Malo donne le plan : cinq lieux à trouver, dans l'ordre que tu veux.
+1. Malo te demande : « Je te montre cinq lieux utiles ? » Réponds « Oui, allons-y » (ou « Plus tard » : rien n'est commencé).
 2. Au hall, parle à Karim (la vie scolaire).
-3. Lis le plan du mur (A) : trois lieux, une question chacun. Prends la première réponse (se tromper ne coûte que du temps).
+3. Lis le plan du mur (A). Il se lit, c'est tout : aucune question, aucune mauvaise réponse. Il donne trois lieux d'un coup.
 4. Va au self et parle à Lila.
-5. Retourne voir Malo dans la cour : le plan plié, la scène du bus, la fin de l'épisode.
+
+Les trois étapes de l'agenda : « Karim, au hall », « Le plan, au hall », « Lila, au self ». Tu les fais dans l'ordre que tu veux. Le dernier lieu trouvé finit la mission : le plan plié, le coffre, la scène du bus et la fin de l'épisode.
 
 ## À savoir
 
 - Cette page continue celle de « Passer la grille » : on joue les deux à la suite.
+- **Aucune mission ne bloque les autres.** Si tu parles à un autre personnage qui propose une mission pendant que « Les cinq lieux » est en cours, il te demande « On change de mission ? ». « Oui » laisse « Les cinq lieux » de côté (elle repart de zéro, Malo la redonnera) ; « Non » ne change rien.
 
 ## Captures
 

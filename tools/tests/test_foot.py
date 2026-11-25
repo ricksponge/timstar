@@ -187,7 +187,7 @@ def test_les_numeros_de_foot_sont_ceux_des_sources(v):
                (os.path.exists(os.path.join(SRC, "minijeux_essai.asm")), "minijeux_essai" in open(os.path.join(SRC, "minijeux.asm"), encoding="utf-8").read()),
                (False, False))
     garde = open(os.path.join(SRC, "script_eleve.inc"), encoding="utf-8").read()
-    v.verifier("la garde « une seule mission a la fois » (autres_missions) connait « Tir au but »", "aiguiller DR_FOOT_PRIS, DR_FOOT_FINI, \\1" in garde, True)
+    v.verifier("la garde « une seule mission a la fois » (autres_missions) connait « Tir au but »", "aiguiller DR_FOOT_PRIS, DR_FOOT_FINI, .enc\\@" in garde, True)
     episodes = open(os.path.join(DONNEES, "episodes", "aventures.txt"), encoding="utf-8").read()
     v.verifier("la mission n'est dans aucun episode (libre)", re.search(r"\bfoot\b", re.sub(r";.*", "", episodes)) is None, True)
 

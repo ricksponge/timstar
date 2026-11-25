@@ -153,13 +153,11 @@ def jouer_l_episode_1(j, v, avec_captures=True):
     tv.parler_a(j, tv.MALO)                                  # la mission 2
     tv.au_hall(j)
     tv.parler_a(j, tv.KARIM)
-    tv.lire_a(j, tc.pos(12, 10), tv.HAUT, reponses=[0, 0, 0])
+    tv.lire_a(j, tc.pos(12, 10), tv.HAUT)                    # CINQ-LIEUX : le plan se lit, aucune question
     tv.du_hall_a_la_cour(j)
     tv.au_self(j)
-    tv.parler_a(j, tv.LILA)
-    tv.du_self_a_la_cour(j)
-    v.verifier("les deux missions sont jouees, la derniere reste a rendre a Malo",
-               (tv.etat_mission(j, tv.M1), tv.propre(j, "visite_lieux_tout")), (tv.FINIE, True))
+    v.verifier("la mission 1 est jouee, la 2e finit avec Lila (le dernier lieu, au self) : la derniere conversation est la sienne",
+               (tv.etat_mission(j, tv.M1), tv.propre(j, "visite_lieux_tout")), (tv.FINIE, False))
 
 
 def jouer_la_partie(v, rom=None, sym=None, avec_captures=True, captures_sur_boite=None):
@@ -167,7 +165,7 @@ def jouer_la_partie(v, rom=None, sym=None, avec_captures=True, captures_sur_boit
     j = Jeu(depart="titre", **({"rom": rom, "sym": sym} if rom else {}))
     du_titre_a_la_chambre(j, v, avec_captures)
     jouer_l_episode_1(j, v, avec_captures)
-    tv.aborder(j, *tv.MALO)                                  # la derniere conversation : le plan plie, le bus, la fin
+    tv.aborder(j, *tv.LILA)                                  # la derniere conversation (CINQ-LIEUX : au self) : le plan plie, le bus, la fin
     vus, boites = jouer_la_fin(j, captures_sur_boite, avec_captures)
     return j, vus, boites
 

@@ -39,3 +39,27 @@ Tu as un moment ?
 [offre_louane_non] Louane
 Pas de souci.
 À plus tard.
+
+; CINQ-LIEUX (25 novembre 2026) : une mission est en cours et on parle a quelqu'un qui en propose une autre. Jamais de blocage : on demande.
+; Oui : le personnage propose sa mission et l'ancienne est laissee (elle repart de zero, son donneur la repropose). Non : comme avant.
+[changer_mission]
+@
+Tu as déjà une
+mission. On change
+de mission ?
+{choix}
+> Oui, changer
+> Non, je continue
+
+; CINQ-LIEUX : Malo propose « Les cinq lieux » (avant, elle commencait toute seule). « Plus tard » : rien n'est commence.
+[offre_malo] Malo
+Je te montre cinq
+lieux utiles ?
+{choix}
+> Oui, allons-y
+> Plus tard
+
+[offre_malo_non] Malo
+Pas de souci.
+Reviens quand tu
+veux.

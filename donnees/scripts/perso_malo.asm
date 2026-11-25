@@ -28,7 +28,7 @@ Script_MaloAiguillage:
     aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_VisiteMalo   ; la visite, mission 1, en cours
     aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_VisiteMalo     ; la visite, mission 2, en cours
     aiguiller DR_VEST_PRIS, DR_VEST_FINI, Script_VestCour                       ; « Le vestiaire » en cours
-    autres_missions .ordinaire                                                  ; une autre mission est en cours : Malo n'en propose pas
+    autres_missions Script_CollegeMalo                                          ; une autre mission est en cours : on demande « On change de mission ? » ; Non = le Malo d'avant (CINQ-LIEUX)
     proposer_reporte DR_FOOT_PRIS, DR_FOOT_FINI, DR_FOOT_PLUS_TARD, Script_FootMalo   ; « Tir au but » pose sa propre question
     proposer_offre DR_VEST_PRIS, DR_VEST_FINI, DR_VEST_PLUS_TARD, Script_VestCour, TEXTE_VEST_OFFRE, TEXTE_VEST_OFFRE_NON   ; « Le vestiaire »
     sinon DR_FOOT_FINI, .nouveau_tour                                           ; une offre reportee : un tour comme avant, puis il repropose

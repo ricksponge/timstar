@@ -19,7 +19,7 @@
 ;  LES COMMANDES (script.inc) : chacune rend « retenue 0 » (la suite du script) sauf fin_mission (retenue 1).
 ;    mission n    commence la mission n : elle devient la mission en cours, etape 1, points a zero (InitPoints),
 ;                 notes effacees. Une mission deja commencee ou finie REPART DE ZERO (son appreciation d'avant est gardee
-;                 jusqu'a la fin de la nouvelle). Si une autre mission etait en cours, elle est laissee (elle garde son etape).
+;                 jusqu'a la fin de la nouvelle). Si une autre mission etait en cours, elle est LAISSEE : remise a zero (CINQ-LIEUX : AbandonnerMission, rejouer.asm), son donneur la repropose.
 ;                 Numero sans mission (TableMissions vide) : rien ne change. M1 : toute mission qui existe commence,
 ;                 dans l'ordre que le joueur veut (plus de « pas a son tour » : EpisodeMissionPermise est retiree).
 ;    etape n      la mission en cours passe a l'etape n (1 a son nombre d'etapes). Hors mission ou numero hors limites : ignore.
@@ -90,6 +90,15 @@ CmdMission:
     ld a, [hl]                  ; MI_POINTS
     and a
     jr z, .rien                 ; une case vide de la table
+    ld a, [wMissionEnCours]
+    cp MISSION_AUCUNE
+    jr z, .libre
+    cp c
+    jr z, .libre
+    push bc                     ; CINQ-LIEUX : une autre mission etait en cours, le joueur en prend une nouvelle : l'ancienne est LAISSEE
+    call AbandonnerMission      ; (remise a zero, repropose par son donneur) : aucune mission en cours ne bloque les autres
+    pop bc
+.libre
     ld a, c
     ld [wMissionEnCours], a
     xor a

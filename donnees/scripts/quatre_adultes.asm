@@ -33,7 +33,7 @@ SECTION "ScriptsQuatreAdultes", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 ; ------------------------------------------------------------
 Script_QuatreSamia:
     si DR_QUATRE_PRIS, .rappel
-    autres_missions Script_CollegeSamia
+    ; (CINQ-LIEUX : la garde « une autre mission est en cours » est DEJA passee dans l'aiguillage de Samia, perso_samia.asm : la redire poserait la question deux fois)
     mission M_QUATRE_ADULTES            ; la mission commence : etape 1, zero point
     dire TEXTE_QUATRE_SAMIA
     points 1

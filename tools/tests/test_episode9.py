@@ -65,7 +65,7 @@ def tous_faux(noms):
 def les_autres_en_cours():
     """Les missions de l'eleve (nom du drapeau « pris ») que `autres_missions` connait : lues dans src/script_eleve.inc, jamais recopiees."""
     with open(os.path.join(RACINE, "src", "script_eleve.inc"), encoding="utf-8") as f:
-        return [m.lower() for m in re.findall(r"aiguiller DR_(\w+?)_PRIS, DR_\w+_FINI, \\1", f.read())]
+        return [m.lower() for m in re.findall(r"aiguiller DR_(\w+?)_PRIS, DR_\w+_FINI, \.enc\\@", f.read())]
 
 
 def a_pied_jusqu_a_la_cour():

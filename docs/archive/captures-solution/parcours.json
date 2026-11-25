@@ -313,8 +313,7 @@
    "MOU_07",
    "MOU_08",
    "MOU_07",
-   "MOU_11",
-   "MOU_07"
+   "MOU_11"
   ],
   "enchaine_apres": "derriere_la_grille",
   "erreur": null,
@@ -340,11 +339,6 @@
     "MOU_11",
     "p",
     "LilaAiguillage"
-   ],
-   [
-    "MOU_07",
-    "p",
-    "MaloAiguillage"
    ]
   ]
  },

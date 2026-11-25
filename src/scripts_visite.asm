@@ -148,7 +148,7 @@ Script_VisiteMalo:
     sinon DR_VISITE_LIEUX_FINI, .lieux
     aller Script_CollegeMalo
 .debut1
-    autres_missions Script_CollegeMalo ; M2 : une autre mission est en cours : Malo n'ouvre pas la visite (une seule mission a la fois)
+    ; (CINQ-LIEUX : la garde « une autre mission est en cours » est DEJA passee dans l'aiguillage de Malo, perso_malo.asm : la redire ici poserait la question deux fois)
     VisiteDebut
     aller Script_VisiteMalo
 ; --- mission 1 : « Qu'est-ce que tu vois ? » (trois reponses, toutes bonnes) ---
@@ -181,7 +181,12 @@ Script_VisiteMalo:
     fin
 ; --- mission 2 : donner les cinq lieux ---
 .debut2
-    autres_missions Script_CollegeMalo ; M2 : idem pour « Cinq lieux »
+    choix TEXTE_OFFRE_MALO          ; CINQ-LIEUX : Malo DEMANDE (avant, la mission commencait toute seule et bloquait les autres)
+    selon .ouiLieux, .nonLieux
+.nonLieux
+    dire TEXTE_OFFRE_MALO_NON       ; « Plus tard » : rien n'est commence, Malo redemandera
+    fin
+.ouiLieux
     mission M_CINQ_LIEUX
     poser DR_VISITE_LIEUX_PRIS
     dire TEXTE_VISITE_MALO_LIEUX
@@ -217,44 +222,23 @@ Script_VisiteKarim:
 .normal
     aller Script_CollegeKarim
 
-; Le plan : on le lit, puis trois questions, une a la fois. Un lieu deja trouve n'est pas redemande.
+; Le plan : on le lit, et c'est tout (CINQ-LIEUX : plus aucune question, aucune mauvaise reponse). Les trois lieux du plan (infirmerie,
+; CDI, toilettes) sont trouves d'un coup : trois points, trois notes, comme avant. Relu : rien ne change.
 Script_VisitePlan:
     sinon DR_VISITE_LIEUX_PRIS, .normal
     si DR_VISITE_LIEUX_FINI, .normal
     dire TEXTE_VISITE_PLAN
-.infirmerie
     si DR_VISITE_INFIRMERIE, .cdi
-    choix TEXTE_VISITE_Q_INFIRMERIE ; 0 = A03 (juste), 1 = A12, 2 = la cour
-    selon .infOui, .infNon, .infNon
-.infNon
-    dire TEXTE_VISITE_NON_INFIRMERIE
-    aller .infirmerie               ; on perd du temps, jamais un point : la question revient
-.infOui
-    dire TEXTE_VISITE_OK_INFIRMERIE
     poser DR_VISITE_INFIRMERIE
     points 1
     note 2
 .cdi
     si DR_VISITE_CDI, .toilettes
-    choix TEXTE_VISITE_Q_CDI        ; 0 = A04 (juste), 1 = A03, 2 = le self
-    selon .cdiOui, .cdiNon, .cdiNon
-.cdiNon
-    dire TEXTE_VISITE_NON_CDI
-    aller .cdi
-.cdiOui
-    dire TEXTE_VISITE_OK_CDI
     poser DR_VISITE_CDI
     points 1
     note 3
 .toilettes
     si DR_VISITE_TOILETTES, .suite
-    choix TEXTE_VISITE_Q_TOILETTES  ; 0 = a droite (juste), 1 = a gauche, 2 = la cour
-    selon .toiOui, .toiNon, .toiNon
-.toiNon
-    dire TEXTE_VISITE_NON_TOILETTES
-    aller .toilettes
-.toiOui
-    dire TEXTE_VISITE_OK_TOILETTES
     poser DR_VISITE_TOILETTES
     points 1
     note 4
@@ -283,7 +267,7 @@ Script_VisiteLila:
 ; ------------------------------------------------------------
 ;  Visite_LieuxSuite : apres chaque lieu. T95 : l'agenda nomme toujours LE PREMIER lieu qui manque (ordre libre, l'etape peut reculer) :
 ;    etape 1 Karim (vie scolaire) ; etape 2 le plan (infirmerie, CDI, toilettes : les trois d'un coup) ; etape 3 Lila (le self).
-;  Quand les cinq sont trouves : une phrase, et la mission passe a l'etape 4 (Malo).
+;  Quand les cinq sont trouves : la mission FINIT sur place (CINQ-LIEUX), puis la scene du bus et la fin de l'episode.
 ; ------------------------------------------------------------
 Visite_LieuxSuite:
     sinon DR_VISITE_VS, .karim
@@ -292,10 +276,13 @@ Visite_LieuxSuite:
     sinon DR_VISITE_TOILETTES, .plan
     sinon DR_VISITE_SELF, .lila
     si DR_VISITE_LIEUX_TOUT, .encore
-    poser DR_VISITE_LIEUX_TOUT
-    etape 4
+    poser DR_VISITE_LIEUX_TOUT      ; CINQ-LIEUX : la mission finit ICI, sur place (plus de retour chez Malo : trois etapes seulement)
     dire TEXTE_VISITE_TOUT_TROUVE
-    fin
+    poser DR_VISITE_LIEUX_FINI
+    fin_mission
+    dire TEXTE_VISITE_FIN_BUS
+    fin_episode
+    apres_episode
 .karim
     etape 1
     fin

@@ -38,7 +38,6 @@ depart MOU-07 7 8
 etape 1 Karim, au hall
 etape 2 Le plan, au hall
 etape 3 Lila, au self
-etape 4 Malo, dans la cour
 note 1 Vie scolaire, hall
 note 2 Infirmerie : A03
 note 3 CDI : A04

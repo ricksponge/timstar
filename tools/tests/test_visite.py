@@ -66,6 +66,7 @@ class Journal:
     def __init__(self):
         self.boites, self.evenements, self.coffres, self.choix = [], [], [], 0
         self.boites_brutes = []       # M2 : avec les offres (« Tu as un moment ? »), que `boites` ne montre plus
+        self.changements = 0          # CINQ-LIEUX : combien de fois « On change de mission ? » a ete posee
         self.offres = 0               # M2 : combien d'offres ont ete acceptees (ou refusees, voir `refus`)
         self.ecrans_de_fin = []       # T94 : toutes les rangees de texte de chaque ecran de fin de mission
 
@@ -73,12 +74,20 @@ class Journal:
 def reponses_des_offres():
     """M2 : les reponses des trois « Tu as un moment ? » (Karim, Samia, Louane ; donnees/textes/propositions.txt), lues dans les textes."""
     rep = {}
-    for nom in ("offre_karim", "offre_samia", "offre_louane"):
+    for nom in ("offre_karim", "offre_samia", "offre_louane", "offre_malo"):      # CINQ-LIEUX : Malo demande aussi (« Les cinq lieux »)
         rep[nom] = [texte for texte, _ in TEXTES.par_nom[nom].boites[-1].reponses]
     return rep
 
 
 OFFRES = reponses_des_offres()
+# CINQ-LIEUX : « Tu as deja une mission. On change de mission ? » (propositions.txt) : posee a qui parle a un personnage qui propose une
+# mission pendant qu'une autre est en cours. Ce n'est PAS une offre (j.offres ne la compte pas) ; le pilote repond « Non » sauf `changer=True`.
+CHANGER = {"changer_mission": [texte for texte, _ in TEXTES.par_nom["changer_mission"].boites[-1].reponses]}
+
+
+def est_la_question_du_changement(lu):
+    texte = " ".join(lu)
+    return all(r in texte for r in CHANGER["changer_mission"])
 
 
 def est_une_offre(lu):
@@ -93,8 +102,8 @@ def retirer_les_offres(boites):
     mission, pas de l'offre. Les tests de l'offre lisent `j.boites_brutes`."""
     sans, i = [], 0
     voulus = []
-    for nom in OFFRES:
-        q, rep = boites_du_texte(nom), OFFRES[nom]
+    for nom in list(OFFRES) + list(CHANGER):
+        q, rep = boites_du_texte(nom), {**OFFRES, **CHANGER}[nom]
         voulus.append((q, [">" + rep[0]] + rep[1:]))
     while i < len(boites):
         for q, reps in voulus:
@@ -120,7 +129,7 @@ def photo(jeu, nom):
     tc.prendre_photo(jeu, nom)
 
 
-def jouer(jeu, reponses=(), photos=None, journal=None, refus=0):
+def jouer(jeu, reponses=(), photos=None, journal=None, refus=0, changer=False):
     """Joue tout ce qui se presente jusqu'au retour a l'exploration : boites (A pour continuer, bas puis A pour repondre),
     carton, ecran de fin de mission, coffre, ecran de fin d'episode. `photos` : {evenement: nom de capture}.
     M2 : une offre (« Tu as un moment ? ») est ACCEPTEE toute seule (Oui) sans compter dans `reponses`, et ses boites ne sont pas dans
@@ -191,6 +200,12 @@ def jouer(jeu, reponses=(), photos=None, journal=None, refus=0):
                     photo(jeu, photos["nom_boite"])
             if jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"] and not lu:
                 pass                                # la boite des reponses vient d'etre validee : deja effacee, on attend la suite
+            elif jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"] and est_la_question_du_changement(lu):
+                jeu.attendre(tm.tc.GARDE + 3)
+                if not changer:
+                    tm.tc.presser(jeu, "down")      # « Non, je continue »
+                tm.tc.presser(jeu, "a")
+                j.changements += 1
             elif jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"] and est_une_offre(lu):
                 jeu.attendre(tm.tc.GARDE + 3)
                 if j.offres < refus:
@@ -231,9 +246,9 @@ def aborder(jeu, col, ligne):
     raise AssertionError(f"personne ne peut etre approche en ({col}, {ligne})")
 
 
-def parler_a(jeu, perso, reponses=(), photos=None, refus=0):
+def parler_a(jeu, perso, reponses=(), photos=None, refus=0, changer=False):
     aborder(jeu, *perso)
-    return jouer(jeu, reponses, photos, refus=refus)
+    return jouer(jeu, reponses, photos, refus=refus, changer=changer)
 
 
 def lire_a(jeu, a_pied, d, reponses=(), photos=None):
@@ -394,42 +409,32 @@ def test_l_episode_se_joue_en_entier(v):
     v.verifier("la mission 2 est commencee, etape 1", (etat_mission(jeu, M2), propre(jeu, "visite_lieux_pris")), (1, True))
     v.verifier("les points de la mission 2 repartent de zero", jeu.lire("wPointsMission"), 0)
 
-    # --- le hall : Karim (vie scolaire), puis le plan, avec UNE erreur (se tromper ne coute que du temps)
+    # --- le hall : Karim (vie scolaire), puis le plan : on le lit, aucune question
     au_hall(jeu)
     j = parler_a(jeu, KARIM, photos={"boite": 1, "nom_boite": "T77-hall-karim"})
     v.verifier("Karim", commence_par(j, "visite_karim"), [])
     v.verifier("lieu 1 : la vie scolaire", propre(jeu, "visite_vs"), True)
-    v.verifier("T95 agenda : apres Karim, le plan (etape 2)", etat_mission(jeu, M2), 2)
-    # le plan : infirmerie (mauvaise reponse puis bonne), CDI (bonne), toilettes (bonne)
-    j = lire_a(jeu, tc.pos(12, 10), HAUT, reponses=[1, 0, 0, 0], photos={"boite": 3, "nom_boite": "T77-hall-plan"})
-    v.verifier("le plan : la lecture, la question, la mauvaise reponse, la question revient, puis tout le reste",
-               commence_par(j, "visite_plan", "visite_q_infirmerie", "visite_non_infirmerie", "visite_q_infirmerie",
-                            "visite_ok_infirmerie", "visite_q_cdi", "visite_ok_cdi", "visite_q_toilettes",
-                            "visite_ok_toilettes"), [])
+    v.verifier("agenda : apres Karim, le plan (etape 2)", etat_mission(jeu, M2), 2)
+    j = lire_a(jeu, tc.pos(12, 10), HAUT, photos={"boite": 3, "nom_boite": "T77-hall-plan"})
+    v.verifier("le plan : on le lit, aucune question, aucune reponse a donner", (commence_par(j, "visite_plan"), j.choix), ([], 0))
     v.verifier("les trois lieux du plan", [propre(jeu, n) for n in ("visite_infirmerie", "visite_cdi", "visite_toilettes")],
                [True, True, True])
-    v.verifier("se tromper n'a retire aucun point : 4 points (vie scolaire + 3 lieux du plan)", jeu.lire("wPointsMission"), 4)
-    v.verifier("T95 agenda : apres le plan, Lila au self (etape 3)", etat_mission(jeu, M2), 3)
-    v.verifier("il reste le self : la mission n'est pas encore a l'etape 2", propre(jeu, "visite_lieux_tout"), False)
+    v.verifier("4 points (vie scolaire + 3 lieux du plan)", jeu.lire("wPointsMission"), 4)
+    v.verifier("agenda : apres le plan, Lila au self (etape 3)", etat_mission(jeu, M2), 3)
+    v.verifier("il reste le self : la mission n'est pas finie", (propre(jeu, "visite_lieux_tout"), propre(jeu, "visite_lieux_fini")), (False, False))
 
-    # --- le self : Lila, lieu 5
+    # --- le self : Lila, lieu 5 : la mission FINIT ICI (plus de retour chez Malo) : le plan plie, la fin de mission, le coffre de bois,
+    #     la scene du bus, la fin d'episode, le coffre DORE
     du_hall_a_la_cour(jeu)
     au_self(jeu)
-    j = parler_a(jeu, LILA, photos={"boite": 1, "nom_boite": "T77-self-lila"})
-    v.verifier("Lila decouvre aussi", commence_par(j, "visite_lila", "visite_tout_trouve"), [])
-    v.verifier("les cinq lieux sont trouves", propre(jeu, "visite_lieux_tout"), True)
-    v.verifier("cinq points", jeu.lire("wPointsMission"), 5)
-    v.verifier("etape 4 : retrouver Malo, dans la cour", etat_mission(jeu, M2), 4)
-
-    # --- retour a Malo : le plan plie, la fin de mission, le coffre de bois, la scene du bus, la fin d'episode, le coffre DORE
-    du_self_a_la_cour(jeu)
-    j = parler_a(jeu, MALO, photos={"fin_mission": "T77-fin-mission-2", "coffre": "T77-coffre-mission-2",
+    j = parler_a(jeu, LILA, photos={"fin_mission": "T77-fin-mission-2", "coffre": "T77-coffre-mission-2",
                                     "fin_episode": "T77-fin-episode", "coffre_dore": "T77-coffre-dore",
                                     "boite": 5, "nom_boite": "T77-cour-bus"})
     # T85 : l'episode 1 est le seul de l'eleve avec des missions : apres lui, la fin du jeu (fin douce, lettre en six boites, puis l'etoile)
     fin_du_jeu = [b for b in boites("fin_douce")] + [b for b in tc.attendues("lettre_a") + tc.attendues("lettre_b")]
-    v.verifier("Malo : le plan plie, la scene du bus, puis la fin douce et la lettre (T85)",
-               commence_par(j, "visite_malo_fin", "visite_fin_bus"), fin_du_jeu)
+    v.verifier("Lila, le plan plie, la scene du bus, puis la fin douce et la lettre (T85)",
+               commence_par(j, "visite_lila", "visite_tout_trouve", "visite_fin_bus"), fin_du_jeu)
+    v.verifier("cinq points", jeu.lire("wPointsMission"), 5)
     etoile = False                              # la commande `tresor` ferme le script, PUIS ouvre l'etoile : on la lit jusqu'au bout
     for _ in range(400):
         if jeu.lire("hEtat") == ETATS["ETAT_CARNET"]:
@@ -470,12 +475,16 @@ def etat_apres_la_mission_1(jeu):
     tc.fixer(jeu, "vest_fini")          # « Le vestiaire » : idem
 
 
-def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_quel_ordre(v):
+def test_les_cinq_lieux_vont_dans_n_importe_quel_ordre_sans_aucune_question(v):
+    """CINQ-LIEUX : aucune question, aucune mauvaise reponse possible ; Malo demande « Oui / Plus tard » ; la mission finit sur place."""
     jeu = eleve_chez_maman()
     tc.aller_dans(jeu, "MOU_07", 9, 14)
     etat_apres_la_mission_1(jeu)
+    j = parler_a(jeu, MALO, refus=1)
+    v.verifier("Malo DEMANDE : « Plus tard » ne commence rien", (j.offres, propre(jeu, "visite_lieux_pris"), etat_mission(jeu, M2)), (1, False, 0))
+    v.verifier("... il dit « Pas de souci »", [b for b in j.boites_brutes if b[0] == "Pas de souci."] != [], True)
     j = parler_a(jeu, MALO)
-    v.verifier("Malo donne la mission 2 meme sans avoir rejoue la mission 1", commence_par(j, "visite_malo_lieux"), [])
+    v.verifier("Malo redemande, on dit oui : il donne la mission 2", commence_par(j, "visite_malo_lieux"), [])
     v.verifier("mission 2 commencee", etat_mission(jeu, M2), 1)
     j = parler_a(jeu, MALO)
     v.verifier("Malo redit ou est le plan tant que tout n'est pas trouve", commence_par(j, "visite_malo_rappel"), [])
@@ -486,30 +495,22 @@ def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_
     j = parler_a(jeu, LILA)
     v.verifier("Lila, une 2e fois : elle ne redonne rien", commence_par(j, "visite_lila_deja"), [])
     v.verifier("un seul point pour le self", jeu.lire("wPointsMission"), 1)
-    v.verifier("T95 agenda : le self d'abord, l'agenda nomme encore Karim (etape 1)", etat_mission(jeu, M2), 1)
+    v.verifier("agenda : le self d'abord, l'agenda nomme encore Karim (etape 1)", etat_mission(jeu, M2), 1)
     du_self_a_la_cour(jeu)
     au_hall(jeu)
-    # le plan AVANT Karim, avec des erreurs a chaque question : 2 mauvaises reponses, puis la bonne
-    j = lire_a(jeu, tc.pos(12, 10), HAUT, reponses=[2, 1, 0, 1, 2, 0, 2, 1, 0])
-    reste = commence_par(j, "visite_plan",
-                         "visite_q_infirmerie", "visite_non_infirmerie", "visite_q_infirmerie", "visite_non_infirmerie",
-                         "visite_q_infirmerie", "visite_ok_infirmerie",
-                         "visite_q_cdi", "visite_non_cdi", "visite_q_cdi", "visite_non_cdi", "visite_q_cdi", "visite_ok_cdi",
-                         "visite_q_toilettes", "visite_non_toilettes", "visite_q_toilettes", "visite_non_toilettes",
-                         "visite_q_toilettes", "visite_ok_toilettes")
-    v.verifier("six erreurs au plan, une phrase qui aide a chaque fois, rien d'autre", reste, [])
-    v.verifier("quatre points : le self et les trois lieux du plan, aucune erreur n'en a retire", jeu.lire("wPointsMission"), 4)
+    # le plan AVANT Karim : on le lit, aucune question
+    j = lire_a(jeu, tc.pos(12, 10), HAUT)
+    v.verifier("le plan : la lecture seulement, aucune question", (commence_par(j, "visite_plan"), j.choix), ([], 0))
+    v.verifier("quatre points : le self et les trois lieux du plan", jeu.lire("wPointsMission"), 4)
     v.verifier("il manque Karim : la mission attend encore", (propre(jeu, "visite_lieux_tout"), etat_mission(jeu, M2)), (False, 1))
     j = lire_a(jeu, tc.pos(12, 10), HAUT)
-    v.verifier("relire le plan : la lecture seulement, plus aucune question", commence_par(j, "visite_plan"), [])
-    v.verifier("... et aucun point de plus", jeu.lire("wPointsMission"), 4)
-    # Karim EN DERNIER : les cinq sont trouves
+    v.verifier("relire le plan : la lecture seulement, aucun point de plus", (commence_par(j, "visite_plan"), jeu.lire("wPointsMission")), ([], 4))
+    # Karim EN DERNIER : les cinq sont trouves, la mission finit ICI
     j = parler_a(jeu, KARIM)
-    v.verifier("Karim, puis « tout est trouve »", commence_par(j, "visite_karim", "visite_tout_trouve"), [])
-    v.verifier("les cinq lieux : cinq points, etape 4 (Malo)", (jeu.lire("wPointsMission"), etat_mission(jeu, M2)), (5, 4))
-    j = parler_a(jeu, KARIM)
-    v.verifier("Karim, une 2e fois : rien de plus", commence_par(j, "visite_karim_deja"), [])
-    v.verifier("toujours cinq points", jeu.lire("wPointsMission"), 5)
+    v.verifier("Karim, puis la fin de la mission, le bus, la fin d'episode (d'autres episodes existent : pas la fin du jeu)",
+               (commence_par(j, "visite_karim", "visite_tout_trouve", "visite_fin_bus"), j.evenements[:4]),
+               ([], ["fin_mission", "coffre", "fin_episode", "coffre"]))
+    v.verifier("les cinq lieux : mission finie, niveau 3", (etat_mission(jeu, M2), tm.lire_tab(jeu, "wMissionNiveaux", M2)), (FINIE, 3))
     jeu.fin()
 
 
@@ -571,7 +572,7 @@ def test_la_visite_finie_les_personnages_reprennent_leurs_textes_de_la_rentree(v
 # ------------------------------------------------------------------ les textes
 def test_les_textes_de_la_visite_respectent_les_regles_d_ecriture(v):
     mes_textes = [t for t in TEXTES.par_nom if t.startswith("visite_")]
-    v.verifier("les textes de la visite existent", len(mes_textes) >= 30, True)
+    v.verifier("les textes de la visite existent", len(mes_textes) >= 20, True)
     medicaux = []
     chronos = []
     for nom in mes_textes:
@@ -587,10 +588,15 @@ def test_les_textes_de_la_visite_respectent_les_regles_d_ecriture(v):
     for nom in ("visite_louane_debut", "visite_ryan", "visite_lila"):
         plat = " ".join(" ".join(b.lignes) for b in TEXTES.par_nom[nom].boites).lower()
         v.verifier(f"{nom} : un autre CM2 decouvre aussi", bool(re.search(r"jamais|premi[èe]re fois|tout le monde|personne", plat)), True)
-    # une seule question par texte, et chaque question a sa phrase de reprise (se tromper ne ferme rien)
+    # CINQ-LIEUX : plus aucune question au plan du hall (le plan se lit, c'est tout)
+    v.verifier("aucun texte « visite_q_ » : le plan ne pose plus de question", [n for n in mes_textes if n.startswith("visite_q_")], [])
     for nom in mes_textes:
-        if nom.startswith("visite_q_"):
-            v.verifier(f"{nom} : une phrase aide apres une mauvaise reponse", ("visite_non_" + nom[len("visite_q_"):]) in TEXTES.par_nom, True)
+        v.verifier(f"{nom} : aucune boite de choix (seul Malo, dans la cour, demande, via propositions.txt)",
+                   [b for b in TEXTES.par_nom[nom].boites if b.choix and nom not in ("visite_malo_cour",)], [])
+    # lignes de 18 caracteres au plus
+    for nom in mes_textes + ["offre_malo", "offre_malo_non", "changer_mission"]:
+        v.verifier(f"{nom} : lignes de 18 caracteres au plus",
+                   [l for b in TEXTES.par_nom[nom].boites for l in b.lignes if len(l) > 18], [])
 
 
 # ------------------------------------------------------------------ « Refaire une journee »

@@ -337,8 +337,7 @@ PLANS = {
     "derriere_la_grille": dict(reponses=[1], apres="cinq_lieux", pas=[
         ("MOU_05", "p", "LouaneAiguillage"), ("MOU_05", "z", "VisitePanneau"), ("MOU_06", "p", "SamiaAiguillage"), ("MOU_07", "p", "MaloAiguillage")]),
     "cinq_lieux": dict(avant=["foot_plus_tard", "vest_plus_tard"], reponses=[0] * 40, pas=[
-        ("MOU_07", "p", "MaloAiguillage"), ("MOU_08", "p", "KarimAiguillage"), ("MOU_08", "z", "VisitePlan"), ("MOU_11", "p", "LilaAiguillage"),
-        ("MOU_07", "p", "MaloAiguillage")]),
+        ("MOU_07", "p", "MaloAiguillage"), ("MOU_08", "p", "KarimAiguillage"), ("MOU_08", "z", "VisitePlan"), ("MOU_11", "p", "LilaAiguillage")]),     # CINQ-LIEUX : la mission finit au self (plus de retour chez Malo)
     # ----- episode 2 : la veille
     "mon_sac": dict(minijeu="sac", pas=[("INT_10", "z", "SacChambre")]),
     "le_sac_de_sport": dict(pas=[("INT_11", "z", "SportBureau"), ("INT_11", "p", "SportPapa"), ("INT_11", "z", "SportSac")]),

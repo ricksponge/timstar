@@ -248,75 +248,16 @@ Le self : la cour,
 à droite. Ici : la
 vie scolaire.
 
-[visite_q_infirmerie]
-@
-Sur le plan : où
-est l'infirmerie ?
-{choix}
-> Porte A03
-> Porte A12
-> Dans la cour
-
-[visite_ok_infirmerie]
-@
-Oui : la porte
-A03, dans le
-couloir de gauche.
-
-[visite_non_infirmerie]
-@
-Pas tout à fait.
-Regarde bien :
-elle est à gauche.
-
-[visite_q_cdi]
-@
-Sur le plan : où
-est le CDI ?
-{choix}
-> Porte A04
-> Porte A03
-> Au self
-
-[visite_ok_cdi]
-@
-Oui : la porte
-A04, dans le
-couloir de droite.
-
-[visite_non_cdi]
-@
-Pas celle-là.
-Le CDI est dans le
-couloir de droite.
-
-[visite_q_toilettes]
-@
-Sur le plan : où
-sont les
-toilettes ?
-{choix}
-> À droite
-> À gauche
-> Dans la cour
-
-[visite_ok_toilettes]
-@
-Oui : dans le
-couloir de droite,
-près du CDI.
-
-[visite_non_toilettes]
-@
-Pas tout à fait.
-Elles sont près du
-CDI, à droite.
-
 [visite_tout_trouve]
 @
-Tout est trouvé !
-Va voir Malo,
-dans la cour.
+Tu as trouvé les
+cinq lieux ! Le
+plan est plié.
+---
+@
+Garde-le. En
+septembre, tu
+sauras où aller.
 
 ; ============================================================
 ;  MOU-11 : le self. Lila decouvre aussi.
