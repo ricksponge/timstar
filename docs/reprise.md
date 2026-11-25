@@ -4,6 +4,18 @@ Dernière mise à jour : **25 novembre 2026** (journaux du 25 novembre juste apr
 À lire en entier avant de relancer le moindre agent.
 
 
+### Journal du 25 novembre 2026 (jalon 6, fusion de quatre branches : brigade, vestiaire, objets, Léa)
+Branche `claude/jalon-6` (toujours non fusionnée dans `main`). **787 tests, 0 échec**, mesurés en quatre tranches de modules (197 + 197 + 197 + 196) : 126, 128, 203 et 339 s, deux tranches à la fois sur 2 cœurs. Fusionnées dans l'ordre, une à la fois : `indice-brigade`, `vestiaire`, `objets-promis`, `lea-doudou`.
+- **Brigade (INDICE)** : un habitant dans le bois (BOURG-16) montre le chemin vers la brigade ; le passage ouest se voit en chemin. Aucun drapeau, aucune mission.
+- **Vestiaire (mission 38, MOU-15)** : porte « EPS » dans la cour (MOU-07), proposée par Malo après le foot ; le tour de Malo porte maintenant 4 missions. Elle entre dans l'épisode de l'élève 7 (`eleve_07_les_lieux_calmes`, 4 missions) : seul le foot reste hors épisode.
+- **Objets promis (OBJETS2)** : `donner_objet` branché dans 8 missions ; aucun objet neuf, 3 cartes de l'éducatrice renommées en place (Agathe, Louane, Lise). **Plus aucun PROVISOIRE d'objet.** `je_respire` et `carnet_de_liaison` restent sans objet (à confirmer par l'auteur).
+- **Léa et le doudou (mission 2)** : la mission du gendarme devient celle de Timothée (Léa, Sophie, René Girard, Pompon, la grosse bille). Épisode 8 : 4 missions. L'épisode d'essai du moteur prend « Dernière place » à sa place (2 drapeaux communs `essai_rejeu_*`).
+- **Ce qu'il a fallu changer pour que le mélange marche** : les drapeaux de l'élève ne tenaient plus (32 pour 28 places en zone BIS : `make` refusait). Léa (7 drapeaux) prend la place de « Ma permanence » (4) et des 3 `reserve_jonction*` (supprimées) ; « Ma permanence » passe en zone BIS ; `PLAGE_MOTEUR_PROPRE_NB` 4 vers 3 et la zone BIS passe à 29 places (`src/materiel.inc`). **Les numéros des drapeaux de la zone BIS ont changé** (une sauvegarde d'une cartouche du jalon 6 d'avant la fusion se lirait de travers). **La place de l'élève est pleine : 124 sur 124.** Tout ticket qui ajoute une mission de l'élève avec des drapeaux doit d'abord libérer de la place (voir `ressources-partagees.md`, « Fusion des quatre branches »).
+- **Aussi changé** : `src/script_eleve.inc` (la garde nomme 28 missions), `tools/tests/test_missions_libres.py` (place de script libre 0x200), `tools/tests/test_drapeaux_recuperes.py` (l'élève n'a plus de place libre à tester).
+- **Pas vérifié** : jeu sur mGBA ou vraie console ; relecture des textes (indice, vestiaire, Léa) par l'auteur ; rendu de la porte EPS et des captures ; réalisme de la petite Léa seule sur la place ; choix « sans objet » de `je_respire` et `carnet_de_liaison` ; effet du changement de numéros de drapeaux sur une vraie sauvegarde. `PROVISOIRE` qui restent : `grep -rn PROVISOIRE src donnees` (affiche du hall, « maman n'a que le trait Maman », essai39).
+
+---
+
 ### Journal du 25 novembre 2026 (jalon 6, suite : accès au bourg, arrêt de tram, village voisin, missions du parc)
 Branche `claude/jalon-6` (toujours non fusionnée dans `main`). **778 tests, 0 échec**, mesurés en quatre tranches de modules (229 + 198 + 168 + 183) : 201, 248, 201 et 259 s, deux tranches à la fois sur 2 cœurs.
 Décisions de l'auteur du 25 novembre : **Timothée est le seul héros jouable** (les adultes et Rouxy sont des personnages croisés) ; **le village du gendarme est un village voisin, à pied** ; le père est en civil ; les recoins du chien sont murés ; 3 portes muettes (voir « Pas vérifié »). Texte dans `docs/README.md`.
