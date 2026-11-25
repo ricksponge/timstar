@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1f0e4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12170f" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<title>Livre solution de Timstar</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<main id="contenu" tabindex="-1">
+  <section id="vue-liste" aria-label="Liste des missions">
+    <header class="haut">
+      <h1 class="pixel">Livre solution de Timstar</h1>
+      <p class="sous">Comment finir chaque mission, pas à pas.</p>
+    </header>
+    <div class="recherche">
+      <label for="q" class="vh">Chercher une mission</label>
+      <input id="q" type="search" placeholder="Chercher (titre, lieu, personnage)" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="filtres" role="group" aria-label="Filtres">
+      <button type="button" data-filtre="toutes" aria-pressed="true">Toutes</button>
+      <button type="button" data-filtre="afaire" aria-pressed="false">À faire</button>
+      <button type="button" data-filtre="faites" aria-pressed="false">Faites</button>
+      <button type="button" data-filtre="lieu" aria-pressed="false">Par lieu</button>
+    </div>
+    <section class="progres" id="progres" aria-label="Ta progression"></section>
+    <section class="carte-bloc" aria-label="Carte du village">
+      <div class="carte-tete">
+        <h2 class="pixel petit">Carte du village</h2>
+        <button type="button" id="carte-bascule" aria-expanded="true">Replier</button>
+      </div>
+      <div id="carte-corps">
+        <p class="aide">Touche un lieu : le petit personnage y marche et tu vois ses missions.</p>
+        <div id="carte"></div>
+        <p class="note">Carte schématique : les lieux et leurs passages (lus dans les écrans du jeu). Les distances ne sont pas respectées.</p>
+        <div id="lieu-liste" aria-live="polite"></div>
+      </div>
+    </section>
+    <div id="cartes" aria-live="polite"></div>
+    <footer class="pied">
+      <p>Tes coches restent sur ce téléphone. Rien n'est envoyé.</p>
+      <button type="button" id="reinit">Effacer mes coches</button>
+    </footer>
+  </section>
+  <section id="vue-mission" hidden></section>
+</main>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Capture agrandie" hidden>
+  <button type="button" id="zoom-ferme" aria-label="Fermer">Fermer</button>
+  <img id="zoom-img" alt="">
+  <p id="zoom-legende"></p>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="donnees">/*DONNEES*/</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
