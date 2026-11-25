@@ -1,0 +1,64 @@
+; Textes de la mission « Lire le panneau » (paquet A, A14). Scripts : donnees/scripts/lire_le_panneau.asm. Mission : donnees/missions/lire_le_panneau.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; L'affiche du hall est au mur (MOU-08). La porte A13 reste fermee comme les deux autres (MOU-09) : une voix dit « C'est ici, entrez ! », rien ne s'ouvre.
+
+[affiche_mur]
+@
+AFFICHE DU HALL
+Aujourd'hui, A12 :
+cours de français
+---
+@
+en salle A13.
+---
+Ma classe change
+de salle. Je lis
+le panneau.
+
+[affiche_mur_rappel]
+@
+A12 : français en
+salle A13. Je vais
+à la porte A13.
+
+[affiche_mur_fini]
+@
+A12 : français en
+salle A13. Quand
+ça change, je lis.
+
+[affiche_occupe]
+@
+Une autre chose
+d'abord. Finis-la,
+puis reviens.
+
+[affiche_porte] Une voix
+C'est ici,
+entrez ! La classe
+de A12 est en A13.
+{choix}
+> Bonjour !
+> Merci !
+> J'arrive !
+
+[affiche_porte_bonjour] Une voix
+Bonjour Timothée !
+Installe-toi, on
+commence bientôt.
+
+[affiche_porte_merci] Une voix
+De rien. Tu as
+bien lu le
+panneau. Bravo !
+
+[affiche_porte_arrive] Une voix
+Prends ton temps.
+La place est
+prête pour toi.
+
+[affiche_porte_fin]
+@
+Le panneau avait
+raison : A12 va en
+A13 aujourd'hui.

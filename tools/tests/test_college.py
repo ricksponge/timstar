@@ -204,7 +204,7 @@ def etat_visite_finie(jeu):
     Sans cela, Louane, Samia, Malo... diraient leurs textes de la visite (tools/tests/test_visite.py les verifie)."""
     for nom in ("visite_grille_pris", "visite_panneau", "visite_samia", "visite_grille_fini", "visite_lieux_pris", "visite_vs",
                 "visite_infirmerie", "visite_cdi", "visite_toilettes", "visite_self", "visite_lieux_tout", "visite_lieux_fini",
-                "quatre_fini", "coin_fini", "retard_fini", "parler_fini"):   # A8, A11, A3, A9 : Samia, Octave et Karim proposent une mission des la visite finie ; ici elles sont finies
+                "quatre_fini", "coin_fini", "retard_fini", "parler_fini", "aider_fini"):   # A8, A11, A3, A9 : Samia, Octave et Karim proposent une mission des la visite finie ; ici elles sont finies ; B3 : Louane (aider_fini)
         fixer(jeu, nom)
 
 

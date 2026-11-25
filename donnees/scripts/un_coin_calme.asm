@@ -50,6 +50,9 @@ Script_CoinOctave:
     aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_CahierOctave
     aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_CahierOctave
     aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, Script_CahierOctave
+    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_CahierOctave
+    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_CahierOctave
+    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_CahierOctave
     mission M_UN_COIN_CALME             ; la mission commence : etape 1, zero point
     choix TEXTE_COIN_OCTAVE_DEBUT
     selon .oui, .lise
