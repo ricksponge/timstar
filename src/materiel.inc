@@ -144,6 +144,8 @@ DEF PLAGE_COFFRES_NB       EQU 64
 DEF PLAGE_RESERVE_COMMUN_DEBUT EQU 240 ; reserve, a demander
 DEF PLAGE_RESERVE_COMMUN_NB EQU 16
 DEF PLAGE_MOTEUR_PROPRE_DEBUT EQU 256 ; drapeaux du moteur et des essais, propres au personnage (episode d'essai, rejouer)
-DEF PLAGE_MOTEUR_PROPRE_NB EQU 32
+DEF PLAGE_MOTEUR_PROPRE_NB EQU 4     ; T101 : 32 -> 4 (un seul drapeau du moteur en servait : les 28 autres sont rendus a l'aventure)
+DEF PLAGE_AVENTURE_BIS_DEBUT EQU 260 ; T101 : la 2e zone de l'aventure (28 places) : l'outil y passe quand la 1re est pleine (decalages 4 a 31)
+DEF PLAGE_AVENTURE_BIS_NB  EQU 28
 DEF PLAGE_AVENTURE_DEBUT   EQU 288   ; l'aventure du personnage : une plage par mission, declaree par la mission (T37)
 DEF PLAGE_AVENTURE_NB      EQU 224

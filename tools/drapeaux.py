@@ -33,6 +33,13 @@ reste UN octet. Cet « octet de drapeau » est decide par l'outil et lu par Test
 382) ; le reste des deux moities (communs 128 a 255 : evenements, coffres ; propres 383 a 511) s'atteint depuis
 l'assembleur, par TesterDrapeau / TesterPropre (numero en toutes lettres).
 
+T101 : DEUX ZONES POUR L'AVENTURE. Un script n'atteint que les decalages propres 0 a 126. Le moteur n'en utilisait qu'un
+(PLAGE_MOTEUR_PROPRE : 32 places reservees, 1 prise) : elle n'en garde que 4 et la place rendue devient PLAGE_AVENTURE_BIS
+(decalages 4 a 31, 28 places). Les drapeaux `@propre <personnage>` se rangent d'abord dans PLAGE_AVENTURE (decalages 32 a 126, comme
+avant : AUCUN numero deja declare ne bouge, la sauvegarde les range par numero), puis, quand elle est pleine, dans la zone BIS.
+Total : 123 par personnage au lieu de 95. Une mission (ligne `drapeaux premier dernier`) tient dans UNE zone : a cheval, elle est
+refusee (episodes.table_rejouer), parce que sa plage de numeros ne se suit plus.
+
 LES PLAGES sont lues dans src/materiel.inc (PLAGE_...) : les drapeaux `@propre tous` tiennent dans
 PLAGE_MOTEUR_PROPRE, ceux d'un personnage dans PLAGE_AVENTURE ; les communs restent avant les coffres.
 
@@ -113,6 +120,7 @@ class Drapeau:
         self.ligne = ligne
         self.qui = qui
         self.octet = numero if octet is None else octet
+        self.zone = 0            # T101 : 0 = zone principale de l'aventure, 1 = zone BIS (PLAGE_AVENTURE_BIS)
         self.evenement = None    # T51 : (nom de l'evenement, « vu » ou « detail », personnage ou rang du detail)
 
     @property
@@ -139,6 +147,12 @@ def charger(donnees):
     prochain = {QUI_TOUS: mat["PLAGE_MOTEUR_PROPRE_DEBUT"] - moitie_propre}
     for p in personnages:
         prochain[p] = debut_aventure
+    # T101 : DEUX ZONES pour l'aventure d'un personnage : la principale (PLAGE_AVENTURE), puis, quand elle est pleine (un
+    # script n'atteint pas au-dela du decalage 126), la zone BIS (PLAGE_AVENTURE_BIS, au-dessous : les places que le moteur
+    # n'utilise plus). Les drapeaux deja declares ne bougent pas : la sauvegarde les range par numero.
+    debut_bis = mat.get("PLAGE_AVENTURE_BIS_DEBUT", 0) - moitie_propre
+    fin_bis = debut_bis + mat.get("PLAGE_AVENTURE_BIS_NB", 0)
+    en_bis = set()                     # les personnages dont la zone principale est pleine
     qui = None
     nb_communs = 0
     out = {}
@@ -190,14 +204,19 @@ def charger(donnees):
                 nb_communs += 1
             else:
                 decalage = prochain[qui]
-                limite = fin_moteur if qui == QUI_TOUS else fin_aventure
+                if qui != QUI_TOUS and qui not in en_bis and decalage == fin_aventure and fin_bis > debut_bis:
+                    decalage = prochain[qui] = debut_bis              # T101 : la zone principale est pleine : zone BIS
+                    en_bis.add(qui)
+                zone = 1 if qui in en_bis else 0
+                limite = fin_moteur if qui == QUI_TOUS else (fin_bis if zone else fin_aventure)
                 if decalage >= limite:
-                    plage = "PLAGE_MOTEUR_PROPRE" if qui == QUI_TOUS else "PLAGE_AVENTURE"
+                    plage = "PLAGE_MOTEUR_PROPRE" if qui == QUI_TOUS else ("PLAGE_AVENTURE_BIS" if zone else "PLAGE_AVENTURE")
                     raise src.erreur(n, f"trop de drapeaux propres « {qui} » : la place s'arrête au décalage {limite - 1} "
                                         f"({plage} de src/materiel.inc ; un script n'atteint que les décalages 0 à "
                                         f"{PROPRES_MAX - 1})")
                 prochain[qui] = decalage + 1
                 out[nom] = Drapeau(nom, moitie_propre + decalage, mots[1].strip(), n, qui, BIT_PROPRE + decalage)
+                out[nom].zone = zone
     return out
 
 

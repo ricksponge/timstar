@@ -85,10 +85,11 @@ def test_l_outil_fait_respecter_les_plages(v):
     refus(v, "un propre « tous » de trop", tous + "mtrop  De trop.\n", ["trop de drapeaux propres", "tous", "PLAGE_MOTEUR_PROPRE",
                                                                          f"ligne {n_moteur + 2}"])
     # PLAGE_AVENTURE : un script atteint au plus 127 decalages ; l'aventure commence apres le moteur
-    place = drapeaux.PROPRES_MAX - (MAT["PLAGE_AVENTURE_DEBUT"] - MAT["MOITIE_PROPRE_DEBUT"])
+    # T101 : + la zone BIS (PLAGE_AVENTURE_BIS), ouverte quand la premiere est pleine (voir test_drapeaux_recuperes.py)
+    place = drapeaux.PROPRES_MAX - (MAT["PLAGE_AVENTURE_DEBUT"] - MAT["MOITIE_PROPRE_DEBUT"]) + MAT["PLAGE_AVENTURE_BIS_NB"]
     g = "@propre gendarme\n" + "".join(f"g{i:03d}  Le propre {i}.\n" for i in range(place))
     v.verifier("PLAGE_AVENTURE : tout ce qu'un script atteint passe", len(charge(g)), place)
-    refus(v, "un propre « gendarme » de trop", g + "gtrop  De trop.\n", ["trop de drapeaux propres", "gendarme", "PLAGE_AVENTURE"])
+    refus(v, "un propre « gendarme » de trop", g + "gtrop  De trop.\n", ["trop de drapeaux propres", "gendarme", "PLAGE_AVENTURE_BIS"])
     refus(v, "@propre sans personnage", "@propre\nx  Un.\n", ["@propre", "ligne 1"])
     refus(v, "@propre d'un inconnu", "@propre pirate\nx  Un.\n", ["pirate", "inconnu", "gendarme"])
     refus(v, "directive inconnue", "@partout\nx  Un.\n", ["@partout", "inconnue"])
