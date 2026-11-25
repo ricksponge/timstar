@@ -39,3 +39,9 @@ fin
 ; Tata Virginie, sur le trottoir sous sa boulangerie, entre le banc et le lampadaire (cases 13-14, lignes 12-13) : elle laisse la rue libre.
 ; Pas encore de dialogue : un script reste a ecrire (src/).
 perso virginie 13 12 regard=haut script=BourgVirginie
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 6 13 2 1 mode=a script=BourgBanc
+declencheur 11 13 2 1 mode=a script=BourgBanc
+declencheur 6 9 1 1 mode=a script=BourgPorteFermee
+declencheur 16 9 2 1 mode=a script=PorteBoulangerie

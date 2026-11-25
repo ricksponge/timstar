@@ -38,3 +38,7 @@ perso pierre 9 3 regard=bas script=EtangPierre
 
 ; Les canards (quatre canards et un cormoran dans le bassin) : A depuis le ponton, face a l'eau a droite (colonne 11, lignes 5 a 8).
 declencheur 11 5 1 4 mode=a script=EtangCanards
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 1 6 3 1 mode=a script=BourgBanc
+declencheur 7 12 2 1 mode=a script=BourgBanc

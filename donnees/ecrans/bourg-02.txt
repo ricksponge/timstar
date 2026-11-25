@@ -45,3 +45,6 @@ porte 17 9 vers INT-05 10 15
 
 ; Finitions : tant que l interieur n est pas dessine, A devant la porte dit pourquoi on n entre pas (avant : rien).
 declencheur 16 9 2 1 mode=a script=PorteBoulangerie
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 3 16 2 1 mode=a script=BourgBanc

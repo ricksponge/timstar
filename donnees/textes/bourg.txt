@@ -160,3 +160,138 @@ la rame.
 La rame va au
 collège. Bon
 trajet !
+
+; ---------------------------------------------------------------- Derniers trous (26 nov. 2026)
+; Les objets du bourg et du village que l'on touche avec A et qui ne disaient rien. Voix douce, rien sur la famille ni sur l'enquete.
+; La voiture de la brigade (BOURG-01), garee devant la porte.
+[bourg01_voiture]
+@
+La voiture bleue
+de la brigade.
+Personne dedans.
+---
+Elle est bien
+garée. Elle dort.
+
+; La fresque en trompe-l'oeil (BOURG-11).
+[bourg11_fresque]
+@
+Ce mur est peint !
+Les fenêtres, les
+fleurs, le ciel...
+---
+Tout est dessiné.
+On dirait une rue
+pour de vrai !
+
+; La guinguette dans l'arbre (BOURG-15) : le panier, l'echelle, les troncs.
+[bourg15_panier]
+@
+Un panier au bout
+d'une corde. On y
+mettait les plats.
+---
+Puis on le montait
+jusqu'aux tables,
+tout en haut !
+
+[bourg15_arbre]
+@
+Un vieil arbre et
+son échelle.
+---
+Autrefois, on y
+mangeait, tout
+là-haut !
+
+; Les objets de la rue (bancs, lampadaires, etals, fontaine, mat, rame...), les memes dans tout le bourg.
+[bourg_banc]
+@
+Un banc pour se
+reposer un peu.
+
+[bourg_lampe]
+@
+Un lampadaire.
+Il brille le soir.
+
+[bourg_etal]
+@
+Un étal du marché.
+Fruits, pain... Ça
+sent très bon !
+
+[bourg_fontaine]
+@
+La fontaine. L'eau
+chante doucement.
+
+[bourg_mat]
+@
+Le drapeau flotte
+en haut du mât,
+dans le vent.
+
+[bourg_rame]
+@
+La rame attend.
+Elle part pour le
+collège.
+
+[bourg_abri]
+@
+Un abri pour
+attendre la rame,
+même s'il pleut.
+
+[bourg_t10]
+@
+Panneau : T10.
+C'est le nom de la
+ligne de la rame.
+
+[bourg_poteau]
+@
+Un poteau bien
+droit. Il tient le
+panneau.
+
+[bourg_foule]
+@
+Des élèves qui
+bavardent. Ça fait
+un peu de bruit !
+
+[bourg_souche]
+@
+Une vieille souche
+pleine de mousse.
+
+; Une porte du bourg qui ne s'ouvre pas (BOURG-09) ; l'autre porte de cette rue reprend le texte de la boulangerie.
+[bourg_porte_fermee]
+@
+La porte est
+fermée pour
+l'instant.
+
+; Les meubles du college (bureaux, armoires, etageres, plantes).
+[bourg_plante]
+@
+Une plante verte.
+Elle est arrosée.
+
+[bourg_armoire]
+@
+Une armoire.
+Elle est fermée.
+
+[bourg_etagere]
+@
+Une étagère pleine
+de livres et de
+cahiers.
+
+[bourg_bureau]
+@
+Un bureau rangé.
+Rien ne traîne.

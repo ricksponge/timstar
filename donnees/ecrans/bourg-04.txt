@@ -48,3 +48,8 @@ porte 10 6 vers INT-04 10 15
 
 ; Finitions : A devant la porte dit pourquoi on n entre pas (avant : rien).
 declencheur 9 6 2 1 mode=a script=PorteMairie
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 9 9 2 2 mode=a script=BourgFontaine
+declencheur 3 9 2 1 mode=a script=BourgBanc
+declencheur 15 9 2 1 mode=a script=BourgBanc

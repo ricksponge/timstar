@@ -39,3 +39,9 @@ perso jeanclaude 7 9 regard=bas script=BourgJeanclaude
 ; Vers le college (T69) : la rame (colonnes 8-9) mene au parvis du college (MOU-05). Le doc 04 relie la station au parvis.
 porte 8 6 vers MOU-05 1 12
 porte 9 6 vers MOU-05 2 12
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 3 5 12 2 mode=a script=BourgRame
+declencheur 13 9 4 3 mode=a script=BourgAbri
+declencheur 3 9 3 1 mode=a script=BourgT10
+declencheur 4 10 1 2 mode=a script=BourgLampe

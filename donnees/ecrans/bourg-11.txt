@@ -33,3 +33,7 @@ iMMφφφφφφφφφφφφφφMMo
 77777777788777777777
 fin
 
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 1 8 18 1 mode=a script=BourgFresque
+declencheur 6 11 2 1 mode=a script=BourgBanc
+declencheur 12 11 2 1 mode=a script=BourgBanc

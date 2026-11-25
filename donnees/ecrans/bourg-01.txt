@@ -44,3 +44,9 @@ perso doudou 16 6 presence=lea_au_sol script=DoudouPompon
 ; La porte (2 cases, ligne 8) donne dans l'accueil de la brigade ; INT-01 est cree par T10.
 porte 9 8 vers INT-01 9 15
 porte 10 8 vers INT-01 10 15
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 12 9 4 3 mode=a script=BourgVoiture
+declencheur 15 3 2 1 mode=a script=BourgMat
+declencheur 15 4 1 5 mode=a script=BourgMat
+declencheur 5 16 2 1 mode=a script=BourgBanc

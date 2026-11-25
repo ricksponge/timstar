@@ -48,3 +48,7 @@ declencheur 3 10 6 1 mode=a script=ChemDepartMaman
 ; Rencontre : maman (dessin `croise_educatrice`), a droite de la maison, tournee vers le dallage (lignes 9-10) qu'on suit pour sortir.
 ; Un seul jeu de personnages sur l'ecran. Echange court et repetable, sans drapeau (donnees/scripts/rencontres.asm).
 perso croise_educatrice 11 7 regard=bas script=RencontreMaman
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 6 15 2 1 mode=a script=BourgBanc
+declencheur 12 15 2 1 mode=a script=BourgBanc

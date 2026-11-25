@@ -43,3 +43,6 @@ declencheur 4 12 3 1 mode=a script=JardinsPousses
 
 ; L'habitant du bois : il montre le chemin de la brigade (indice, hors mission : donnees/scripts/indice_brigade.asm). Au bord de l'allee, a droite.
 perso habitant 12 12 regard=gauche script=IndiceBrigade
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 6 16 1 1 mode=a script=BourgSouche

@@ -53,3 +53,7 @@ porte 2 11 vers BOURG-12 9 7
 
 ; A7 « Le bon chemin » (mission 27), le panneau du college : A depuis l'allee (lignes 9 et 10, colonnes 8 a 11), apres le passage pieton.
 declencheur 8 9 4 2 mode=a script=ChemPanneau
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 15 11 2 1 mode=a script=BourgBanc
+declencheur 3 9 1 3 mode=a script=BourgAbri

@@ -44,3 +44,8 @@ perso octave 7 8 regard=droite presence=coin_bureau script=CoinOctaveBureau
 ; A13 « Le plan du hall » (mission 6) : le bureau de Lise (colonnes 9 et 10, lignes 6 et 7) : A depuis la ligne 8, face au bureau.
 ; Avant la mission, il dit seulement un mot. Script : donnees/scripts/le_plan_du_hall.asm.
 declencheur 9 6 2 2 mode=a script=PlanBureau
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 15 4 1 2 mode=a script=BourgArmoire
+declencheur 4 4 2 2 mode=a script=BourgEtagere
+declencheur 2 14 1 2 mode=a script=BourgPlante

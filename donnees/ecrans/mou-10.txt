@@ -45,3 +45,8 @@ perso octave 12 8 regard=gauche script=OctaveAiguillage
 ; A13 « Le plan du hall » (mission 6) : le tableau de la salle A12 (colonnes 8 a 11, lignes 2 et 3, au mur du fond) : A depuis la ligne 4, face au tableau.
 ; Avant la mission, il dit seulement un mot. Script : donnees/scripts/le_plan_du_hall.asm.
 declencheur 8 2 4 2 mode=a script=PlanSalle
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 2 4 1 2 mode=a script=BourgArmoire
+declencheur 17 4 1 2 mode=a script=BourgEtagere
+declencheur 12 4 2 2 mode=a script=BourgBureau

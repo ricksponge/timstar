@@ -42,3 +42,6 @@ perso lila 12 6 regard=bas script=LilaAiguillage
 ; A13 « Le plan du hall » (mission 6) : le comptoir du self (colonnes 4 a 10, lignes 4 et 5) : A depuis la ligne 6, face au comptoir.
 ; Avant la mission, il dit seulement un mot. Script : donnees/scripts/le_plan_du_hall.asm.
 declencheur 4 4 7 2 mode=a script=PlanSelf
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 17 4 1 2 mode=a script=BourgPlante

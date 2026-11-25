@@ -53,3 +53,7 @@ declencheur 16 3 2 2 mode=a script=CollegePorteSelf
 ; (donnees/scripts/perso_malo.asm, perso_agathe.asm). Le banc, a gauche (cases 2 et 3 de la rangee 7), se lit avec A depuis la case en dessous.
 perso karim 17 10 regard=gauche script=RecreKarim
 declencheur 2 7 2 1 mode=a script=RecreBanc
+
+; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+declencheur 16 7 2 1 mode=a script=BourgBanc
+declencheur 3 12 2 1 mode=a script=BourgBanc
