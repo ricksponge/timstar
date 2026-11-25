@@ -1,0 +1,18 @@
+; Mission « Karate » (mini-jeu « Karate » : une barre qui va et vient, un coup quand elle est dans le vert). Numero 33 : reserve a ce lot.
+; Elle est LIBRE : elle ne depend d'aucune autre mission ni de la fin de la visite, et n'est dans aucun episode (l'auteur du plan les range).
+; AUCUN echec, aucun chrono serre : un coup rate ne retire rien, la barre repart ; B sort a tout moment ; aucun score vu (niveau 3 donne).
+; Script : donnees/scripts/karate.asm (Karim, MOU-08, par son aiguillage) ; textes : donnees/textes/karate.txt ; drapeaux : karate_bis, karate_pris, karate_fini.
+
+[karate]
+numero 33
+titre Karaté
+points 4
+seuils 2 3
+script KarateKarim
+drapeaux karate_bis karate_fini
+depart MOU-08 9 12
+etape 1 Karim, le hall
+etape 2 Faire du karaté
+bilan 3 Un coup juste, | sans se presser : | bravo, Timothée !
+bilan 2 Un coup juste, | sans se presser : | bravo, Timothée !
+bilan 1 Un coup juste, | sans se presser : | bravo, Timothée !

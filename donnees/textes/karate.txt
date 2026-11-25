@@ -1,0 +1,42 @@
+; Textes de la mission « Karate » (mini-jeu du meme nom). Karim, le hall (MOU-08). Francais simple, ton calme : jamais de victoire ni de defaite.
+; Script : donnees/scripts/karate.asm.
+
+[karate_karim_offre] Karim
+Le mercredi, je
+fais du karaté,
+au club.
+---
+Veux-tu essayer
+un coup avec moi ?
+{choix}
+> Oui, d'accord
+> Plus tard
+
+[karate_karim_redemande] Karim
+Alors, un petit
+coup de karaté ?
+{choix}
+> Oui, d'accord
+> Plus tard
+
+[karate_karim_debut] Karim
+Une barre va et
+vient. Quand elle
+est dans le vert,
+---
+appuie sur <BOUTON_A>.
+Cinq coups, et
+ceinture jaune !
+
+[karate_karim_fin] Karim
+Bien essayé !
+Le karaté, c'est
+d'abord du calme.
+---
+Reviens quand tu
+veux.
+
+[karate_karim_non] Karim
+Pas de souci.
+Je suis là
+si tu veux.

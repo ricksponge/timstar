@@ -144,7 +144,7 @@ def essai_script(*items):
 
 # ------------------------------------------------------------------ les numeros
 def test_les_numeros_du_cadre_sont_ceux_des_sources(v):
-    v.verifier("13 mini-jeux (SVC_MINIJEUX : 13 ouverts + 13 records de 4 bits)", MJ["MJ_NB"], 13)
+    v.verifier("14 mini-jeux (SVC_MINIJEUX : 9 octets = 16 bits « ouvert » + 14 records de 4 bits ; 13 jusqu'a « Karate »)", MJ["MJ_NB"], 14)
     v.verifier("le jeu d'essai a une place dans la liste", ESSAI < MJ["MJ_NB"], True)
     v.verifier("le record tient sur 4 bits", MAX, 15)
     v.verifier("l'etat des mini-jeux est celui de materiel.inc (12 d'apres T25)", ETAT_MINIJEU, 12)

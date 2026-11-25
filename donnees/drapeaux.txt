@@ -231,3 +231,11 @@ coin_fini        Timothee a choisi quoi faire dans le coin calme : la mission es
 recre_pris       Karim, qui surveille la cour (MOU-07), a dit que c'est la recre : Timothee choisit sa place.
 recre_fini       Timothee a choisi sa place (pres d'Agathe, pres de Malo ou sur le banc) : la mission est finie.
 @commun
+
+; Mission « Karate » (mini-jeu, mission 33) : donnees/missions/karate.txt, script donnees/scripts/karate.asm, textes donnees/textes/karate.txt,
+; mini-jeu src/karate.asm. Propres a l'eleve. UNE plage : de karate_bis a karate_fini (« Rejouer » les baisse).
+@propre eleve
+karate_bis       Karim (MOU-08) a propose un coup de karate et Timothee a dit « plus tard » : la fois suivante, Karim le redemande plus court.
+karate_pris      Karim a propose un coup de karate et Timothee a dit oui : la mission « Karate » est commencee (MOU-08).
+karate_fini      Timothee a fait du karate avec Karim (le mini-jeu « Karate » est ouvert, la mission est finie).
+@commun
