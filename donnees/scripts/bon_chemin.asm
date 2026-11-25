@@ -45,6 +45,7 @@ Script_ChemDepartPapa:
     aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_ChemOccupe
     aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_ChemOccupe
     aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_ChemOccupe
+    aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_ChemOccupe
     aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_ChemOccupe
     aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_ChemOccupe
     aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_ChemOccupe
@@ -75,6 +76,7 @@ Script_ChemDepartMaman:
     aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_ChemOccupe
     aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_ChemOccupe
     aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_ChemOccupe
+    aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_ChemOccupe
     aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_ChemOccupe
     aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_ChemOccupe
     aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_ChemOccupe

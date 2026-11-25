@@ -6,12 +6,14 @@
 ;    0. « Quatre adultes » est EN COURS (A8)                                               -> Script_QuatreKarim (quatre_adultes.asm)
 ;    1. « Cinq lieux » (la visite) est EN COURS : Karim est le lieu 1 de la visite       -> Script_VisiteKarim (scripts_visite.asm)
 ;    2. « Le mot de retard » est EN COURS : Karim donne le mot                            -> Script_RetardKarim (mot_de_retard.asm)
+;    2b. « Karate » est EN COURS                                                         -> Script_KarateKarim (karate.asm)
 ;    3. « Oser demander » est EN COURS : on lui reparle                                    -> Script_OserKarim (oser_demander.asm)
 ;    4. « A qui parler ? » est EN COURS : on lui reparle                                   -> Script_ParlerKarim (a_qui_parler.asm)
 ;    5. une AUTRE mission (d'un autre personnage) est en cours : le Karim ordinaire (une seule mission a la fois, regle 2.4)
 ;    6. « Oser demander » n'est pas commencee : elle commence ici                          -> Script_OserKarim
 ;    7. « A qui parler ? » n'est pas commencee : elle commence ici                         -> Script_ParlerKarim
-;    8. sinon (tout est fini, ou pas commence) : le Karim ordinaire                        -> Script_CollegeKarim (scripts_college.asm)
+;    8. « Karate » n'est pas commencee : elle commence ici (la derniere des trois, apres « Oser demander » et « A qui parler ? »)  -> Script_KarateKarim
+;    9. sinon (tout est fini, ou pas commence) : le Karim ordinaire                        -> Script_CollegeKarim (scripts_college.asm)
 ;  Une mission de plus pour Karim : DEUX lignes ici (un `aiguiller`, un `proposer`), rien dans les autres missions.
 ;  Les scripts cibles sont dans la banque BANQUE_SCRIPTS_SUITE, comme celui-ci (un `aller` ne change pas de banque).
 ;
@@ -26,6 +28,7 @@ Script_KarimAiguillage:
     aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardKarim                ; « Le mot de retard » en cours
     aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_OserKarim                      ; « Oser demander » en cours
     aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim                ; « A qui parler ? » en cours
+    aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_KarateKarim                ; « Karate » en cours
     aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, .ordinaire         ; une autre mission est en cours : Karim n'en propose pas
     aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, .ordinaire
     aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, .ordinaire
@@ -41,5 +44,6 @@ Script_KarimAiguillage:
     aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, .ordinaire
     proposer DR_OSER_PRIS, DR_OSER_FINI, Script_OserKarim                       ; « Oser demander » a commencer
     proposer DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim                 ; « A qui parler ? » a commencer
+    proposer DR_KARATE_PRIS, DR_KARATE_FINI, Script_KarateKarim                 ; « Karate » a commencer (apres les deux autres : voir ci-dessus)
 .ordinaire
     aller Script_CollegeKarim                                                   ; le Karim ordinaire

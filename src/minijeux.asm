@@ -138,8 +138,8 @@ MACRO mj_jeu                    ; mj_jeu Arrivee, Tour, Titre
 ENDM
 
 ; LA TABLE : une ligne par mini-jeu, dans l'ordre de leur numero (0 a MJ_NB - 1). C'est ici qu'un mini-jeu s'ajoute.
-; PROVISOIRE T55 : le numero 12 est le mini-jeu d'ESSAI (minijeux_essai.asm), qui prouve le cadre ; le ticket du
-; treizieme vrai mini-jeu le remplace par le sien (et retire le fichier d'essai).
+; PROVISOIRE T55 : le numero 13 (le dernier) est le mini-jeu d'ESSAI (minijeux_essai.asm), qui prouve le cadre ; le ticket du
+; dernier vrai mini-jeu le remplace par le sien (et retire le fichier d'essai). Le numero 12 est « Karate ».
 MiniJeuxTable:
     mj_vide                                         ; 0
     mj_vide                                         ; 1
@@ -155,14 +155,17 @@ MjLigneSac:
     mj_jeu SacArrivee, SacTour, SacTitre            ; 10 : MJ_SAC « Mon sac » (src/mon_sac.asm)
 MjLigneRespire:
     mj_jeu RespireArrivee, RespireTour, RespireTitre ; 11 : MJ_RESPIRE « Je respire » (src/respire.asm)
+MjLigneKarate:
+    mj_jeu KarateArrivee, KarateTour, KarateTitre   ; 12 : MJ_KARATE « Karate » (src/karate.asm)
 MjLigneEssai:
-    mj_jeu EssaiArrivee, EssaiTour, EssaiTitre      ; 12 : l'essai
+    mj_jeu EssaiArrivee, EssaiTour, EssaiTitre      ; 13 : l'essai
 MiniJeuxTableFin:
 ASSERT MiniJeuxTableFin - MiniJeuxTable == MJ_NB * MJ_E_TAILLE, "MiniJeuxTable : une ligne par mini-jeu (MJ_NB)"
 ASSERT MjLigneSac - MiniJeuxTable == MJ_SAC * MJ_E_TAILLE, "« Mon sac » est a la place MJ_SAC"
 ASSERT MjLigneRespire - MiniJeuxTable == MJ_RESPIRE * MJ_E_TAILLE, "« Je respire » est a la place MJ_RESPIRE"
+ASSERT MjLigneKarate - MiniJeuxTable == MJ_KARATE * MJ_E_TAILLE, "« Karate » est a la place MJ_KARATE"
 ASSERT MjLigneEssai - MiniJeuxTable == MJ_ESSAI * MJ_E_TAILLE, "le mini-jeu d'essai est a la place MJ_ESSAI"
-ASSERT MJ_NB <= 16, "SVC_MINIJEUX : 13 bits d'ouverture dans 2 octets, 13 records de 4 bits dans 7 octets"
+ASSERT MJ_NB <= 14, "SVC_MINIJEUX : MJ_NB bits d'ouverture dans 2 octets, MJ_NB records de 4 bits dans 7 octets (14 au plus)"
 
 ; ------------------------------------------------------------
 ; Les outils de la table et de la sauvegarde
@@ -790,4 +793,5 @@ ASSERT MjPalettesFin - MjPalettes == 64
 ; Le mini-jeu d'essai (PROVISOIRE T55 : voir MiniJeuxTable). Il est inclus ici, apres tout ce qu'il utilise.
 INCLUDE "minijeux_essai.asm"
 INCLUDE "respire.asm"           ; C2 : le mini-jeu « Je respire »
+INCLUDE "karate.asm"            ; le mini-jeu « Karate »
 INCLUDE "mon_sac.asm"           ; C1 : le mini-jeu « Mon sac »

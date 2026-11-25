@@ -6,12 +6,13 @@
 IF !DEF(MINIJEUX_INC)
 DEF MINIJEUX_INC EQU 1
 
-; la liste des mini-jeux : 13 (docs/v2/02-systemes-communs.md, 9.1) ; chacun a un numero de 0 a MJ_NB - 1, qui est aussi
-; sa place dans la sauvegarde (SVC_MINIJEUX : 13 bits « ouvert », puis 13 records de 4 bits)
-DEF MJ_NB       EQU 13
+; la liste des mini-jeux : 14 (docs/v2/02-systemes-communs.md, 9.1 : 13, puis le mini-jeu « Karate ») ; chacun a un numero de 0 a MJ_NB - 1,
+; qui est aussi sa place dans la sauvegarde (SVC_MINIJEUX : 9 octets = 16 bits « ouvert » + 14 records de 4 bits : MJ_NB 14 tient SANS octet de plus)
+DEF MJ_NB       EQU 14
 DEF MJ_RECORD_MAX EQU 15        ; un record tient sur 4 bits
-; PROVISOIRE T55 : le mini-jeu d'ESSAI (minijeux_essai.asm) tient la place 12, la derniere ; le ticket du 13e vrai mini-jeu la reprend
-DEF MJ_ESSAI    EQU 12
+; PROVISOIRE T55 : le mini-jeu d'ESSAI (minijeux_essai.asm) tient la derniere place (13) : le « Karate » a pris la 12, reservee, et l'essai a
+; recule d'une place (14 mini-jeux, SVC_MINIJEUX n'a pas change). Le ticket du dernier vrai mini-jeu prend la place de l'essai et retire le fichier.
+DEF MJ_ESSAI    EQU 13
 
 ; une ligne de MiniJeuxTable (minijeux.asm) : 3 mots. Un mini-jeu sans routine d'arrivee (dw 0) n'existe pas encore :
 ; il ne s'ouvre jamais, meme si son bit « ouvert » est leve.
@@ -50,4 +51,5 @@ DEF MJ_CHIFFRE0 EQU CHARVAL("0")
 ; sans routine d'arrivee se refuse) ; les mini-jeux d'aventure prennent la fin de la liste, la place 12 etant celle de l'essai.
 DEF MJ_SAC      EQU 10          ; C1 « Mon sac » (src/mon_sac.asm)
 DEF MJ_RESPIRE  EQU 11          ; C2 « Je respire » (src/respire.asm)
+DEF MJ_KARATE   EQU 12          ; « Karate » (src/karate.asm)
 ENDC

@@ -44,6 +44,7 @@ Script_RecreKarim:
     aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RecreKarimOrdinaire
     aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_RecreKarimOrdinaire
     aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_RecreKarimOrdinaire
+    aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_RecreKarimOrdinaire
     aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, Script_RecreKarimOrdinaire
     aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_RecreKarimOrdinaire
     aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_RecreKarimOrdinaire

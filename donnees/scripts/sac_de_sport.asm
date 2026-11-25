@@ -46,6 +46,7 @@ Script_SportBureau:
     aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_SportOccupe
     aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_SportOccupe
     aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_SportOccupe
+    aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_SportOccupe
     mission M_LE_SAC_DE_SPORT       ; la mission commence : etape 1, zero point
     dire TEXTE_SPORT_BUREAU_AGENDA
     points 1                        ; on a lu l'agenda

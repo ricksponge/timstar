@@ -253,3 +253,11 @@ affiche_fini     Timothee a salue a la porte A13 : la mission est finie.
 aider_pris       Louane (MOU-05) a dit qu'elle a un peu peur : elle demande a Timothee ce qu'il sait du college.
 aider_fini       Timothee a explique ce qu'il sait : Louane le remercie, la mission est finie.
 @commun
+
+; Mission « Karate » (mini-jeu, mission 33) : donnees/missions/karate.txt, script donnees/scripts/karate.asm, textes donnees/textes/karate.txt,
+; mini-jeu src/karate.asm. Propres a l'eleve. UNE plage : de karate_bis a karate_fini (« Rejouer » les baisse).
+@propre eleve
+karate_bis       Karim (MOU-08) a propose un coup de karate et Timothee a dit « plus tard » : la fois suivante, Karim le redemande plus court.
+karate_pris      Karim a propose un coup de karate et Timothee a dit oui : la mission « Karate » est commencee (MOU-08).
+karate_fini      Timothee a fait du karate avec Karim (le mini-jeu « Karate » est ouvert, la mission est finie).
+@commun

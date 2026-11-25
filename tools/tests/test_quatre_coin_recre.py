@@ -30,7 +30,8 @@ BANC = tc.pos(2, 8)                                # sous le banc de gauche (dec
 PRIS_ET_FINI = (("oser_pris", "oser_fini"), ("cahier_pris", "cahier_fini"), ("plateau_pris", "plateau_fini"),
                 ("portes_pris", "portes_fini"), ("respire_pris", "respire_fini"), ("sac_pris", "sac_fini"),
                 ("quatre_pris", "quatre_fini"), ("coin_pris", "coin_fini"), ("recre_pris", "recre_fini"),
-                ("retard_pris", "retard_fini"), ("parler_pris", "parler_fini"), ("sport_pris", "sport_fini"), ("chemin_pris", "chemin_fini"))   # + A3, A9, A6, A7 (fusion jalon 4)
+                ("retard_pris", "retard_fini"), ("parler_pris", "parler_fini"), ("sport_pris", "sport_fini"), ("chemin_pris", "chemin_fini"),
+                ("karate_pris", "karate_fini"))   # + A3, A9, A6, A7 (fusion jalon 4), « Karate » (33)
 
 
 def visite_finie(jeu):
