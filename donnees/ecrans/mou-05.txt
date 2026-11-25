@@ -7,7 +7,7 @@
 
 ecran MOU-05
 zone interieur
-accent college
+accent tram
 
 nord MOU-06
 est aucun
@@ -24,9 +24,9 @@ grille
 ÞçääïâàôÇÇÇÇóèçåÝãæî
 îîîîîîîôÈÈÈÈóèçääÝæß
 òòòòòòòùÇÇÇÇøòòòòòòò
-ÇÇÉÈÇúÇÉÈÇÇÇÉÈúÇÇÉÈÇ
-ÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
-ÈÇÒÐÑÈÇÇÇÉÈÇÇÇÉÐÑÒÇÉ
+ШЩЪЫÇúÇÉÈÇÇÇÉÈúÇÇÉÈÇ
+ЬЬЬЬÈÇÇÇÉÈÇÇÇÉÈÇÇÇÉÈ
+ЬÐÑЬÇÈÇÇÇÉÈÇÇÇÉÐÑÒÇÉ
 ËËËËËËËËËËËËËËËËËËËË
 ÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊÊ
 ÌÌÌÌÌÌÌÌØØØØÌÌÌÌÌÌÌÌ
@@ -45,9 +45,11 @@ perso louane 12 10 regard=haut script=LouaneAiguillage
 ; la case en face est le milieu du mur de panneaux, on lit le nom du college d'ou qu'on le regarde).
 declencheur 0 5 20 4 mode=a script=VisitePanneau
 
-; L'arret de la ville (T69) : le banc de gauche ramene a la station du T10 (BOURG-12). On arrive devant lui, a la case pres.
-porte 3 11 vers BOURG-12 8 7
-porte 4 11 vers BOURG-12 9 7
+; L'arret de la ville (T69, refait en ARRET) : un abri de tram avec le panneau « T10 » (colonnes 0 a 3, lignes 9 a 11 : collee au bord, sinon il resterait une allee d'une case). Son banc (colonnes 1 et 2,
+; ligne 11) ramene a la station du T10 (BOURG-12). On arrive juste devant lui, en (1, 12). L'accent « tram » colore le panneau (vert) : aucun
+; autre bloc de cet ecran n'est en palette 6.
+porte 1 11 vers BOURG-12 8 7
+porte 2 11 vers BOURG-12 9 7
 
 ; A7 « Le bon chemin » (mission 27), le panneau du college : A depuis l'allee (lignes 9 et 10, colonnes 8 a 11), apres le passage pieton.
 declencheur 8 9 4 2 mode=a script=ChemPanneau

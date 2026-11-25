@@ -275,7 +275,7 @@ def test_la_rame_mene_au_parvis_et_le_banc_ramene(v):
     jeu = demarrer_dans("BOURG_12", 8, 7)
     par_la_porte(jeu, pos(8, 7), HAUT, "MOU_05")
     v.verifier("la rame : on arrive sur le parvis", jeu.lire("wEcranNum"), E["MOU_05"])
-    par_la_porte(jeu, pos(3, 12), HAUT, "BOURG_12")
+    par_la_porte(jeu, pos(1, 12), HAUT, "BOURG_12")
     v.verifier("le banc : on revient a la station", jeu.lire("wEcranNum"), E["BOURG_12"])
     jeu.fin()
 

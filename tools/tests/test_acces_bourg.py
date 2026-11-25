@@ -46,7 +46,7 @@ def ecran(jeu):
 
 
 def du_parvis_a_la_station(jeu):
-    tc.par_la_porte(jeu, tc.pos(3, 12), HAUT, "BOURG_12")
+    tc.par_la_porte(jeu, tc.pos(1, 12), HAUT, "BOURG_12")
 
 
 def test_a_pied_du_parvis_a_la_mediatheque_et_retour(v):

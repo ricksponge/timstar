@@ -206,3 +206,16 @@ j  tapis_bd       70  5  libre
 Х  gamelle        177 6  solide
 Ц  sac_sport      178 6  solide
 Ч  cahier         179 4  solide
+
+; ================================================================================
+; L'arret de tram du parvis du college (MOU-05). Tuiles 180 a 184, copiees de la station du T10 (bourg.txt, tuiles 158 a 165).
+; Les noms ont le prefixe a_ (arret) : BLOC_T10_T etc. existent deja dans la zone bourg.
+; Les trois du panneau « T10 » sont en palette 6 (dessinees avec les couleurs de l'accent « plancher », comme tout ce qui est en 6) :
+; MOU-05 choisit l'accent « tram » (blanc, vert, vitre, marine) et le panneau devient vert a lettres blanches.
+; Le toit (palette 5) et la vitre (palette 3) ont deja leurs vraies couleurs.
+; ================================================================================
+Ш  a_t10_t           180 6  solide
+Щ  a_t10_1           181 6  solide
+Ъ  a_t10_0           182 6  solide
+Ы  a_abri_toit       183 5  solide
+Ь  a_abri_verre      184 3  solide
