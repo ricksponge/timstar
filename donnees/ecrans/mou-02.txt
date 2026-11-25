@@ -44,3 +44,7 @@ declencheur 3 11 15 2 mode=a script=PlaqueSquareFrancoisRude
 
 ; A7 « Le bon chemin » (mission 27), le depart chez maman : A sur le dallage, devant la porte (on arrive en bas de la porte, face au square).
 declencheur 3 10 6 1 mode=a script=ChemDepartMaman
+
+; Rencontre : maman (dessin `croise_educatrice`), a droite de la maison, tournee vers le dallage (lignes 9-10) qu'on suit pour sortir.
+; Un seul jeu de personnages sur l'ecran. Echange court et repetable, sans drapeau (donnees/scripts/rencontres.asm).
+perso croise_educatrice 11 7 regard=bas script=RencontreMaman
