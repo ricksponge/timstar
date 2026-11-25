@@ -174,6 +174,7 @@ def test_quand_tout_est_reporte_le_tour_recommence(v):
     """Karim : Plus tard (Oser demander), Plus tard (A qui parler ?), Plus tard (Karate) : tout est reporte. La fois suivante, le tour
     recommence par la premiere (les « plus tard » sont baisses) : on peut alors dire oui a « Oser demander »."""
     jeu = pa.debut("MOU_08", 9, 15)
+    tc.fixer(jeu, "plan_fini")                           # (25 nov. 2026 : « Le plan du hall » est la 4e offre de Karim ; elle se joue dans test_episode9.py)
     dire_plus_tard_a_karim(jeu, 2)
     tv.parler_a(jeu, KARIM, reponses=[1])                # le karate pose sa propre question : « Plus tard » aussi
     v.verifier("tout est reporte : trois « plus tard » leves, rien n'est commence",

@@ -27,7 +27,8 @@ LEA, SOPHIE, GIRARD, DOUDOU = dd.LEA, dd.SOPHIE, dd.GIRARD, dd.DOUDOU      # lus
 PRIS_ET_FINI = (("oser_pris", "oser_fini"), ("cahier_pris", "cahier_fini"), ("portes_pris", "portes_fini"),
                 ("coin_pris", "coin_fini"), ("recre_pris", "recre_fini"), ("karate_pris", "karate_fini"),
                 ("sac_pris", "sac_fini"), ("aider_pris", "aider_fini"), ("livre_pris", "livre_fini"), ("foot_pris", "foot_fini"),
-                ("etang_pris", "etang_fini"), ("jardins_pris", "jardins_fini"), ("parc_pris", "parc_fini"))
+                ("etang_pris", "etang_fini"), ("jardins_pris", "jardins_fini"), ("parc_pris", "parc_fini"),
+                ("plan_pris", "plan_fini"), ("rythme_pris", "rythme_fini"), ("roles_pris", "roles_fini"), ("pain_pris", "pain_fini"))   # + l'episode 9 (25 nov. 2026)
 M = pa.mission("doudou_perdu")
 
 
@@ -87,6 +88,7 @@ def test_parcours_a_pied_depuis_le_parvis(v):
     jeu = ab.au_parvis()
     a_pied_sur_la_place(jeu)
     photo(jeu, "lea-place")
+    tc.fixer(jeu, "pain_fini")          # 25 nov. 2026 (episode 9) : Sophie proposerait « Un pain merci » avant son texte d'avant ; elle se joue dans test_episode9.py
     v.verifier("avant : rien dans la collection, aucun drapeau", (tdo.a_l_objet(jeu, BILLE), pa.flags(jeu, FLAGS)), (False, (False,) * 7))
     j = tv.parler_a(jeu, SOPHIE)
     v.verifier("Sophie avant la mission : son texte d'avant", (tv.commence_par(j, "bourg04_sophie"), pa.etat(jeu, M)), ([], 0))

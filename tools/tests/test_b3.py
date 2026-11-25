@@ -170,6 +170,7 @@ def test_aider_louane_trois_reponses_trois_bonnes(v):
         v.verifier("OBJETS2 : la carte de Louane est dans la collection", tdo.a_l_objet(jeu, tdo.objet("OBJET_ED_CARTE_MASSON")), True)
         v.verifier("mission finie, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_AIDER)), (FINIE, 3, (True, True)))
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
+        tc.fixer(jeu, "rythme_fini")        # 25 nov. 2026 (episode 9) : « A son rythme » est la derniere offre de Louane ; elle se joue dans test_episode9.py
         j = tv.parler_a(jeu, LOUANE, reponses=[0])
         v.verifier("apres la mission : la Louane d'avant", tv.commence_par(j, "college_louane_parvis", "college_louane_moi_aussi"), [])
         jeu.fin()

@@ -53,6 +53,7 @@ def test_karim_deux_missions_aux_vraies_touches_dans_la_meme_partie(v):
     #    test_paquet_a3_a9.py et test_karate.py)
     tc.fixer(jeu, "parler_fini")
     tc.fixer(jeu, "karate_fini")
+    tc.fixer(jeu, "plan_fini")          # 25 nov. 2026 (episode 9) : « Le plan du hall » est la derniere offre de Karim ; elle se joue dans test_episode9.py
     j = tv.parler_a(jeu, KARIM)
     v.verifier("Karim 3 : le Karim de la rentree", tv.commence_par(j, "college_karim_numeros"), [])
     # 4. la deuxieme mission du meme personnage : « Cinq lieux » en cours

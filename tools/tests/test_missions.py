@@ -620,7 +620,8 @@ def brancher_l_essai(jeu):
     du script de Nadia ou de Sophie par celle de leur script d'essai."""
     sym = jeu.symboles
     echange = {sym["Script_Bourg06Nadia"][1]: sym["Script_PanneauNadia"][1],
-               sym["Script_DoudouSophie"][1]: sym["Script_PanneauSophie"][1]}
+               sym["Script_DoudouSophie"][1]: sym["Script_PanneauSophie"][1],
+               sym["Script_SophieAiguillage"][1]: sym["Script_PanneauSophie"][1]}      # 25 nov. 2026 (episode 9) : Sophie parle par son aiguillage (« Un pain, merci »)
     m = jeu.pb.memory
     base = jeu.adresse("wPresents")
     for i in range(jeu.lire("wNbPresents")):

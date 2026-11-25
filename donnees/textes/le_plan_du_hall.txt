@@ -1,0 +1,77 @@
+; Textes de la mission « Le plan du hall » (paquet A, A13, numero 6). Scripts : donnees/scripts/le_plan_du_hall.asm. Mission : donnees/missions/le_plan_du_hall.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Karim (la vie scolaire) apprend a lire le plan : trois endroits a voir, dans l'ordre qu'on veut. Aucun mot de sante.
+
+[plan_offre] Karim
+Tu as un moment ?
+Je t'apprends à
+lire le plan.
+{choix}
+> Oui, merci
+> Plus tard
+
+[plan_offre_non] Karim
+Pas de souci. Le
+plan est là, au
+mur. Reviens !
+
+[plan_debut] Karim
+Sur le plan : la
+salle A12, le self
+et chez Lise.
+---
+En A12, regarde
+le tableau. Au
+self, le comptoir.
+---
+Chez Lise, c'est
+son bureau. Puis
+reviens me voir.
+
+[plan_rappel] Karim
+Il te reste des
+endroits : A12, le
+self, chez Lise.
+
+[plan_fin] Karim
+Tu as tout vu !
+Un plan, ça aide à
+se repérer.
+---
+Tiens, le plan du
+hall, en souvenir.
+Bonne journée !
+
+; ---- les trois endroits (A depuis le sol, face a la zone)
+[plan_salle]
+Le tableau de la
+salle A12. Tu sais
+où c'est !
+
+[plan_self]
+Le comptoir du
+self : on y prend
+son plateau.
+
+[plan_bureau]
+Le bureau de Lise.
+Elle est là si
+on a besoin.
+
+[plan_deja]
+Tu l'as déjà vu.
+Va voir un autre
+endroit, ou Karim.
+
+; ---- hors mission : seulement un objet de la salle
+[plan_salle_simple]
+Le tableau de la
+salle A12.
+
+[plan_self_simple]
+Le comptoir du
+self.
+
+[plan_bureau_simple]
+Le bureau de Lise.
+Il est bien rangé.

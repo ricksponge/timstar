@@ -88,6 +88,29 @@
    ]
   ]
  },
+ "a_son_rythme": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05"
+  ],
+  "ecrans": [
+   "MOU_05"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_05",
+    "p",
+    "LouaneAiguillage"
+   ]
+  ]
+ },
  "aider_louane": {
   "captures": [
    "01-lieu",
@@ -409,7 +432,7 @@
    [
     "BOURG_02",
     "p",
-    "DoudouGirard"
+    "GirardAiguillage"
    ],
    [
     "BOURG_01",
@@ -648,6 +671,93 @@
     "MOU_13",
     "p",
     "CdiLise"
+   ]
+  ]
+ },
+ "le_jeu_de_roles": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_07",
+    "p",
+    "AgatheAiguillage"
+   ]
+  ]
+ },
+ "le_plan_du_hall": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_12",
+   "MOU_08",
+   "MOU_09",
+   "MOU_10",
+   "MOU_09",
+   "MOU_08",
+   "MOU_07",
+   "MOU_11",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ],
+   [
+    "MOU_12",
+    "z",
+    "PlanBureau"
+   ],
+   [
+    "MOU_10",
+    "z",
+    "PlanSalle"
+   ],
+   [
+    "MOU_11",
+    "z",
+    "PlanSelf"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
    ]
   ]
  },
@@ -1146,6 +1256,56 @@
     "INT_14",
     "p",
     "LivreMyriam"
+   ]
+  ]
+ },
+ "un_pain_merci": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13",
+   "BOURG_16",
+   "BOURG_02",
+   "BOURG_04"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13",
+   "BOURG_16",
+   "BOURG_02",
+   "BOURG_04",
+   "BOURG_02",
+   "BOURG_04"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "BOURG_04",
+    "p",
+    "SophieAiguillage"
+   ],
+   [
+    "BOURG_02",
+    "p",
+    "GirardAiguillage"
+   ],
+   [
+    "BOURG_04",
+    "p",
+    "SophieAiguillage"
    ]
   ]
  }

@@ -125,7 +125,7 @@ def au_hall(visite=True):
     """Timothee dans le hall (MOU-08), « Oser demander » et « A qui parler ? » finies : Karim propose « Karate » tout de suite (M2 : sans
     avoir fait la visite, et il ne demande rien d'autre que le karate)."""
     jeu = tq.debut("MOU_08", 9, 15, visite=visite)
-    for n in ("oser_pris", "oser_fini", "parler_pris", "parler_fini"):
+    for n in ("oser_pris", "oser_fini", "parler_pris", "parler_fini", "plan_fini"):       # (25 nov. 2026 : « Le plan du hall » passe APRES le karate ; il se joue dans test_episode9.py)
         tc.fixer(jeu, n)
     return jeu
 
@@ -360,7 +360,7 @@ def test_plus_tard_ne_commence_rien_et_karim_redemande(v):
 
 
 def test_une_seule_mission_a_la_fois_karim_ne_propose_rien_pendant_une_autre(v):
-    ignorees = ("oser_pris", "parler_pris", "quatre_pris", "retard_pris", "karate_pris", "visite_lieux_pris")       # celles que Karim porte lui-meme (la visite : il est le lieu 1)
+    ignorees = ("oser_pris", "parler_pris", "quatre_pris", "retard_pris", "karate_pris", "plan_pris", "visite_lieux_pris")       # celles que Karim porte lui-meme (la visite : il est le lieu 1)
     for pris, fini in tq.PRIS_ET_FINI:
         if pris in ignorees:
             continue

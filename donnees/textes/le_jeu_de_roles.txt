@@ -1,0 +1,53 @@
+; Textes de la mission « Le jeu de rôles » (paquet A, A16, numero 8). Scripts : donnees/scripts/le_jeu_de_roles.asm. Mission : donnees/missions/le_jeu_de_roles.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Agathe, dans la cour, joue une petite perdue ; Timothee est l'adulte qui aide. Trois questions calmes, toutes bonnes.
+; La regle a retenir : si on est perdu, on reste sur place et on cherche un adulte. Aucun mot de sante.
+
+[roles_offre] Agathe
+On joue à un jeu ?
+Je suis perdue et
+toi, tu m'aides.
+{choix}
+> Oui, d'accord
+> Plus tard
+
+[roles_offre_non] Agathe
+D'accord. Reviens
+quand tu veux.
+Je serai là.
+
+[roles_debut] Agathe
+Snif... Je suis
+perdue. Je ne sais
+plus où aller.
+
+[roles_question]
+Agathe attend. Tu
+es l'adulte qui
+aide. Que dis-tu ?
+{choix}
+> Ton prénom ?
+> On s'assoit ?
+> Je suis là.
+
+[roles_prenom] Agathe
+Moi, c'est Agathe.
+Merci de me parler
+si doucement.
+
+[roles_assoir] Agathe
+Oui, on s'assoit.
+Ça va déjà mieux.
+
+[roles_present] Agathe
+Tu es là. Merci !
+Je me sens mieux.
+
+[roles_fin] Agathe
+Si je suis perdue,
+je reste là et je
+cherche un adulte.
+---
+Merci du jeu !
+Voici le préau, en
+souvenir du jeu.

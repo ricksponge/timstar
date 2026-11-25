@@ -43,6 +43,7 @@ BAS, HAUT, GAUCHE, DROITE = dd.BAS, dd.HAUT, dd.GAUCHE, dd.DROITE
 TEXTES = textes.charger_textes(DONNEES)
 DR = td.DR
 SV = lire_constantes(os.path.join(SRC, "sauvegarde.inc"), r"SVP_[A-Z_]+")
+ZONE_HAUTE = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ZONE_HAUTE_OCTET|ZONE_HAUTE_DECALAGE")
 ECRANS = ("INT_07", "INT_09", "INT_11", "MOU_01", "MOU_02", "MOU_03", "MOU_05", "MOU_06", "MOU_07", "MOU_08", "MOU_09",
           "MOU_10", "MOU_11", "MOU_12", "BOURG_12")
 E = {n: tm.numero_ecran(n) for n in ECRANS}
@@ -77,8 +78,11 @@ def par_le_bord(jeu, bord, coordonnee, vers):
 
 def _octet_propre(jeu, nom):
     """L'adresse et le masque d'un drapeau PROPRE (octet de drapeau 128 et plus) dans le bloc du personnage joue."""
-    k = DR["DR_" + nom.upper()] - 128
-    assert k >= 0, f"{nom} n'est pas un drapeau propre"
+    octet = DR["DR_" + nom.upper()]
+    k = octet - 128
+    if octet < 128:                                   # 25 nov. 2026 (ticket PLACE) : la zone haute (octets 64 a 127) designe des propres de decalage 127 a 190
+        assert octet >= ZONE_HAUTE["ZONE_HAUTE_OCTET"], f"{nom} n'est pas un drapeau propre"
+        k = ZONE_HAUTE["ZONE_HAUTE_DECALAGE"] + octet - ZONE_HAUTE["ZONE_HAUTE_OCTET"]
     return jeu.adresse("wSauvePerso") + SV["SVP_DRAPEAUX"] + k // 8, 1 << (k % 8)
 
 
@@ -204,7 +208,9 @@ def etat_visite_finie(jeu):
     Sans cela, Louane, Samia, Malo... diraient leurs textes de la visite (tools/tests/test_visite.py les verifie)."""
     for nom in ("visite_grille_pris", "visite_panneau", "visite_samia", "visite_grille_fini", "visite_lieux_pris", "visite_vs",
                 "visite_infirmerie", "visite_cdi", "visite_toilettes", "visite_self", "visite_lieux_tout", "visite_lieux_fini",
-                "quatre_fini", "coin_fini", "retard_fini", "parler_fini", "aider_fini", "karate_fini", "foot_fini", "vest_fini"):   # M2 : les adultes proposent leurs missions des le debut (plus de visite obligatoire) ; ici elles sont finies, pour tester leurs textes ordinaires de la rentree
+                "quatre_fini", "coin_fini", "retard_fini", "parler_fini", "aider_fini", "karate_fini", "foot_fini", "vest_fini",
+                "plan_fini", "rythme_fini", "roles_fini", "pain_fini"):   # 25 nov. 2026 (episode 9) : les quatre dernieres missions sont finies elles aussi
+        # M2 : les adultes proposent leurs missions des le debut (plus de visite obligatoire) ; ici elles sont finies, pour tester leurs textes ordinaires de la rentree
         fixer(jeu, nom)
 
 

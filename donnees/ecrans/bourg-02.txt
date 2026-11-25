@@ -37,7 +37,7 @@ perso habitant 12 10 regard=bas script=Bourg02Habitant
 ; Rene Girard, le boulanger, a cote de la porte de sa boulangerie (jeu de tuiles « place », T22). Temoin de
 ; « Le doudou perdu ». Il laisse libres les deux cases devant la porte (colonnes 16 et 17, ligne 10) : on y arrive par
 ; la bordure de la route (ligne 12). On lui parle depuis la bordure (dessous) ou depuis la case a sa droite.
-perso girard 14 10 regard=bas script=DoudouGirard
+perso girard 14 10 regard=bas script=GirardAiguillage
 
 ; La porte de la boulangerie (ligne 9) donne dans INT-05 (cree plus tard).
 porte 16 9 vers INT-05 9 15

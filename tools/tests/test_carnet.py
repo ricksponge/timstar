@@ -104,6 +104,13 @@ def tourner(jeu, touche):
     jeu.attendre(40)
 
 
+def une_case_vide():
+    """Le premier numero de mission qu'aucune mission des donnees n'utilise (lu dans build/donnees/missions.inc, jamais recopie)."""
+    pris = set(lire_constantes(os.path.join(RACINE, "build", "donnees", "missions.inc"), r"M_[A-Z_0-9]+").values())
+    maximum = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"MISSIONS_MAX")["MISSIONS_MAX"]
+    return min(n for n in range(maximum) if n not in pris)
+
+
 def poser_mission(jeu, mission, etape=0, notes=0):
     """La mission en cours, comme si le script l'avait prise : mission (ou AUCUNE), etape, notes (bit 0 = note 1)."""
     m = jeu.pb.memory
@@ -260,7 +267,7 @@ def test_le_texte_suit_la_mission(v):
     jeu.tenir("b", 3)
     jeu.attendre(5)
     # --- numeros absurdes : le carnet n'affiche rien de faux
-    poser_mission(jeu, 6, 1, 0)     # une case vide de TableMissions (la 3, 4 et 5 sont prises par les missions du parc : on prend la 6)
+    poser_mission(jeu, une_case_vide(), 1, 0)     # une case vide de TableMissions : la premiere que build/donnees/missions.inc n'a pas donnee (25 nov. 2026 : la 6 est prise)
     ouvrir(jeu)
     v.verifier("mission sans donnees : comme aucune mission", texte(jeu, 4), "Aucune mission")
     jeu.tenir("b", 3)

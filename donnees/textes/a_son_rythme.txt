@@ -1,0 +1,65 @@
+; Textes de la mission « À son rythme » (paquet A, A17, numero 7). Scripts : donnees/scripts/a_son_rythme.asm. Mission : donnees/missions/a_son_rythme.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Louane n'arrive pas a fermer sa trousse. Trois gestes, tous bons : attendre, encourager, montrer. On aide sans faire a sa place.
+; Toute douce et courte : une seule conversation. Aucun mot de sante.
+
+[rythme_offre] Louane
+Ma trousse ne se
+ferme pas. Tu veux
+m'aider ?
+{choix}
+> Oui, je veux
+> Plus tard
+
+[rythme_offre_non] Louane
+Pas grave, je vais
+essayer. Reviens
+me voir !
+
+[rythme_debut]
+Louane tire sur la
+fermeture. Ça ne
+veut pas fermer.
+---
+Elle te regarde.
+Que fais-tu ?
+{choix}
+> J'attends
+> Je dis : vas-y !
+> Je te montre
+
+[rythme_attendre]
+Tu attends, sans
+rien dire. Louane
+essaie encore.
+---
+@ Louane
+Clic ! Je l'ai
+fermée moi-même !
+
+[rythme_encourager]
+Tu dis : Vas-y !
+Louane sourit et
+essaie encore.
+---
+@ Louane
+Clic ! Tes mots
+m'ont aidée !
+
+[rythme_montrer]
+Tu montres comment
+on fait. Louane
+regarde et essaie.
+---
+@ Louane
+Clic ! J'ai vu
+comment faire !
+
+[rythme_merci] Louane
+Merci ! J'aime
+finir seule, avec
+toi à côté.
+---
+Tiens, la carte du
+pigeon. Il me suit
+partout !

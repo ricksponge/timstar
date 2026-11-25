@@ -362,3 +362,36 @@ perm_plus_tard   Timothee a dit « plus tard » a Karim de la permanence : il re
 perm_place       Timothee s'est installe a une table et a choisi quoi faire : il repasse voir Karim.
 perm_fini        Karim a dit qu'on peut demander : la mission est finie.
 @commun
+
+; EPISODE 9 « Un coup de main » (4 missions, 25 nov. 2026) : 16 drapeaux propres a l'eleve, une plage par mission (du drapeau « pris » au drapeau « fini » ;
+; « Rejouer » les baisse). Ils vont a la FIN du fichier, apres « Ma permanence ». Mission 6 « Le plan du hall » : donnees/missions/le_plan_du_hall.txt.
+@propre eleve
+plan_pris        Karim (hall, MOU-08) a propose d'apprendre a lire le plan : Timothee va voir trois endroits (A12, le self, chez Lise).
+plan_plus_tard   Timothee a dit « plus tard » a Karim pour le plan : Karim propose autre chose d'abord.
+plan_salle       Timothee a regarde le tableau de la salle A12 (MOU-10).
+plan_self        Timothee a regarde le comptoir du self (MOU-11).
+plan_bureau      Timothee a regarde le bureau de Lise (MOU-12).
+plan_fini        Karim a donne le plan du hall : la mission est finie.
+@commun
+
+; Mission 7 « A son rythme » : donnees/missions/a_son_rythme.txt. Louane (parvis, MOU-05) n'arrive pas a fermer sa trousse.
+@propre eleve
+rythme_pris      Louane (MOU-05) a demande de l'aide pour sa trousse : la mission est commencee.
+rythme_plus_tard Timothee a dit « plus tard » a Louane pour sa trousse : elle redemande a la conversation suivante.
+rythme_fini      Louane a ferme sa trousse a son rythme et donne la carte du pigeon : la mission est finie.
+@commun
+
+; Mission 8 « Le jeu de roles » : donnees/missions/le_jeu_de_roles.txt. Agathe (cour, MOU-07) joue une petite perdue.
+@propre eleve
+roles_pris       Agathe (cour, MOU-07) a propose un jeu de roles : la mission est commencee.
+roles_plus_tard  Timothee a dit « plus tard » a Agathe pour le jeu de roles : elle redemande a la conversation suivante.
+roles_fini       Agathe a dit la regle (si on est perdu, on reste et on cherche un adulte) et donne le preau : la mission est finie.
+@commun
+
+; Mission 9 « Un pain merci » : donnees/missions/un_pain_merci.txt. Sophie Garnier (BOURG-04) veut un pain de chez Rene Girard (BOURG-02).
+@propre eleve
+pain_pris        Sophie Garnier (BOURG-04) a demande un pain de chez Rene : Timothee va le chercher.
+pain_plus_tard   Timothee a dit « plus tard » a Sophie pour le pain : elle redemande a la conversation suivante.
+pain_pain        Rene Girard (BOURG-02) a donne le pain : Timothee le porte a Sophie.
+pain_fini        Sophie a recu le pain et donne l'autocollant de la boulangerie : la mission est finie.
+@commun

@@ -1,0 +1,22 @@
+; Paquet A du reservoir (docs/v2/25), A17 « A son rythme » (numero 7, episode 9) : Louane n'arrive pas a fermer sa trousse ; trois gestes, tous bons.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/a_son_rythme.asm (+ perso_louane.asm, l'aiguillage) ;
+; textes : donnees/textes/a_son_rythme.txt ; drapeaux : rythme_... (donnees/drapeaux.txt). Lieu : MOU-05 (Louane, au parvis). Toute douce et courte : une conversation.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, 18 caracteres au plus.
+
+[a_son_rythme]
+numero 7
+titre À son rythme
+points 4
+seuils 1 1
+script RythmeLouane
+drapeaux rythme_pris rythme_fini
+depart MOU-05 10 12
+etape 1 Louane, au parvis
+etape 2 Aide Louane
+note 1 Sa trousse bloque
+note 2 Mon geste
+note 3 Elle l'a fermée
+note 4 Aider, pas faire
+bilan 3 Tu as aidé sans | faire à sa place. | Bravo !
+bilan 2 Tu as aidé sans | faire à sa place. | Bravo !
+bilan 1 Tu as aidé sans | faire à sa place. | Bravo !

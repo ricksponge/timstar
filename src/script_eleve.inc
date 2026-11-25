@@ -38,5 +38,9 @@ MACRO autres_missions
     aiguiller DR_PARC_PRIS, DR_PARC_FINI, \1
     aiguiller DR_VEST_PRIS, DR_VEST_FINI, \1
     aiguiller DR_LEA_PRIS, DR_LEA_FINI, \1
+    aiguiller DR_PLAN_PRIS, DR_PLAN_FINI, \1
+    aiguiller DR_RYTHME_PRIS, DR_RYTHME_FINI, \1
+    aiguiller DR_ROLES_PRIS, DR_ROLES_FINI, \1
+    aiguiller DR_PAIN_PRIS, DR_PAIN_FINI, \1
 ENDM
 

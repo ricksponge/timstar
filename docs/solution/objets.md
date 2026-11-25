@@ -24,6 +24,10 @@
 | [Aux jardins](aux_jardins.md) | Capucine | Graine |
 | [Avec Rouxy](avec_rouxy.md) | Le parc | Autocollant |
 | [Le doudou perdu](doudou_perdu.md) | La grosse bille | Jouet |
+| [Le plan du hall](le_plan_du_hall.md) | Le plan du hall | Autocollant |
+| [À son rythme](a_son_rythme.md) | Le pigeon | Carte |
+| [Le jeu de rôles](le_jeu_de_roles.md) | Le préau | Autocollant |
+| [Un pain merci](un_pain_merci.md) | La boulangerie | Autocollant |
 | [Tir au but](foot.md) | Ballon de foot | Jouet |
 
 Sans objet de mission : Passer la grille, Les cinq lieux, Je respire, Les trois portes, Le mot de retard, Oser demander, À qui parler ?, Carnet à signer, Cahier oublié, Premier plateau.
@@ -36,9 +40,9 @@ Un objet de mission n'est donné qu'une fois. Le coffre de fin de mission, lui, 
 
 *Les noms sont ceux de `donnees/collection/objets.txt`. En **gras** : donné par une mission.*
 
-**Carte (26)** : Ryan, Octave, Lila, Hugo, Awa, Enzo, Kévin, Nour, Yanis, **Mme Chartier**, **Samia**, **Karim**, M. Vasseur, M. Lenoir, Mme Raynal, Josette, La factrice, Le pigeon, Le chat du coin, **Le canard**, Le hérisson, Le renard, **Carte médiathèque**, **Agathe**, **Louane**, **Lise**
+**Carte (26)** : Ryan, Octave, Lila, Hugo, Awa, Enzo, Kévin, Nour, Yanis, **Mme Chartier**, **Samia**, **Karim**, M. Vasseur, M. Lenoir, Mme Raynal, Josette, La factrice, **Le pigeon**, Le chat du coin, **Le canard**, Le hérisson, Le renard, **Carte médiathèque**, **Agathe**, **Louane**, **Lise**
 
-**Autocollant (24)** : **Le portail**, Le préau, **Le coin calme**, Le hall, Le plan du hall, Le guichet, L'escalier, Les casiers, La fontaine à eau, **L'affiche couloir**, **Le CDI**, Le self, La rampe, **Le gymnase**, L'abri du car, La cour pleine, **Le parc**, Le marché, La fontaine, Le banc, La boulangerie, L'arrêt de bus, Le clocher, Le petit pont
+**Autocollant (24)** : **Le portail**, **Le préau**, **Le coin calme**, Le hall, **Le plan du hall**, Le guichet, L'escalier, Les casiers, La fontaine à eau, **L'affiche couloir**, **Le CDI**, Le self, La rampe, **Le gymnase**, L'abri du car, La cour pleine, **Le parc**, Le marché, La fontaine, Le banc, **La boulangerie**, L'arrêt de bus, Le clocher, Le petit pont
 
 **Badge (23)** : La visite, La veille, La rentrée, Mercredi matin, Jeudi, Vendredi, Un jour de monde, Jour d'EPS, Photo de classe, Les évaluations, Le premier oubli, Le premier retard, Les délégués, Professeur absent, Premier contrôle, L'exercice, Devoirs faits, Un mot de trop, Premier bulletin, Le CDI et le club, La sortie scolaire, Journée de travers, Fin d'année *(un par épisode ; 23 prévus)*
 
