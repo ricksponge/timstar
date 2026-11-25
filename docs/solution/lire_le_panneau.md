@@ -3,7 +3,7 @@
 **À la fin :** L'affiche couloir (autocollant).
 
 - **Épisode :** 5 · Jeudi
-- **Qui la propose :** L'affiche du mur du hall (pas de personnage).
+- **Qui la propose :** Le panneau du hall, le mur sous l'enseigne « Vie scolaire » (pas de personnage).
 
 ## Chemin à pied depuis le parvis
 
@@ -15,7 +15,7 @@ Pendant la mission, tu passes ensuite par : le couloir de l'étage `MOU-09`.
 
 ## Les étapes
 
-1. Lis l'affiche du hall (A) : « A12 : français en salle A13 aujourd'hui. »
+1. Lis le panneau du hall (A, sous l'enseigne « Vie scolaire ») : « A12 : français en salle A13 aujourd'hui. »
 2. Monte à l'étage et lis la plaque de la porte A13 (A) : une voix dit « C'est ici, entrez ! ».
 3. Salue (« Bonjour ! », « Merci ! » ou « J'arrive ! ») : fin.
 
@@ -24,8 +24,8 @@ Pendant la mission, tu passes ensuite par : le couloir de l'étage `MOU-09`.
 ![Le lieu](../archive/captures-solution/lire_le_panneau/01-lieu.png)
 *Le lieu*
 
-![L'affiche du hall](../archive/captures-solution/lire_le_panneau/02-offre.png)
-*L'affiche du hall*
+![Le panneau du hall](../archive/captures-solution/lire_le_panneau/02-offre.png)
+*Le panneau du hall*
 
 ![La porte A13 : une voix répond](../archive/captures-solution/lire_le_panneau/03-etape.png)
 *La porte A13 : une voix répond*

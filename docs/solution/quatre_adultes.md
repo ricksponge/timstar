@@ -2,7 +2,7 @@
 
 **À la fin :** Samia (carte), Karim (carte), Lise (carte), Mme Chartier (carte).
 
-- **Épisode :** 3 · Le jour de la rentrée
+- **Épisode :** 3 · La rentrée
 - **Qui la propose :** Samia, à la grille.
 
 ## Chemin à pied depuis le parvis

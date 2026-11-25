@@ -44,7 +44,7 @@ Un objet de mission n'est donné qu'une fois. Le coffre de fin de mission, lui, 
 
 **Autocollant (24)** : **Le portail**, **Le préau**, **Le coin calme**, Le hall, **Le plan du hall**, Le guichet, L'escalier, Les casiers, La fontaine à eau, **L'affiche couloir**, **Le CDI**, Le self, La rampe, **Le gymnase**, L'abri du car, La cour pleine, **Le parc**, Le marché, La fontaine, Le banc, **La boulangerie**, L'arrêt de bus, Le clocher, Le petit pont
 
-**Badge (23)** : La visite, La veille, La rentrée, Mercredi matin, Jeudi, Vendredi, Un jour de monde, Jour d'EPS, Photo de classe, Les évaluations, Le premier oubli, Le premier retard, Les délégués, Professeur absent, Premier contrôle, L'exercice, Devoirs faits, Un mot de trop, Premier bulletin, Le CDI et le club, La sortie scolaire, Journée de travers, Fin d'année *(un par épisode ; 23 prévus)*
+**Badge (23)** : La visite, La veille, La rentrée, Mercredi matin, Jeudi, Vendredi, Les lieux calmes, Au grand air, Un coup de main, Les évaluations, Le premier oubli, Le premier retard, Les délégués, Professeur absent, Premier contrôle, L'exercice, Devoirs faits, Un mot de trop, Premier bulletin, Le CDI et le club, La sortie scolaire, Journée de travers, Fin d'année *(un par épisode ; 23 prévus)*
 
 **Jouet (10)** : La toupie, **La grosse bille**, Le cerf-volant, Le ballon, Le yoyo doré, Hibou à lunettes, Taupe astronaute, Le manga, Ballon de basket, **Ballon de foot**
 

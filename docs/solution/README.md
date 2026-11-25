@@ -22,7 +22,7 @@ Comment finir chaque mission. Français simple, une page par mission, lisible su
 - [Le sac de sport](le_sac_de_sport.md)
 - [Je respire](je_respire.md)
 
-**3 · Le jour de la rentrée** (mardi 1er sept.)
+**3 · La rentrée** (mardi 1er sept.)
 - [Le bon chemin](le_bon_chemin.md)
 - [Les trois portes](les_trois_portes.md)
 - [Quatre adultes](quatre_adultes.md)

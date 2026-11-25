@@ -2,7 +2,7 @@
 
 **À la fin :** Le portail (autocollant).
 
-- **Épisode :** 3 · Le jour de la rentrée
+- **Épisode :** 3 · La rentrée
 - **Qui la propose :** La zone devant la maison de papa (ou de maman) : pas de personnage.
 
 ## Chemin à pied depuis le parvis

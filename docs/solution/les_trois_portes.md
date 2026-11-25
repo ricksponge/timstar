@@ -2,7 +2,7 @@
 
 **À la fin :** pas d'objet de mission. Un coffre surprise s'ouvre.
 
-- **Épisode :** 3 · Le jour de la rentrée
+- **Épisode :** 3 · La rentrée
 - **Qui la propose :** Hugo, dans le couloir de l'étage.
 
 ## Chemin à pied depuis le parvis
