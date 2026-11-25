@@ -11,6 +11,9 @@
 ;        episode_suivant .fin    s'il reste un episode avec des missions, on y entre et le script finit ;
 ;        .fin : dire TEXTE_FIN_DOUCE, lettre, poser DR_ELEVE_AVENTURE_FINIE, tresor.
 ;    Rien n'est ecrit en dur : ni « dernier episode », ni un nombre de missions. Un episode nouveau fait reculer la fin.
+;    M1 : ce chemin a change. La fin se gagne maintenant a 70 % des missions de l'eleve, dans n'importe quel ordre, et c'est le moteur qui
+;    lance Script_FinDuJeu (plus bas) a la fin du script de la mission qui franchit le seuil (episode.asm, FinJeuControler). La macro
+;    `apres_episode` n'ecrit plus la fin. Le reste de cette en-tete (les deux commandes) est toujours vrai.
 ;
 ;  LES DEUX COMMANDES
 ;    lettre  (SC_LETTRE)  : donne l'objet « La lettre » (OBJET_EL_LETTRE, une seule fois), puis montre lettre_a, puis lettre_b.
@@ -25,6 +28,17 @@
 ; ============================================================
 
 SECTION "ScriptsLettre", ROMX, BANK[BANQUE_SCRIPTS]
+
+; M1 : LA SCENE FINALE, un seul exemplaire pour tout le jeu. Lancee par FinJeuControler (episode.asm, appelee par CmdFin) quand l'eleve
+; a fini FIN_POURCENT des missions (70 %) et que la fin n'a pas encore ete jouee : la fin douce, la lettre des parents, le drapeau
+; « aventure finie » (qui debloque le tresor), puis l'etoile. Aucun script de mission ne l'appelle : rien a ecrire dans un episode.
+; Elle ne s'enchaine qu'une fois : le drapeau est pose AVANT `tresor`, et FinJeuControler ne lance plus rien tant qu'il est leve.
+EXPORT Script_FinDuJeu
+Script_FinDuJeu:
+    dire TEXTE_FIN_DOUCE
+    lettre
+    poser DR_ELEVE_AVENTURE_FINIE
+    tresor
 
 SECTION "VariablesLettre", WRAM0
 

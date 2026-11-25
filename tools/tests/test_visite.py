@@ -86,7 +86,14 @@ def jouer(jeu, reponses=(), photos=None, journal=None):
         if e != ETATS["ETAT_COFFRE"]:
             dans_un_coffre = False
         if e == ETAT_EXPLORATION:
-            break
+            # M1 : `fin` pose l'exploration, GARDE la partie (quelques images), puis le moteur peut lancer la scene finale (FinJeuControler) :
+            # une exploration qui ne dure pas n'est pas la fin du script. On laisse a la scene le temps de partir avant de conclure.
+            jeu.attendre(10)
+            if jeu.lire("hEtat") == ETAT_EXPLORATION:
+                break
+            continue
+        if e == ETATS["ETAT_CARNET"]:
+            break                       # l'etoile du tresor (commande `tresor`) : l'appelant la lit et la ferme
         if e == ETATS["ETAT_CARTON"]:
             if jeu.lire("wEcPhase") == ECE["ECE_ATTENTE"]:
                 j.evenements.append("carton")
@@ -142,7 +149,7 @@ def jouer(jeu, reponses=(), photos=None, journal=None):
             else:
                 jeu.tenir("a", 2)
         jeu.attendre(2)
-    assert jeu.lire("hEtat") == ETAT_EXPLORATION, f"le jeu ne revient pas a l'exploration (hEtat={jeu.lire('hEtat')})"
+    assert jeu.lire("hEtat") in (ETAT_EXPLORATION, ETATS["ETAT_CARNET"]), f"le jeu ne revient pas a l'exploration (hEtat={jeu.lire('hEtat')})"
     jeu.attendre(5)
     return j
 
@@ -326,7 +333,6 @@ def test_l_episode_se_joue_en_entier(v):
     v.verifier("Malo donne les cinq lieux", commence_par(j, "visite_malo_lieux"), [])
     v.verifier("la mission 2 est commencee, etape 1", (etat_mission(jeu, M2), propre(jeu, "visite_lieux_pris")), (1, True))
     v.verifier("les points de la mission 2 repartent de zero", jeu.lire("wPointsMission"), 0)
-    v.verifier("l'episode attend la mission 2", jeu.lire("wEpisodeAttendue"), M2)
 
     # --- le hall : Karim (vie scolaire), puis le plan, avec UNE erreur (se tromper ne coute que du temps)
     au_hall(jeu)
@@ -408,7 +414,7 @@ def test_se_tromper_ne_coute_que_du_temps_et_les_cinq_lieux_vont_dans_n_importe_
     etat_apres_la_mission_1(jeu)
     j = parler_a(jeu, MALO)
     v.verifier("Malo donne la mission 2 meme sans avoir rejoue la mission 1", commence_par(j, "visite_malo_lieux"), [])
-    v.verifier("mission 2 commencee", (etat_mission(jeu, M2), jeu.lire("wEpisodeAttendue")), (1, M2))
+    v.verifier("mission 2 commencee", etat_mission(jeu, M2), 1)
     j = parler_a(jeu, MALO)
     v.verifier("Malo redit ou est le plan tant que tout n'est pas trouve", commence_par(j, "visite_malo_rappel"), [])
     # le self D'ABORD

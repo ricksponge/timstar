@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Module « episodes » (ticket T35) : les donnees d'un episode, ecrites en texte, deviennent des donnees assembleur.
 
-Une aventure est une suite d'episodes. Un episode : un carton, une ouverture, 2 a 4 missions dans un ORDRE IMPOSE,
-une scene de fin, un ecran de fin (doc v2/02, partie 5). L'auteur ecrit dans donnees/episodes/*.txt (un fichier par
+Une aventure est une suite d'episodes. Un episode : un carton, une ouverture, 2 a 4 missions (M1, 25 nov. 2026 : le joueur les
+choisit dans l'ordre qu'il veut ; l'ordre de la ligne `missions` ne sert qu'a l'affichage), une scene de fin, un ecran de fin (doc v2/02, partie 5). L'auteur ecrit dans donnees/episodes/*.txt (un fichier par
 aventure). Un episode = un bloc :
 
     ; une ligne qui commence par « ; » est un commentaire (les lignes vides sont ignorees)
@@ -17,7 +17,7 @@ aventure). Un episode = un bloc :
     jour samedi                      (facultatif, T53) le jour de la semaine que l'episode IMPOSE tant qu'il se joue :
                                      lundi, mardi, mercredi, jeudi, vendredi, samedi ou dimanche. Sans cette ligne : lundi.
     missions panneau_ecole, doudou_perdu
-                                     (facultatif) les missions de l'episode, DANS L'ORDRE, 4 au plus. Ce sont les
+                                     (facultatif) les missions de l'episode (rangement et affichage, aucun ordre impose), 4 au plus. Ce sont les
                                      noms de donnees/missions/*.txt. Sans cette ligne : aucune mission encore ecrite
                                      (le titre et le rang existent quand meme : le contenu viendra).
 

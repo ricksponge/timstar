@@ -120,9 +120,7 @@ def test_l_episode_en_cours_est_relu_a_la_reprise(v):
                ram[COPIE_A + SV["SVC_TAILLE"] + SV["SVP_EPISODE_NUM"]], EP_ESSAI)
     jeu2 = rallumer(ram)
     v.verifier("apres extinction : meme episode, meme mission attendue", te.etat_episode(jeu2), avant)
-    # la partie est reprise pour de bon : la mission attendue est permise, l'autre non
-    v.verifier("la seconde mission est permise", appeler(jeu2, "EpisodeMissionPermise", A=M2)["carry"], False)
-    v.verifier("la premiere (finie) n'est plus son tour", appeler(jeu2, "EpisodeMissionPermise", A=M1)["carry"], True)
+    # M1 : plus de « permission » : l'ordre des missions n'est plus impose (voir test_episodes.py)
     # un episode termine se retrouve aussi
     poke(jeu2, "wEpisodeEnCours", EPISODE_AUCUN)
     for i, octet in enumerate(te.bits_du_rang(te.ESSAI.rang)):
