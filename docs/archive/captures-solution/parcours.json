@@ -1,0 +1,1152 @@
+{
+ "a_l_etang": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13",
+   "BOURG_14"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13",
+   "BOURG_14"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "BOURG_14",
+    "p",
+    "EtangPierre"
+   ],
+   [
+    "BOURG_14",
+    "z",
+    "EtangCanards"
+   ],
+   [
+    "BOURG_14",
+    "p",
+    "EtangPierre"
+   ]
+  ]
+ },
+ "a_qui_parler": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ]
+  ]
+ },
+ "aider_louane": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05"
+  ],
+  "ecrans": [
+   "MOU_05"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_05",
+    "p",
+    "LouaneAiguillage"
+   ]
+  ]
+ },
+ "aux_jardins": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13",
+   "BOURG_16"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13",
+   "BOURG_16"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "BOURG_16",
+    "p",
+    "JardinsJacques"
+   ],
+   [
+    "BOURG_16",
+    "z",
+    "JardinsPousses"
+   ],
+   [
+    "BOURG_16",
+    "p",
+    "JardinsJacques"
+   ]
+  ]
+ },
+ "avec_rouxy": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "BOURG_13",
+    "p",
+    "ParcRouxy"
+   ],
+   [
+    "BOURG_13",
+    "z",
+    "ParcBanc"
+   ],
+   [
+    "BOURG_13",
+    "p",
+    "ParcRouxy"
+   ]
+  ]
+ },
+ "cahier_oublie": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_10"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_10"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_10",
+    "p",
+    "ChartierAiguillage"
+   ],
+   [
+    "MOU_10",
+    "p",
+    "ChartierAiguillage"
+   ]
+  ]
+ },
+ "carnet_de_liaison": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_03",
+   "MOU_02",
+   "INT_09",
+   "INT_10"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_03",
+   "MOU_02",
+   "INT_09",
+   "INT_10",
+   "INT_09"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "INT_10",
+    "z",
+    "CarnetEtagere"
+   ],
+   [
+    "INT_09",
+    "p",
+    "CarnetMaman"
+   ]
+  ]
+ },
+ "cinq_lieux": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "ecrans": [
+   "MOU_07",
+   "MOU_08",
+   "MOU_07",
+   "MOU_11",
+   "MOU_07"
+  ],
+  "enchaine_apres": "derriere_la_grille",
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_07",
+    "p",
+    "MaloAiguillage"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ],
+   [
+    "MOU_08",
+    "z",
+    "VisitePlan"
+   ],
+   [
+    "MOU_11",
+    "p",
+    "LilaAiguillage"
+   ],
+   [
+    "MOU_07",
+    "p",
+    "MaloAiguillage"
+   ]
+  ]
+ },
+ "derriere_la_grille": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_05",
+    "p",
+    "LouaneAiguillage"
+   ],
+   [
+    "MOU_05",
+    "z",
+    "VisitePanneau"
+   ],
+   [
+    "MOU_06",
+    "p",
+    "SamiaAiguillage"
+   ],
+   [
+    "MOU_07",
+    "p",
+    "MaloAiguillage"
+   ]
+  ]
+ },
+ "doudou_perdu": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13",
+   "BOURG_16",
+   "BOURG_02",
+   "BOURG_04"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "BOURG_13",
+   "BOURG_16",
+   "BOURG_02",
+   "BOURG_04",
+   "BOURG_02",
+   "BOURG_01",
+   "BOURG_06",
+   "BOURG_04"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "BOURG_04",
+    "p",
+    "DoudouLea"
+   ],
+   [
+    "BOURG_02",
+    "p",
+    "DoudouGirard"
+   ],
+   [
+    "BOURG_01",
+    "d",
+    "DoudouPompon"
+   ],
+   [
+    "BOURG_04",
+    "p",
+    "DoudouLea"
+   ]
+  ]
+ },
+ "foot": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-minijeu",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": true,
+  "rencontres": [
+   [
+    "MOU_07",
+    "p",
+    "MaloAiguillage"
+   ]
+  ]
+ },
+ "je_respire": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "03-minijeu",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_12"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_12"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": true,
+  "rencontres": [
+   [
+    "MOU_12",
+    "p",
+    "LiseAiguillage"
+   ],
+   [
+    "MOU_12",
+    "p",
+    "LiseAiguillage"
+   ],
+   [
+    "MOU_12",
+    "p",
+    "LiseAiguillage"
+   ],
+   [
+    "MOU_12",
+    "p",
+    "LiseAiguillage"
+   ]
+  ]
+ },
+ "karate": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-minijeu",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": true,
+  "rencontres": [
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ]
+  ]
+ },
+ "la_recreation": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_07",
+    "p",
+    "RecreKarim"
+   ],
+   [
+    "MOU_07",
+    "p",
+    "AgatheAiguillage"
+   ]
+  ]
+ },
+ "le_bon_chemin": {
+  "captures": [
+   "03-passage",
+   "03-panneau",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_03",
+   "MOU_01"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_03",
+   "MOU_01",
+   "MOU_03",
+   "MOU_05",
+   "MOU_06"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_01",
+    "z",
+    "ChemDepartPapa"
+   ],
+   [
+    "MOU_03",
+    "z",
+    "ChemPassage"
+   ],
+   [
+    "MOU_05",
+    "z",
+    "ChemPanneau"
+   ],
+   [
+    "MOU_06",
+    "z",
+    "ChemGrille"
+   ]
+  ]
+ },
+ "le_cdi": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_13"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_13"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_13",
+    "p",
+    "CdiLise"
+   ],
+   [
+    "MOU_13",
+    "z",
+    "CdiEtagere"
+   ],
+   [
+    "MOU_13",
+    "p",
+    "CdiLise"
+   ]
+  ]
+ },
+ "le_sac_de_sport": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_03",
+   "MOU_01",
+   "INT_07",
+   "INT_11"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_03",
+   "MOU_01",
+   "INT_07",
+   "INT_11"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "INT_11",
+    "z",
+    "SportBureau"
+   ],
+   [
+    "INT_11",
+    "p",
+    "SportPapa"
+   ],
+   [
+    "INT_11",
+    "z",
+    "SportSac"
+   ]
+  ]
+ },
+ "le_vestiaire": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_15"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_07",
+    "p",
+    "MaloAiguillage"
+   ],
+   [
+    "MOU_15",
+    "p",
+    "VestMalo"
+   ],
+   [
+    "MOU_15",
+    "z",
+    "VestBanc"
+   ],
+   [
+    "MOU_15",
+    "p",
+    "VestMalo"
+   ]
+  ]
+ },
+ "les_trois_portes": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_09",
+    "p",
+    "PortesHugo"
+   ],
+   [
+    "MOU_09",
+    "z",
+    "PortesA11"
+   ],
+   [
+    "MOU_09",
+    "z",
+    "PortesA12"
+   ],
+   [
+    "MOU_09",
+    "p",
+    "PortesHugo"
+   ]
+  ]
+ },
+ "lire_le_panneau": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_08",
+    "z",
+    "AfficheMur"
+   ],
+   [
+    "MOU_09",
+    "z",
+    "AfficheA13"
+   ]
+  ]
+ },
+ "ma_permanence": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_13",
+   "MOU_14"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_13",
+   "MOU_14"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_14",
+    "p",
+    "PermKarim"
+   ],
+   [
+    "MOU_14",
+    "z",
+    "PermTable"
+   ],
+   [
+    "MOU_14",
+    "p",
+    "PermKarim"
+   ]
+  ]
+ },
+ "mon_sac": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-minijeu",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_03",
+   "MOU_02",
+   "INT_09",
+   "INT_10"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_03",
+   "MOU_02",
+   "INT_09",
+   "INT_10"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": true,
+  "rencontres": [
+   [
+    "INT_10",
+    "z",
+    "SacChambre"
+   ]
+  ]
+ },
+ "mot_de_retard": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_10"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_06",
+    "p",
+    "SamiaAiguillage"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ],
+   [
+    "MOU_10",
+    "p",
+    "ChartierAiguillage"
+   ]
+  ]
+ },
+ "oser_demander": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ]
+  ]
+ },
+ "premier_plateau": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_11"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_11"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_11",
+    "p",
+    "LilaAiguillage"
+   ],
+   [
+    "MOU_11",
+    "p",
+    "LilaAiguillage"
+   ]
+  ]
+ },
+ "quatre_adultes": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_12",
+   "MOU_08",
+   "MOU_09",
+   "MOU_10"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_06",
+    "p",
+    "SamiaAiguillage"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "KarimAiguillage"
+   ],
+   [
+    "MOU_12",
+    "p",
+    "LiseAiguillage"
+   ],
+   [
+    "MOU_10",
+    "p",
+    "ChartierAiguillage"
+   ]
+  ]
+ },
+ "un_coin_calme": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_10"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "MOU_06",
+   "MOU_07",
+   "MOU_08",
+   "MOU_09",
+   "MOU_10",
+   "MOU_09",
+   "MOU_08",
+   "MOU_12"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "MOU_10",
+    "p",
+    "OctaveAiguillage"
+   ],
+   [
+    "MOU_08",
+    "p",
+    "CoinOctaveHall"
+   ],
+   [
+    "MOU_12",
+    "p",
+    "LiseAiguillage"
+   ],
+   [
+    "MOU_12",
+    "p",
+    "LiseAiguillage"
+   ]
+  ]
+ },
+ "un_livre_court": {
+  "captures": [
+   "01-lieu",
+   "02-offre",
+   "03-etape",
+   "04-fin"
+  ],
+  "chemin": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "INT_14"
+  ],
+  "ecrans": [
+   "MOU_05",
+   "BOURG_12",
+   "BOURG_09",
+   "BOURG_10",
+   "INT_14"
+  ],
+  "erreur": null,
+  "fini": true,
+  "minijeu": false,
+  "rencontres": [
+   [
+    "INT_14",
+    "p",
+    "LivreMyriam"
+   ],
+   [
+    "INT_14",
+    "z",
+    "LivreRayon"
+   ],
+   [
+    "INT_14",
+    "p",
+    "LivreMyriam"
+   ]
+  ]
+ }
+}

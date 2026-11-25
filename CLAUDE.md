@@ -64,6 +64,9 @@ Moteur : un ticket à la fois par ressource partagée. Contenu : autant qu'on ve
   défait) ; (7) les tables que des tests lisent à leur adresse en banque 0 (`TableEcrans`, `TableMissions`, `TablePoses`,
   `PalettesPersos`, poses du gendarme et de l'habitant). Tout le reste va en banque. Le seuil de 2 048 octets libres ne baisse
   pas. Les cinq pièges de `entree_lointaine` sont dans `ressources-partagees.md`.
+- **Livre solution** (`docs/solution/`, 26 novembre 2026) : toute mission nouvelle ou changée met à jour **sa page du livre** et **ses captures**.
+  Une mission nouvelle ajoute son plan dans `PLANS` de `tools/solution/captures.py`, puis `python3 tools/solution/captures.py` (une commande :
+  elle refait la cartouche et rejoue chaque mission à pied depuis le parvis). Si elle ne se rejoue pas : « capture à faire » sur sa page, sans rien inventer.
 - **Le dépôt est privé** (il était public jusqu'au 18 novembre 2026). Trois règles tiennent quand même, parce
   qu'elles ne dépendent pas de la visibilité : **aucun secret ni clé**, **aucune donnée de santé** (pas de
   trouble, pas de diagnostic, pas de prise en charge, pas de sigle qui en désigne une) et aucun mot médical
