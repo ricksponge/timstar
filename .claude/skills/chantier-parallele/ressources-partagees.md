@@ -272,7 +272,8 @@ Un agent qui manque d'un numéro s'arrête et le demande ; il n'en choisit jamai
 | 18 à 23 | Ticket T95 (découpage des « cinq lieux ») et tickets de moteur du jalon 3 | prendre 18 en premier |
 | 0 et 1 | Gendarme (branche `t78-gendarme-ep1`, non fusionnée) | ne pas prendre |
 | 24, 38, 39 | Essais et tests | ne pas prendre |
-| 25 à 37 | Libres, non réservés | demander avant de les prendre |
+| 25 à 37 | Pris (voir « Jalon 6 » plus bas) | - |
+| 38 | Réservée : vestiaire | ne pas prendre |
 
 ## T98 : un personnage, plusieurs missions (25 novembre 2026)
 - Aucun numero pris : deux macros de `src/script.inc` (`aiguiller`, `proposer`), qui n'ecrivent que des `si`, `sinon`, `aller`. **0 octet de plus en banque 0** (4 821 libres avant et apres).
@@ -299,3 +300,12 @@ Un agent qui manque d'un numéro s'arrête et le demande ; il n'en choisit jamai
 - **Banques** : `trois_portes.asm` et `lire_le_panneau.asm` passent en `BANQUE_SCRIPTS_SUITE` (33) pour pouvoir viser un aiguillage de la meme banque (`aller` ne change pas de banque). Banque 0 : 4 833 octets libres (seuil 2 048) ; aucun octet de plus en banque 0 pour ce jalon.
 - **Signal (T89)** : depuis l'affiche du hall (declencheur de la mission 31), la fleche du hall va a l'affiche avant Karim une fois le plan lu (la chose jouable la plus proche). `test_signal` attend l'affiche (centre X 88), puis Karim apres un aller-retour (depuis l'entree).
 - **Mesure de la fusion** : 721 tests distincts en trois tranches de modules (637 s en tout), 0 echec. Mutation controlee : retirer `autres_missions` de `lire_le_panneau.asm` n'echouait AUCUN test avant `test_une_mission_en_cours_l_affiche_du_hall_ne_commence_pas_la_sienne` ; il echoue maintenant.
+
+## Jalon 6 : donner un objet, drapeaux de plus, foot, lieux 1 (25 novembre 2026, par l'integrateur)
+- **Numeros pris** : commande `SC_DONNEROBJET` = 28 (`SC_NB` = 29, T100) ; missions 34 (foot « Tir au but »), 35 (« Le CDI »), 36 (« Ma permanence »), 37 (« Un livre court ») ; mission 38 reservee (vestiaire) ; `MJ_FOOT` = 13 (`MJ_NB` reste 14, le mini-jeu d'essai est retire) ; ecrans MOU-13, MOU-14, INT-14 ; episode de l'eleve 7 `eleve_07_les_lieux_calmes`. Aucun octet de sauvegarde, aucune banque, aucun etat de plus.
+- **Drapeaux de l'eleve (T101 + lieux 1 + foot)** : la zone principale (decalages 32 a 126) est pleine apres les 8 drapeaux du CDI et de la permanence et les 3 `reserve_jonction*` (octets 244 a 254). « Un livre court » (132 a 135) et le foot (136 a 139) sont dans la zone BIS. **Une mission ne traverse jamais la jonction 254 -> 132** : si on ajoute des drapeaux de l'eleve AVANT les `reserve_jonction*`, ou si l'ordre des fusions change, `make` refuse et dit combien de reserves enlever ou ajouter. Les 3 reserves sont a retirer (ou a utiliser) des qu'une mission a venir est rangee sur le bon cote.
+- **Placement de `donnees/drapeaux.txt`** : l'ordre des blocs `@propre eleve` COMPTE (premier arrive, premier place). Ordre actuel : ... karate, CDI, permanence, reserves, livre, foot.
+- **Foot** : Malo (MOU-07) par `perso_malo.asm` ; mission hors episode : `HORS_EPISODE = ("foot",)` dans `test_ordre_libre` (22 missions dans les episodes, 23 avec le foot, mesure) ; la garde `autres_missions` la nomme. Le test garde un seuil « au moins 19 » pour les episodes.
+- **Ecrans** : la banque 6 des ecrans deborde `$7000` : la place libre de l'ecran d'essai est a `$7C00` (`test_habitants`, `test_ecran`). Un 15e mini-jeu demande un ticket de sauvegarde (`SVC_MINIJEUX` = 9 octets, `MJ_NB` <= 14).
+- **Objets** : T100 branche `donner_objet` dans `bon_chemin`, `un_coin_calme`, `karate`, `le_cdi` (OBJET_EL_CDI), `un_livre_court` (co_carte_mediatheque). PROVISOIRE restants (objet) : `lire_le_panneau`, `recreation`, `aider_louane`, `je_respire`, `quatre_adultes`, `mon_sac`, `carnet_de_liaison`, `sac_de_sport`, et le foot (aucun ballon).
+- **Repere de duree (mesure le 25 nov., machine presque seule, 2 coeurs)** : 758 tests distincts, **676 s en quatre tranches de modules** (147 + 215 + 152 + 162 s), 0 echec. Un seul `make test` depasse maintenant 598 s : on lance par tranches (`python3 -I tools/tests/lancer.py test_a.py test_b.py ...`).

@@ -30,6 +30,7 @@ MACRO autres_missions
     aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, \1
     aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, \1
     aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, \1
+    aiguiller DR_FOOT_PRIS, DR_FOOT_FINI, \1
     aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, \1
     aiguiller DR_CDI_PRIS, DR_CDI_FINI, \1
     aiguiller DR_PERM_PRIS, DR_PERM_FINI, \1

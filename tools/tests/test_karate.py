@@ -145,7 +145,7 @@ def jouer_cinq(jeu):
 # ------------------------------------------------------------------ les numeros et les donnees
 def test_les_numeros_de_karate_sont_ceux_des_sources(v):
     v.verifier("la mission « Karate » a le numero 33 (reserve a ce lot)", M_KARATE, 33)
-    v.verifier("le mini-jeu a la place 12 (reservee), dans la liste, et ce n'est pas celle de l'essai", (KARATE, KARATE < MJ["MJ_NB"], KARATE != MJ["MJ_ESSAI"]),
+    v.verifier("le mini-jeu a la place 12 (reservee), dans la liste, et ce n'est pas celle de « Foot »", (KARATE, KARATE < MJ["MJ_NB"], KARATE != MJ["MJ_FOOT"]),
                (12, True, True))
     jeu = tmj.demarrer()
     banque = lire_constantes(os.path.join(SRC, "materiel.inc"), r"BANQUE_MINIJEUX")["BANQUE_MINIJEUX"]

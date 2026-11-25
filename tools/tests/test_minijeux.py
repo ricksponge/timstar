@@ -1,21 +1,21 @@
-"""T55 : le cadre commun des mini-jeux (src/minijeux.asm) et son mini-jeu d'essai (src/minijeux_essai.asm).
+"""T55 : le cadre commun des mini-jeux (src/minijeux.asm), essaye avec un VRAI mini-jeu : « Karate » (src/karate.asm).
+Le mini-jeu d'essai de T55 (minijeux_essai.asm) a ete retire quand « Foot » a pris la derniere place : le cadre est teste avec Karate, dont on
+fixe le score (wMjLocal + KA_COUPS) pour le record. Les mini-jeux eux-memes se testent dans test_karate.py, test_foot.py...
 
 On verifie :
   - un mini-jeu FERME ne s'ouvre pas (bit « ouvert » a zero, numero sans routine, numero hors liste) : le script continue ;
   - un mini-jeu ouvert se lance depuis un lieu (la commande de script `minijeu N`), montre son ecran, et se quitte avec B ;
     B marche a tout moment : pendant les fondus d'entree comme pendant le jeu ;
-  - aucun compte a rebours, aucun echec : laisse a lui-meme, l'ecran ne change pas ;
+  - aucun compte a rebours, aucun echec : laisse a lui-meme, le jeu reste la, la phase et le record ne changent pas ;
   - le carnet (Start) ne s'ouvre pas pendant un mini-jeu ;
   - le record est garde dans le bloc commun de la sauvegarde (4 bits par jeu, sans abimer le voisin), ne baisse jamais,
     et revient apres un redemarrage de la console ;
   - cohabitation (ressources-partagees.md, section 4) : apres un mini-jeu, l'etat, la fenetre, les personnages, la file
     et l'image sont ceux d'avant ; le mini-jeu s'enchaine avec le carnet et avec une boite de dialogue, dans les deux sens.
 Aucun numero du jeu n'est recopie ici : etats, phases, commandes, octets de sauvegarde et numero du jeu d'essai sont lus
-a la source (src/materiel.inc, src/minijeux.inc, src/script.inc, src/sauvegarde.inc).
+a la source (src/materiel.inc, src/minijeux.inc, src/script.inc, src/sauvegarde.inc, src/karate.asm).
 """
 import os
-
-from PIL import Image
 
 from outils import RACINE, Jeu, lire_constantes
 from test_ecran import appeler
@@ -25,7 +25,7 @@ import test_scripts as ts
 from test_textes import CODE_VERS_CAR, POLICE
 
 SRC = os.path.join(RACINE, "src")
-CAPTURES = os.path.join(RACINE, "docs", "captures")
+CAPTURES = os.path.join(RACINE, "docs", "captures")      # (test_karate.py y range ses captures)
 ETATS = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+")
 ETAT_EXPLORATION, ETAT_SCRIPT, ETAT_MINIJEU, ETAT_CARNET = (
     ETATS[n] for n in ("ETAT_EXPLORATION", "ETAT_SCRIPT", "ETAT_MINIJEU", "ETAT_CARNET"))
@@ -34,7 +34,8 @@ SC = lire_constantes(os.path.join(SRC, "script.inc"), r"SC_[A-Z]+")
 SV = lire_constantes(os.path.join(SRC, "sauvegarde.inc"), r"SVC_MINIJEUX|SVC_JETONS|SAUVE_TAILLE")
 SYMBOLES = {c: "<" + n.upper() + ">" for n, c in POLICE.symboles.items()}
 
-ESSAI = MJ["MJ_ESSAI"]
+REF = MJ["MJ_KARATE"]                  # le mini-jeu qui sert a essayer le cadre
+KA = lire_constantes(os.path.join(SRC, "karate.asm"), r"KA_COUPS")
 MAX = MJ["MJ_RECORD_MAX"]
 SC_MINIJEU, SC_FIN, SC_POINTS = SC["SC_MINIJEU"], SC["SC_FIN"], SC["SC_POINTS"]
 LCDC = 0xFF40
@@ -56,11 +57,17 @@ def ecrire(jeu, nom, valeur, decalage=0):
     jeu.pb.memory[jeu.adresse(nom) + decalage] = valeur
 
 
-def ouvrir_le_jeu(jeu, n=ESSAI):
+def marquer(jeu, score):
+    """Le score du mini-jeu de reference (le cadre le lit chaque image et en garde le record) : on le fixe, comme si on avait joue."""
+    ecrire(jeu, "wMjLocal", score, KA["KA_COUPS"])
+    jeu.attendre(4)
+
+
+def ouvrir_le_jeu(jeu, n=REF):
     appeler(jeu, "MiniJeuOuvrir", A=n)
 
 
-def lancer(jeu, n=ESSAI, retour=ETAT_EXPLORATION):
+def lancer(jeu, n=REF, retour=ETAT_EXPLORATION):
     """Lance comme le fera un autre chantier : LancerMiniJeu (A = le numero, B = l'etat ou revenir). Rend la retenue."""
     return appeler(jeu, "LancerMiniJeu", A=n, B=retour)["carry"]
 
@@ -114,11 +121,11 @@ def image(jeu):
             [m[1, 0x9800 + r * 32 + c] for r in range(18) for c in range(20)])
 
 
-def record(jeu, n=ESSAI):
+def record(jeu, n=REF):
     return appeler(jeu, "MiniJeuRecord", A=n)["A"]
 
 
-def est_ouvert(jeu, n=ESSAI):
+def est_ouvert(jeu, n=REF):
     return appeler(jeu, "MiniJeuEstOuvert", A=n)["carry"]
 
 
@@ -127,25 +134,27 @@ def octet_sauvegarde(jeu, k):
     return jeu.pb.memory[jeu.adresse("wSauveCommun") + SV["SVC_MINIJEUX"] + k]
 
 
-def un_tour_de_jeu(jeu, n=ESSAI, retour=ETAT_EXPLORATION, taps=0):
-    """Lance, attend le jeu, tape A `taps` fois, quitte avec B, attend le retour."""
+def un_tour_de_jeu(jeu, n=REF, retour=ETAT_EXPLORATION, score=0):
+    """Lance, attend le jeu, fixe le score (si > 0), quitte avec B, attend le retour."""
     assert lancer(jeu, n, retour) is False, "le mini-jeu ouvert a ete refuse"
     attendre_phase(jeu, MJ["MJ_JEU"])
-    taper_a(jeu, taps)
+    if score:
+        marquer(jeu, score)
     quitter(jeu)
     attendre_etat(jeu, retour)
     jeu.attendre(10)
 
 
 def essai_script(*items):
-    """Un jeu ou l'habitant de l'ecran d'essai a ce script. Rend l'essai ; A n'est PAS encore tape."""
+    """Un jeu ou l'habitant de l'ecran d'essai (des tests) a ce script. Rend l'essai ; A n'est PAS encore tape."""
     return tc.essai_habitant(tm.octets(*items))
 
 
 # ------------------------------------------------------------------ les numeros
 def test_les_numeros_du_cadre_sont_ceux_des_sources(v):
-    v.verifier("14 mini-jeux (SVC_MINIJEUX : 9 octets = 16 bits « ouvert » + 14 records de 4 bits ; 13 jusqu'a « Karate »)", MJ["MJ_NB"], 14)
-    v.verifier("le jeu d'essai a une place dans la liste", ESSAI < MJ["MJ_NB"], True)
+    v.verifier("14 mini-jeux (SVC_MINIJEUX : 9 octets = 16 bits « ouvert » + 14 records de 4 bits ; la liste n'a pas grandi avec « Foot »)", MJ["MJ_NB"], 14)
+    v.verifier("le mini-jeu de reference (Karate) a une place dans la liste, et « Foot » la derniere (13) : plus de mini-jeu d'essai",
+               (REF < MJ["MJ_NB"], MJ["MJ_FOOT"], "MJ_ESSAI" in MJ), (True, MJ["MJ_NB"] - 1, False))
     v.verifier("le record tient sur 4 bits", MAX, 15)
     v.verifier("l'etat des mini-jeux est celui de materiel.inc (12 d'apres T25)", ETAT_MINIJEU, 12)
     v.verifier("la commande de script est `minijeu` (20 d'apres T25)", SC_MINIJEU, 20)
@@ -160,14 +169,14 @@ def test_les_numeros_du_cadre_sont_ceux_des_sources(v):
 # ------------------------------------------------------------------ un mini-jeu ferme ne s'ouvre pas
 def test_un_mini_jeu_ferme_ne_s_ouvre_pas(v):
     jeu = demarrer()
-    v.verifier("au depart, le mini-jeu d'essai est ferme", est_ouvert(jeu), False)
+    v.verifier("au depart, le mini-jeu de reference est ferme", est_ouvert(jeu), False)
     v.verifier("fermé : LancerMiniJeu le refuse (retenue 1)", lancer(jeu), True)
     jeu.attendre(30)
     v.verifier("fermé : rien ne s'est lance (etat exploration, aucun mini-jeu actif)",
                (jeu.lire("hEtat"), jeu.lire("wMjActif")), (ETAT_EXPLORATION, 0))
     ouvrir_le_jeu(jeu)
     v.verifier("MiniJeuOuvrir leve le bit de ce jeu", est_ouvert(jeu), True)
-    autres = [n for n in range(MJ["MJ_NB"]) if n != ESSAI and est_ouvert(jeu, n)]
+    autres = [n for n in range(MJ["MJ_NB"]) if n != REF and est_ouvert(jeu, n)]
     v.verifier("... et seulement le sien", autres, [])
     v.verifier("un numero hors liste n'est jamais ouvert", est_ouvert(jeu, MJ["MJ_NB"]), False)
     avant = [octet_sauvegarde(jeu, k) for k in range(9)]
@@ -183,7 +192,7 @@ def test_un_mini_jeu_ferme_ne_s_ouvre_pas(v):
 
 
 def test_la_commande_minijeu_d_un_jeu_ferme_laisse_le_script_continuer(v):
-    for n in (ESSAI, 0, 200):
+    for n in (REF, 0, 200):
         e = essai_script(SC_MINIJEU, n, SC_POINTS, 7, SC_FIN)
         jeu = e.jeu
         ts.appuyer_a(jeu)
@@ -195,7 +204,7 @@ def test_la_commande_minijeu_d_un_jeu_ferme_laisse_le_script_continuer(v):
         v.verifier(f"`minijeu {n}` ferme : le script continue (points 7) et finit en exploration",
                    (jeu.lire("wPointsMission"), jeu.lire("hEtat")), (7, ETAT_EXPLORATION))
         e.fin()
-    # le meme pour le jeu d'essai ouvert mais dont un autre mini-jeu est deja lance : un seul a la fois
+    # le meme pour un mini-jeu ouvert quand un autre est deja lance : un seul a la fois
     jeu = demarrer()
     ouvrir_le_jeu(jeu)
     lancer(jeu)
@@ -207,30 +216,25 @@ def test_la_commande_minijeu_d_un_jeu_ferme_laisse_le_script_continuer(v):
 
 # ------------------------------------------------------------------ depuis un lieu, B, record
 def test_le_mini_jeu_s_ouvre_depuis_un_script_et_se_quitte_avec_b(v):
-    e = essai_script(SC_MINIJEU, ESSAI, SC_POINTS, 7, SC_FIN)
+    e = essai_script(SC_MINIJEU, REF, SC_POINTS, 7, SC_FIN)
     jeu = e.jeu
     ouvrir_le_jeu(jeu)
     avant = image(jeu)
     ts.appuyer_a(jeu)                   # l'habitant lance son script : `minijeu N`
     attendre_phase(jeu, MJ["MJ_JEU"])
     v.verifier("la commande a lance le mini-jeu (etat, jeu, retour au script)",
-               (jeu.lire("hEtat"), jeu.lire("wMjJeu"), jeu.lire("wMjRetour")), (ETAT_MINIJEU, ESSAI, ETAT_SCRIPT))
+               (jeu.lire("hEtat"), jeu.lire("wMjJeu"), jeu.lire("wMjRetour")), (ETAT_MINIJEU, REF, ETAT_SCRIPT))
     v.verifier("le script attend : `points 7` n'a pas encore eu lieu", jeu.lire("wPointsMission"), 0)
     jeu.attendre(5)
     v.verifier("pas de fenetre : ni boite ni carnet, la fenetre est eteinte, les personnages ne s'affichent pas",
                (jeu.lire("hBoite"), jeu.lire("hCarnet"), jeu.pb.memory[LCDC] & (LCDC_FENETRE | LCDC_PERSOS)), (0, 0, 0))
-    v.verifier("le titre", texte_rangee(jeu, MJ["MJ_RANGEE_TITRE"]), "Mini-jeu d'essai")
+    v.verifier("le titre est celui de la table (Karaté)", texte_rangee(jeu, MJ["MJ_RANGEE_TITRE"]), "Karaté")
     v.verifier("l'invite dit que B quitte", "Quitter" in texte_rangee(jeu, MJ["MJ_RANGEE_INVITE"]), True)
     v.verifier("le record du depart est 0", compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])), "Record:0")
-    v.verifier("le compteur du jeu est a 0", compact(texte_rangee(jeu, 8)), "Compte:0")
-    taper_a(jeu, 7)
-    v.verifier("sept appuis sur A : le compteur montre 7", compact(texte_rangee(jeu, 8)), "Compte:7")
-    v.verifier("le record suit (il vient d'etre battu) : 7", compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])), "Record:7")
-    taper_a(jeu, 5)
-    v.verifier("douze en tout : deux chiffres", compact(texte_rangee(jeu, 8)), "Compte:12")
-    # la capture (agrandie x3) de l'ecran d'essai, pour la regarder
-    os.makedirs(CAPTURES, exist_ok=True)
-    jeu.pb.screen.image.convert("RGB").resize((480, 432), 0).save(os.path.join(CAPTURES, "T55-mini-jeu-essai.png"))
+    marquer(jeu, 7)
+    v.verifier("le jeu rend 7 : le record suit (il vient d'etre battu) : 7", compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])), "Record:7")
+    marquer(jeu, 12)
+    v.verifier("douze : deux chiffres", compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])), "Record:12")
     quitter(jeu)
     attendre_etat(jeu, ETAT_SCRIPT)
     v.verifier("B : le cadre rend la main au script (etat script, plus de parleur)",
@@ -286,15 +290,15 @@ def test_aucun_compte_a_rebours_et_aucun_echec(v):
     ouvrir_le_jeu(jeu)
     lancer(jeu)
     attendre_phase(jeu, MJ["MJ_JEU"])
-    taper_a(jeu, 4)
-    avant = (image(jeu), jeu.lire("wMjPhase"), jeu.lire("wMjMeilleur"))
+    marquer(jeu, 4)
+    avant = (jeu.lire("wMjPhase"), jeu.lire("wMjMeilleur"), compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])))
     jeu.attendre(60 * 40)       # quarante secondes sans toucher a rien
-    apres = (image(jeu), jeu.lire("wMjPhase"), jeu.lire("wMjMeilleur"))
-    v.verifier("40 secondes sans toucher : le jeu est toujours la, rien n'a change (ni fin, ni perte)",
+    apres = (jeu.lire("wMjPhase"), jeu.lire("wMjMeilleur"), compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])))
+    v.verifier("40 secondes sans toucher : le jeu est toujours la, ni fin, ni perte (phase, record)",
                (jeu.lire("hEtat"), apres == avant), (ETAT_MINIJEU, True))
-    taper_a(jeu, MAX + 6)
-    v.verifier("on ne peut pas depasser le maximum du record, et rien ne se passe de mal",
-               (jeu.lire("hEtat"), compact(texte_rangee(jeu, 8))), (ETAT_MINIJEU, f"Compte:{MAX}"))
+    marquer(jeu, MAX)
+    v.verifier("le maximum du record (15) s'ecrit, et rien ne se passe de mal",
+               (jeu.lire("hEtat"), compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"]))), (ETAT_MINIJEU, f"Record:{MAX}"))
     # il n'y a aucune phase « perdu » : le cadre n'a que ces phases-la
     phases = sorted(n for n in MJ if n in ("MJ_SORTIE", "MJ_CHARGE", "MJ_ENTREE", "MJ_JEU", "MJ_FERME", "MJ_RECHARGE", "MJ_REENTREE"))
     v.verifier("sept phases, dont aucune de defaite ou de temps ecoule",
@@ -340,30 +344,30 @@ def poser_nibble(jeu, n, valeur):
 def test_le_record_est_garde_dans_la_sauvegarde_commune(v):
     jeu = demarrer()
     ouvrir_le_jeu(jeu)
-    voisin, autre_cote = ESSAI - 1, ESSAI + 1       # des records voisins, dans le meme octet ou pas
+    voisin, autre_cote = REF - 1, REF + 1       # des records voisins, dans le meme octet ou pas
     ouvrir_le_jeu(jeu, voisin)
     poser_nibble(jeu, voisin, 7)
     if autre_cote < MJ["MJ_NB"]:
         poser_nibble(jeu, autre_cote, 9)
-    v.verifier("(depart) le record du jeu d'essai est 0", record(jeu), 0)
-    un_tour_de_jeu(jeu, taps=5)
+    v.verifier("(depart) le record du mini-jeu de reference est 0", record(jeu), 0)
+    un_tour_de_jeu(jeu, score=5)
     v.verifier("premier passage, 5 : le record est 5", record(jeu), 5)
-    v.verifier("il est range dans l'octet 2 + N / 2, du bon cote", nibble(jeu, ESSAI), 5)
+    v.verifier("il est range dans l'octet 2 + N / 2, du bon cote", nibble(jeu, REF), 5)
     v.verifier("le record du voisin n'a pas bouge", nibble(jeu, voisin), 7)
     if autre_cote < MJ["MJ_NB"]:
         v.verifier("l'autre record voisin n'a pas bouge", nibble(jeu, autre_cote), 9)
     v.verifier("les deux jeux sont toujours ouverts", (est_ouvert(jeu), est_ouvert(jeu, voisin)), (True, True))
-    un_tour_de_jeu(jeu, taps=3)
+    un_tour_de_jeu(jeu, score=3)
     v.verifier("un score plus faible (3) ne baisse jamais le record", record(jeu), 5)
-    un_tour_de_jeu(jeu, taps=0)
+    un_tour_de_jeu(jeu)
     v.verifier("quitter sans rien faire ne le baisse pas non plus", record(jeu), 5)
     lancer(jeu)
     attendre_phase(jeu, MJ["MJ_JEU"])
     v.verifier("a l'ouverture suivante, l'ecran montre le record garde : 5",
                compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])), "Record:5")
-    taper_a(jeu, 4)
+    marquer(jeu, 4)
     v.verifier("4 < 5 : l'ecran garde 5", compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])), "Record:5")
-    taper_a(jeu, 4)
+    marquer(jeu, 8)
     v.verifier("8 > 5 : l'ecran montre 8", compact(texte_rangee(jeu, MJ["MJ_RANGEE_RECORD"])), "Record:8")
     quitter(jeu)
     attendre_etat(jeu, ETAT_EXPLORATION)
@@ -374,7 +378,7 @@ def test_le_record_est_garde_dans_la_sauvegarde_commune(v):
     jeu2 = Jeu(ram=ram)
     jeu2.attendre(180)
     v.verifier("apres un redemarrage de la console : le record est toujours 8", record(jeu2), 8)
-    v.verifier("... le jeu d'essai est toujours ouvert", est_ouvert(jeu2), True)
+    v.verifier("... le mini-jeu est toujours ouvert", est_ouvert(jeu2), True)
     v.verifier("... le record du voisin a survecu : 7", nibble(jeu2, voisin), 7)
     if autre_cote < MJ["MJ_NB"]:
         v.verifier("... et l'autre : 9", nibble(jeu2, autre_cote), 9)
@@ -384,7 +388,7 @@ def test_le_record_est_garde_dans_la_sauvegarde_commune(v):
 def test_le_record_maximum_tient_sur_quatre_bits(v):
     jeu = demarrer()
     ouvrir_le_jeu(jeu)
-    un_tour_de_jeu(jeu, taps=MAX + 10)
+    un_tour_de_jeu(jeu, score=MAX)
     v.verifier("record maximum : 15", record(jeu), MAX)
     jeu.fin()
 
@@ -402,7 +406,7 @@ def etat_du_jeu(jeu):
 
 
 def test_cohabitation_apres_le_mini_jeu_tout_est_comme_avant(v):
-    e = essai_script(SC_MINIJEU, ESSAI, *ts.dire("essai_court"), SC_FIN)
+    e = essai_script(SC_MINIJEU, REF, *ts.dire("essai_court"), SC_FIN)
     jeu = e.jeu
     ouvrir_le_jeu(jeu)
     avant = etat_du_jeu(jeu)
@@ -422,7 +426,7 @@ def test_cohabitation_apres_le_mini_jeu_tout_est_comme_avant(v):
     # 1. depuis un script : le mini-jeu, puis le script reprend et parle
     ts.appuyer_a(jeu)
     attendre_phase(jeu, MJ["MJ_JEU"])
-    taper_a(jeu, 2)
+    marquer(jeu, 2)
     quitter(jeu)
     for _ in range(RETOUR_MAX):
         if jeu.lire("hBoite") == 1:

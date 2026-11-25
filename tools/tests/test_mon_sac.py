@@ -170,8 +170,8 @@ def test_les_numeros_et_les_donnees_de_mon_sac(v):
                (jeu.symboles["SacArrivee"][0], jeu.symboles["SacTour"][0]), (banque, banque))
     v.verifier("MiniJeuxTable a ses deux routines a la place MJ_SAC",
                tr.jeu_table(jeu, SAC_MJ)[:2] == [jeu.symboles["SacArrivee"][1], jeu.symboles["SacTour"][1]], True)
-    v.verifier("la place est libre dans la liste : ni 0 ni celle de l'essai ni celle de « Je respire »",
-               (0 < SAC_MJ < MJ["MJ_NB"], SAC_MJ not in (MJ["MJ_ESSAI"], tr.RESPIRE)), (True, True))
+    v.verifier("la place est libre dans la liste : ni 0 ni celle de « Foot » ni celle de « Je respire »",
+               (0 < SAC_MJ < MJ["MJ_NB"], SAC_MJ not in (MJ["MJ_FOOT"], tr.RESPIRE)), (True, True))
     sac_inc = open(os.path.join(RACINE, "build", "donnees", "sac.inc"), encoding="utf-8").read()
     v.verifier("la liste du jeu (SAC_NB) est celle du fichier d'emploi du temps",
                int(re.search(r"DEF SAC_NB EQU (\d+)", sac_inc)[1]), len(NOMS))

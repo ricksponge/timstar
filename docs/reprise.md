@@ -4,6 +4,17 @@ Dernière mise à jour : **25 novembre 2026** (journal des décisions du 25 nove
 À lire en entier avant de relancer le moindre agent.
 
 
+### Journal du 25 novembre 2026 (jalon 6, par l'intégrateur : T100, T101, foot, lieux 1)
+Branche `claude/jalon-6` (non fusionnée dans `main` : c'est la session principale qui décide). 758 tests, 0 échec, mesurés en quatre tranches (676 s en tout).
+- **T100** : commande de script `donner_objet` (`SC_DONNEROBJET` = 28, `SC_NB` = 29). Une boîte commune « Tu as reçu un objet ! ». Branchée dans `bon_chemin`, `un_coin_calme`, `karate`, puis `le_cdi` et `un_livre_court`.
+- **T101** : 28 drapeaux propres de plus par personnage (zone BIS, octets 260 à 287). Format de sauvegarde inchangé. Une mission ne traverse pas la jonction des deux zones : 3 drapeaux `reserve_jonction*` la gardent (voir `ressources-partagees.md`).
+- **Foot** : mini-jeu « Tir au but » (`MJ_FOOT` = 13) et mission 34, proposée par Malo, dans aucun épisode. Le mini-jeu d'essai est retiré.
+- **Lieux 1** : missions 35 « Le CDI », 36 « Ma permanence », 37 « Un livre court » (épisode 7 « Les lieux calmes »), écrans MOU-13, MOU-14, INT-14. La porte A11 mène au CDI (la plaque dit encore A11) ; la permanence est derrière le CDI ; A13 reste fermée.
+- **Mission 38** : réservée (vestiaire).
+- **Pas vérifié** : jeu sur émulateur autre que PyBoy (mGBA) ; rythme du foot sur un vrai joueur ; textes de Lieux 1 non relus par l'auteur ; les portes et plaques des lieux (écarts de LIEUX1 à décider). `PROVISOIRE` qui restent : voir `ressources-partagees.md`, partie « Jalon 6 ».
+
+---
+
 ### Journal du 25 novembre 2026 (jalon 5, par l'intégrateur)
 Décisions de l'auteur, toutes jouées aux vraies touches (721 tests, 0 échec, mesurés en trois tranches) :
 - **Missions libres.** Aucune mission de l'élève n'est obligatoire, aucune n'est cachée derrière une autre. Chaque personnage propose la première de

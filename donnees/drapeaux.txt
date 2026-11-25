@@ -295,3 +295,12 @@ livre_plus_tard  Timothee a dit « plus tard » a mamie Myriam : elle redemande 
 livre_choisi     Timothee a choisi un des trois livres courts : il le montre a mamie Myriam.
 livre_fini       Mamie Myriam a fait la carte de la mediatheque : la mission est finie.
 @commun
+
+; Mission « Tir au but » (mini-jeu « Foot : tir au but », mission 34) : donnees/missions/foot.txt, script donnees/scripts/foot.asm, textes donnees/textes/foot.txt,
+; mini-jeu src/foot.asm. Propres a l'eleve. UNE plage : de foot_bis a foot_fini (« Rejouer » les baisse).
+@propre eleve
+foot_bis         Malo (MOU-07) a propose un tir au but et Timothee a dit « plus tard » : la fois suivante, Malo le redemande plus court.
+foot_pris        Malo a propose un tir au but et Timothee a dit oui : la mission « Tir au but » est commencee (MOU-07).
+foot_plus_tard   Timothee a dit « plus tard » a Malo pour le tir au but : Malo propose autre chose d'abord (M2). Different de foot_bis (la redemande plus courte).
+foot_fini        Timothee a tire au but avec Malo (le mini-jeu « Foot » est ouvert, la mission est finie).
+@commun

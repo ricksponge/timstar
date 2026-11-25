@@ -196,7 +196,7 @@ def lise_parle(jeu):
 def test_les_numeros_de_je_respire_sont_ceux_des_sources(v):
     v.verifier("la mission « Je respire » a le numero 18 (reserve a ce lot)", M_RESPIRE, 18)
     v.verifier("le mini-jeu a une place libre dans la liste, qui n'est ni 0 ni celle de l'essai",
-               0 < RESPIRE < MJ["MJ_NB"] and RESPIRE != MJ["MJ_ESSAI"], True)
+               0 < RESPIRE < MJ["MJ_NB"] and RESPIRE != MJ["MJ_FOOT"], True)
     jeu = tmj.demarrer()
     banque = lire_constantes(os.path.join(SRC, "materiel.inc"), r"BANQUE_MINIJEUX")["BANQUE_MINIJEUX"]
     v.verifier("le corps du mini-jeu est en banque du chantier, jamais en banque 0",
