@@ -83,7 +83,8 @@ DEF SC_SAISON     EQU 24    ; T52 : `saison N` : la saison de l'ecran (saisons.a
 DEF SC_EPISODESUIVANT EQU 25 ; T81 : `episode_suivant .etiquette` : entre dans le premier episode non fini qui a des missions, sinon saute (episode.asm)
 DEF SC_LETTRE     EQU 26    ; T81 : `lettre` : donne l'objet « La lettre » et montre ses six boites (scripts_lettre.asm)
 DEF SC_TRESOR     EQU 27    ; T81 : `tresor` : le script se termine et l'ecran du tresor s'ouvre (scripts_lettre.asm). DERNIERE commande d'un script.
-DEF SC_NB      EQU 28       ; nombre de commandes connues (une commande inconnue arrete le script)
+DEF SC_DONNEROBJET EQU 28 ; T100 : `donner_objet OBJET_xxx` : ajoute l'objet a la collection (une fois) et dit « Tu as recu un objet ! » (donner_objet.asm)
+DEF SC_NB      EQU 29       ; nombre de commandes connues (une commande inconnue arrete le script)
 
 ; --- parametres de `tourner QUI, DIRECTION` ---
 ; QUI : QUI_PARLEUR = celui dont on execute le script ; 0 a 8 = la place dans la liste des presents
@@ -256,6 +257,11 @@ ENDM
 
 MACRO lettre            ; lettre : donne l'objet « La lettre » puis montre les six boites (donnees/textes/lettre.txt). Rend la main comme `dire`.
     db SC_LETTRE
+ENDM
+
+MACRO donner_objet      ; donner_objet OBJET_xxx (T100) : donne l'objet de la collection au heros joue, une seule fois (sans effet s'il l'a deja),
+                        ; puis une boite « Tu as recu un objet ! ». Rend la main comme `dire` quand l'objet est nouveau.
+    db SC_DONNEROBJET, \1
 ENDM
 
 MACRO tresor            ; tresor : ferme le script (comme `fin`) puis ouvre l'ecran du tresor. A mettre en DERNIER : il refuse de s'ouvrir

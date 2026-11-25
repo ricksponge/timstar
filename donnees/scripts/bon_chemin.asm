@@ -19,7 +19,7 @@
 ;
 ;  UNE SEULE MISSION A LA FOIS (docs/v2/42, section 2) : un depart ne commence rien si une autre mission de Timothee est en cours.
 ;
-;  PROVISOIRE (ticket d'accessoires) : l'autocollant « le portail » (`el_portail`) n'est pas donne par le script.
+;  OBJET (T100) : la grille donne l'autocollant « le portail » (`donner_objet OBJET_EL_PORTAIL`), une seule fois, avant l'ecran de fin.
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -122,6 +122,7 @@ Script_ChemGrille:
     note 4
     points 1
     poser DR_CHEMIN_FINI
+    donner_objet OBJET_EL_PORTAIL   ; l'autocollant « le portail » (T100) : avant fin_mission, qui sauve la partie
     fin_mission                     ; l'ecran de fin ; le script reprend ensuite
     fin
 .libre

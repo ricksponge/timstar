@@ -160,7 +160,7 @@ def test_le_bon_chemin_depuis_papa_et_depuis_maman_au_meme_carrefour(v):
         j = tv.lire_a(jeu, depart[1], tc.BAS)
         v.verifier("redemander le depart : « je suis deja en route », aucun point de plus", (tv.commence_par(j, "chemin_depart_deja"), jeu.lire("wPointsMission")), ([], 1))
         j = le_chemin(v, M, jeu, f"depart {k}", photos=(k == 0))
-        v.verifier("la grille : le mot de la fin", tv.commence_par(j, "chemin_grille"), [])
+        v.verifier("la grille : le mot de la fin", tv.commence_par(j, "chemin_grille", "objet_recu"), [])
         v.verifier("fini, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_CHEMIN)), (FINIE, 3, (True, True, True, True)))
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
         j = tv.lire_a(jeu, GRILLE, tc.HAUT)

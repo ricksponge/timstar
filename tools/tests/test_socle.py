@@ -92,7 +92,9 @@ def test_la_table_des_commandes_pointe_vers_les_routines_reservees(v):
     for nom, routine in {**COMMANDES_AVEC_PARAMETRE, **COMMANDES_SANS_PARAMETRE}.items():
         n = SC[nom]
         v.verifier(f"{nom} ({n}) : la table pointe vers {routine}", lu[2 * n] | (lu[2 * n + 1] << 8), sym[routine][1])
-    v.verifier("toutes les commandes sont dans la table (SC_NB)", SC["SC_NB"], 28)
+    v.verifier("T100 : SC_DONNEROBJET (28) : la table pointe vers CmdDonnerObjet",
+               lu[2 * SC["SC_DONNEROBJET"]] | (lu[2 * SC["SC_DONNEROBJET"] + 1] << 8), sym["CmdDonnerObjet"][1])
+    v.verifier("toutes les commandes sont dans la table (SC_NB)", SC["SC_NB"], 29)
 
 
 def test_les_commandes_reservees_lisent_leur_parametre_et_passent_a_la_suite(v):

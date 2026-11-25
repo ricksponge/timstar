@@ -203,6 +203,8 @@ TableCommandes:
     dw CmdLettre                ; T81 (scripts_lettre.asm)
     ASSERT @ - TableCommandes == SC_TRESOR * 2
     dw CmdTresor                ; T81 (scripts_lettre.asm)
+    ASSERT @ - TableCommandes == SC_DONNEROBJET * 2
+    dw CmdDonnerObjet           ; T100 (donner_objet.asm)
 TableCommandesFin:
 ASSERT (TableCommandesFin - TableCommandes) == SC_NB * 2
 

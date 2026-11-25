@@ -15,6 +15,7 @@ import os
 
 from outils import RACINE
 import test_college as tc
+import test_donner_objet as tdo
 import test_paquet_a as pa
 import test_visite as tv
 
@@ -181,10 +182,11 @@ def test_un_coin_calme_parcours_exemplaire_et_trois_reponses(v):
         j = tv.parler_a(jeu, OCTAVE_BUREAU, photos={"boite": 1, "nom_boite": "A11-octave-bureau"} if k == 0 else None)
         v.verifier("Octave au bureau : il regarde un livre", tv.commence_par(j, "coin_octave_bureau"), [])
         j = tv.parler_a(jeu, LISE, reponses=[k], photos={"boite": 1, "nom_boite": "A11-lise-livre", "fin_mission": "A11-fin-mission"} if k == 0 else None)
-        v.verifier(f"Lise, reponse {k} : la question, la reponse, « on repart quand on veut »", tv.commence_par(j, "coin_lise_livre", suite, "coin_lise_fin"), [])
+        v.verifier(f"Lise, reponse {k} : la question, la reponse, « on repart quand on veut »", tv.commence_par(j, "coin_lise_livre", suite, "coin_lise_fin", "objet_recu"), [])
         v.verifier("mission finie, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_COIN)),
                    (FINIE, 3, (True, False, False, True, True)))
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
+        v.verifier("T100 : l'autocollant « le coin calme » est dans la collection", tdo.a_l_objet(jeu, tdo.COIN_CALME), True)
         # apres : Octave redevient l'Octave de la salle, Lise la Lise d'avant
         j = tv.parler_a(jeu, LISE)
         v.verifier("apres la mission : la Lise d'avant (aiguillage), plus « Quatre adultes » ni « Un coin calme »", tv.commence_par(j, "college_lise_visite"), [])

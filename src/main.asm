@@ -42,6 +42,7 @@ INCLUDE "scripts_bourg.asm"  ; scripts des habitants du bourg (T16), banque BANQ
 INCLUDE "scripts_missions.inc"  ; UN fichier de script par mission : tous les donnees/scripts/*.asm (fabrique par tools/scripts_missions.py, T84)
 INCLUDE "scripts_doudou.asm"  ; mission « Le doudou perdu » (T22), banque BANQUE_SCRIPTS
 INCLUDE "scripts_lettre.asm"  ; la lettre cachee des parents (#149), banque BANQUE_SCRIPTS
+INCLUDE "donner_objet.asm"    ; commande `donner_objet` (T100)
 INCLUDE "scripts_college.asm"  ; le college et les deux maisons de Timothee (T69), banque BANQUE_SCRIPTS_SUITE
 INCLUDE "scripts_visite.asm"   ; episode 1 de Timothee, « La visite » (T77), banque BANQUE_SCRIPTS_SUITE
 INCLUDE "lecture.asm"          ; lire un panneau : A devant un declencheur mode=a (T69)

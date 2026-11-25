@@ -19,6 +19,7 @@ import sys
 from outils import RACINE, lire_constantes
 from test_ecran import appeler
 import test_college as tc
+import test_donner_objet as tdo
 import test_minijeux as tmj
 import test_missions as tm
 import test_quatre_coin_recre as tq
@@ -317,13 +318,15 @@ def test_la_mission_se_joue_chez_karim_aux_vraies_touches(v):
                (False, False, False))
     karim_parle(jeu)
     vu = tr.pilote(jeu, reponses=(0,), minijeu=jouer_cinq, jeu_attendu=KARATE)       # « Oui, d'accord » ; puis cinq coups, puis B
-    attendues = [tr.vues("karate_karim_offre"), tr.vues("karate_karim_debut"), tr.vues("karate_karim_fin")]
+    attendues = [tr.vues("karate_karim_offre"), tr.vues("karate_karim_debut"), tr.vues("karate_karim_fin"),
+                tr.vues("objet_recu")]      # T100 : la ceinture donne la boite commune « Tu as recu un objet ! »
     v.verifier("Karim a fait son offre, puis explique, puis dit son mot de la fin (les boites lues a l'ecran)", vu["boites"], [b for t in attendues for b in t])
     v.verifier("le mini-jeu s'est lance une fois", vu["minijeux"], 1)
     v.verifier("l'ecran de fin de mission est venu, puis le coffre", (vu["fin_mission"] >= 1, vu["coffres"] >= 1), (True, True))
     v.verifier("apres : mission commencee et finie, mini-jeu ouvert, record 5",
                (tc.drapeau(jeu, "karate_pris"), tc.drapeau(jeu, "karate_fini"), tmj.est_ouvert(jeu, KARATE), tmj.record(jeu, KARATE)), (True, True, True, 5))
     v.verifier("la mission est marquee finie", tm.lire_tab(jeu, "wMissionEtapes", M_KARATE), tm.FINIE)
+    v.verifier("T100 : la ceinture de karate est dans la collection", tdo.a_l_objet(jeu, tdo.OBJETS["OBJET_EL_CEINTURE_KARATE"]), True)
     v.verifier("le jeu est revenu en exploration, dans le hall", (jeu.lire("hEtat"), jeu.lire("wEcranNum"), jeu.lire("wMjActif")),
                (ETAT_EXPLORATION, tc.E["MOU_08"], 0))
     jeu.fin()
@@ -335,7 +338,7 @@ def test_on_ne_perd_pas_et_on_ne_reste_pas_bloque_en_sortant_tout_de_suite(v):
     vu = tr.pilote(jeu, reponses=(0,), minijeu=lambda j: j.tenir("b", 2), jeu_attendu=KARATE)     # B des l'arrivee : aucun coup
     v.verifier("sans un coup, Karim dit la meme chose et la mission finit quand meme",
                (tc.drapeau(jeu, "karate_fini"), tm.lire_tab(jeu, "wMissionEtapes", M_KARATE), tmj.record(jeu, KARATE)), (True, tm.FINIE, 0))
-    v.verifier("... les memes boites de fin", vu["boites"][-len(tr.vues("karate_karim_fin")):], tr.vues("karate_karim_fin"))
+    v.verifier("... les memes boites de fin", vu["boites"][-len(tr.vues("karate_karim_fin")) - 1:], tr.vues("karate_karim_fin") + tr.vues("objet_recu"))
     jeu.fin()
 
 

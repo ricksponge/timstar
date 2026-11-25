@@ -13,7 +13,7 @@
 ;  ON NE PEUT NI PERDRE NI SE BLOQUER : le mini-jeu n'a ni chrono serre ni echec ; B en sort a tout moment, et Karim dit la meme chose qu'on ait
 ;  reussi cinq coups ou aucun. Les 4 points sont donnes en avancant (jamais retires) : niveau 3, aucun score vu.
 ;
-;  PROVISOIRE (ticket d'accessoires) : aucune ceinture ni objet de collection n'est donne.
+;  OBJET (T100) : la fin donne « Ceinture de karate » (`donner_objet OBJET_EL_CEINTURE_KARATE`), une seule fois, quel que soit le score.
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -39,6 +39,7 @@ Script_KarateKarim:
     points 2
     dire TEXTE_KARATE_KARIM_FIN
     poser DR_KARATE_FINI
+    donner_objet OBJET_EL_CEINTURE_KARATE   ; la ceinture (T100) : avant fin_mission, qui sauve la partie
     fin_mission
     fin
 .plusTard

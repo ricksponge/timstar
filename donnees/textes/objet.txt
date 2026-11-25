@@ -1,0 +1,6 @@
+; Le retour visible de la commande de script `donner_objet` (T100, src/donner_objet.asm) : UNE boite commune a tous les objets donnes.
+; Personne ne parle : pas de nom en haut.
+
+[objet_recu]
+Tu as reçu
+un objet !

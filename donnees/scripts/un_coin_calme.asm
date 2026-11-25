@@ -23,7 +23,7 @@
 ;
 ;  LIMITE (supposee, non bloquante) : l'Octave de la salle A12 est toujours la (un personnage ne disparait pas selon un drapeau : seul
 ;  `presence=` fait apparaitre). Le hall et le bureau montrent un second Octave pendant la mission.
-;  PROVISOIRE : l'autocollant « le coin calme » (el_coin_calme) n'est pas donne : aucune commande de script ne donne un objet.
+;  OBJET (T100) : la fin chez Lise donne l'autocollant « le coin calme » (`donner_objet OBJET_EL_COIN_CALME`), une seule fois.
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -108,5 +108,6 @@ Script_CoinLise:
     points 1
     oter DR_COIN_BUREAU
     poser DR_COIN_FINI
+    donner_objet OBJET_EL_COIN_CALME    ; l'autocollant « le coin calme » (T100) : avant fin_mission, qui sauve la partie
     fin_mission                         ; l'ecran de fin ; le script reprend ensuite
     fin
