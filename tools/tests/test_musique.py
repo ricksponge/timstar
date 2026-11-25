@@ -45,7 +45,7 @@ def morceau(numero):
             continue
         brut = son.octets_cartouche(banque, f, 600)
         evts, i = [], 0
-        while brut[i] != MUS["MUS_BOUCLE"]:
+        while brut[i] not in (MUS["MUS_BOUCLE"], MUS["MUS_FINI"]):     # INTRO-MUSIQUE : $FE = fin sans boucle
             evts.append((brut[i], brut[i + 1]))
             i += 2
         flux[voie] = evts

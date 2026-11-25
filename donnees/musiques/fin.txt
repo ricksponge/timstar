@@ -1,0 +1,17 @@
+# Theme de la fin (ticket INTRO-MUSIQUE) : lumineux, en do majeur, pour l'ecran de l'etoile. SANS BOUCLE.
+# 9 mesures de 16 pas = 144 pas = 19,2 secondes. Accords : do - sol - la mineur - fa - do - sol - fa - sol - do (il se pose).
+# Voies 1 (melodie), 3 (basse), 4 (percussions legeres, qui s'arretent a la derniere mesure). La voie 2 reste aux bruitages
+# (le bruitage de l'etoile, BRUIT_FIN, joue dessus en meme temps : il est aussi en do majeur).
+
+morceau fin
+sans_boucle
+
+voie 1 melodie    timbre=50 enveloppe=$A3
+voie 3 basse      volume=100
+voie 4 percussion
+
+onde 0123456789ABCDEFFEDCBA9876543210
+
+1: sol5:2 do6:2 mi6:4 mi6:2 re6:2 do6:4  re6:2 sol5:2 si5:4 re6:4 si5:4  mi6:2 do6:2 la5:4 do6:4 mi6:4  la5:4 do6:4 la5:4 fa5:4  sol5:2 do6:2 mi6:4 re6:4 do6:4  si5:4 re6:4 sol5:4 si5:4  la5:4 do6:4 fa5:4 la5:4  re6:4 si5:4 re6:8  do6:16
+3: do4:8 sol4:8  sol3:8 re4:8  la3:8 mi4:8  fa3:8 do4:8  do4:8 sol4:8  sol3:8 re4:8  fa3:8 do4:8  sol3:8 re4:8  do4:8 -:8
+4: charley:2 -:6 charley:2 -:6  charley:2 -:6 charley:2 -:6  charley:2 -:6 charley:2 -:6  charley:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  bombe:2 -:6 charley:2 -:6  -:16

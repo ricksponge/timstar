@@ -7,7 +7,8 @@ Lit donnees/musiques/*.txt (un morceau par fichier) et ecrit dans <sortie> :
   musique_numeros.inc   les numeros MUS_xxx et MUS_NB (aucun octet de cartouche)
   musique_donnees.inc   TableMusiques, TableHauteurs, TablePercMusique, les morceaux et leurs flux
 
-Le format d'un fichier est decrit dans donnees/musiques/essai.txt. Rien n'est devine : une note inconnue, une
+Le format d'un fichier est decrit dans donnees/musiques/essai.txt (et la ligne « sans_boucle », voir intro.txt : le morceau
+joue une fois puis se tait ; sans elle il reboucle). Rien n'est devine : une note inconnue, une
 longueur hors de 1 a 255, une voie qui ne dure pas autant que les autres, un morceau sans voie : l'outil
 s'arrete avec un message qui dit le fichier, la ligne et ce qui ne va pas.
 Le format lu par le moteur (src/musique.asm) : en-tete de 4 voies (r1, r2, adresse du flux) + 16 octets d'onde ;
@@ -24,6 +25,10 @@ NB_NOTES = (OCTAVE_MAX - OCTAVE_MIN + 1) * 12          # 60 : do2 a si6 ; l'indi
 # Les percussions : (nom, enveloppe rNR42, bruit rNR43). Le numero est la place + 1 (0 = silence).
 PERCUSSIONS = [("bombe", 0xA2, 0x5C), ("caisse", 0x93, 0x34), ("charley", 0x51, 0x10)]
 LONGUEUR_MAX = 255
+# Fin d'un flux : $FF = le morceau reboucle (MUS_BOUCLE de src/musique.asm) ; $FE = il ne reboucle pas : la voie se tait
+# pour de bon (MUS_FINI de src/musique.asm). Un morceau est sans boucle quand son fichier a la ligne « sans_boucle ».
+FIN_BOUCLE = 0xFF
+FIN_SANS_BOUCLE = 0xFE
 TIMBRES = {12: 0x00, 25: 0x40, 50: 0x80, 75: 0xC0}      # pourcentage -> bits 7 et 6
 VOLUMES = {100: 0x20, 50: 0x40, 25: 0x60}               # voie 3 : bits 6 et 5 de rNR32
 
@@ -50,7 +55,7 @@ def indice_note(nom):
 
 
 def lire_morceau(chemin):
-    nom, voies, flux, onde = None, {}, {}, None
+    nom, voies, flux, onde, boucle = None, {}, {}, None, True
     base = os.path.basename(chemin)
 
     def echec(n, texte):
@@ -67,6 +72,8 @@ def lire_morceau(chemin):
             nom = ligne.split()[1]
             if not re.fullmatch(r"[a-z][a-z0-9_]*", nom):
                 echec(n, f"nom de morceau « {nom} » : minuscules, chiffres et _ seulement")
+        elif ligne == "sans_boucle":
+            boucle = False
         elif ligne.startswith("voie "):
             mots = ligne.split()
             if len(mots) < 3 or mots[1] not in "1234" or len(mots[1]) != 1:
@@ -129,7 +136,8 @@ def lire_morceau(chemin):
     durees = {v: sum(l for _, l in e) for v, e in flux.items()}
     if len(set(durees.values())) != 1:
         raise Erreur(f"{base} : les voies ne durent pas autant de pas {durees} : le morceau derive a chaque tour")
-    return {"nom": nom, "voies": voies, "flux": flux, "onde": onde or bytes(16), "duree": durees[min(durees)]}
+    return {"nom": nom, "voies": voies, "flux": flux, "onde": onde or bytes(16), "duree": durees[min(durees)],
+            "boucle": boucle}
 
 
 def fabriquer(donnees, sortie):
@@ -159,7 +167,7 @@ def fabriquer(donnees, sortie):
     d += [f"    db ${e:02X}, ${b:02X}    ; {n}" for n, e, b in PERCUSSIONS]
     d.append("")
     for m in morceaux:
-        d.append(f"Morceau_{m['nom']}:    ; {m['duree']} pas")
+        d.append(f"Morceau_{m['nom']}:    ; {m['duree']} pas" + ("" if m["boucle"] else ", sans boucle"))
         for v in (1, 2, 3, 4):
             r1, r2 = m["voies"].get(v, (0, 0))
             adresse = f"Flux_{m['nom']}_{v}" if v in m["flux"] else "0"
@@ -170,7 +178,7 @@ def fabriquer(donnees, sortie):
             d.append(f"Flux_{m['nom']}_{v}:")
             for i in range(0, len(m["flux"][v]), 8):
                 d.append("    db " + ", ".join(f"{n}, {l}" for n, l in m["flux"][v][i:i + 8]))
-            d.append("    db $FF")
+            d.append(f"    db ${FIN_BOUCLE if m['boucle'] else FIN_SANS_BOUCLE:02X}")
         d.append("")
     with open(os.path.join(sortie, "musique_donnees.inc"), "w", encoding="utf-8") as f:
         f.write("\n".join(d) + "\n")

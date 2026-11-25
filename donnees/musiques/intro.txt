@@ -1,0 +1,16 @@
+# Theme de l'intro (ticket INTRO-MUSIQUE) : une nuit calme, quelques notes qui brillent, une etoile qui tombe, puis le calme.
+# 7 mesures de 16 pas = 112 pas = 14,9 secondes. SANS BOUCLE : le morceau joue une fois puis les voies se taisent.
+# Accords : la mineur - fa - do - sol (l'etoile qui tombe : la gamme descend) - la mineur - fa - do.
+# Voies 1 (melodie) et 3 (basse). Pas de percussions ; la voie 2 reste aux bruitages.
+# La derniere note de la basse s'arrete avant la fin : le morceau s'eteint doucement.
+
+morceau intro
+sans_boucle
+
+voie 1 melodie    timbre=50 enveloppe=$83
+voie 3 basse      volume=50
+
+onde 0123456789ABCDEFFEDCBA9876543210
+
+1: mi5:4 -:2 la5:4 -:2 do6:4  la5:4 -:2 fa5:4 -:2 la5:4  sol5:4 -:2 do6:4 -:2 mi6:4  re6:2 do6:2 si5:2 la5:2 sol5:2 fa5:2 mi5:2 re5:2  la5:6 do6:6 mi6:4  do6:6 la5:6 fa5:4  do6:16
+3: la3:8 mi4:8  fa3:8 do4:8  do4:8 sol4:8  sol3:8 re4:8  la3:8 mi4:8  fa3:8 do4:8  do4:8 -:8

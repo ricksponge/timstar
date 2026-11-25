@@ -15,7 +15,7 @@ Les numeros d'ecran, de heros, d'etat, de phase et de drapeau sont LUS dans les 
 import os
 import shutil
 
-from outils import Jeu, RACINE, lire_constantes
+from outils import Jeu, RACINE, lire_constantes, intro_attend, jusqu_a_l_exploration
 import test_choix_heros as tc
 import test_changement as tch
 import test_drapeaux as td
@@ -60,7 +60,7 @@ def commencer_direct():
     j = Jeu(depart="titre")
     tc.jusqu_a_l_ecran_titre(j, _Echec())
     j.tenir("start", 3)
-    assert tc.attendre_etat(j, ETAT["ETAT_EXPLORATION"], "l'exploration commence", _Echec()), "le jeu ne commence pas"
+    assert jusqu_a_l_exploration(j) is not None, "le jeu ne commence pas"       # INTRO-MUSIQUE : l'intro est sautee avec B
     j.attendre(20)
     return j
 
@@ -193,8 +193,11 @@ def test_start_mene_droit_a_la_chambre_sans_ecran_de_choix(v):
     tc.jusqu_a_l_ecran_titre(j, _Echec())
     j.tenir("start", 3)
     vues = set()
-    for _ in range(tc.LIMITE):
-        j.attendre(1)
+    for _ in range(tc.LIMITE * 3):
+        if intro_attend(j):
+            j.tenir("b", 3)                     # INTRO-MUSIQUE : une partie neuve passe par l'intro ; B la saute
+        else:
+            j.attendre(1)
         if j.lire("hEtat") == ETAT["ETAT_CHOIX"]:
             vues.add(j.lire("wChPhase"))
         if j.lire("hEtat") == ETAT["ETAT_EXPLORATION"]:
@@ -202,6 +205,7 @@ def test_start_mene_droit_a_la_chambre_sans_ecran_de_choix(v):
     v.verifier("on arrive en exploration", j.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
     montre = {tc.CH["CH_ENTREE"], tc.CH["CH_CHOIX"], tc.CH["CH_CONFIRME"]}
     v.verifier("l'ecran de choix n'est jamais dessine (aucune de ses phases visibles)", vues & montre, set())
+    v.verifier("une partie neuve passe par l'intro (CH_INTRO vue)", tc.CH["CH_INTRO"] in vues, True)
     j.attendre(30)
     v.verifier("c'est Timothee", j.lire("wHerosJoue"), ELEVE)
     v.verifier("dans sa chambre, a sa place", lire_pos(j), attendu(ELEVE))

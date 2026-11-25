@@ -1,8 +1,15 @@
 # Reprise — où en est TIMSTAR
 
-Dernière mise à jour : **25 novembre 2026** (journaux du 25 novembre juste après cette ligne ; le reste date du 18).
+Dernière mise à jour : **25 novembre 2026** (journaux du 25 novembre juste après cette ligne ; le reste date du 18). Le plus récent : INTRO-MUSIQUE.
 À lire en entier avant de relancer le moindre agent.
 
+
+### Journal du 25 novembre 2026 (INTRO-MUSIQUE : la musique à trois moments, et l'intro de la partie neuve)
+Branche `claude/intro-musique` (depuis `claude/jalon-6`, 9faacbe), non fusionnée. **Décision de l'auteur** : plus de musique qui boucle toute la partie. La musique n'a lieu qu'au **titre** (boucle), à l'**intro** (une fois) et à l'**écran du trésor** (une fois) ; partout ailleurs, **silence** (les bruitages seuls). **Aucun état, commande de script, banque, drapeau, objet ni octet de sauvegarde de plus.** Banque 0 : 4 758 -> 4 741 octets libres.
+- **Musique** : `donnees/musiques/titre.txt` (17 s, boucle), `intro.txt` (15 s, sans boucle), `fin.txt` (19 s, sans boucle), tous en do majeur, voies 1 (mélodie) et 3 (basse), percussions très discrètes au titre et à la fin ; la voie 2 reste aux bruitages. Le moteur sait finir un morceau : fin de flux `$FE` (`MUS_FINI`), ligne `sans_boucle` du fichier (`tools/musiques.py`). `MUS_ESSAI` est gardé (les tests du moteur s'en servent). Qui lance/arrête : voir l'en-tête de `src/musique.asm`.
+- **Intro** (`src/intro.asm`) : 7 écrans fixes entre « Commencer » et la chambre, une nuit étoilée qui scintille, une étoile filante animée (écran 2), A = suite, B ou Start = tout passer, A sur le dernier = la partie. **Une seule fois par partie neuve** : `IntroDemarrer` regarde si Timothée a déjà joué (sauvegarde) ; une partie gardée va droit à la chambre. Textes : `donnees/interface/intro/textes.txt` ; dessins : `dessins.txt`. Maquette et captures : `docs/archive/maquettes/2026-11-25-intro/`.
+- **Pièges** : WRAM0 est pleine (26 octets libres) : les 30 octets de l'intro sont en `WRAMX`. `hEtat` reste `ETAT_CHOIX` pendant l'intro (phase `CH_INTRO` de `wChPhase`) : un test qui attend `ETAT_EXPLORATION` depuis le titre doit sauter l'intro (`outils.jusqu_a_l_exploration`). Le livre solution (`tools/solution/captures.py`) part du parvis : il n'est pas touché.
+- **Pas jugé à l'oreille** : l'agent ne peut pas entendre. À écouter : titre (doux ? la boucle agace-t-elle ?), intro (la gamme qui descend pendant l'étoile), fin (finit-elle bien sur le do tenu ?), et le mélange avec `BRUIT_FIN` (voie 2) au trésor et les pas (voie 4) avec les percussions du titre.
 
 ### Journal du 25 novembre 2026 (BRUITAGES : le son, sans toucher à la musique)
 Branche `claude/bruitages` (depuis `claude/jalon-6`, ffac100), non fusionnée. **Onze bruitages doux de plus** (14 en tout, `BRUIT_NB` = 14), tous branchés. La musique n'est PAS touchée (voies 1 et 3 intactes, lecteur inchangé). **Aucun état, drapeau, objet, banque ni octet de sauvegarde de plus.** Banque 0 : 4 780 -> **4 758** octets libres (22 octets d appels, mesuré par `tools/budget.py`) ; banque 27 (`BANQUE_SON`) : 47 -> 221 octets pris (174 octets de partitions).

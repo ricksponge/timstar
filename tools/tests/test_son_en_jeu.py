@@ -3,13 +3,13 @@ et les trois bruitages de T56 n'etaient branches nulle part).
 
 Ici on MESURE avec le son emule (Jeu(son=True) = PyBoy(sound_emulated=True)) : les 4 bits bas de rNR52 disent
 quelles voies sonnent vraiment. Aucun numero du jeu n'est recopie : tout est lu dans les sources.
-  - la vraie partie, depuis le titre (Start) : une voie sonne au titre et en exploration ;
+  - la vraie partie, depuis le titre (Start) : une voie sonne au titre et a l'intro, plus aucune en exploration (INTRO-MUSIQUE) ;
   - un bruitage sort quand on valide un dialogue, quand on ouvre le carnet, quand on ouvre un coffre
     (les bruitages prennent les voies 2 et 4 ; la musique, les voies 1 et 3 : on coupe la musique avant).
 """
 import os
 
-from outils import Jeu, RACINE, lire_constantes
+from outils import Jeu, RACINE, lire_constantes, intro_attend
 from test_ecran import appeler
 from test_titre import jusqu_a_l_ecran_titre, jusqu_a_l_etat
 import test_textes as tt
@@ -76,8 +76,9 @@ def jeu_en_exploration():
     return jeu
 
 
-def test_la_vraie_partie_fait_du_bruit_du_titre_a_l_exploration(v):
-    """Titre, Start (T80 : plus de choix de personnage) : a chaque etape une voie sonne, et la musique ne s'arrete pas."""
+def test_la_vraie_partie_fait_du_bruit_du_titre_a_l_intro_puis_se_tait_en_exploration(v):
+    """Titre, Start : au titre une voie sonne, a l'intro aussi (INTRO-MUSIQUE : la musique n'a lieu que le titre, l'intro et la fin) ;
+    B passe l'intro, et en exploration plus rien ne sonne (seuls les bruitages jouent : test_musique_moments.py mesure le detail)."""
     jeu = Jeu(depart="titre", son=True)
     jusqu_a_l_ecran_titre(jeu, _Echec())
     vues = {"titre": 0}
@@ -86,7 +87,18 @@ def test_la_vraie_partie_fait_du_bruit_du_titre_a_l_exploration(v):
         jeu.attendre(1)
     v.verifier("au titre : une voie sonne (4 bits bas de rNR52 non nuls)", vues["titre"] != 0, True)
 
-    jeu.tenir("start", 3)                       # T80 : Start mene droit a la partie (plus d'ecran de choix)
+    jeu.tenir("start", 3)                       # T80 : Start mene droit a la partie (plus d'ecran de choix) ; une partie neuve passe par l'intro
+    for _ in range(LIMITE):
+        if intro_attend(jeu):
+            break
+        jeu.attendre(1)
+    v.verifier("l'intro est a l'ecran", intro_attend(jeu), True)
+    intro = 0
+    for _ in range(60):
+        intro |= voies(jeu)
+        jeu.attendre(1)
+    v.verifier("a l'intro : une voie sonne", intro != 0, True)
+    jeu.tenir("b", 3)
     for _ in range(LIMITE):
         if jeu.lire("hEtat") == ETAT["ETAT_EXPLORATION"]:
             break
@@ -97,7 +109,7 @@ def test_la_vraie_partie_fait_du_bruit_du_titre_a_l_exploration(v):
     for _ in range(120):
         expl |= voies(jeu)
         jeu.attendre(1)
-    v.verifier("en exploration : la musique continue", expl != 0, True)
+    v.verifier("en exploration : silence (la musique s'est tue)", expl, 0)
     jeu.fin()
 
 

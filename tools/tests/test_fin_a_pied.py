@@ -31,6 +31,7 @@ import test_episodes as te  # noqa: E402
 import test_fin_jeu as tfj  # noqa: E402
 import test_mon_sac as tms  # noqa: E402
 import test_visite as tv  # noqa: E402
+from test_musique_moments import morceau_en_cours  # noqa: E402
 from test_lettre import a_l_objet, boites_du_fichier, objet  # noqa: E402
 
 # `tools/solution/captures.py` : ses PLANS et ses outils de marche. Il y a aussi un `tools/captures.py` (les images d'ecrans) : on charge
@@ -265,6 +266,7 @@ def test_la_fin_du_jeu_se_joue_a_pied_du_titre_a_la_derniere_mission(v):
         print(f"   mission {n}/{total} {nom} : {duree[-1]} s, etoile={etoile}, fin_douce={a_dit_la_fin}", flush=True)
         v.verifier(f"{n}e mission ({nom}) : finie", tv.etat_mission(j, numero[nom]), tv.FINIE)
         if n < but:
+            v.verifier(f"{n}e mission ({nom}) : INTRO-MUSIQUE, pendant les missions la musique est arretee (silence, bruitages seuls)", morceau_en_cours(j), None)
             v.verifier(f"{n}e mission ({nom}) : avant le seuil ({but}), PAS de fin (pas d'etoile, pas de fin douce, drapeau baisse, pas de lettre)",
                        (etoile, a_dit_la_fin, td.leve(j, DR_FINIE), a_l_objet(j, objet()[1].numero)), (False, False, False, False))
             if n == but - 1:
@@ -285,6 +287,9 @@ def test_la_fin_du_jeu_se_joue_a_pied_du_titre_a_la_derniere_mission(v):
                     break
                 if l_etoile_est_ouverte(j) and j.lire("wP6Boite") not in boites_du_tresor:
                     boites_du_tresor.append(j.lire("wP6Boite"))
+                    if len(boites_du_tresor) == 1:
+                        j.attendre(2)
+                        v.verifier("INTRO-MUSIQUE : l'ecran du tresor joue le theme de la fin", morceau_en_cours(j), "fin")
                     photographier(j, f"07-cadeau-{len(boites_du_tresor)}-sur-{TRESOR_BOITES}")
                     if len(boites_du_tresor) < TRESOR_BOITES:
                         v.verifier(f"cadeau, boite {len(boites_du_tresor)} : le tresor n'est pas encore marque lu", td.leve(j, td.DR["DR_TRESOR_VU"]), False)
@@ -292,12 +297,14 @@ def test_la_fin_du_jeu_se_joue_a_pied_du_titre_a_la_derniere_mission(v):
                 j.attendre(10)
             v.verifier("le cadeau (l'ecran du tresor) montre ses boites, dans l'ordre, une par appui sur A", boites_du_tresor, list(range(TRESOR_BOITES)))
             v.verifier("apres l'etoile : l'exploration", j.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
+            v.verifier("INTRO-MUSIQUE : apres l'etoile, la musique est arretee (silence)", morceau_en_cours(j), None)
             v.verifier("le tresor est marque lu", td.leve(j, td.DR["DR_TRESOR_VU"]), True)
             compteur(v, j, f"a la {n}e (fin gagnee)", n, total, capture="08-compteur-a-la-fin")
         else:
             v.verifier(f"{n}e mission ({nom}), apres la fin : la scene ne se rejoue pas (ni etoile, ni fin douce) et le drapeau reste leve",
                        (etoile, a_dit_la_fin, td.leve(j, DR_FINIE), j.lire("hEtat")), (False, False, True, ETAT["ETAT_EXPLORATION"]))
             v.verifier(f"{n}e mission : la lettre n'est pas redonnee (compteur de la scene a zero)", j.lire("wLettrePart"), 0)
+            v.verifier(f"{n}e mission : INTRO-MUSIQUE, la musique de la fin ne revient pas", morceau_en_cours(j), None)
     v.verifier("la fin douce n'a ete dite qu'une fois dans toute la partie", douce_vue, 1)
     v.verifier("la fin est venue a la mission du seuil", fin_vue_a, but)
     v.verifier("toutes les missions de l'eleve sont finies", all(tv.etat_mission(j, m) == tv.FINIE for _, m in missions), True)
