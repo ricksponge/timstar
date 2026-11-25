@@ -36,3 +36,7 @@ fin
 ; A7 « Le bon chemin » (mission 27), le passage pieton : A depuis la route, devant la bande (lignes 1 a 3, colonnes 8 a 11).
 ; `mode=marche` n'est pas lu par le moteur : on regarde le passage avec A.
 declencheur 8 1 4 3 mode=a script=ChemPassage
+
+; Rencontre : papa, en civil (dessin `croise_gendarme`), sur la pelouse de gauche, tourne vers la rue (colonnes 8 a 11, qu'on suit en montant).
+; Un seul jeu de personnages sur l'ecran. Echange court et repetable, sans drapeau (donnees/scripts/rencontres.asm).
+perso croise_gendarme 6 8 regard=droite script=RencontrePapa
