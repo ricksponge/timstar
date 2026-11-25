@@ -56,6 +56,12 @@ Comment finir chaque mission. Français simple, une page par mission, lisible su
 - [Avec Rouxy](avec_rouxy.md)
 - [Le doudou perdu](doudou_perdu.md)
 
+**9 · Un coup de main** (novembre)
+- [Le plan du hall](le_plan_du_hall.md)
+- [À son rythme](a_son_rythme.md)
+- [Le jeu de rôles](le_jeu_de_roles.md)
+- [Un pain merci](un_pain_merci.md)
+
 **Hors épisode**
 - [Tir au but](foot.md)
 

@@ -647,9 +647,16 @@ def test_sans_mission_rien_n_est_invente(v):
     jeu2.fin()
 
 
+def une_case_vide():
+    """Le premier numero de mission qu'aucune mission des donnees n'utilise (lu dans build/donnees/missions.inc, jamais recopie)."""
+    pris = set(lire_constantes(os.path.join(RACINE, "build", "donnees", "missions.inc"), r"M_[A-Z_0-9]+").values())
+    maximum = lire_constantes(os.path.join(RACINE, "src", "script.inc"), r"MISSIONS_MAX")["MISSIONS_MAX"]
+    return min(n for n in range(maximum) if n not in pris)
+
+
 def test_une_mission_incoherente_est_ignoree(v):
     """Une copie dont les sommes sont justes mais dont la mission est absurde : la partie reprend, sans mission."""
-    for nom, mission, etape in [("numero hors limites", 99, 1), ("case vide de TableMissions", 7, 1),   # la valeur sauvee est le numero + 1 : 7 = la mission 6, vide (3, 4, 5 sont prises)
+    for nom, mission, etape in [("numero hors limites", 99, 1), ("case vide de TableMissions", une_case_vide() + 1, 1),   # la valeur sauvee est le numero + 1 : la premiere mission que les donnees n'utilisent pas (25 nov. 2026 : la 6 est prise)
                                 ("etape 0", MISSION + 1, 0), ("etape trop grande", MISSION + 1, 9)]:
         ram = deux_copies(copie_simple(E_BOURG_01, *DEPART, DIR_BAS, points=POINTS, drapeaux=DRAPEAUX,
                                        mission=mission, etape=etape))

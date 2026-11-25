@@ -41,3 +41,7 @@ porte 10 16 vers MOU-09 10 4
 ; le texte d'avant (college_chartier_classe, college_octave_place : src/scripts_college.asm).
 perso chartier 7 4 regard=bas script=ChartierAiguillage
 perso octave 12 8 regard=gauche script=OctaveAiguillage
+
+; A13 « Le plan du hall » (mission 6) : le tableau de la salle A12 (colonnes 8 a 11, lignes 2 et 3, au mur du fond) : A depuis la ligne 4, face au tableau.
+; Avant la mission, il dit seulement un mot. Script : donnees/scripts/le_plan_du_hall.asm.
+declencheur 8 2 4 2 mode=a script=PlanSalle

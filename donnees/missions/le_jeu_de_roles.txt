@@ -1,0 +1,23 @@
+; Paquet A du reservoir (docs/v2/25), A16 « Le jeu de roles » (numero 8, episode 9) : Agathe joue une petite perdue, Timothee est l'adulte qui aide.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/le_jeu_de_roles.asm (+ perso_agathe.asm, l'aiguillage) ;
+; textes : donnees/textes/le_jeu_de_roles.txt ; drapeaux : roles_... (donnees/drapeaux.txt). Lieu : MOU-07 (Agathe, dans la cour).
+; Trois questions calmes, toutes bonnes. A retenir : si on est perdu, on reste sur place et on cherche un adulte.
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, 18 caracteres au plus.
+
+[le_jeu_de_roles]
+numero 8
+titre Le jeu de rôles
+points 4
+seuils 1 1
+script RolesAgathe
+drapeaux roles_pris roles_fini
+depart MOU-07 9 10
+etape 1 Agathe, la cour
+etape 2 Aide Agathe
+note 1 Agathe est perdue
+note 2 Ma question
+note 3 Rester et chercher
+note 4 Un adulte aide
+bilan 3 Perdu ? On reste | et on cherche un | adulte.
+bilan 2 Perdu ? On reste | et on cherche un | adulte.
+bilan 1 Perdu ? On reste | et on cherche un | adulte.

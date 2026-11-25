@@ -1,0 +1,24 @@
+; Paquet A du reservoir (docs/v2/25), A13 « Le plan du hall » (numero 6, episode 9) : Karim apprend a lire le plan ; on va voir trois endroits, dans l'ordre qu'on veut.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/le_plan_du_hall.asm (+ perso_karim.asm, l'aiguillage) ;
+; textes : donnees/textes/le_plan_du_hall.txt ; drapeaux : plan_... (donnees/drapeaux.txt). Lieux : MOU-08 (Karim), MOU-10 (le tableau), MOU-11 (le comptoir), MOU-12 (le bureau de Lise).
+; Les endroits se REGARDENT avec A : `mode=marche` n'est pas lu par le moteur (docs/v2/40).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, 18 caracteres au plus.
+
+[le_plan_du_hall]
+numero 6
+titre Le plan du hall
+points 4
+seuils 1 1
+script PlanKarim
+drapeaux plan_pris plan_fini
+depart MOU-08 9 12
+etape 1 Karim, le hall
+etape 2 A12, self, Lise
+etape 3 Karim, le hall
+note 1 Trois endroits
+note 2 A12 : le tableau
+note 3 Self : comptoir
+note 4 Lise : son bureau
+bilan 3 Tu sais lire un | plan : un lieu, | un chemin.
+bilan 2 Tu sais lire un | plan : un lieu, | un chemin.
+bilan 1 Tu sais lire un | plan : un lieu, | un chemin.

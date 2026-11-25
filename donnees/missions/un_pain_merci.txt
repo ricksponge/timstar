@@ -1,0 +1,24 @@
+; Village voisin (hors paquet A du reservoir, aucun ecran ni mecanique de plus ; idee proche de B7 « Un pain merci » sans boulangerie ni Enzo) : « Un pain merci » (numero 9, episode 9).
+; Sophie Garnier (la place, BOURG-04) veut un pain -> Rene Girard (la rue, BOURG-02) : on lui demande poliment -> on porte le pain a Sophie.
+; Format complet : en tete de tools/missions.py. Script : donnees/scripts/un_pain_merci.asm (+ perso_sophie.asm et perso_girard.asm, les aiguillages) ;
+; textes : donnees/textes/un_pain_merci.txt ; drapeaux : pain_... (donnees/drapeaux.txt).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, 18 caracteres au plus.
+
+[un_pain_merci]
+numero 9
+titre Un pain merci
+points 4
+seuils 1 1
+script PainSophie
+drapeaux pain_pris pain_fini
+depart BOURG-04 9 12
+etape 1 Sophie, la place
+etape 2 René, la rue
+etape 3 Sophie, la place
+note 1 Pain pour Sophie
+note 2 Demander poliment
+note 3 Pain tout chaud
+note 4 Merci, Timothée !
+bilan 3 Tu as demandé | poliment et porté | le pain.
+bilan 2 Tu as demandé | poliment et porté | le pain.
+bilan 1 Tu as demandé | poliment et porté | le pain.

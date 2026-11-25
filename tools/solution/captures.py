@@ -371,7 +371,13 @@ PLANS = {
     "a_l_etang": dict(pas=[("BOURG_14", "p", "EtangPierre"), ("BOURG_14", "z", "EtangCanards"), ("BOURG_14", "p", "EtangPierre")]),
     "aux_jardins": dict(pas=[("BOURG_16", "p", "JardinsJacques"), ("BOURG_16", "z", "JardinsPousses"), ("BOURG_16", "p", "JardinsJacques")]),
     "avec_rouxy": dict(pas=[("BOURG_13", "p", "ParcRouxy"), ("BOURG_13", "z", "ParcBanc"), ("BOURG_13", "p", "ParcRouxy")]),
-    "doudou_perdu": dict(pas=[("BOURG_04", "p", "DoudouLea"), ("BOURG_02", "p", "DoudouGirard"), ("BOURG_01", "d", "DoudouPompon"), ("BOURG_04", "p", "DoudouLea")]),
+    "doudou_perdu": dict(pas=[("BOURG_04", "p", "DoudouLea"), ("BOURG_02", "p", "GirardAiguillage"), ("BOURG_01", "d", "DoudouPompon"), ("BOURG_04", "p", "DoudouLea")]),
+    # ----- episode 9 : un coup de main
+    "le_plan_du_hall": dict(avant=["oser_plus_tard", "parler_plus_tard", "karate_plus_tard"], pas=[
+        ("MOU_08", "p", "KarimAiguillage"), ("MOU_12", "z", "PlanBureau"), ("MOU_10", "z", "PlanSalle"), ("MOU_11", "z", "PlanSelf"), ("MOU_08", "p", "KarimAiguillage")]),
+    "a_son_rythme": dict(avant=["visite_grille_plus_tard", "aider_plus_tard"], pas=[("MOU_05", "p", "LouaneAiguillage")]),
+    "le_jeu_de_roles": dict(pas=[("MOU_07", "p", "AgatheAiguillage")]),
+    "un_pain_merci": dict(pas=[("BOURG_04", "p", "SophieAiguillage"), ("BOURG_02", "p", "GirardAiguillage"), ("BOURG_04", "p", "SophieAiguillage")]),
     # ----- hors episode
     "foot": dict(minijeu="b", pas=[("MOU_07", "p", "MaloAiguillage")]),
 }

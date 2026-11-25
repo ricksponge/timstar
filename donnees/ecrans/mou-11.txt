@@ -38,3 +38,7 @@ porte 10 16 vers MOU-07 15 5
 ; Lila, de la 6e 2, deja assise pres du comptoir (script : src/scripts_college.asm, T69).
 ; Depuis T98, son script est son AIGUILLAGE (donnees/scripts/perso_lila.asm) : il choisit entre la visite, « Le premier plateau » et la Lila ordinaire.
 perso lila 12 6 regard=bas script=LilaAiguillage
+
+; A13 « Le plan du hall » (mission 6) : le comptoir du self (colonnes 4 a 10, lignes 4 et 5) : A depuis la ligne 6, face au comptoir.
+; Avant la mission, il dit seulement un mot. Script : donnees/scripts/le_plan_du_hall.asm.
+declencheur 4 4 7 2 mode=a script=PlanSelf

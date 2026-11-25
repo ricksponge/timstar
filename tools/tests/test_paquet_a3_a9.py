@@ -262,6 +262,7 @@ def test_a_qui_parler_parcours_exemplaire_trois_adultes_visibles(v):
     v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
     v.verifier("Lise et Samia sont reparties : Karim est seul", presents(jeu), 1)
     tc.fixer(jeu, "karate_fini")          # M2 : Karim proposerait ensuite le karate (test_karate.py)
+    tc.fixer(jeu, "plan_fini")            # 25 nov. 2026 : et le plan du hall (test_episode9.py)
     j = tv.parler_a(jeu, KARIM)
     v.verifier("apres la mission, Karim est le Karim ordinaire", tv.commence_par(j, "college_karim_numeros"), [])
     jeu.fin()

@@ -1,0 +1,76 @@
+; Textes de la mission « Un pain merci » (hors paquet A : village voisin, ecrans et mecaniques qui existent). Scripts : donnees/scripts/un_pain_merci.asm.
+; Mission : donnees/missions/un_pain_merci.txt. Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono,
+; aucune reponse n'est fausse, B pour relire. Sophie Garnier (la place, BOURG-04) veut un pain ; Rene Girard (la rue, BOURG-02) le donne ;
+; on le porte a Sophie. Aucune somme d'argent : rien n'est dit sur le prix. Aucun mot de sante.
+
+[pain_offre] Sophie Garnier
+Tu as un moment ?
+J'aimerais un pain
+de chez René.
+{choix}
+> Oui, bien sûr
+> Plus tard
+
+[pain_offre_non] Sophie Garnier
+Pas de souci. Je
+peux attendre.
+
+[pain_debut] Sophie Garnier
+Merci ! René est
+dans la rue, vers
+le sud.
+---
+Dis bonjour, et
+demande un pain.
+Je t'attends ici.
+
+[pain_rappel] Sophie Garnier
+René est dans la
+rue, vers le sud.
+Demande un pain.
+
+[pain_question] René Girard
+Je t'écoute !
+Tu commences ta
+phrase comment ?
+{choix}
+> Bonjour !
+> Excusez-moi
+> S'il vous plaît
+
+[pain_bonjour] René Girard
+Bonjour ! Voilà,
+un pain tout chaud
+pour Sophie.
+---
+Porte-le à Sophie,
+sur la place.
+
+[pain_excusez] René Girard
+Oui, bien sûr !
+Voilà un pain tout
+chaud pour Sophie.
+---
+Porte-le à Sophie,
+sur la place.
+
+[pain_svp] René Girard
+Avec plaisir ! Un
+pain tout chaud,
+pour Sophie.
+---
+Porte-le à Sophie,
+sur la place.
+
+[pain_deja] René Girard
+Sophie t'attend
+sur la place. Va !
+
+[pain_fin] Sophie Garnier
+Il sent si bon !
+Merci beaucoup,
+Timothée !
+---
+Pour toi, un
+souvenir : la
+boulangerie.

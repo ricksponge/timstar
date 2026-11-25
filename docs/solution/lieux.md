@@ -17,25 +17,25 @@ Sorties : N, E, S, O = bord de l'écran (on marche jusqu'au bord). Une porte est
   - Sorties : O : MOU-03 · porte (5,8) : INT-09
 - **MOU-05** le parvis du collège
   - Sorties : N : MOU-06 · S : MOU-03 · porte (1,11) : BOURG-12
-  - Missions : Aider Louane, Passer la grille, Le bon chemin
+  - Missions : Aider Louane, Passer la grille, Le bon chemin, À son rythme
 - **MOU-06** la grille et la loge
   - Sorties : N : MOU-07 · S : MOU-05
   - Missions : Passer la grille, Le bon chemin, Le mot de retard, Quatre adultes
 - **MOU-07** la cour
   - Sorties : S : MOU-06 · porte (4,4) : MOU-08 · porte (14,4) : MOU-11 · porte (10,4) : MOU-15
-  - Missions : Les cinq lieux, Passer la grille, Tir au but, La récréation, Le vestiaire
+  - Missions : Les cinq lieux, Passer la grille, Tir au but, La récréation, Le vestiaire, Le jeu de rôles
 
 ## Dans le collège (bâtiment A)
 
 - **MOU-08** le hall (bâtiment A)
   - Sorties : porte (9,16) : MOU-07 · porte (14,3) : MOU-12 · porte (16,7) : MOU-09
-  - Missions : À qui parler ?, Les cinq lieux, Karaté, Lire le panneau, Le mot de retard, Oser demander, Quatre adultes, Un coin calme
+  - Missions : À qui parler ?, Les cinq lieux, Karaté, Lire le panneau, Le mot de retard, Oser demander, Quatre adultes, Un coin calme, Le plan du hall
 - **MOU-12** le bureau de Lise
   - Sorties : porte (9,16) : MOU-08
-  - Missions : Je respire, Quatre adultes, Un coin calme
+  - Missions : Je respire, Quatre adultes, Un coin calme, Le plan du hall
 - **MOU-11** le self
   - Sorties : porte (9,16) : MOU-07
-  - Missions : Les cinq lieux, Premier plateau
+  - Missions : Les cinq lieux, Premier plateau, Le plan du hall
 - **MOU-15** le vestiaire
   - Sorties : porte (9,16) : MOU-07
   - Missions : Le vestiaire
@@ -44,7 +44,7 @@ Sorties : N, E, S, O = bord de l'écran (on marche jusqu'au bord). Une porte est
   - Missions : Les trois portes, Lire le panneau
 - **MOU-10** la salle A12
   - Sorties : porte (9,16) : MOU-09
-  - Missions : Cahier oublié, Le mot de retard, Quatre adultes, Un coin calme
+  - Missions : Cahier oublié, Le mot de retard, Quatre adultes, Un coin calme, Le plan du hall
 - **MOU-13** le CDI
   - Sorties : porte (9,3) : MOU-14 · porte (9,16) : MOU-09
   - Missions : Le CDI
@@ -95,10 +95,10 @@ Sorties : N, E, S, O = bord de l'écran (on marche jusqu'au bord). Une porte est
 
 - **BOURG-02** la rue principale du village voisin
   - Sorties : N : BOURG-04 · E : BOURG-16 · O : BOURG-01 · porte (16,9) : INT-05 (rien derrière pour l'instant)
-  - Missions : Le doudou perdu
+  - Missions : Le doudou perdu, Un pain merci
 - **BOURG-04** la place de la Mairie
   - Sorties : S : BOURG-02 · O : BOURG-06 · porte (9,6) : INT-04 (rien derrière pour l'instant)
-  - Missions : Le doudou perdu
+  - Missions : Le doudou perdu, Un pain merci
 - **BOURG-06** l'école des Tilleuls
   - Sorties : E : BOURG-04 · S : BOURG-01 · porte (9,7) : INT-06 (rien derrière pour l'instant)
 - **BOURG-01** devant la brigade

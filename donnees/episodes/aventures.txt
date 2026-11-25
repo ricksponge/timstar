@@ -78,6 +78,14 @@ titre Au grand air
 saison octobre
 missions a_l_etang, aux_jardins, avec_rouxy, doudou_perdu
 
+; Episode 9 de l'eleve (25 nov. 2026, missions 6 a 9) : se reperer, demander de l'aide, aider sans faire a la place. Un nom simple, pas un jour.
+[eleve_09_un_coup_de_main]
+heros eleve
+rang 9
+titre Un coup de main
+saison novembre
+missions le_plan_du_hall, a_son_rythme, le_jeu_de_roles, un_pain_merci
+
 ; ---------------------------------------------------------------- l'educatrice (docs/v2/22, partie 5)
 [educatrice_01_premier_matin]
 heros educatrice
