@@ -13,7 +13,8 @@
 ;  ON NE PEUT NI PERDRE NI SE BLOQUER : pas de chrono, pas d'echec (des affaires en trop ne comptent pas contre l'enfant), recommencer
 ;  est toujours permis, sortir aussi ; aucun point n'est retire.
 ;
-;  PROVISOIRE (ticket d'accessoires) : « le porte-cles de sac » (A5) n'est pas donne ; aucun objet de collection.
+;  OBJET (OBJETS2) : la fin d'un sac complet donne « le porte-cles de sac » (`donner_objet OBJET_EL_ACC_PORTE_CLES`), une seule fois ;
+;  « Un autre sac ? » (mission finie) ne le redonne pas.
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -43,6 +44,7 @@ Script_SacChambre:
     points 2
     dire TEXTE_SAC_CHAMBRE_FIN
     poser DR_SAC_FINI
+    donner_objet OBJET_EL_ACC_PORTE_CLES       ; le porte-cles de sac (OBJETS2) : avant fin_mission, qui sauve la partie
     fin_mission
     fin
 .encore

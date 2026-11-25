@@ -20,6 +20,7 @@ import sys
 
 from outils import RACINE, lire_constantes
 import test_college as tc
+import test_donner_objet as tdo
 import test_minijeux as tmj
 import test_missions as tm
 import test_quatre_coin_recre as tq
@@ -416,10 +417,13 @@ def test_la_mission_se_joue_chez_malo_aux_vraies_touches(v):
     v.verifier("on est dans la cour", jeu.lire("wEcranNum"), tc.E["MOU_07"])
     v.verifier("avant : ni mission, ni mini-jeu ouvert", (tc.drapeau(jeu, "foot_pris"), tc.drapeau(jeu, "foot_fini"), tmj.est_ouvert(jeu, FOOT)),
                (False, False, False))
+    BALLON = tdo.objet("OBJET_CO_BALLON_FOOT")
+    v.verifier("OBJETS2 : avant, pas de ballon de foot", tdo.a_l_objet(jeu, BALLON), False)
     malo_parle(jeu)
     vu = tr.pilote(jeu, reponses=(0,), minijeu=jouer_cinq, jeu_attendu=FOOT)       # « Oui, d'accord » ; puis cinq tirs, puis B
-    attendues = [tr.vues("foot_malo_offre"), tr.vues("foot_malo_debut"), tr.vues("foot_malo_fin")]
-    v.verifier("Malo a fait son offre, puis explique, puis dit son mot de la fin (les boites lues a l'ecran)", vu["boites"], [b for t in attendues for b in t])
+    attendues = [tr.vues("foot_malo_offre"), tr.vues("foot_malo_debut"), tr.vues("foot_malo_fin"), tr.vues("objet_recu")]
+    v.verifier("Malo a fait son offre, puis explique, puis dit son mot de la fin, puis « Tu as recu un objet ! » (les boites lues a l'ecran)", vu["boites"], [b for t in attendues for b in t])
+    v.verifier("OBJETS2 : le ballon de foot est dans la collection", tdo.a_l_objet(jeu, BALLON), True)
     v.verifier("le mini-jeu s'est lance une fois", vu["minijeux"], 1)
     v.verifier("l'ecran de fin de mission est venu, puis le coffre", (vu["fin_mission"] >= 1, vu["coffres"] >= 1), (True, True))
     v.verifier("apres : mission commencee et finie, mini-jeu ouvert, record 5",
@@ -436,7 +440,8 @@ def test_on_ne_perd_pas_et_on_ne_reste_pas_bloque_en_sortant_tout_de_suite(v):
     vu = tr.pilote(jeu, reponses=(0,), minijeu=lambda j: j.tenir("b", 2), jeu_attendu=FOOT)     # B des l'arrivee : aucun tir
     v.verifier("sans un tir, Malo dit la meme chose et la mission finit quand meme",
                (tc.drapeau(jeu, "foot_fini"), tm.lire_tab(jeu, "wMissionEtapes", M_FOOT), tmj.record(jeu, FOOT)), (True, tm.FINIE, 0))
-    v.verifier("... les memes boites de fin", vu["boites"][-len(tr.vues("foot_malo_fin")):], tr.vues("foot_malo_fin"))
+    v.verifier("... les memes boites de fin, puis l'objet", vu["boites"][-len(tr.vues("foot_malo_fin") + tr.vues("objet_recu")):], tr.vues("foot_malo_fin") + tr.vues("objet_recu"))
+    v.verifier("OBJETS2 : le ballon est donne meme sans un tir", tdo.a_l_objet(jeu, tdo.objet("OBJET_CO_BALLON_FOOT")), True)
     jeu.fin()
 
 

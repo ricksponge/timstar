@@ -18,7 +18,8 @@
 ;
 ;  LIBRE, MAIS UNE SEULE MISSION A LA FOIS (docs/v2/42, section 2) : l'affiche ne commence rien si une autre mission de Timothee est en cours.
 ;
-;  PROVISOIRE : le hall n'a pas de tuile d'affiche (aucun dessin) : le declencheur est sur le mur du fond ; l'autocollant « l'affiche » n'est pas donne.
+;  PROVISOIRE : le hall n'a pas de tuile d'affiche (aucun dessin) : le declencheur est sur le mur du fond.
+;  OBJET (OBJETS2) : la fin donne l'autocollant « L'affiche couloir » (`donner_objet OBJET_EL_AFFICHE`), une seule fois.
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -75,5 +76,6 @@ Script_AffichePorte:
     note 4
     points 2                        ; on est a la bonne porte, on a salue
     poser DR_AFFICHE_FINI
+    donner_objet OBJET_EL_AFFICHE   ; l'autocollant « l'affiche couloir » (OBJETS2) : avant fin_mission, qui sauve la partie
     fin_mission                     ; l'ecran de fin ; le script reprend ensuite
     fin

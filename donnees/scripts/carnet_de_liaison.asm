@@ -17,7 +17,9 @@
 ;  LIBRE, MAIS UNE SEULE MISSION A LA FOIS (docs/v2/42, section 2) : l'etagere ne commence rien si une autre mission de Timothee est en cours.
 ;  Aucune autre mission n'est requise, et la fin de la visite non plus.
 ;
-;  PROVISOIRE : le carnet n'est pas « donne » (aucune commande de script ne donne un objet) ; maman n'a que le trait « Maman » (son nom de jeu est Emilie).
+;  SANS OBJET (OBJETS2) : le carnet de correspondance ne quitte jamais l'eleve (docs/v2/20, partie 1) : il n'est pas a donner, et aucun objet de la
+;  collection ne lui correspond. (Le porte-cles de l'ancien A5 est donne par « Je fais mon sac ».)
+;  PROVISOIRE : maman n'a que le trait « Maman » (son nom de jeu est Emilie).
 ;
 ; AVENTURE: eleve
 ; ============================================================

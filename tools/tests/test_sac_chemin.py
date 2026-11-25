@@ -42,8 +42,11 @@ def test_le_sac_de_sport_trois_reponses_trois_bonnes(v):
     M = pa.mission("le_sac_de_sport")
     suites = (("sport_papa_terre", "sport_sac_pret", False), ("sport_papa_armoire", "sport_sac_pret", False),
               ("sport_papa_maman", "sport_sac_maman", True))
+    import test_donner_objet as tdo          # (import local : test_donner_objet importe ce module)
+    GOURDE = tdo.objet("OBJET_EL_ACC_GOURDE")
     for k, (texte, sac, maman) in enumerate(suites):
         jeu = chez_papa()
+        v.verifier("OBJETS2 : avant la mission, pas de gourde", tdo.a_l_objet(jeu, GOURDE), False)
         # avant la mission : le sac dit son texte d'avant, papa n'est pas dans la chambre
         j = tv.lire_a(jeu, SAC, tc.GAUCHE)
         v.verifier("avant la mission : le sac d'avant", tv.commence_par(j, "oubli_sac_sport"), [])
@@ -58,13 +61,15 @@ def test_le_sac_de_sport_trois_reponses_trois_bonnes(v):
         # 2. papa : la question
         j = tv.parler_a(jeu, PAPA, reponses=[k], photos={"boite": 1, "nom_boite": "A6-papa-question"} if k == 0 else None)
         v.verifier(f"papa, reponse {k} : la question, puis sa reponse", tv.commence_par(j, "sport_papa_question", texte), [])
+        v.verifier("OBJETS2 : papa ne donne rien", tdo.a_l_objet(jeu, GOURDE), False)
         v.verifier(f"reponse {k} : trois points, etape 3", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (3, 3))
         v.verifier(f"reponse {k} : le sac est chez maman ? {maman}", pa.flags(jeu, FLAGS_SPORT), (True, True, maman, False))
         j = tv.parler_a(jeu, PAPA)
         v.verifier("papa, en attendant : va voir le sac", tv.commence_par(j, "sport_papa_rappel"), [])
         # 3. le sac
         j = tv.lire_a(jeu, SAC, tc.GAUCHE, photos={"boite": 1, "nom_boite": "A6-sac", "fin_mission": "A6-fin-mission"} if k == 2 else None)
-        v.verifier(f"le sac : {sac}", tv.commence_par(j, sac), [])
+        v.verifier(f"le sac : {sac}, puis « Tu as recu un objet ! »", tv.commence_par(j, sac, "objet_recu"), [])
+        v.verifier(f"OBJETS2 : reponse {k} : la gourde est dans la collection", tdo.a_l_objet(jeu, GOURDE), True)
         v.verifier(f"reponse {k} : fini, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_SPORT)),
                    (FINIE, 3, (True, True, maman, True)))
         v.verifier(f"reponse {k} : l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])

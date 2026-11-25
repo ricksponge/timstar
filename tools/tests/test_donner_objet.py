@@ -29,6 +29,11 @@ PORTAIL = OBJETS["OBJET_EL_PORTAIL"]
 COIN_CALME = OBJETS["OBJET_EL_COIN_CALME"]
 
 
+def objet(nom):
+    """OBJETS2 : le numero d'un objet, lu dans build/donnees/collection.inc (jamais recopie). Ex. objet("OBJET_EL_AFFICHE")."""
+    return OBJETS[nom]
+
+
 def a_l_objet(jeu, numero):
     return bool(jeu.pb.memory[jeu.adresse("wCollObtenus") + numero // 8] >> (numero % 8) & 1)
 

@@ -64,8 +64,11 @@ def occupe(jeu, ce_qui_est_en_cours):
 def test_quatre_adultes_parcours_exemplaire(v):
     M = pa.mission("quatre_adultes")
     jeu = debut("MOU_06", 9, 15)
+    CARTES = [tdo.objet(n) for n in ("OBJET_EL_CARTE_SAMIA", "OBJET_EL_CARTE_KARIM", "OBJET_ED_CARTE_CHEVALIER", "OBJET_EL_CARTE_CHARTIER")]   # Samia, Karim, Lise, Mme Chartier
+    v.verifier("OBJETS2 : avant la mission, aucune des quatre cartes", [tdo.a_l_objet(jeu, o) for o in CARTES], [False] * 4)
     j = tv.parler_a(jeu, SAMIA, photos={"boite": 1, "nom_boite": "A8-samia"})
-    v.verifier("Samia : son nom, une chose, qui voir ensuite", tv.commence_par(j, "quatre_samia"), [])
+    v.verifier("Samia : son nom, une chose, qui voir ensuite, puis sa carte", tv.commence_par(j, "quatre_samia", "objet_recu"), [])
+    v.verifier("OBJETS2 : la carte de Samia, et elle seule", [tdo.a_l_objet(jeu, o) for o in CARTES], [True, False, False, False])
     v.verifier("mission commencee, etape 2 (Karim), un point", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
     v.verifier("drapeaux : pris et Samia", pa.flags(jeu, FLAGS_QUATRE), (True, True, False, False, False, False))
     pa.agenda(jeu, "A8-agenda")
@@ -73,16 +76,19 @@ def test_quatre_adultes_parcours_exemplaire(v):
     v.verifier("Samia, en cours : le rappel, sans point de plus", (tv.commence_par(j, "quatre_samia_rappel"), jeu.lire("wPointsMission")), ([], 1))
     tc.aller_dans(jeu, "MOU_08", 9, 15)
     j = tv.parler_a(jeu, KARIM_HALL, photos={"boite": 1, "nom_boite": "A8-karim"})
-    v.verifier("Karim : son nom, une chose", tv.commence_par(j, "quatre_karim"), [])
+    v.verifier("Karim : son nom, une chose, puis sa carte", tv.commence_par(j, "quatre_karim", "objet_recu"), [])
     v.verifier("deux points, etape 3 (Lise)", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (2, 3))
+    v.verifier("OBJETS2 : la carte de Karim en plus", [tdo.a_l_objet(jeu, o) for o in CARTES], [True, True, False, False])
     tc.aller_dans(jeu, "MOU_12", 9, 15)
     j = tv.parler_a(jeu, LISE)
-    v.verifier("Lise : son nom, une chose", tv.commence_par(j, "quatre_lise"), [])
+    v.verifier("Lise : son nom, une chose, puis sa carte", tv.commence_par(j, "quatre_lise", "objet_recu"), [])
     v.verifier("trois points, etape 4 (Mme Chartier)", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (3, 4))
+    v.verifier("OBJETS2 : la carte de Lise en plus", [tdo.a_l_objet(jeu, o) for o in CARTES], [True, True, True, False])
     pa.agenda(jeu, "A8-agenda-etape4")
     tc.aller_dans(jeu, "MOU_10", 9, 15)
     j = tv.parler_a(jeu, CHARTIER, photos={"boite": 1, "nom_boite": "A8-chartier", "fin_mission": "A8-fin-mission"})
-    v.verifier("Mme Chartier : son nom, une chose, puis le mot de la fin", tv.commence_par(j, "quatre_chartier", "quatre_fin"), [])
+    v.verifier("Mme Chartier : son nom, une chose, sa carte, puis le mot de la fin", tv.commence_par(j, "quatre_chartier", "objet_recu", "quatre_fin"), [])
+    v.verifier("OBJETS2 : les quatre cartes sont dans la collection", [tdo.a_l_objet(jeu, o) for o in CARTES], [True] * 4)
     v.verifier("mission finie, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_QUATRE)),
                (FINIE, 3, (True, True, True, True, True, True)))
     v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
@@ -245,8 +251,11 @@ def test_la_recreation_trois_places_trois_bonnes_reponses(v):
     suites = (("agathe", AGATHE, "recre_agathe"), ("malo", MALO, "recre_malo"), ("banc", None, "recre_banc"))
     for k, (nom, perso, texte) in enumerate(suites):
         jeu = debut("MOU_07", 9, 15)
+        AGATHE_CARTE = tdo.objet("OBJET_ED_CARTE_LEFEVRE")        # OBJETS2 : la carte d'Agathe (ligne reutilisee en place dans objets.txt)
+        v.verifier("OBJETS2 : avant la recre, pas de carte d'Agathe", tdo.a_l_objet(jeu, AGATHE_CARTE), False)
         j = tv.parler_a(jeu, KARIM_COUR, photos={"boite": 1, "nom_boite": "A12-karim"} if k == 0 else None)
         v.verifier("Karim surveille : « C'est la recre ! », trois places", tv.commence_par(j, "recre_karim_debut"), [])
+        v.verifier("OBJETS2 : Karim ne donne rien", tdo.a_l_objet(jeu, AGATHE_CARTE), False)
         v.verifier("mission commencee, etape 2, un point", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
         if k == 0:
             pa.agenda(jeu, "A12-agenda")
@@ -257,7 +266,8 @@ def test_la_recreation_trois_places_trois_bonnes_reponses(v):
             j = tv.parler_a(jeu, perso, photos=photos)
         else:
             j = tv.lire_a(jeu, BANC, HAUT, photos=photos)
-        v.verifier(f"place {nom} : l'accueil, puis le mot de la fin", tv.commence_par(j, texte, "recre_fin"), [])
+        v.verifier(f"place {nom} : l'accueil, le mot de la fin, puis « Tu as recu un objet ! »", tv.commence_par(j, texte, "recre_fin", "objet_recu"), [])
+        v.verifier(f"OBJETS2 : place {nom} : la carte d'Agathe est dans la collection", tdo.a_l_objet(jeu, AGATHE_CARTE), True)
         v.verifier("mission finie, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_RECRE)), (FINIE, 3, (True, True)))
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
         # apres : chacun a repris son texte

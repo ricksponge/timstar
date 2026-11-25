@@ -13,7 +13,7 @@
 ;  ON NE PEUT NI PERDRE NI SE BLOQUER : le mini-jeu n'a ni chrono serre ni echec ; B en sort a tout moment, et Malo dit la meme chose qu'on ait
 ;  marque cinq buts ou aucun. Les 4 points sont donnes en avancant (jamais retires) : niveau 3, aucun score vu.
 ;
-;  PROVISOIRE (ticket d'accessoires) : aucun ballon ni objet de collection n'est donne.
+;  OBJET (OBJETS2) : la fin donne « Ballon de foot » (`donner_objet OBJET_CO_BALLON_FOOT`, objet commun), quel que soit le nombre de buts, une seule fois.
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -39,6 +39,7 @@ Script_FootMalo:
     points 2
     dire TEXTE_FOOT_MALO_FIN
     poser DR_FOOT_FINI
+    donner_objet OBJET_CO_BALLON_FOOT          ; le ballon de foot (OBJETS2) : avant fin_mission, qui sauve la partie
     fin_mission
     fin
 .plusTard

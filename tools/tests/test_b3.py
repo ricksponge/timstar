@@ -16,6 +16,7 @@ import re
 
 from outils import RACINE
 import test_college as tc
+import test_donner_objet as tdo
 import test_paquet_a as pa
 import test_quatre_coin_recre as qc
 import test_visite as tv
@@ -107,6 +108,7 @@ def test_lire_le_panneau_parcours_et_trois_facons_de_saluer(v):
     for k, texte in enumerate(("affiche_porte_bonjour", "affiche_porte_merci", "affiche_porte_arrive")):
         jeu = qc.debut("MOU_08", 9, 15, visite=False)           # libre : sans la visite
         j = tv.lire_a(jeu, AFFICHE, HAUT, photos=photo(k, "B3-affiche"))
+        v.verifier("OBJETS2 : lire l'affiche ne donne pas encore l'autocollant", tdo.a_l_objet(jeu, tdo.objet("OBJET_EL_AFFICHE")), False)
         v.verifier("l'affiche : le texte, puis la salle", tv.commence_par(j, "affiche_mur"), [])
         v.verifier("mission commencee, etape 2, deux points", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 2))
         v.verifier("drapeau affiche_pris leve", pa.flags(jeu, FLAGS_AFFICHE), (True, False))
@@ -116,7 +118,8 @@ def test_lire_le_panneau_parcours_et_trois_facons_de_saluer(v):
             pa.agenda(jeu, "B3-affiche-agenda")
         tc.aller_dans(jeu, "MOU_09", 16, 15)
         j = tv.lire_a(jeu, PORTE_A13, HAUT, reponses=[k], photos=photo(k, "B3-porte-a13"))
-        v.verifier(f"la porte A13, reponse {k} : la voix, la reponse, la fin", tv.commence_par(j, "affiche_porte", texte, "affiche_porte_fin"), [])
+        v.verifier(f"la porte A13, reponse {k} : la voix, la reponse, la fin", tv.commence_par(j, "affiche_porte", texte, "affiche_porte_fin", "objet_recu"), [])
+        v.verifier("OBJETS2 : l'autocollant « l'affiche couloir » est dans la collection", tdo.a_l_objet(jeu, tdo.objet("OBJET_EL_AFFICHE")), True)
         v.verifier("mission finie, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_AFFICHE)), (FINIE, 3, (True, True)))
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
         v.verifier("aucun ecran de plus : on est toujours dans MOU-09", jeu.lire("wEcranNum"), tc.E["MOU_09"])
@@ -159,10 +162,12 @@ def test_aider_louane_trois_reponses_trois_bonnes(v):
     for k, texte in enumerate(("aider_louane_grille", "aider_louane_cour", "aider_louane_hall")):
         jeu = qc.debut("MOU_05", 9, 13)                       # la visite est finie ici : Louane est « libre »
         v.verifier("avant : rien n'est commence", (pa.etat(jeu, M), pa.flags(jeu, FLAGS_AIDER)), (0, (False, False)))
+        v.verifier("OBJETS2 : avant, pas de carte de Louane", tdo.a_l_objet(jeu, tdo.objet("OBJET_ED_CARTE_MASSON")), False)
         j = tv.parler_a(jeu, LOUANE, reponses=[k], photos={"boite": 1, "nom_boite": "B3-louane-peur"} if k == 0 else
                         ({"boite": 3, "nom_boite": "B3-louane-reponse"} if k == 1 else None))
         v.verifier(f"Louane, reponse {k} : la peur, la question, l'explication, le merci",
-                   tv.commence_par(j, "aider_louane_debut", "aider_louane_question", texte, "aider_louane_merci"), [])
+                   tv.commence_par(j, "aider_louane_debut", "aider_louane_question", texte, "aider_louane_merci", "objet_recu"), [])
+        v.verifier("OBJETS2 : la carte de Louane est dans la collection", tdo.a_l_objet(jeu, tdo.objet("OBJET_ED_CARTE_MASSON")), True)
         v.verifier("mission finie, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_AIDER)), (FINIE, 3, (True, True)))
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
         j = tv.parler_a(jeu, LOUANE, reponses=[0])
@@ -188,7 +193,7 @@ def test_aider_louane_libre_la_visite_commencee_suffit_et_la_visite_a_sa_place(v
     jeu.pb.memory[jeu.adresse("wMissionEtapes") + tv.M1] = FINIE
     tc.aller_dans(jeu, "MOU_05", 9, 13)
     j = tv.parler_a(jeu, LOUANE, reponses=[0])
-    v.verifier("visite a mi-chemin, rien en cours : Louane propose « Aider Louane »", tv.commence_par(j, "aider_louane_debut", "aider_louane_question", "aider_louane_grille", "aider_louane_merci"), [])
+    v.verifier("visite a mi-chemin, rien en cours : Louane propose « Aider Louane »", tv.commence_par(j, "aider_louane_debut", "aider_louane_question", "aider_louane_grille", "aider_louane_merci", "objet_recu"), [])
     v.verifier("... la mission est finie", (pa.etat(jeu, M), pa.niveau(jeu, M)), (FINIE, 3))
     jeu.fin()
 
@@ -214,7 +219,7 @@ def test_aider_louane_une_seule_mission_a_la_fois_et_on_ne_reste_jamais_bloque(v
     jeu = qc.debut("MOU_05", 9, 13)
     tc.fixer(jeu, "aider_pris")
     j = tv.parler_a(jeu, LOUANE, reponses=[2])
-    v.verifier("mission prise sans reponse : la question, puis la reponse, puis la fin", tv.commence_par(j, "aider_louane_question", "aider_louane_hall", "aider_louane_merci"), [])
+    v.verifier("mission prise sans reponse : la question, puis la reponse, puis la fin", tv.commence_par(j, "aider_louane_question", "aider_louane_hall", "aider_louane_merci", "objet_recu"), [])
     jeu.fin()
 
 
