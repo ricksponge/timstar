@@ -13,23 +13,17 @@
 ;  ON NE PEUT PAS PERDRE NI SE BLOQUER : 4 points donnes en avancant (seuils 1 1), quel que soit le choix ; une 2e conversation finit
 ;  toujours la mission.
 ;
-;  PARTAGE DE KARIM : un personnage n'a qu'UN script (donnees/ecrans/mou-08.txt). Script_OserKarim est le script de Karim ; PENDANT
-;  « Cinq lieux » (la visite, drapeaux visite_lieux_...), il passe tout de suite la main a Script_VisiteKarim (meme banque) : rien ne
-;  change pour la visite. Apres la mission, il passe aussi la main a Script_VisiteKarim, qui redit son texte de la rentree.
-;  RISQUE : si le ticket qui decoupe « Cinq lieux » (T95) renomme DR_VISITE_LIEUX_PRIS / DR_VISITE_LIEUX_FINI, ce script ne
-;  s'assemblera plus (message clair de make) : on corrige ces deux lignes.
+;  PARTAGE DE KARIM (T98) : Karim n'a qu'UN script dans l'ecran (donnees/ecrans/mou-08.txt) : son AIGUILLAGE, donnees/scripts/perso_karim.asm.
+;  Ce fichier-ci ne connait ni « Cinq lieux » ni les autres missions de Karim : l'aiguillage l'appelle quand « Oser demander » est en cours
+;  ou a commencer. Apres la mission, c'est l'aiguillage qui rend le Karim ordinaire.
 ;
 ; AVENTURE: eleve
 ; ============================================================
 
 SECTION "ScriptsOserDemander", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 
+; Appele par l'aiguillage de Karim (perso_karim.asm) quand la mission est en cours ou a commencer : jamais quand elle est finie.
 Script_OserKarim:
-    sinon DR_VISITE_LIEUX_PRIS, .libre  ; la visite n'a pas commence « Cinq lieux »...
-    si DR_VISITE_LIEUX_FINI, .libre     ; ... ou elle est finie : Karim est libre
-    aller Script_VisiteKarim            ; « Cinq lieux » en cours : c'est le Karim de la visite
-.libre
-    si DR_OSER_FINI, .autre
     si DR_OSER_PRIS, .suite
     mission M_OSER_DEMANDER             ; la mission commence : etape 1, zero point
     dire TEXTE_COLLEGE_KARIM_HALL       ; son accueil d'avant
@@ -60,5 +54,3 @@ Script_OserKarim:
     poser DR_OSER_FINI
     fin_mission                         ; l'ecran de fin ; le script reprend ensuite
     fin
-.autre
-    aller Script_VisiteKarim            ; son texte de la rentree

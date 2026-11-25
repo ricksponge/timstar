@@ -36,5 +36,5 @@ porte 9 16 vers MOU-07 14 5
 porte 10 16 vers MOU-07 15 5
 
 ; Lila, de la 6e 2, deja assise pres du comptoir (script : src/scripts_college.asm, T69).
-; Depuis la mission « Le premier plateau » (paquet A, A10), son script est donnees/scripts/premier_plateau.asm : il passe la main a VisiteLila.
-perso lila 12 6 regard=bas script=PlateauLila
+; Depuis T98, son script est son AIGUILLAGE (donnees/scripts/perso_lila.asm) : il choisit entre la visite, « Le premier plateau » et la Lila ordinaire.
+perso lila 12 6 regard=bas script=LilaAiguillage

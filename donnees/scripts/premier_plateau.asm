@@ -12,21 +12,16 @@
 ;
 ;  ON NE PEUT PAS PERDRE NI SE BLOQUER : 4 points donnes en avancant (seuils 1 1), quel que soit le choix.
 ;
-;  PARTAGE DE LILA : un personnage n'a qu'UN script. Script_PlateauLila passe la main a Script_VisiteLila (meme banque) PENDANT « Cinq lieux »
-;  (drapeaux visite_lieux_...) et apres sa mission : rien ne change pour la visite. RISQUE : si T95 renomme DR_VISITE_LIEUX_PRIS / _FINI,
-;  `make` refuse ce fichier : corriger ces deux lignes.
+;  PARTAGE DE LILA (T98) : Lila n'a qu'UN script dans l'ecran (mou-11.txt) : son AIGUILLAGE, donnees/scripts/perso_lila.asm. Ce fichier-ci ne
+;  connait pas « Cinq lieux » : l'aiguillage l'appelle quand « Le premier plateau » est en cours ou a commencer.
 ;
 ; AVENTURE: eleve
 ; ============================================================
 
 SECTION "ScriptsPremierPlateau", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 
+; Appele par l'aiguillage de Lila (perso_lila.asm) quand la mission est en cours ou a commencer : jamais quand elle est finie.
 Script_PlateauLila:
-    sinon DR_VISITE_LIEUX_PRIS, .libre  ; la visite n'a pas commence « Cinq lieux »...
-    si DR_VISITE_LIEUX_FINI, .libre     ; ... ou elle est finie : Lila est libre
-    aller Script_VisiteLila             ; « Cinq lieux » en cours : c'est la Lila de la visite
-.libre
-    si DR_PLATEAU_FINI, .autre
     si DR_PLATEAU_PRIS, .suite
     mission M_PREMIER_PLATEAU           ; la mission commence : etape 1, zero point
     dire TEXTE_COLLEGE_LILA_SELF        ; son accueil d'avant
@@ -56,5 +51,3 @@ Script_PlateauLila:
     poser DR_PLATEAU_FINI
     fin_mission                         ; l'ecran de fin ; le script reprend ensuite
     fin
-.autre
-    aller Script_VisiteLila             ; son texte de la rentree

@@ -6,7 +6,7 @@ L'auteur ecrit dans donnees/missions/*.txt (un fichier par chapitre ou par theme
     ; une ligne qui commence par « ; » est un commentaire (les lignes vides sont ignorees)
     [panneau_ecole]                  le nom (minuscules, chiffres, _) : il devient la constante M_PANNEAU_ECOLE
     numero 24                        0 a 24 : la place de la mission dans la sauvegarde (jamais deux fois le meme)
-    titre Le panneau tombé           le titre, 18 caracteres au plus (ecran de fin, carnet)
+    titre Le panneau tombé           le titre, 16 caracteres au plus (T98 : la limite du carnet ; ecran de fin, carnet)
     points 4                         le nombre de points d'attention de la mission : 4 a 8 (doc 02, 3.5)
     seuils 2 3                       (facultatif) points pour « Bon travail » (niveau 2), puis pour « Excellent
                                      travail » (niveau 3). Sans cette ligne : niveau 3 = tous les points sauf un,
@@ -53,8 +53,9 @@ import police as police_mod  # noqa: E402
 from dessins import ErreurDessin, Source  # noqa: E402
 
 MISSIONS_MAX = 40            # missions du jeu : numeros 0 a 39 (T63 ; la sauvegarde en garde 2 x 40 octets)
-TITRE_MAX = 18               # caracteres du titre, d'une etape, d'une note, d'une ligne de bilan
-LIGNE_MAX = 18
+TITRE_MAX = 16               # T98 : caracteres du TITRE. Le carnet (page 5 : P5_MISSION_MAX, wCarnetTitre : CARNET_LIGNE - 1) coupe a 16 ;
+                             # l'outil refusait 18 et le titre etait coupe a l'ecran. Maintenant l'erreur arrive a la compilation.
+LIGNE_MAX = 18               # caracteres d'une etape, d'une note, d'une ligne de bilan (le carnet les passe sur 2 lignes de 16 ; le bilan a 18 colonnes)
 POINTS_MIN, POINTS_MAX = 4, 8
 ETAPES_MAX = 8
 NOTES_MAX = 4

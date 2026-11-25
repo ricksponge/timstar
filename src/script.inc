@@ -277,3 +277,27 @@ MACRO apres_episode
     poser DR_ELEVE_AVENTURE_FINIE
     tresor
 ENDM
+
+; --- T98 : un personnage, plusieurs missions (aiguillage). AUCUNE commande de plus : ces deux macros n'ecrivent que des `si`, `sinon` et
+; `aller` qui existent deja. Cout en banque 0 : 0 octet (mesure : tools/orchestration/pr/T98.md).
+; Un personnage n'a qu'UN script dans son fichier d'ecran : celui-la est son AIGUILLAGE (donnees/scripts/perso_<nom>.asm). Il lit l'etat des
+; missions (les drapeaux « pris » et « fini » de chacune, posés par la mission elle-meme) et passe la main au script de la bonne :
+;     Script_KarimAiguillage:
+;         aiguiller DR_X_PRIS, DR_X_FINI, Script_XKarim    ; la mission X est EN COURS : c'est elle
+;         proposer  DR_Y_PRIS, DR_Y_FINI, Script_YKarim   ; sinon, la mission Y n'est pas commencee : elle commence ici
+;         aller Script_CollegeKarim                        ; sinon : le personnage ordinaire
+; Les scripts des missions ne se connaissent pas : ajouter une mission = deux lignes dans l'aiguillage, rien dans les autres.
+; Les scripts cibles sont dans la MEME banque que l'aiguillage (les `aller` ne changent pas de banque : l'ASSERT de `aller` le dit).
+; REGLE (docs/v2/42-un-personnage-plusieurs-missions.md) : on met d'abord les `aiguiller`, puis les `proposer`, puis le script ordinaire.
+MACRO aiguiller         ; aiguiller DR_PRIS, DR_FINI, Script_Cible : la mission est EN COURS (prise, pas finie) -> saute au script cible
+    sinon \1, .pas_en_cours\@
+    si \2, .pas_en_cours\@
+    aller \3
+.pas_en_cours\@
+ENDM
+
+MACRO proposer          ; proposer DR_PRIS, DR_FINI, Script_Cible : la mission n'est ni commencee ni finie -> saute au script cible (qui la commence)
+    si \2, .pas_a_commencer\@
+    sinon \1, \3
+.pas_a_commencer\@
+ENDM

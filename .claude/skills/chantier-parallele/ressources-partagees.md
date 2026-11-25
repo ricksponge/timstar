@@ -269,3 +269,9 @@ Un agent qui manque d'un numéro s'arrête et le demande ; il n'en choisit jamai
 | 0 et 1 | Gendarme (branche `t78-gendarme-ep1`, non fusionnée) | ne pas prendre |
 | 24, 38, 39 | Essais et tests | ne pas prendre |
 | 25 à 37 | Libres, non réservés | demander avant de les prendre |
+
+## T98 : un personnage, plusieurs missions (25 novembre 2026)
+- Aucun numero pris : deux macros de `src/script.inc` (`aiguiller`, `proposer`), qui n'ecrivent que des `si`, `sinon`, `aller`. **0 octet de plus en banque 0** (4 821 libres avant et apres).
+- Un personnage qui sert plusieurs missions a un fichier `donnees/scripts/perso_<nom>.asm` (son aiguillage) : le fichier d'ecran nomme celui-la.
+  Une mission de plus = deux lignes dans l'aiguillage. Regle : `docs/v2/42-un-personnage-plusieurs-missions.md` (qui dit aussi : pas de missions en parallele).
+- `tools/missions.py` : `TITRE_MAX` = 16 (la limite du carnet) ; les etapes, notes et lignes de bilan restent a 18.
