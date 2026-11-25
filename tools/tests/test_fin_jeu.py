@@ -6,12 +6,15 @@ mission 1 : le panneau, Samia, Malo ; coffre ; mission 2 : Karim, le plan, Lila,
 d'episode (SANS « A suivre ») -> coffre dore -> fin douce -> la lettre des parents (six boites, celles du fichier) -> l'etoile
 (l'ecran du tresor) -> l'exploration.
 
-Ce que ce test garde :
-  - si la ligne `apres_episode` disparait de la fin de l'episode 1 (src/scripts_visite.asm), la partie n'arrive jamais a la
-    lettre ni a l'etoile : le test ECHOUE (mesure le 18 novembre : voir le compte rendu de T85) ;
-  - « le jour ou on ajoute une mission a l'episode 2, la fin recule toute seule » : on fabrique une COPIE du jeu (dans un dossier
-    temporaire) ou l'episode 2 de l'eleve a une mission, on joue la meme partie, et au lieu de la fin on arrive dans l'episode 2,
-    avec « A suivre » a l'ecran. Aucune ligne de code du jeu n'est changee entre les deux copies : seulement une donnee.
+M1 (25 novembre 2026) : la fin ne vient plus « apres le dernier episode » mais a 70 % des missions de l'eleve, dans n'importe quel ordre
+(src/episode.asm, FinJeuControler, appelee par CmdFin ; le script de la scene : Script_FinDuJeu, src/scripts_lettre.asm).
+Ce que ce fichier garde :
+  - sur une COPIE du jeu ou les episodes 2 a 6 de l'eleve n'ont pas de mission (le total est alors 2 : la visite), la scene finale se joue
+    aux vraies touches des que la 2e mission est finie : ecran de fin, coffre, scene du bus, fin d'episode, coffre dore, fin douce, lettre,
+    etoile. Si le moteur ne lance plus Script_FinDuJeu (la ligne `call FinJeuControler` de CmdFin), le test ECHOUE ;
+  - sur le VRAI jeu (15 missions), finir l'episode 1 (2 sur 15) ne termine PAS le jeu : « A suivre », aucune lettre, aucune etoile ;
+  - les ordres libres, la 11e mission, « une fois gagnee, elle reste gagnee » et « une mission de plus recule la fin » sont dans
+    test_missions_libres.py.
 Les numeros d'etat, de phase, de drapeau sont LUS dans les sources. On attend des ETATS, avec des limites en images.
 Captures : docs/captures/T85-*.png (a regarder).
 """
@@ -168,8 +171,8 @@ def jouer_la_partie(v, rom=None, sym=None, avec_captures=True, captures_sur_boit
 
 
 def fabriquer_la_copie_de_l_aventure_courte(dossier):
-    """Copie du jeu OU LES EPISODES 2 A 6 DE L'ELEVE N'ONT PAS DE MISSION : la fin arrive apres l'episode 1 (le jeu d'avant le jalon 4).
-    Le vrai jeu range maintenant ses missions dans ces episodes : la fin vient bien plus tard et se joue a la main (non testee ici)."""
+    """Copie du jeu OU LES EPISODES 2 A 6 DE L'ELEVE N'ONT PAS DE MISSION : le total est 2 (la visite), donc la fin (70 %) arrive des la
+    2e mission (le jeu d'avant le jalon 4). Le vrai jeu range maintenant 15 missions : sa fin est jouee dans test_missions_libres.py."""
     for nom in ("src", "donnees", "tools", "Makefile"):
         a, b = os.path.join(RACINE, nom), os.path.join(dossier, nom)
         if os.path.isdir(a):
@@ -269,16 +272,14 @@ def fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier):
     return os.path.join(dossier, "gendarme.gbc"), os.path.join(dossier, "build", "gendarme.sym")
 
 
-def test_une_mission_de_plus_a_l_episode_2_fait_reculer_la_fin(v):
-    with tempfile.TemporaryDirectory(prefix="t85_") as dossier:
-        rom, sym = fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier)
-        j, vus, boites = jouer_la_partie(v, rom=rom, sym=sym, avec_captures=False)
-        v.verifier("l'ecran de fin d'episode DIT « A suivre » (un episode avec une mission reste a jouer)",
-                   "A_SUIVRE=True" in vus, True)
-        v.verifier("pas d'etoile : le jeu rend la main dans l'exploration", j.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
-        v.verifier("on est entre dans l'episode 2, tout seul", j.lire("wEpisodeEnCours"), te.constante_fabriquee("EP_ELEVE_02_LA_VEILLE"))
-        v.verifier("la fin douce n'a pas ete dite", any(b == ["La journée est", "finie. Tu rentres.", "Rouxy t'attend."] for b in boites), False)
-        v.verifier("le drapeau « aventure finie » reste baisse", td.leve(j, DR["DR_ELEVE_AVENTURE_FINIE"]), False)
-        v.verifier("la lettre n'est pas donnee", a_l_objet(j, objet()[1].numero), False)
-        v.verifier("aucun carnet de tresor ouvert", j.lire("hCarnet"), 0)
-        j.fin()
+def test_finir_l_episode_1_ne_termine_pas_le_jeu(v):
+    """M1 : sur le vrai jeu, la visite (2 missions sur 15) ne fait PAS la fin : « A suivre », on entre dans l'episode 2, ni lettre ni etoile."""
+    j, vus, boites = jouer_la_partie(v, avec_captures=False)
+    v.verifier("l'ecran de fin d'episode DIT « A suivre » (d'autres episodes ont des missions)", "A_SUIVRE=True" in vus, True)
+    v.verifier("pas d'etoile : le jeu rend la main dans l'exploration", j.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
+    v.verifier("on est entre dans l'episode 2, tout seul", j.lire("wEpisodeEnCours"), te.constante_fabriquee("EP_ELEVE_02_LA_VEILLE"))
+    v.verifier("la fin douce n'a pas ete dite", any(b == ["La journée est", "finie. Tu rentres.", "Rouxy t'attend."] for b in boites), False)
+    v.verifier("le drapeau « aventure finie » reste baisse", td.leve(j, DR["DR_ELEVE_AVENTURE_FINIE"]), False)
+    v.verifier("la lettre n'est pas donnee", a_l_objet(j, objet()[1].numero), False)
+    v.verifier("aucun carnet de tresor ouvert", j.lire("hCarnet"), 0)
+    j.fin()

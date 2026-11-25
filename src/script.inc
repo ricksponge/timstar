@@ -264,18 +264,14 @@ MACRO tresor            ; tresor : ferme le script (comme `fin`) puis ouvre l'ec
 ENDM
 
 ; apres_episode : A METTRE JUSTE APRES `fin_episode`, dans le dernier script de CHAQUE episode (il n'y a rien d'autre a ecrire).
-;   - il reste un episode a jouer : on y est entre sans bruit (l'ecran de fin disait « A suivre ») et le script finit ici ;
-;   - il n'en reste plus : la fin douce, la lettre des parents, le drapeau « aventure finie » (qui debloque le tresor), l'etoile.
-; La condition est CALCULEE (episode_suivant) : ajouter un episode avec des missions fait reculer la fin, sans rouvrir ce code.
-; Le drapeau est baisse par le moteur (EpisodeRecalculer, episode.asm) des qu'un episode avec des missions apparait.
+;   Il reste un episode a jouer : on y est entre sans bruit (l'ecran de fin disait « A suivre ») ; puis le script finit.
+; M1 : la fin du jeu n'est PLUS ici. Elle se gagne a 70 % des missions de l'eleve (FIN_POURCENT, episode.asm) et se joue a la fin du
+; script de la mission qui franchit le seuil (CmdFin appelle FinJeuControler, qui lance Script_FinDuJeu, scripts_lettre.asm). Un episode
+; n'est qu'un chapitre : aucun ordre n'est impose.
 MACRO apres_episode
-    episode_suivant .fin_du_jeu\@
+    episode_suivant .fini\@
+.fini\@
     fin
-.fin_du_jeu\@
-    dire TEXTE_FIN_DOUCE
-    lettre
-    poser DR_ELEVE_AVENTURE_FINIE
-    tresor
 ENDM
 
 ; --- T98 : un personnage, plusieurs missions (aiguillage). AUCUNE commande de plus : ces deux macros n'ecrivent que des `si`, `sinon` et

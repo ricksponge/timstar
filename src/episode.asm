@@ -37,8 +37,9 @@
 ;
 ;  CE QU'EST UN EPISODE (doc v2/02, partie 5)
 ;  Une aventure est une suite d'episodes. Un episode : un carton (numero, titre, saison), une ouverture,
-;  2 a 4 missions DANS UN ORDRE IMPOSE, une scene de fin, un ecran de fin d'episode. L'ordre est libre entre
-;  les aventures, impose a l'interieur d'une aventure.
+;  2 a 4 missions, une scene de fin, un ecran de fin d'episode. M1 (25 novembre 2026, decision de l'auteur) : un episode est un
+;  CHAPITRE (un rangement, un titre, un carton). Le joueur choisit ses missions DANS L'ORDRE QU'IL VEUT : le moteur n'en refuse plus
+;  aucune « parce que ce n'est pas son tour ». Seule regle gardee : UNE mission a la fois (les gardes sont dans les scripts).
 ;
 ;  LES DONNEES (T35) viennent de donnees/episodes/*.txt : tools/episodes.py en fait TableEpisodes et les textes
 ;  (titre, saison), tous en banque BANQUE_EPISODES, et les constantes NB_EPISODES et EP_xxx (episodes.inc).
@@ -70,16 +71,23 @@
 ;  = des scripts ordinaires (contenu) ; les missions = la liste de la table, dans l'ordre (ici) ; l'ecran de fin
 ;  = `fin_episode` (T36 pour l'ecran, T35 pour la marque).
 ;
-;  L'ORDRE DES MISSIONS ET LA REPRISE (T66)
-;  - EpisodeMissionPermise est BRANCHEE : `mission N` (CmdMission, missions.asm) lui demande la permission. Une mission qui n'est
-;    pas celle que l'episode attend maintenant est refusee SANS BRUIT et sans punition : le script continue comme si la mission
-;    n'avait pas ete proposee (aucune boite, aucun texte). Une mission REJOUEE (wRejouerMission, rejouer.asm : deja finie) reste
-;    permise. Hors episode, ou si l'episode n'attend plus rien, tout est permis. Attention : un script qui lance une mission refusee
-;    continue avec ses commandes `etape`, `note`, `fin_mission`, qui s'adressent a la mission en cours (aucune, en general) :
-;    c'est au contenu de ne proposer la mission que quand c'est son tour.
+;  PLUS D'ORDRE IMPOSE, ET LA REPRISE (T66, puis M1)
+;  - M1 : EpisodeMissionPermise n'existe plus. `mission N` (CmdMission, missions.asm) commence toute mission qui existe, dans
+;    n'importe quel ordre. wEpisodeAttendue (la premiere mission de la liste qui n'est pas finie) ne sert plus qu'a `fin_episode`, qui
+;    refuse de marquer un episode termine tant qu'une de ses missions reste a faire.
 ;  - EpisodeEmpaqueter ecrit les octets de l'episode dans le bloc de personnage de la sauvegarde ; SauverPartie l'appelle elle-meme
 ;    (ChgEmpaqueter, changement.asm), comme le carton et l'ecran de fin d'episode (T36) le faisaient deja. EpisodeDepaqueter les
 ;    relit : ReprendreOuCommencer (sauvegarde.asm) l'appelle a la reprise par ChgApresLecture, apres les tables des missions.
+;
+;  LA FIN DU JEU A 70 % (M1)
+;  - Toutes les missions de l'eleve pesent pareil (BarreCompter, carnet/barre.asm : « faite » = une appreciation ou MISSION_FINIE ;
+;    le total vient de TableEpisodes, jamais ecrit en dur). Des que faites x 100 >= FIN_POURCENT x total, la fin est GAGNEE.
+;  - UN SEUL POINT D'ACCROCHE : CmdFin (script.asm) appelle FinJeuControler a la fin de TOUT script. Rien a ecrire dans les scripts.
+;    La fin se joue donc juste apres le script de la mission qui franchit le seuil : son ecran de fin, son coffre, ce que le script dit
+;    encore (la scene du bus, la fin d'episode), PUIS Script_FinDuJeu (scripts_lettre.asm) : fin douce, lettre, drapeau, etoile.
+;  - La condition est CALCULEE a chaque fois, sans variable : seul le drapeau DR_ELEVE_AVENTURE_FINIE dit « deja jouee ». Il n'est
+;    JAMAIS baisse par le moteur (avant M1, EpisodeRecalculer le baissait a chaque `mission`) : la fin ne se joue qu'une fois,
+;    et le joueur peut continuer a jouer jusqu'a 100 %. Ajouter une mission recule le seuil, comme avant (T85) : rien a rouvrir.
 ; ============================================================
 
 ; --- les limites. Les tests et tools/episodes.py les lisent ICI. ---
@@ -87,6 +95,7 @@ DEF EPISODE_AUCUN        EQU $FF  ; wEpisodeEnCours : aucun episode en cours
 DEF EPISODES_OCTETS      EQU 4    ; les octets de « episodes termines » d'une aventure
 DEF EPISODE_RANGS_MAX    EQU 32   ; episodes par aventure (un bit chacun)
 DEF EPISODE_MISSIONS_MAX EQU 4    ; missions par episode (doc v2/02, partie 5 : 2 a 4)
+DEF FIN_POURCENT         EQU 70   ; M1 : la fin du jeu se gagne quand faites x 100 >= FIN_POURCENT x total (missions de l'eleve)
 ; La taille de la place gardee dans la sauvegarde fait foi : si elle change, ces deux lignes ne s'assemblent plus.
 ASSERT EPISODES_OCTETS == SVP_DRAPEAUX - SVP_EPISODES, "episodes termines : SVP_EPISODES ne fait plus 4 octets"
 ASSERT EPISODE_RANGS_MAX == EPISODES_OCTETS * 8, "EPISODE_RANGS_MAX doit etre 8 bits par octet garde"
@@ -146,9 +155,13 @@ INCLUDE "episodes.inc"
 SECTION "Episode_banque0", ROM0
 
 EXPORT InitEpisode, EtatCarton, EtatFinEpisode, CmdEpisode, CmdCarton, CmdFinEpisode, CmdEpisodeSuivant, wEpSuivTrouve
-EXPORT EpisodeMettreAJour, EpisodeMissionPermise, EpisodeEmpaqueter, EpisodeDepaqueter
+EXPORT EpisodeMettreAJour, EpisodeEmpaqueter, EpisodeDepaqueter
 EXPORT wEpisodeEnCours, wEpisodeEtape, wEpisodeAttendue, wEpisodesTermines
 EXPORT wEcMode, wEcPhase, wEcNumero, EpisodeTitreMission, LancerEcranEpisode
+
+; FinJeuControler (M1) : appelee par CmdFin a la fin de chaque script. Si l'eleve a fini assez de missions (FIN_POURCENT) et que la fin
+;   n'a pas encore ete jouee, lance Script_FinDuJeu. Entree de 6 octets ; le corps est en banque BANQUE_EPISODES. Ne change aucun registre.
+entree_lointaine FinJeuControler
 
 ; InitEpisode
 ;   Au demarrage : aucun episode en cours, aucun episode termine.
@@ -321,33 +334,6 @@ EpisodeMettreAJour:
     ld hl, EpisodeRecalculer
     jp AppelLointain            ; et on revient a l'appelant
 
-; EpisodeMissionPermise : cette mission est-elle celle que l'episode attend maintenant ? Appelee par CmdMission (T66).
-;   Entree : A = numero de mission.
-;   Sortie : retenue 0 = permise (hors episode, ou episode sans mission restante : tout est permis ; ou c'est la mission qu'on
-;            REJOUE, wRejouerMission) ; retenue 1 = ce n'est pas son tour. Modifie tout.
-EpisodeMissionPermise:
-    push af                     ; le numero demande (AppelLointain se sert de A, B et HL)
-    call EpisodeMettreAJour
-    pop af
-    ld c, a
-    ld a, [wRejouerMission]
-    cp c
-    jr z, .permise              ; une mission qu'on rejoue est deja finie : elle n'est jamais « celle que l'episode attend »
-    ld a, [wEpisodeEnCours]
-    cp EPISODE_AUCUN
-    jr z, .permise              ; hors episode : rien n'est impose
-    ld a, [wEpisodeAttendue]
-    cp MISSION_AUCUNE
-    jr z, .permise              ; l'episode n'attend plus de mission
-    cp c
-    jr nz, .refus
-.permise
-    and a                       ; retenue 0
-    ret
-.refus
-    scf
-    ret
-
 ; EpisodeEmpaqueter : ecrit l'episode dans un bloc de personnage de la sauvegarde.
 ;   Appelee par ChgEmpaqueter (T66, donc par SauverPartie), et par le carton et l'ecran de fin d'episode (T36) juste avant.
 ;   Entree : HL = le debut du bloc du personnage. Ecrit l'octet SVP_EPISODE (l'episode en cours) et les
@@ -399,6 +385,57 @@ EpisodeDepaqueter:
 SECTION "Episode_corps", ROMX, BANK[BANQUE_EPISODES]
 
 EXPORT EpisodeEntrer, EpisodeRecalculer, EpisodeFinir, EpisodeAdresse, EpisodeSuivant, EpisodeSuivantEntrer
+EXPORT FinJeuControler_corps
+
+; FinJeuControler_corps (M1) : la fin du jeu a 70 %. Voir « LA FIN DU JEU A 70 % » en tete de fichier.
+;   Entree : aucune (appelee a la fin de chaque script par CmdFin). Sortie : ret ; modifie tout (l'entree rend les registres d'avant).
+;   Ne fait rien si ce n'est pas l'eleve, si la fin est deja gagnee (drapeau DR_ELEVE_AVENTURE_FINIE), ou s'il n'a aucune mission a faire.
+;   Sinon, si faites x 100 >= FIN_POURCENT x total : lance Script_FinDuJeu (LancerScript : ETAT_SCRIPT, le script commence a la prochaine image).
+FinJeuControler_corps:
+    ld a, [wHerosJoue]
+    cp HEROS_ELEVE
+    ret nz                      ; seule l'aventure de l'eleve a une fin
+    ld a, DR_ELEVE_AVENTURE_FINIE
+    call TesterOctet
+    ret nz                      ; deja gagnee : elle ne se joue qu'une fois
+    ld a, BANQUE_CARNET
+    ld hl, BarreCompter
+    call AppelLointain          ; wBarreFaites et wBarreTotal : la meme definition de « faite » que la barre du carnet
+    ld a, [wBarreTotal]
+    and a
+    ret z                       ; aucune mission : rien a gagner
+    ld b, a
+    ld de, FIN_POURCENT
+    call .fois
+    push hl                     ; FIN_POURCENT x total
+    ld a, [wBarreFaites]
+    ld b, a
+    ld de, 100
+    call .fois                  ; HL = faites x 100
+    pop de
+    ld a, h
+    cp d
+    ret c                       ; octet haut plus petit : pas encore
+    jr nz, .gagnee
+    ld a, l
+    cp e
+    ret c                       ; meme octet haut, octet bas plus petit : pas encore
+.gagnee
+    ld a, BANK(Script_FinDuJeu)
+    ld hl, Script_FinDuJeu
+    jp LancerScript             ; (rend la main a l'appelant) la fin se joue des l'image suivante
+
+; .fois : HL = B x DE (B de 0 a 255). Modifie A, B, HL.
+.fois
+    ld hl, 0
+    ld a, b
+    and a
+    ret z
+.ajouter
+    add hl, de
+    dec b
+    jr nz, .ajouter
+    ret
 
 ; EpisodeAdresse : C = numero d'episode (plus petit que NB_EPISODES) -> HL = son entree dans TableEpisodes.
 ;   Modifie A, DE, HL.
@@ -447,18 +484,8 @@ EpisodeEntrer:
 ;   Entree : aucune (lit wEpisodeEnCours). Sortie : ret ; modifie tout.
 ;   Un episode sans mission ecrite : etape 0 et plus rien a attendre (il n'impose rien).
 EpisodeRecalculer:
-    call EpisodeRecalculerMission
-    ; T81 : le drapeau « aventure de l'eleve finie » ne reste jamais leve quand un episode avec des missions apparait
-    ; (une partie finie, puis du contenu nouveau : la fin recule). On RECALCULE, on ne stocke pas : seul le moteur le baisse,
-    ; seul le script de la fin le leve (macro `apres_episode`).
-    ld a, [wHerosJoue]
-    cp HEROS_ELEVE
-    ret nz
-    call EpisodeSuivant
-    ret c                       ; plus d'episode a jouer : on ne touche pas au drapeau
-    ld a, DR_ELEVE_AVENTURE_FINIE
-    jp OterOctet
-
+    ; M1 : plus rien ici sur la fin du jeu. Avant, ce code baissait DR_ELEVE_AVENTURE_FINIE a chaque recalcul tant qu'un episode avec des
+    ; missions restait a jouer : une fin gagnee se perdait des la mission suivante. Le drapeau n'est plus jamais baisse par le moteur.
 EpisodeRecalculerMission:
     xor a
     ld [wEpisodeEtape], a

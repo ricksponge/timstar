@@ -258,6 +258,7 @@ CmdFin:
     call RecalculerCollision
 .sansRecalcul
     call SauverSiChange         ; T92 : si le script a fait avancer la partie, on la garde (sauvegarde.asm)
+    call FinJeuControler        ; M1 : la fin du jeu a 70 % (episode.asm) : lance Script_FinDuJeu si le seuil est franchi
     scf
     ret
 
