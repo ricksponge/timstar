@@ -167,6 +167,30 @@ def jouer_la_partie(v, rom=None, sym=None, avec_captures=True, captures_sur_boit
     return j, vus, boites
 
 
+def fabriquer_la_copie_de_l_aventure_courte(dossier):
+    """Copie du jeu OU LES EPISODES 2 A 6 DE L'ELEVE N'ONT PAS DE MISSION : la fin arrive apres l'episode 1 (le jeu d'avant le jalon 4).
+    Le vrai jeu range maintenant ses missions dans ces episodes : la fin vient bien plus tard et se joue a la main (non testee ici)."""
+    for nom in ("src", "donnees", "tools", "Makefile"):
+        a, b = os.path.join(RACINE, nom), os.path.join(dossier, nom)
+        if os.path.isdir(a):
+            shutil.copytree(a, b, ignore=shutil.ignore_patterns("__pycache__", "tests"))
+        else:
+            shutil.copy(a, b)
+    chemin = os.path.join(dossier, "donnees", "episodes", "aventures.txt")
+    lignes = open(chemin, encoding="utf-8").read().split("\n")
+    sortie, courant = [], None
+    for l in lignes:
+        if l.startswith("["):
+            courant = l.strip("[]")
+        if l.startswith("missions ") and courant and courant.startswith("eleve_") and courant != "eleve_01_la_visite":
+            continue
+        sortie.append(l)
+    open(chemin, "w", encoding="utf-8").write("\n".join(sortie))
+    r = subprocess.run(["make"], cwd=dossier, capture_output=True, text=True)
+    assert r.returncode == 0, f"la copie ne se fabrique pas :\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}"
+    return os.path.join(dossier, "gendarme.gbc"), os.path.join(dossier, "build", "gendarme.sym")
+
+
 def test_la_partie_se_joue_du_titre_a_l_etoile(v):
     t = textes.charger_textes(os.path.join(RACINE, "donnees"))
     douce = [b.lignes + [""] * (3 - len(b.lignes)) for b in t.par_nom["fin_douce"].boites]
@@ -174,7 +198,9 @@ def test_la_partie_se_joue_du_titre_a_l_etoile(v):
     sur_boite = {tuple(douce[0]): "T85-8-fin-douce", tuple(lettre_boites[0]): "T85-9-lettre"}
     _, lettre = objet()
 
-    j, vus, boites = jouer_la_partie(v, captures_sur_boite=sur_boite)
+    dossier = tempfile.mkdtemp(prefix="t85c_")
+    rom, sym = fabriquer_la_copie_de_l_aventure_courte(dossier)
+    j, vus, boites = jouer_la_partie(v, rom=rom, sym=sym, captures_sur_boite=sur_boite)
     j.attendre(120)                  # l'etoile se dessine : on laisse le temps de la voir
     capture(j, "T85-10-etoile")
 
@@ -201,6 +227,7 @@ def test_la_partie_se_joue_du_titre_a_l_etoile(v):
     v.verifier("le tresor est marque lu", td.leve(j, DR["DR_TRESOR_VU"]), True)
     capture(j, "T85-11-apres")
     j.fin()
+    shutil.rmtree(dossier, ignore_errors=True)
 
 
 # ------------------------------------------------------------------ « la fin recule toute seule »
@@ -234,9 +261,9 @@ def fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier):
         f.write(MISSION_BIDON.format(numero=libre))
     chemin = os.path.join(dossier, "donnees", "episodes", "aventures.txt")
     texte = open(chemin, encoding="utf-8").read()
-    ancre = "saison fin août\n"
+    ancre = "missions mon_sac, le_sac_de_sport, je_respire\n"   # l'episode 2 a maintenant ses missions (jalon 4) : on en ajoute une
     assert texte.count(ancre) == 1 and EPISODE_2 in texte, "l'episode 2 de l'eleve a change : adapter le test"
-    open(chemin, "w", encoding="utf-8").write(texte.replace(ancre, ancre + "missions bidon_t85\n"))
+    open(chemin, "w", encoding="utf-8").write(texte.replace(ancre, ancre.rstrip("\n") + ", bidon_t85\n"))
     r = subprocess.run(["make"], cwd=dossier, capture_output=True, text=True)
     assert r.returncode == 0, f"la copie ne se fabrique pas :\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}"
     return os.path.join(dossier, "gendarme.gbc"), os.path.join(dossier, "build", "gendarme.sym")

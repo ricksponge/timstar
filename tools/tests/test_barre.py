@@ -281,6 +281,6 @@ def test_une_mission_de_plus_fait_reculer_la_barre_pas_le_nombre(v):
         v.verifier("la barre a RECULE : elle n'est plus pleine", px, pixels_attendus(TOTAL, TOTAL + 1))
         v.verifier("la barre a recule d'au moins une case", px < LARGEUR, True)
         verifier_page(v, jeu, "copie avec une mission de plus", TOTAL, TOTAL + 1)
-        v.verifier("le texte dit toujours le meme nombre", tc.rangee(jeu, R_TEXTE)[COL_TITRE:COL_TITRE + 3], str(TOTAL) + PLUSIEURS[:2])
+        v.verifier("le texte dit toujours le meme nombre", tc.rangee(jeu, R_TEXTE)[COL_TITRE:COL_TITRE + len(str(TOTAL)) + 2], str(TOTAL) + PLUSIEURS[:2])
         capture(jeu, "T90-5-une-mission-de-plus")
         jeu.fin()
