@@ -104,7 +104,8 @@ def test_les_vrais_drapeaux_ne_bougent_pas_et_le_vrai_fichier_en_gagne(v):
         nouveaux = [d[f"zz_{qui}_{i:03d}"].octet for i in range(reste)]
         v.verifier(f"{qui} : les nouveaux sont des octets propres tous differents, jamais deja pris par ce personnage",
                    (len(set(nouveaux)), set(nouveaux) & {x.octet for x in reel.values() if x.qui in (qui, "tous")}), (reste, set()))
-        v.verifier(f"{qui} : tous se nomment dans un script (128 a 254)", (min(nouveaux) >= 128, max(nouveaux) <= 254), (True, True))
+        if nouveaux:     # 25 nov. (fusion Lea) : l'eleve a rempli ses 124 places, il n'y a plus de « nouveaux » a nommer
+            v.verifier(f"{qui} : tous se nomment dans un script (128 a 254)", (min(nouveaux) >= 128, max(nouveaux) <= 254), (True, True))
         try:
             charge(texte + suite + f"zz_{qui}_trop  Un de trop.\n")
         except Exception:
