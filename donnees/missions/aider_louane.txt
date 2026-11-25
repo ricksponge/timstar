@@ -1,0 +1,24 @@
+; Paquet A du reservoir (docs/v2/25), A15 « Aider Louane » : Louane a un peu peur ; Timothee lui explique ce qu'il sait deja.
+; Numero 32 : reserve (B3). Format complet : en tete de tools/missions.py. Scripts : donnees/scripts/aider_louane.asm (+ perso_louane.asm, l'aiguillage) ;
+; textes : donnees/textes/aider_louane.txt ; drapeaux : aider_... (donnees/drapeaux.txt). Lieu : MOU-05 (Louane, au parvis).
+; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, 18 caracteres au plus.
+; Deroule : Louane dit qu'elle a un peu peur -> « Qu'est-ce que tu sais ? » trois reponses (la grille, la cour, le hall), toutes bonnes ; elle remercie
+; quoi qu'il dise. 4 points donnes en avancant : seuils 1 1. Libre : aucune autre mission n'est requise (mais Louane ouvre d'abord la visite si elle n'a jamais commence).
+
+[aider_louane]
+numero 32
+titre Aider Louane
+points 4
+seuils 1 1
+script AiderLouane
+drapeaux aider_pris aider_fini
+depart MOU-05 11 10
+etape 1 Louane, au parvis
+etape 2 Explique à Louane
+note 1 Louane a peur
+note 2 Je lui explique
+note 3 Elle me remercie
+note 4 Je l'ai aidée
+bilan 3 Tu as aidé Louane. | Expliquer, c'est | savoir !
+bilan 2 Tu as aidé Louane. | Expliquer, c'est | savoir !
+bilan 1 Tu as aidé Louane. | Expliquer, c'est | savoir !

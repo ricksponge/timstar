@@ -231,3 +231,25 @@ coin_fini        Timothee a choisi quoi faire dans le coin calme : la mission es
 recre_pris       Karim, qui surveille la cour (MOU-07), a dit que c'est la recre : Timothee choisit sa place.
 recre_fini       Timothee a choisi sa place (pres d'Agathe, pres de Malo ou sur le banc) : la mission est finie.
 @commun
+
+; Mission « Carnet a signer » (B3, mission 25, « Le carnet de liaison ») : donnees/missions/carnet_de_liaison.txt, scripts donnees/scripts/carnet_de_liaison.asm,
+; textes donnees/textes/carnet_de_liaison.txt. Propres a l'eleve. UNE plage : de carnet_pris a carnet_fini. carnet_pris sert aussi de
+; drapeau de PRESENCE : maman (Emilie, INT-09) et Rouxy (INT-10) sont la des que la mission est commencee.
+@propre eleve
+carnet_pris      Timothee a vu son carnet dans sa chambre chez maman (INT-10) : maman est dans la piece de vie (INT-09) et Rouxy dans la chambre (INT-10), presence=carnet_pris.
+carnet_fini      Maman a lu le carnet et l'a signe : la mission est finie.
+@commun
+
+; Mission « Lire le panneau » (B3, A14, mission 31) : donnees/missions/lire_le_panneau.txt, scripts donnees/scripts/lire_le_panneau.asm,
+; textes donnees/textes/lire_le_panneau.txt. Propres a l'eleve. UNE plage : de affiche_pris a affiche_fini.
+@propre eleve
+affiche_pris     Timothee a lu l'affiche du hall (MOU-08) : « A12 : francais en A13 aujourd'hui ». Il va voir la porte A13 (MOU-09).
+affiche_fini     Timothee a salue a la porte A13 : la mission est finie.
+@commun
+
+; Mission « Aider Louane » (B3, A15, mission 32) : donnees/missions/aider_louane.txt, scripts donnees/scripts/aider_louane.asm,
+; textes donnees/textes/aider_louane.txt. Propres a l'eleve. UNE plage : de aider_pris a aider_fini.
+@propre eleve
+aider_pris       Louane (MOU-05) a dit qu'elle a un peu peur : elle demande a Timothee ce qu'il sait du college.
+aider_fini       Timothee a explique ce qu'il sait : Louane le remercie, la mission est finie.
+@commun

@@ -34,6 +34,9 @@ Script_KarimAiguillage:
     aiguiller DR_SAC_PRIS, DR_SAC_FINI, .ordinaire
     aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, .ordinaire
     aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, .ordinaire
+    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, .ordinaire
+    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, .ordinaire
+    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, .ordinaire
     aiguiller DR_COIN_PRIS, DR_COIN_FINI, .ordinaire
     aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, .ordinaire
     proposer DR_OSER_PRIS, DR_OSER_FINI, Script_OserKarim                       ; « Oser demander » a commencer

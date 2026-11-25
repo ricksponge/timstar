@@ -46,6 +46,9 @@ Script_QuatreSamia:
     aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_VisiteSamia
     aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_VisiteSamia
     aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, Script_VisiteSamia
+    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_VisiteSamia
+    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_VisiteSamia
+    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_VisiteSamia
     mission M_QUATRE_ADULTES            ; la mission commence : etape 1, zero point
     dire TEXTE_QUATRE_SAMIA
     points 1

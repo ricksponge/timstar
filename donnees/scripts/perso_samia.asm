@@ -31,6 +31,9 @@ Script_SamiaAiguillage:
     aiguiller DR_SAC_PRIS, DR_SAC_FINI, .ordinaire                              ; « Mon sac, tout seul » en cours
     aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, .ordinaire                          ; « Le sac de sport » en cours
     aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, .ordinaire                        ; « Le bon chemin » en cours
+    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, .ordinaire
+    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, .ordinaire
+    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, .ordinaire
     aiguiller DR_COIN_PRIS, DR_COIN_FINI, .ordinaire                            ; « Un coin calme » en cours
     aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, .ordinaire                          ; « La recreation » en cours
     proposer DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_QuatreSamia                 ; « Quatre adultes » a commencer

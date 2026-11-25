@@ -56,3 +56,7 @@ declencheur 12 8 2 2 mode=a script=VisitePlan
 
 ; A11 « Un coin calme » : Octave « suit » Timothee, il attend ici pendant la mission (presence=coin_hall).
 perso octave 13 5 regard=bas presence=coin_hall script=CoinOctaveHall
+
+; A14 « Lire le panneau » (mission 31) : l'affiche du hall, au mur du fond : A depuis les cases de la ligne 4 (colonnes 9 a 12), face au mur.
+; PROVISOIRE : aucune tuile d'affiche n'est dessinee (le mur est celui de l'enseigne) ; un ticket de dessin posera une affiche sur ces quatre cases.
+declencheur 9 2 4 2 mode=a script=AfficheMur

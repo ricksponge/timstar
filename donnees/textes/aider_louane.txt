@@ -1,0 +1,40 @@
+; Textes de la mission « Aider Louane » (paquet A, A15). Scripts : donnees/scripts/aider_louane.asm. Mission : donnees/missions/aider_louane.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Louane est une 6e qui a un peu peur : Timothee dit ce qu'il sait deja. Elle le remercie quoi qu'il dise : expliquer, c'est savoir.
+
+[aider_louane_debut] Louane
+J'ai un peu peur.
+Je ne sais pas
+où aller.
+
+[aider_louane_question] Louane
+Tu connais déjà le
+collège. Qu'est-ce
+que tu sais ?
+{choix}
+> La grille
+> La cour
+> Le hall
+
+[aider_louane_grille] Timothée
+La grille est tout
+droit. Samia y
+lit les carnets.
+
+[aider_louane_cour] Timothée
+Après la grille,
+il y a la cour.
+Le hall, en haut.
+
+[aider_louane_hall] Timothée
+Au hall, Karim
+aide à la vie
+scolaire.
+
+[aider_louane_merci] Louane
+Merci ! Maintenant
+je sais où aller.
+---
+C'est vrai : quand
+on explique, on
+sait mieux !

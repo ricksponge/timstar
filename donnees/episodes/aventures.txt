@@ -47,21 +47,21 @@ heros eleve
 rang 4
 titre Mercredi matin
 saison septembre
-missions oser_demander, a_qui_parler
+missions oser_demander, a_qui_parler, carnet_de_liaison
 
 [eleve_05_jeudi]
 heros eleve
 rang 5
 titre Jeudi
 saison septembre
-missions cahier_oublie, premier_plateau
+missions cahier_oublie, premier_plateau, lire_le_panneau
 
 [eleve_06_vendredi]
 heros eleve
 rang 6
 titre Vendredi
 saison septembre
-missions la_recreation, un_coin_calme
+missions la_recreation, un_coin_calme, aider_louane
 
 ; ---------------------------------------------------------------- l'educatrice (docs/v2/22, partie 5)
 [educatrice_01_premier_matin]
