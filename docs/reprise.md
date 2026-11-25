@@ -1,8 +1,21 @@
 # Reprise — où en est TIMSTAR
 
-Dernière mise à jour : **25 novembre 2026** (journal des décisions du 25 novembre juste après cette ligne ; le reste date du 18).
+Dernière mise à jour : **25 novembre 2026** (journaux du 25 novembre juste après cette ligne ; le reste date du 18).
 À lire en entier avant de relancer le moindre agent.
 
+
+### Journal du 25 novembre 2026 (jalon 6, suite : accès au bourg, arrêt de tram, village voisin, missions du parc)
+Branche `claude/jalon-6` (toujours non fusionnée dans `main`). **778 tests, 0 échec**, mesurés en quatre tranches de modules (229 + 198 + 168 + 183) : 201, 248, 201 et 259 s, deux tranches à la fois sur 2 cœurs.
+Décisions de l'auteur du 25 novembre : **Timothée est le seul héros jouable** (les adultes et Rouxy sont des personnages croisés) ; **le village du gendarme est un village voisin, à pied** ; le père est en civil ; les recoins du chien sont murés ; 3 portes muettes (voir « Pas vérifié »). Texte dans `docs/README.md`.
+- **Accès au bourg (ACCES)** : tata Virginie déplacée de (14, 10) à (13, 12) dans BOURG-09 : elle barrait la Grande Rue (2 lignes de large, un personnage fait 2 x 2). Test `test_acces_bourg` : du parvis à la médiathèque et retour, et les huit écrans BOURG-09 à 16 reliés à pied.
+- **Arrêt de tram (ARRET)** : abri et panneau « T10 » sur le parvis MOU-05 (5 tuiles neuves, zone intérieur à 174 sur 192). **La porte du banc est en (1, 11) et (2, 11)** ; on arrive de la rame en (1, 12). Les tests `pos(3,12)` sont devenus `pos(1,12)` (`test_acces_bourg`, `test_college`).
+- **Liaison du village (VILLAGE)** : BOURG-02 est <-> BOURG-16 ouest, à pied (passage de 2 cases, lignes 14 et 15 ; buissons ailleurs). La carte du carnet et le voyage rapide montrent le village à l'élève (5 points sur `VOY_MAX` = 6 : il en reste un). Passages `bas` (trou de haie, dessous de banc, de barrière) murés : `solide`. La liste des écrans du village est `donnees/village.txt`.
+- **Missions du parc** : 3 « À l'étang » (papy Pierre, BOURG-14), 4 « Aux jardins » (papi Jacques, BOURG-16), 5 « Avec Rouxy » (le parc, BOURG-13) ; épisode 8 de l'élève `eleve_08_au_grand_air`. 12 drapeaux en zone BIS après le foot : aucune jonction traversée.
+- **Mélange vérifié** : `bourg-16.txt` reçoit les buissons de la liaison (colonne 0, lignes 6, 7, 16) ET le script de papi Jacques : aucune case ne se recouvre (lecture du fichier + `test_parc` et `test_acces_bourg` qui marchent dans l'écran). `du_parvis_a_la_station` attend bien la porte en (1, 12).
+- **Numéros** : missions 3, 4, 5 (parc) ; 34 foot ; 35 à 37 lieux ; 38 réservée (vestiaire) ; `SC_NB` = 29 ; `MJ_NB` = 14. Rien d'autre de pris (ni état, ni banque, ni octet de sauvegarde).
+- **Pas vérifié** : jeu sur mGBA ou vraie console ; relecture des textes (parc, lieux) par l'auteur ; rendu du vert de l'arrêt et des deux voies de route fermées par des buissons (BOURG-02) : à regarder ; réalisme de Rouxy seul au parc ; les 3 portes muettes sont à jouer à la main. `PROVISOIRE` qui restent : `grep -rn PROVISOIRE src donnees`, et la liste dans `ressources-partagees.md`.
+
+---
 
 ### Journal du 25 novembre 2026 (jalon 6, par l'intégrateur : T100, T101, foot, lieux 1)
 Branche `claude/jalon-6` (non fusionnée dans `main` : c'est la session principale qui décide). 758 tests, 0 échec, mesurés en quatre tranches (676 s en tout).
