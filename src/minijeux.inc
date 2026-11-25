@@ -6,13 +6,12 @@
 IF !DEF(MINIJEUX_INC)
 DEF MINIJEUX_INC EQU 1
 
-; la liste des mini-jeux : 14 (docs/v2/02-systemes-communs.md, 9.1 : 13, puis le mini-jeu « Karate ») ; chacun a un numero de 0 a MJ_NB - 1,
+; la liste des mini-jeux : 14 (docs/v2/02-systemes-communs.md, 9.1 : 13, puis « Karate » et « Foot » ; l'essai de T55 est retire) ; chacun a un numero de 0 a MJ_NB - 1,
 ; qui est aussi sa place dans la sauvegarde (SVC_MINIJEUX : 9 octets = 16 bits « ouvert » + 14 records de 4 bits : MJ_NB 14 tient SANS octet de plus)
 DEF MJ_NB       EQU 14
 DEF MJ_RECORD_MAX EQU 15        ; un record tient sur 4 bits
-; PROVISOIRE T55 : le mini-jeu d'ESSAI (minijeux_essai.asm) tient la derniere place (13) : le « Karate » a pris la 12, reservee, et l'essai a
-; recule d'une place (14 mini-jeux, SVC_MINIJEUX n'a pas change). Le ticket du dernier vrai mini-jeu prend la place de l'essai et retire le fichier.
-DEF MJ_ESSAI    EQU 13
+; Le mini-jeu d'essai de T55 a ete retire quand « Foot » a pris la place 13 (la derniere : MJ_NB = 14 est le maximum de SVC_MINIJEUX). Un numero
+; 14 ou plus demande un ticket de sauvegarde (un octet de plus, ASSERT MJ_NB <= 14 de minijeux.asm).
 
 ; une ligne de MiniJeuxTable (minijeux.asm) : 3 mots. Un mini-jeu sans routine d'arrivee (dw 0) n'existe pas encore :
 ; il ne s'ouvre jamais, meme si son bit « ouvert » est leve.
@@ -48,8 +47,9 @@ DEF MJ_ATTR_INVITE EQU %00001000 | MJ_PAL_INVITE
 DEF MJ_CHIFFRE0 EQU CHARVAL("0")
 
 ; les vrais mini-jeux : leur place dans MiniJeuxTable (minijeux.asm). La place 0 reste vide (un test du cadre y verifie qu'un jeu
-; sans routine d'arrivee se refuse) ; les mini-jeux d'aventure prennent la fin de la liste, la place 12 etant celle de l'essai.
+; sans routine d'arrivee se refuse) ; les mini-jeux d'aventure prennent la fin de la liste (10 a 13).
 DEF MJ_SAC      EQU 10          ; C1 « Mon sac » (src/mon_sac.asm)
 DEF MJ_RESPIRE  EQU 11          ; C2 « Je respire » (src/respire.asm)
 DEF MJ_KARATE   EQU 12          ; « Karate » (src/karate.asm)
+DEF MJ_FOOT     EQU 13          ; « Foot : tir au but » (src/foot.asm)
 ENDC

@@ -268,3 +268,12 @@ karate_pris      Karim a propose un coup de karate et Timothee a dit oui : la mi
 karate_plus_tard         Timothee a dit « plus tard » a Karim pour le karate : « Oser demander » ou « A qui parler ? » est proposee d'abord (M2). Different de karate_bis (la redemande plus courte).
 karate_fini      Timothee a fait du karate avec Karim (le mini-jeu « Karate » est ouvert, la mission est finie).
 @commun
+
+; Mission « Tir au but » (mini-jeu « Foot : tir au but », mission 34) : donnees/missions/foot.txt, script donnees/scripts/foot.asm, textes donnees/textes/foot.txt,
+; mini-jeu src/foot.asm. Propres a l'eleve. UNE plage : de foot_bis a foot_fini (« Rejouer » les baisse).
+@propre eleve
+foot_bis         Malo (MOU-07) a propose un tir au but et Timothee a dit « plus tard » : la fois suivante, Malo le redemande plus court.
+foot_pris        Malo a propose un tir au but et Timothee a dit oui : la mission « Tir au but » est commencee (MOU-07).
+foot_plus_tard   Timothee a dit « plus tard » a Malo pour le tir au but : Malo propose autre chose d'abord (M2). Different de foot_bis (la redemande plus courte).
+foot_fini        Timothee a tire au but avec Malo (le mini-jeu « Foot » est ouvert, la mission est finie).
+@commun

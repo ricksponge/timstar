@@ -34,9 +34,13 @@ def lire(chemin):
         return f.read()
 
 
-def missions_de_l_eleve():
-    """{nom de mission: (drapeau premier, drapeau dernier)} pour les missions rangees dans les episodes de l'eleve (donnees/episodes/aventures.txt)."""
-    noms = []
+HORS_EPISODE = ("foot",)    # les missions de l'eleve qu'AUCUN episode ne range (decision : « Tir au but » est libre) ; la garde les connait quand meme
+
+
+def missions_de_l_eleve(avec_hors_episode=False):
+    """{nom de mission: (drapeau premier, drapeau dernier)} pour les missions rangees dans les episodes de l'eleve (donnees/episodes/aventures.txt),
+    et, si `avec_hors_episode`, celles de HORS_EPISODE."""
+    noms = list(HORS_EPISODE) if avec_hors_episode else []
     for bloc in re.split(r"^\[", lire(os.path.join(DONNEES, "episodes", "aventures.txt")), flags=re.M):
         if re.search(r"^heros eleve$", bloc, re.M):
             m = re.search(r"^missions (.*)$", bloc, re.M)
@@ -53,7 +57,7 @@ def missions_de_l_eleve():
 
 def en_cours(jeu, mission_sans):
     """Les missions de l'eleve commencees (etat != 0), sauf `mission_sans` : doit rester vide quand rien ne doit commencer."""
-    return [n for n in missions_de_l_eleve() if n != mission_sans and tv.etat_mission(jeu, tm.numero_mission(n)) != 0]
+    return [n for n in missions_de_l_eleve(True) if n != mission_sans and tv.etat_mission(jeu, tm.numero_mission(n)) != 0]
 
 
 def dire_plus_tard(jeu, perso, fois):
@@ -75,9 +79,10 @@ def test_la_garde_couvre_toutes_les_missions_de_l_eleve(v):
     macro = re.search(r"MACRO autres_missions(.*?)ENDM", lire(os.path.join(RACINE, "src", "script_eleve.inc")), re.S)[1]
     gardes = re.findall(r"aiguiller DR_(\w+?)_PRIS, DR_(\w+?)_FINI, \\1", macro)
     lues = sorted((p.lower() + "_pris", f.lower() + "_fini") for p, f in gardes)
-    voulues = sorted((re.sub(r"_(pris|bis)$", "", premier) + "_pris", dernier) for premier, dernier in missions_de_l_eleve().values())
-    v.verifier("19 missions dans les episodes de l'eleve (la visite en compte deux)", len(missions_de_l_eleve()), 19)
-    v.verifier("la garde nomme exactement les drapeaux « pris » et « fini » de ces missions (aucune oubliee, aucune en trop)", lues, voulues)
+    voulues = sorted((re.sub(r"_(pris|bis)$", "", premier) + "_pris", dernier) for premier, dernier in missions_de_l_eleve(True).values())
+    v.verifier("19 missions dans les episodes de l'eleve (la visite en compte deux) ; « Tir au but » n'est dans aucun",
+               (len(missions_de_l_eleve()), len(missions_de_l_eleve(True)), set(HORS_EPISODE) & set(missions_de_l_eleve())), (19, 19 + len(HORS_EPISODE), set()))
+    v.verifier("la garde nomme exactement les drapeaux « pris » et « fini » de ces missions et des missions hors episode (aucune oubliee, aucune en trop)", lues, voulues)
     v.verifier("aucune mission nommee deux fois", len(gardes), len(set(gardes)))
 
 

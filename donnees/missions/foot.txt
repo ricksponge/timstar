@@ -1,0 +1,18 @@
+; Mission « Tir au but » (mini-jeu « Foot : tir au but » : un but, un gardien qui change de coin, on choisit un coin et on tire). Numero 34 : reserve a ce lot.
+; Elle est LIBRE : elle ne depend d'aucune autre mission ni de la fin de la visite, et n'est dans aucun episode (l'auteur du plan les range).
+; AUCUN echec, aucun chrono serre : un tir arrete ne retire rien ; B sort a tout moment ; aucun score vu (niveau 3 donne).
+; Script : donnees/scripts/foot.asm (Malo, MOU-07, par son aiguillage) ; textes : donnees/textes/foot.txt ; drapeaux : foot_bis, foot_pris, foot_plus_tard, foot_fini.
+
+[foot]
+numero 34
+titre Tir au but
+points 4
+seuils 2 3
+script FootMalo
+drapeaux foot_bis foot_fini
+depart MOU-07 6 8
+etape 1 Malo, la cour
+etape 2 Tirer au but
+bilan 3 Viser un coin, | puis tirer : | bravo, Timothée !
+bilan 2 Viser un coin, | puis tirer : | bravo, Timothée !
+bilan 1 Viser un coin, | puis tirer : | bravo, Timothée !

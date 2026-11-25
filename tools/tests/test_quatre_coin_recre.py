@@ -31,9 +31,9 @@ PRIS_ET_FINI = (("oser_pris", "oser_fini"), ("cahier_pris", "cahier_fini"), ("pl
                 ("portes_pris", "portes_fini"), ("respire_pris", "respire_fini"), ("sac_pris", "sac_fini"),
                 ("quatre_pris", "quatre_fini"), ("coin_pris", "coin_fini"), ("recre_pris", "recre_fini"),
                 ("retard_pris", "retard_fini"), ("parler_pris", "parler_fini"), ("sport_pris", "sport_fini"), ("chemin_pris", "chemin_fini"),
-                ("karate_pris", "karate_fini"), ("carnet_pris", "carnet_fini"), ("affiche_pris", "affiche_fini"),
+                ("karate_pris", "karate_fini"), ("foot_pris", "foot_fini"), ("carnet_pris", "carnet_fini"), ("affiche_pris", "affiche_fini"),
                 ("aider_pris", "aider_fini"), ("visite_grille_pris", "visite_grille_fini"),
-                ("visite_lieux_pris", "visite_lieux_fini"))   # + A3, A9, A6, A7 (fusion jalon 4), « Karate » (33), B3 (25, 31, 32), la visite (M2 : une mission comme les autres)
+                ("visite_lieux_pris", "visite_lieux_fini"))   # + A3, A9, A6, A7 (fusion jalon 4), « Karate » (33), « Tir au but » (34), B3 (25, 31, 32), la visite (M2 : une mission comme les autres)
 
 
 def visite_finie(jeu):

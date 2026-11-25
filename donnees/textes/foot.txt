@@ -1,0 +1,42 @@
+; Textes de la mission « Tir au but » (mini-jeu « Foot : tir au but »). Malo, la cour (MOU-07). Francais simple, ton calme : jamais de victoire ni de defaite.
+; Script : donnees/scripts/foot.asm.
+
+[foot_malo_offre] Malo
+Je tire au but
+avec mes copains,
+dans la cour.
+---
+Veux-tu essayer
+un tir avec moi ?
+{choix}
+> Oui, d'accord
+> Plus tard
+
+[foot_malo_redemande] Malo
+Alors, un petit
+tir au but ?
+{choix}
+> Oui, d'accord
+> Plus tard
+
+[foot_malo_debut] Malo
+Choisis un coin,
+gauche ou droite,
+puis appuie sur
+---
+<BOUTON_A> pour
+tirer. Cinq tirs,
+sans te presser.
+
+[foot_malo_fin] Malo
+Beau tir !
+Le foot, c'est
+d'abord s'amuser.
+---
+Reviens quand tu
+veux.
+
+[foot_malo_non] Malo
+Pas de souci.
+Je suis là
+si tu veux.
