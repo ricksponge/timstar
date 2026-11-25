@@ -283,6 +283,12 @@ def table_rejouer(liste_missions, liste_episodes, donnees, ecrans=None):
                 raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : le drapeau « {nom_d} » n'existe pas "
                                                     f"(donnees/{drapeaux_mod.FICHIER})")
         a, b = drap[premier], drap[dernier]
+        if a.propre and a.qui != drapeaux_mod.QUI_TOUS and a.zone != b.zone:
+            raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : « {premier} » et « {dernier} » sont dans deux zones "
+                                                "différentes des drapeaux propres (PLAGE_AVENTURE et PLAGE_AVENTURE_BIS, "
+                                                "T101) : une plage de mission doit tenir dans une seule. Déclarer ses drapeaux "
+                                                "ensemble, d'un seul côté de la jonction (remplir la fin de la première zone "
+                                                "avec des drapeaux de réserve)")
         if a.numero > b.numero:
             raise m.src.erreur(m.ligne_fichier, f"mission « {m.nom} » : « {premier} » vient après « {dernier} » dans "
                                                 f"donnees/{drapeaux_mod.FICHIER} (écrire le premier, puis le dernier)")

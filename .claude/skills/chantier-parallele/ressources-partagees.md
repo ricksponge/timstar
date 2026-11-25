@@ -152,7 +152,8 @@ chevauchement. Les 4 aventures ont chacune **les mêmes** numéros propres 256 �
 | 48 à 175 | `PLAGE_EVENEMENTS` | événements communs : **un octet chacun** (4 bits « vécu par », 4 bits de détail) : 16 événements (T51) |
 | 176 à 239 | `PLAGE_COFFRES` | coffres cachés, un drapeau chacun, ouvert une fois pour les quatre : 64 coffres (T46) |
 | 240 à 255 | `PLAGE_RESERVE_COMMUN` | à demander |
-| 256 à 287 | `PLAGE_MOTEUR_PROPRE` | moteur et essais propres au personnage (épisode d'essai, rejouer) |
+| 256 à 259 | `PLAGE_MOTEUR_PROPRE` | moteur et essais propres au personnage (épisode d'essai, rejouer) : 4 places (T101 : 32 -> 4, un seul drapeau en servait) |
+| 260 à 287 | `PLAGE_AVENTURE_BIS` | T101 : 28 places rendues à l'aventure. L'outil y range les drapeaux `@propre <personnage>` quand `PLAGE_AVENTURE` (décalages jusqu'à 126, ce qu'un script atteint) est pleine. Une mission tient dans UNE zone |
 | 288 à 511 | `PLAGE_AVENTURE` | l'aventure du personnage : **une plage par mission**, que la mission déclare (T37) |
 
 **Événements communs (T51).** `@evenement <nom> <commentaire>` dans `donnees/drapeaux.txt` réserve **un octet** de
