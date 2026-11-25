@@ -155,6 +155,13 @@ def test_les_vrais_episodes_sont_valides(v):
         v.verifier(f"{e.nom} : chaque ligne tient en 18 caracteres", max(len(t) for t in textes) <= 18, True)
         v.verifier(f"{e.nom} : son numero reste dans son aventure",
                    e.numero // EPISODE_RANGS_MAX, e.heros_numero)
+    # Finitions (26 nov. 2026) : un titre d'episode de l'eleve est court, sans « jour », et son badge (el_epNN) porte le MEME nom
+    badges = dict(re.findall(r"^(el_ep\d\d)\s+badge\s+\S+\s+eleve\s*:\s*(.+?)\s*$",
+                             open(os.path.join(DONNEES, "collection", "objets.txt"), encoding="utf-8").read(), re.M))
+    for e in sorted(par_heros["eleve"], key=lambda x: x.rang):
+        titre = " ".join(e.titre.replace("|", " ").split())
+        v.verifier(f"eleve {e.rang} : titre de 16 caracteres au plus, sans « jour »", (len(titre) <= 16, "jour" in titre.lower()), (True, False))
+        v.verifier(f"eleve {e.rang} : le badge de l'episode porte le titre", badges.get(f"el_ep{e.rang:02d}"), titre)
     v.verifier("l'episode d'essai a bien deux missions", len(ESSAI.missions), 2)
     v.verifier("... dans un ordre qui n'est pas celui des numeros", M1 > M2, True)
 

@@ -31,9 +31,9 @@ el_ep03        badge        rare     eleve      : La rentrée
 el_ep04        badge        rare     eleve      : Mercredi matin
 el_ep05        badge        rare     eleve      : Jeudi
 el_ep06        badge        rare     eleve      : Vendredi
-el_ep07        badge        rare     eleve      : Un jour de monde
-el_ep08        badge        rare     eleve      : Jour d'EPS
-el_ep09        badge        rare     eleve      : Photo de classe
+el_ep07        badge        rare     eleve      : Les lieux calmes
+el_ep08        badge        rare     eleve      : Au grand air
+el_ep09        badge        rare     eleve      : Un coup de main
 el_ep10        badge        rare     eleve      : Les évaluations
 el_ep11        badge        rare     eleve      : Le premier oubli
 el_ep12        badge        rare     eleve      : Le premier retard

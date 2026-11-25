@@ -38,7 +38,7 @@ missions mon_sac, le_sac_de_sport, je_respire
 [eleve_03_le_jour_de_la_rentree]
 heros eleve
 rang 3
-titre Le jour de | la rentrée
+titre La rentrée
 saison mardi 1er sept.
 missions le_bon_chemin, les_trois_portes, quatre_adultes, mot_de_retard
 
