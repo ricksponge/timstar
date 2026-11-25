@@ -248,8 +248,9 @@ bilan 1 A refaire.
 """
 
 
-def fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier):
-    """Copie le jeu (sources et donnees seulement) dans `dossier`, ajoute UNE mission a l'episode 2 de l'eleve (une ligne `missions`
+def fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier, en_plus=0):
+    """(`en_plus` : autant de missions bidon de plus, dans l'episode 4, pour les tests de seuil : a 19 missions, UNE de plus ne recule plus la fin a 70 %.)
+    Copie le jeu (sources et donnees seulement) dans `dossier`, ajoute UNE mission a l'episode 2 de l'eleve (une ligne `missions`
     et un fichier de mission : de la DONNEE, pas une ligne de code), fabrique la cartouche. Rend (rom, sym)."""
     for nom in ("src", "donnees", "tools", "Makefile"):
         a, b = os.path.join(RACINE, nom), os.path.join(dossier, nom)
@@ -259,14 +260,20 @@ def fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier):
             shutil.copy(a, b)
     pris = {int(m) for f in os.listdir(os.path.join(dossier, "donnees", "missions"))
             for m in re.findall(r"^numero (\d+)", open(os.path.join(dossier, "donnees", "missions", f), encoding="utf-8").read(), re.M)}
-    libre = min(set(range(40)) - pris)
-    with open(os.path.join(dossier, "donnees", "missions", "bidon_t85.txt"), "w", encoding="utf-8") as f:
-        f.write(MISSION_BIDON.format(numero=libre))
+    libres = sorted(set(range(40)) - pris)[:1 + en_plus]
+    for k, libre in enumerate(libres):
+        with open(os.path.join(dossier, "donnees", "missions", "bidon_t85.txt" if k == 0 else f"bidon_t85_{k}.txt"), "w", encoding="utf-8") as f:
+            f.write(MISSION_BIDON.format(numero=libre).replace("[bidon_t85]", "[bidon_t85]" if k == 0 else f"[bidon_t85_{k}]"))
     chemin = os.path.join(dossier, "donnees", "episodes", "aventures.txt")
     texte = open(chemin, encoding="utf-8").read()
     ancre = "missions mon_sac, le_sac_de_sport, je_respire\n"   # l'episode 2 a maintenant ses missions (jalon 4) : on en ajoute une
     assert texte.count(ancre) == 1 and EPISODE_2 in texte, "l'episode 2 de l'eleve a change : adapter le test"
-    open(chemin, "w", encoding="utf-8").write(texte.replace(ancre, ancre.rstrip("\n") + ", bidon_t85\n"))
+    texte = texte.replace(ancre, ancre.rstrip("\n") + ", bidon_t85\n")
+    if en_plus:
+        ancre4 = "missions oser_demander, a_qui_parler, carnet_de_liaison\n"       # l'episode 4 (3 missions, 4 au plus)
+        assert texte.count(ancre4) == 1 and en_plus == 1, "l'episode 4 de l'eleve a changé : adapter le test"
+        texte = texte.replace(ancre4, ancre4.rstrip("\n") + ", bidon_t85_1\n")
+    open(chemin, "w", encoding="utf-8").write(texte)
     r = subprocess.run(["make"], cwd=dossier, capture_output=True, text=True)
     assert r.returncode == 0, f"la copie ne se fabrique pas :\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}"
     return os.path.join(dossier, "gendarme.gbc"), os.path.join(dossier, "build", "gendarme.sym")

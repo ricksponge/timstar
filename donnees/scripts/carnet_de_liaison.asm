@@ -30,23 +30,7 @@ SECTION "ScriptsCarnetDeLiaison", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 Script_CarnetEtagere:
     si DR_CARNET_FINI, .fini
     si DR_CARNET_PRIS, .rappel
-    aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_CarnetOccupe
-    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_CarnetOccupe
-    aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, Script_CarnetOccupe
-    aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, Script_CarnetOccupe
-    aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_CarnetOccupe
-    aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_CarnetOccupe
-    aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, Script_CarnetOccupe
-    aiguiller DR_SAC_PRIS, DR_SAC_FINI, Script_CarnetOccupe
-    aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_CarnetOccupe
-    aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_CarnetOccupe
-    aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_CarnetOccupe
-    aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_CarnetOccupe
-    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_CarnetOccupe
-    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_CarnetOccupe
-    aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, Script_CarnetOccupe
-    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_CarnetOccupe
-    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_CarnetOccupe
+    autres_missions Script_CarnetOccupe
     mission M_CARNET_DE_LIAISON     ; la mission commence : etape 1, zero point
     dire TEXTE_CARNET_ETAGERE
     points 1                        ; on pense au carnet

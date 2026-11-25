@@ -109,11 +109,13 @@ def au_bureau(visites=3):
     return jeu
 
 
-def pilote(jeu, reponses=(), minijeu=None, jeu_attendu=None):
+def pilote(jeu, reponses=(), minijeu=None, jeu_attendu=None, refus=0):
     """Joue tout ce qui se presente jusqu'a l'exploration : boites (A, bas + A pour repondre), ecran de fin de mission, coffre, et le
     mini-jeu : `minijeu(jeu)` le joue (par defaut : quatre respirations puis B ; `jeu_attendu` : le numero du mini-jeu qui doit se lancer,
-    par defaut « Je respire »). Rend les boites lues, et ce que le pilote a vu. (Reutilise par test_mon_sac.py.)"""
-    vu = {"boites": [], "minijeux": 0, "fin_mission": 0, "coffres": 0, "choix": 0}
+    par defaut « Je respire »). Rend les boites lues, et ce que le pilote a vu. (Reutilise par test_mon_sac.py.)
+    M2 : une offre (« Tu as un moment ? ») est acceptee toute seule, sans compter dans `reponses` ; `refus` = combien d'offres, a la suite,
+    on refuse d'abord (« Plus tard »). Ses boites restent dans vu["boites"]."""
+    vu = {"boites": [], "minijeux": 0, "fin_mission": 0, "coffres": 0, "choix": 0, "offres": 0}
     faits = 0
     jeu.attendre(3)
     for _ in range(RESP_MAX):
@@ -138,7 +140,17 @@ def pilote(jeu, reponses=(), minijeu=None, jeu_attendu=None):
             lu = [l for l in tc.lignes(jeu) if l]
             if lu and (not vu["boites"] or vu["boites"][-1] != lu):
                 vu["boites"].append(lu)
-            if jeu.lire("wDlgPhase") == tv.DLG["DLG_CHOIX"] and not (lu and lu[0].startswith(">")):
+            if jeu.lire("wDlgPhase") == tv.DLG["DLG_CHOIX"] and tv.est_une_offre(lu):
+                jeu.attendre(tm.tc.GARDE + 3)
+                if vu["offres"] < refus:
+                    tm.tc.presser(jeu, "down")
+                tm.tc.presser(jeu, "a")
+                vu["offres"] += 1
+                for _ in range(60):
+                    if jeu.lire("hEtat") != ETAT_SCRIPT or jeu.lire("wDlgPhase") != tv.DLG["DLG_CHOIX"]:
+                        break
+                    jeu.pb.tick(1)
+            elif jeu.lire("wDlgPhase") == tv.DLG["DLG_CHOIX"] and not (lu and lu[0].startswith(">")):
                 pass            # la phase « choix » est celle d'avant : le texte suivant n'a pas encore commence (le mini-jeu est passe entre les deux)
             elif jeu.lire("wDlgPhase") == tv.DLG["DLG_CHOIX"]:
                 jeu.attendre(tm.tc.GARDE + 3)

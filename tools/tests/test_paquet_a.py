@@ -208,6 +208,7 @@ def test_cahier_oublie_lever_la_main(v):
 def test_cahier_oublie_dire_a_octave_puis_a_mme_chartier(v):
     M = mission("cahier_oublie")
     jeu = debut("MOU_10", 9, 15)
+    tc.fixer(jeu, "coin_fini")          # M2 : Octave propose « Un coin calme » des le debut ; ici elle est finie, il redit sa place
     tv.parler_a(jeu, CHARTIER)
     j = tv.parler_a(jeu, CHARTIER, reponses=[1])
     v.verifier("« Je vois Octave » : elle dit ou il est, rien ne se perd", tv.commence_par(j, "cahier_chartier_question", "cahier_vers_octave"), [])
@@ -236,6 +237,7 @@ def test_cahier_oublie_ne_rien_dire_elle_remarque(v):
 def test_cahier_oublie_octave_avant_la_mission_est_l_octave_d_avant(v):
     M = mission("cahier_oublie")
     jeu = debut("MOU_10", 9, 15)
+    tc.fixer(jeu, "coin_fini")          # M2 : Octave propose « Un coin calme » des le debut ; ici elle est finie, il redit sa place
     j = tv.parler_a(jeu, OCTAVE, reponses=[1])
     v.verifier("sans mission, Octave dit sa place", tv.commence_par(j, "college_octave_place", "college_octave_devant"), [])
     v.verifier("... et ne commence rien", (etat(jeu, M), flags(jeu, FLAGS_CAHIER)), (0, (False,) * 3))
@@ -271,6 +273,7 @@ def test_oser_demander_les_trois_facons_de_commencer_sa_phrase(v):
                    (FINIE, 3, (True, True)))
         v.verifier(f"reponse {k} : l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
         tc.fixer(jeu, "parler_fini")        # A9 (paquet A, suite) : Karim la proposerait ensuite ; elle est jouee dans test_paquet_a3_a9.py
+        tc.fixer(jeu, "karate_fini")        # M2 : et le karate (test_karate.py)
         j = tv.parler_a(jeu, KARIM)
         v.verifier("apres la mission, Karim redit son texte de la rentree", tv.commence_par(j, "college_karim_numeros"), [])
         jeu.fin()

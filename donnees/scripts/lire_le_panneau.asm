@@ -23,7 +23,7 @@
 ; AVENTURE: eleve
 ; ============================================================
 
-SECTION "ScriptsLireLePanneau", ROMX, BANK[BANQUE_SCRIPTS]
+SECTION "ScriptsLireLePanneau", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 
 ; ------------------------------------------------------------
 ;  L'affiche du hall (MOU-08, declencheur A)
@@ -31,23 +31,7 @@ SECTION "ScriptsLireLePanneau", ROMX, BANK[BANQUE_SCRIPTS]
 Script_AfficheMur:
     si DR_AFFICHE_FINI, .fini
     si DR_AFFICHE_PRIS, .rappel
-    aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_AfficheOccupe
-    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_AfficheOccupe
-    aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, Script_AfficheOccupe
-    aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, Script_AfficheOccupe
-    aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_AfficheOccupe
-    aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_AfficheOccupe
-    aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, Script_AfficheOccupe
-    aiguiller DR_SAC_PRIS, DR_SAC_FINI, Script_AfficheOccupe
-    aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_AfficheOccupe
-    aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_AfficheOccupe
-    aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_AfficheOccupe
-    aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_AfficheOccupe
-    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_AfficheOccupe
-    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_AfficheOccupe
-    aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, Script_AfficheOccupe
-    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_AfficheOccupe
-    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_AfficheOccupe
+    autres_missions Script_AfficheOccupe
     mission M_LIRE_LE_PANNEAU       ; la mission commence : etape 1, zero point
     dire TEXTE_AFFICHE_MUR
     points 2                        ; l'affiche est lue et comprise

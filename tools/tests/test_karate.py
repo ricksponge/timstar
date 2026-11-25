@@ -120,9 +120,10 @@ def lancer_et_attendre(jeu):
     attendre_jeu(jeu)
 
 
-def au_hall():
-    """Timothee dans le hall (MOU-08), la visite finie, « Oser demander » et « A qui parler ? » finies : Karim propose « Karate »."""
-    jeu = tq.debut("MOU_08", 9, 15)
+def au_hall(visite=True):
+    """Timothee dans le hall (MOU-08), « Oser demander » et « A qui parler ? » finies : Karim propose « Karate » tout de suite (M2 : sans
+    avoir fait la visite, et il ne demande rien d'autre que le karate)."""
+    jeu = tq.debut("MOU_08", 9, 15, visite=visite)
     for n in ("oser_pris", "oser_fini", "parler_pris", "parler_fini"):
         tc.fixer(jeu, n)
     return jeu
@@ -159,7 +160,7 @@ def test_les_numeros_de_karate_sont_ceux_des_sources(v):
     for ligne in open(os.path.join(DONNEES, "drapeaux.txt"), encoding="utf-8"):
         if re.match(r"karate_\w+\s", ligne):
             noms.append(ligne.split()[0])
-    v.verifier("les trois drapeaux propres, a la suite, a la fin de la liste", noms, ["karate_bis", "karate_pris", "karate_fini"])
+    v.verifier("les quatre drapeaux propres (M2 : + karate_plus_tard), a la suite, a la fin de la liste", noms, ["karate_bis", "karate_pris", "karate_plus_tard", "karate_fini"])
     with open(os.path.join(DONNEES, "missions", "karate.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
     v.verifier("la plage de la mission va de karate_bis a karate_fini", ligne[1:], ["karate_bis", "karate_fini"])
@@ -184,8 +185,9 @@ def test_karim_est_ou_la_donnee_le_met(v):
     m = re.search(r"perso karim (\d+) (\d+) .*script=KarimAiguillage", texte)
     v.verifier("Karim de MOU-08 porte son aiguillage, a la case prevue par ce test", (m is not None) and (int(m[1]), int(m[2])), KARIM)
     aig = open(os.path.join(DONNEES, "scripts", "perso_karim.asm"), encoding="utf-8").read()
-    v.verifier("l'aiguillage de Karim a ses deux lignes pour « Karate » (en cours, a commencer)",
-               ("aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_KarateKarim" in aig, "proposer DR_KARATE_PRIS, DR_KARATE_FINI, Script_KarateKarim" in aig),
+    v.verifier("l'aiguillage de Karim a ses deux lignes pour « Karate » (en cours, a commencer ; M2 : « a commencer » passe son tour si reportee)",
+               ("aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_KarateKarim" in aig,
+                "proposer_reporte DR_KARATE_PRIS, DR_KARATE_FINI, DR_KARATE_PLUS_TARD, Script_KarateKarim" in aig),
                (True, True))
 
 
@@ -355,13 +357,13 @@ def test_plus_tard_ne_commence_rien_et_karim_redemande(v):
 
 
 def test_une_seule_mission_a_la_fois_karim_ne_propose_rien_pendant_une_autre(v):
-    ignorees = ("oser_pris", "parler_pris", "quatre_pris", "retard_pris", "karate_pris")       # celles que Karim porte lui-meme
+    ignorees = ("oser_pris", "parler_pris", "quatre_pris", "retard_pris", "karate_pris", "visite_lieux_pris")       # celles que Karim porte lui-meme (la visite : il est le lieu 1)
     for pris, fini in tq.PRIS_ET_FINI:
         if pris in ignorees:
             continue
-        jeu = au_hall()
+        jeu = au_hall(visite=not pris.startswith("visite_"))
         tc.fixer(jeu, pris)
-        j = tv.parler_a(jeu, KARIM)
+        j = tv.parler_a(jeu, KARIM, reponses=(0, 0, 0))
         v.verifier(f"{pris} en cours : Karim reste le Karim ordinaire, sans proposer « Karate »",
                    (tv.commence_par(j, "college_karim_hall"), tc.drapeau(jeu, "karate_pris"), tmj.est_ouvert(jeu, KARATE)), ([], False, False))
         jeu.fin()

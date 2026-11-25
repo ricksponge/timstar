@@ -42,6 +42,7 @@ Script_KarateKarim:
     fin_mission
     fin
 .plusTard
-    poser DR_KARATE_BIS
+    poser DR_KARATE_BIS                        ; Karim redemandera plus court
+    poser DR_KARATE_PLUS_TARD                  ; M2 : Karim propose une autre mission d'abord (perso_karim.asm)
     dire TEXTE_KARATE_KARIM_NON
     fin

@@ -32,24 +32,7 @@ SECTION "ScriptsBonChemin", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 Script_ChemDepartPapa:
     si DR_CHEMIN_FINI, .fini
     si DR_CHEMIN_PRIS, .deja
-    aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_ChemOccupe
-    aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, Script_ChemOccupe
-    aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, Script_ChemOccupe
-    aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_ChemOccupe
-    aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_ChemOccupe
-    aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, Script_ChemOccupe
-    aiguiller DR_SAC_PRIS, DR_SAC_FINI, Script_ChemOccupe
-    aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_ChemOccupe
-    aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ChemOccupe
-    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_ChemOccupe
-    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_ChemOccupe
-    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_ChemOccupe
-    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_ChemOccupe
-    aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_ChemOccupe
-    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_ChemOccupe
-    aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_ChemOccupe
-    aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_ChemOccupe
-    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_ChemOccupe
+    autres_missions Script_ChemOccupe
     mission M_LE_BON_CHEMIN         ; la mission commence : etape 1, zero point
     dire TEXTE_CHEMIN_PAPA_DEPART
     aller Script_ChemSuiteDepart
@@ -63,24 +46,7 @@ Script_ChemDepartPapa:
 Script_ChemDepartMaman:
     si DR_CHEMIN_FINI, .fini
     si DR_CHEMIN_PRIS, .deja
-    aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_ChemOccupe
-    aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, Script_ChemOccupe
-    aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, Script_ChemOccupe
-    aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_ChemOccupe
-    aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_ChemOccupe
-    aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, Script_ChemOccupe
-    aiguiller DR_SAC_PRIS, DR_SAC_FINI, Script_ChemOccupe
-    aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_ChemOccupe
-    aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ChemOccupe
-    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_ChemOccupe
-    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_ChemOccupe
-    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_ChemOccupe
-    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_ChemOccupe
-    aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_ChemOccupe
-    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_ChemOccupe
-    aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_ChemOccupe
-    aiguiller DR_COIN_PRIS, DR_COIN_FINI, Script_ChemOccupe
-    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_ChemOccupe
+    autres_missions Script_ChemOccupe
     mission M_LE_BON_CHEMIN
     dire TEXTE_CHEMIN_MAMAN_DEPART
     aller Script_ChemSuiteDepart

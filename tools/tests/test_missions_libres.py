@@ -3,7 +3,7 @@
 Decisions de l'auteur que ce fichier garde :
   1. Le joueur choisit ses missions DANS L'ORDRE QU'IL VEUT : le moteur n'en refuse aucune « pas a son tour ».
   2. La fin se gagne quand missions_finies x 100 >= FIN_POURCENT x total (toutes les missions de l'eleve pesent pareil ; le total est
-     CALCULE depuis les donnees). Sur 15 missions : la 11e.
+     CALCULE depuis les donnees). Sur 15 missions : la 11e ; sur les 19 d'aujourd'hui : la 14e.
   3. La scene finale (ecran de fin de mission, coffre, fin douce, lettre, etoile) se joue juste apres le script de la mission qui franchit
      le seuil. Pas avant. Une fois gagnee, elle reste gagnee et ne se rejoue pas.
   4. Une mission de plus dans les donnees RECULE la fin (le seuil vient du total, jamais ecrit en dur).
@@ -33,13 +33,14 @@ from test_lettre import a_l_objet, objet  # noqa: E402
 from test_textes import DLG_ATTENTE, ligne_boite  # noqa: E402
 
 SRC = os.path.join(RACINE, "src")
-ETAT = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+|PLAGE_RESERVE_COMMUN_[A-Z]+")
+ETAT = lire_constantes(os.path.join(SRC, "materiel.inc"), r"ETAT_[A-Z_]+|PLAGE_RESERVE_COMMUN_[A-Z]+|PLAGE_EVENEMENTS_DEBUT")
 P6 = lire_constantes(os.path.join(SRC, "carnet", "page6.asm"), r"P6_[A-Z]+")
 SC = lire_constantes(os.path.join(SRC, "script.inc"), r"SC_[A-Z]+")
 FIN_POURCENT = lire_constantes(os.path.join(SRC, "episode.asm"), r"FIN_POURCENT")["FIN_POURCENT"]
 HEROS_ELEVE = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_ELEVE")["HEROS_ELEVE"]
 DR_FINIE = td.DR["DR_ELEVE_AVENTURE_FINIE"]
 JETON = ETAT["PLAGE_RESERVE_COMMUN_DEBUT"]         # des drapeaux communs que rien dans le jeu n'utilise : un jeton par mission jouee
+JETON_SUITE = ETAT["PLAGE_EVENEMENTS_DEBUT"] + 64    # au-dela de 16 missions : des numeros de la plage des evenements, loin du seul evenement ecrit (le premier)
 TAILLE_MORCEAU = 10                                # si (4 octets) + poser (2) + mission (2) + fin_mission (1) + fin (1)
 LIMITE = 4000                                      # images pour une mission (ecran de fin et coffre compris)
 ATTENTE_SCENE = 60                                # images laissees a la scene pour partir apres la fin d'un script (la sauvegarde en prend 3)
@@ -47,6 +48,11 @@ LIMITE_SCENE = 9000                                # images pour la scene finale
 
 # Les missions de l'eleve, dans l'ordre des episodes (donnees/episodes), et le seuil calcule comme le moteur.
 MISSIONS_ELEVE = [n for e in sorted((e for e in te.TOUS if e.heros == "eleve"), key=lambda e: e.rang) for _, n in e.missions]
+
+
+def jeton(i):
+    """Le drapeau-jeton de la i-eme mission jouee : la reserve commune (16 numeros), puis la plage des evenements (19 missions depuis M1 + karate)."""
+    return JETON + i if i < ETAT["PLAGE_RESERVE_COMMUN_NB"] else JETON_SUITE + i - ETAT["PLAGE_RESERVE_COMMUN_NB"]
 
 
 def seuil(total):
@@ -71,7 +77,7 @@ def script_des_missions(ordre):
     octets = []
     for i, m in enumerate(ordre):
         suite = tc.ADR + TAILLE_MORCEAU * (i + 1)
-        octets += [SC["SC_SI"], JETON + i, suite & 255, suite >> 8, SC["SC_POSER"], JETON + i,
+        octets += [SC["SC_SI"], jeton(i), suite & 255, suite >> 8, SC["SC_POSER"], jeton(i),
                    SC["SC_MISSION"], m, SC["SC_FINMISSION"], SC["SC_FIN"]]
     return octets + [SC["SC_FIN"]]
 
@@ -246,22 +252,26 @@ def test_les_missions_se_jouent_en_melange_et_la_fin_vient_au_meme_nombre(v):
 # ------------------------------------------------------------------ 3. une mission de plus recule la fin
 def test_une_mission_de_plus_dans_les_donnees_recule_la_fin(v):
     """Une COPIE du jeu (dossier temporaire) ou l'episode 2 de l'eleve a une mission de plus : un fichier de donnees et une ligne
-    `missions`, aucune ligne de code. Le total passe de 15 a 16 : la fin n'est plus a la 11e mission mais a la 12e. On joue les memes
+    `missions`, aucune ligne de code. Le total passe de 19 a 21 (une de plus ne suffit plus : 14 et 14) : la fin n'est plus a la 14e mission mais a la 15e. On joue les memes
     missions dans le meme ordre."""
     total = len(MISSIONS_ELEVE)
-    avant, apres = seuil(total), seuil(total + 1)
-    v.verifier("sur ces donnees, une mission de plus recule bien le seuil (sinon ce test ne prouve rien)", apres > avant, True)
+    plus = 1
+    while seuil(total + plus) <= seuil(total):        # a 19 missions, UNE de plus ne bouge pas le seuil (14 et 14) : on en ajoute jusqu'a ce qu'il bouge
+        plus += 1
+    avant, apres = seuil(total), seuil(total + plus)
+    v.verifier("sur ces donnees, quelques missions de plus reculent bien le seuil (sinon ce test ne prouve rien)", apres > avant, True)
+    v.verifier("... et il n'en faut que deux (une dans l'episode 2, une dans l'episode 4 : la copie sait en ajouter autant)", plus <= 2, True)
     with tempfile.TemporaryDirectory(prefix="m1c_") as dossier:
-        rom, sym = tfj.fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier)
+        rom, sym = tfj.fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier, en_plus=plus - 1)
         p = Partie(MISSIONS_ELEVE, rom=rom, sym=sym)
         for i in range(avant):
             scene = p.une_mission()
-            v.verifier(f"copie a {total + 1} missions : apres la {i + 1}e, pas de fin", (scene, p.gagnee()), (False, False))
-        v.verifier(f"copie a {total + 1} missions : la {avant}e (seuil d'avant) ne gagne plus la fin", p.jeu.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
+            v.verifier(f"copie a {total + plus} missions : apres la {i + 1}e, pas de fin", (scene, p.gagnee()), (False, False))
+        v.verifier(f"copie a {total + plus} missions : la {avant}e (seuil d'avant) ne gagne plus la fin", p.jeu.lire("hEtat"), ETAT["ETAT_EXPLORATION"])
         for i in range(avant, apres - 1):
             scene = p.une_mission()
-            v.verifier(f"copie a {total + 1} missions : apres la {i + 1}e, pas de fin", (scene, p.gagnee()), (False, False))
+            v.verifier(f"copie a {total + plus} missions : apres la {i + 1}e, pas de fin", (scene, p.gagnee()), (False, False))
         scene = p.une_mission()
-        v.verifier(f"copie a {total + 1} missions : la {apres}e mission gagne la fin", scene, True)
-        verifier_la_scene(v, p, f"copie a {total + 1} missions", p.jouer_la_scene())
+        v.verifier(f"copie a {total + plus} missions : la {apres}e mission gagne la fin", scene, True)
+        verifier_la_scene(v, p, f"copie a {total + plus} missions", p.jouer_la_scene())
         p.fin()

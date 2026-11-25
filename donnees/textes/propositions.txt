@@ -1,0 +1,41 @@
+; Propositions de missions (M2, 25 novembre 2026). Quand un personnage a PLUSIEURS missions à proposer (Karim, Samia, Louane), il demande
+; d'abord « Tu as un moment ? » : « Plus tard » passe à sa mission suivante, rien n'est perdu (macro `proposer_offre`, src/script.inc ;
+; aiguillages donnees/scripts/perso_karim.asm, perso_samia.asm, perso_louane.asm). Français simple, ton calme, aucune mission nommée ici :
+; la mission explique ensuite ce qu'elle est.
+
+[offre_karim] Karim
+Dis, tu as un
+moment ?
+---
+J'ai un service à
+te demander.
+{choix}
+> Oui, je t'écoute
+> Plus tard
+
+[offre_karim_non] Karim
+Pas de souci.
+Reviens quand tu
+veux.
+
+[offre_samia] Samia
+Tu as une minute ?
+J'ai une idée pour
+toi.
+{choix}
+> Oui, je viens
+> Plus tard
+
+[offre_samia_non] Samia
+D'accord. On fera
+ça une autre fois.
+
+[offre_louane] Louane
+Tu as un moment ?
+{choix}
+> Oui, bien sûr
+> Plus tard
+
+[offre_louane_non] Louane
+Pas de souci.
+À plus tard.

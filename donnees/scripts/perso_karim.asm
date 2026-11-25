@@ -3,18 +3,18 @@
 ;
 ;  Karim (MOU-08) n'a qu'UN script dans son fichier d'ecran : celui-ci. Il regarde l'etat des missions et passe la main au script
 ;  de la bonne. Les scripts des missions ne se connaissent pas entre eux.
-;    0. « Quatre adultes » est EN COURS (A8)                                               -> Script_QuatreKarim (quatre_adultes.asm)
-;    1. « Cinq lieux » (la visite) est EN COURS : Karim est le lieu 1 de la visite       -> Script_VisiteKarim (scripts_visite.asm)
-;    2. « Le mot de retard » est EN COURS : Karim donne le mot                            -> Script_RetardKarim (mot_de_retard.asm)
-;    2b. « Karate » est EN COURS                                                         -> Script_KarateKarim (karate.asm)
-;    3. « Oser demander » est EN COURS : on lui reparle                                    -> Script_OserKarim (oser_demander.asm)
-;    4. « A qui parler ? » est EN COURS : on lui reparle                                   -> Script_ParlerKarim (a_qui_parler.asm)
-;    5. une AUTRE mission (d'un autre personnage) est en cours : le Karim ordinaire (une seule mission a la fois, regle 2.4)
-;    6. « Oser demander » n'est pas commencee : elle commence ici                          -> Script_OserKarim
-;    7. « A qui parler ? » n'est pas commencee : elle commence ici                         -> Script_ParlerKarim
-;    8. « Karate » n'est pas commencee : elle commence ici (la derniere des trois, apres « Oser demander » et « A qui parler ? »)  -> Script_KarateKarim
-;    9. sinon (tout est fini, ou pas commence) : le Karim ordinaire                        -> Script_CollegeKarim (scripts_college.asm)
-;  Une mission de plus pour Karim : DEUX lignes ici (un `aiguiller`, un `proposer`), rien dans les autres missions.
+; (M2, 25 nov. 2026) ORDRE DES LIGNES, de haut en bas :
+;    0. une mission de Karim est EN COURS (« Quatre adultes », « Cinq lieux », « Le mot de retard », « Oser demander », « A qui parler ? »,
+;       « Karate »)                                                   -> le script de CETTE mission
+;    1. une AUTRE mission est en cours (`autres_missions`, src/script.inc : la liste de toutes les missions de l'eleve)
+;                                                                     -> le Karim ordinaire (une seule mission a la fois)
+;    2. sinon il PROPOSE, dans l'ordre : « Oser demander », « A qui parler ? », « Karate ». Il demande d'abord « Tu as un moment ? » ;
+;       « Plus tard » passe a la suivante. Karate pose lui-meme sa question (karate.asm) et leve karate_plus_tard.
+;       Aucune n'est cachee derriere une autre : on peut commencer n'importe laquelle sans avoir fini une autre.
+;    3. la liste est finie (tout est fini ou reporte) : s'il reste une mission pas finie, on baisse les « plus tard » et on recommence
+;       le tour ; sinon -> le Karim ordinaire (scripts_college.asm).
+;  Une mission de plus pour Karim : une ligne ici, dans la liste (et sa ligne `sinon ..._FINI` du tour), rien dans les autres missions.
+;  Une mission de plus pour le JEU : une ligne dans `autres_missions` (src/script.inc), une seule.
 ;  Les scripts cibles sont dans la banque BANQUE_SCRIPTS_SUITE, comme celui-ci (un `aller` ne change pas de banque).
 ;
 ; AVENTURE: eleve
@@ -29,21 +29,17 @@ Script_KarimAiguillage:
     aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_OserKarim                      ; « Oser demander » en cours
     aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim                ; « A qui parler ? » en cours
     aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_KarateKarim                ; « Karate » en cours
-    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, .ordinaire         ; une autre mission est en cours : Karim n'en propose pas
-    aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, .ordinaire
-    aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, .ordinaire
-    aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, .ordinaire
-    aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, .ordinaire
-    aiguiller DR_SAC_PRIS, DR_SAC_FINI, .ordinaire
-    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, .ordinaire
-    aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, .ordinaire
-    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, .ordinaire
-    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, .ordinaire
-    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, .ordinaire
-    aiguiller DR_COIN_PRIS, DR_COIN_FINI, .ordinaire
-    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, .ordinaire
-    proposer DR_OSER_PRIS, DR_OSER_FINI, Script_OserKarim                       ; « Oser demander » a commencer
-    proposer DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim                 ; « A qui parler ? » a commencer
-    proposer DR_KARATE_PRIS, DR_KARATE_FINI, Script_KarateKarim                 ; « Karate » a commencer (apres les deux autres : voir ci-dessus)
+    autres_missions .ordinaire                                                  ; une autre mission est en cours : Karim n'en propose pas
+    proposer_offre DR_OSER_PRIS, DR_OSER_FINI, DR_OSER_PLUS_TARD, Script_OserKarim, TEXTE_OFFRE_KARIM, TEXTE_OFFRE_KARIM_NON
+    proposer_offre DR_PARLER_PRIS, DR_PARLER_FINI, DR_PARLER_PLUS_TARD, Script_ParlerKarim, TEXTE_OFFRE_KARIM, TEXTE_OFFRE_KARIM_NON
+    proposer_reporte DR_KARATE_PRIS, DR_KARATE_FINI, DR_KARATE_PLUS_TARD, Script_KarateKarim   ; Karate pose sa propre question
+    sinon DR_OSER_FINI, .nouveau_tour                                           ; la liste est faite : une mission reportee reste a jouer
+    sinon DR_PARLER_FINI, .nouveau_tour
+    sinon DR_KARATE_FINI, .nouveau_tour
 .ordinaire
     aller Script_CollegeKarim                                                   ; le Karim ordinaire
+.nouveau_tour
+    oter DR_OSER_PLUS_TARD
+    oter DR_PARLER_PLUS_TARD
+    oter DR_KARATE_PLUS_TARD
+    aller Script_KarimAiguillage                                                ; on recommence : la premiere mission pas finie est reproposee

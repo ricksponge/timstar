@@ -14,5 +14,6 @@ SECTION "ScriptsPersoLila", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 Script_LilaAiguillage:
     aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_VisiteLila     ; « Cinq lieux » en cours
     aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_PlateauLila              ; « Le premier plateau » en cours
-    proposer DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_PlateauLila                               ; « Le premier plateau » a commencer
+    autres_missions Script_CollegeLila                                          ; une autre mission est en cours : Lila n'en propose pas
+    proposer DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_PlateauLila               ; « Le premier plateau » a commencer
     aller Script_CollegeLila                                                    ; la Lila ordinaire

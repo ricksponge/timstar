@@ -65,7 +65,54 @@ class Journal:
     """Ce que le pilote a vu : les boites (lignes lues a l'ecran), les ecrans plein cadre, les coffres."""
     def __init__(self):
         self.boites, self.evenements, self.coffres, self.choix = [], [], [], 0
+        self.boites_brutes = []       # M2 : avec les offres (« Tu as un moment ? »), que `boites` ne montre plus
+        self.offres = 0               # M2 : combien d'offres ont ete acceptees (ou refusees, voir `refus`)
         self.ecrans_de_fin = []       # T94 : toutes les rangees de texte de chaque ecran de fin de mission
+
+
+def reponses_des_offres():
+    """M2 : les reponses des trois « Tu as un moment ? » (Karim, Samia, Louane ; donnees/textes/propositions.txt), lues dans les textes."""
+    rep = {}
+    for nom in ("offre_karim", "offre_samia", "offre_louane"):
+        rep[nom] = [texte for texte, _ in TEXTES.par_nom[nom].boites[-1].reponses]
+    return rep
+
+
+OFFRES = reponses_des_offres()
+
+
+def est_une_offre(lu):
+    """La boite des reponses a l'ecran est-elle celle d'une offre (« Oui, je t'ecoute » / « Plus tard »...) ? `lu` : les lignes lues."""
+    texte = " ".join(lu)
+    return any(all(r in texte for r in rep) for rep in OFFRES.values())
+
+
+def retirer_les_offres(boites):
+    """Les boites vues, sans les offres (leur texte, puis la boite des reponses ; si la question est courte, la boite des reponses la
+    contient deja) : une offre accueille chaque mission d'un personnage qui en a plusieurs ; les tests anterieurs a M2 parlent de la
+    mission, pas de l'offre. Les tests de l'offre lisent `j.boites_brutes`."""
+    sans, i = [], 0
+    voulus = []
+    for nom in OFFRES:
+        q, rep = boites_du_texte(nom), OFFRES[nom]
+        voulus.append((q, [">" + rep[0]] + rep[1:]))
+    while i < len(boites):
+        for q, reps in voulus:
+            if boites[i:i + len(q)] == q:                                   # la question, puis une boite des reponses a part
+                if boites[i + len(q):i + len(q) + 1] == [reps]:
+                    i += len(q) + 1
+                    break
+            if boites[i:i + len(q) - 1] == q[:-1] and boites[i + len(q) - 1:i + len(q)] == [q[-1] + reps]:   # question et reponses ensemble
+                i += len(q)
+                break
+        else:
+            sans.append(boites[i])
+            i += 1
+    return sans
+
+
+def boites_du_texte(nom):
+    return [[l.strip() for l in b.lignes if l.strip()] for b in TEXTES.par_nom[nom].boites]
 
 
 def photo(jeu, nom):
@@ -73,9 +120,11 @@ def photo(jeu, nom):
     tc.prendre_photo(jeu, nom)
 
 
-def jouer(jeu, reponses=(), photos=None, journal=None):
+def jouer(jeu, reponses=(), photos=None, journal=None, refus=0):
     """Joue tout ce qui se presente jusqu'au retour a l'exploration : boites (A pour continuer, bas puis A pour repondre),
-    carton, ecran de fin de mission, coffre, ecran de fin d'episode. `photos` : {evenement: nom de capture}."""
+    carton, ecran de fin de mission, coffre, ecran de fin d'episode. `photos` : {evenement: nom de capture}.
+    M2 : une offre (« Tu as un moment ? ») est ACCEPTEE toute seule (Oui) sans compter dans `reponses`, et ses boites ne sont pas dans
+    `j.boites` (mais dans `j.boites_brutes`) ; `refus` = combien d'offres, a la suite, on refuse (« Plus tard ») avant d'accepter."""
     j = journal or Journal()
     photos = photos or {}
     faits = 0
@@ -135,11 +184,20 @@ def jouer(jeu, reponses=(), photos=None, journal=None):
                 jeu.tenir("a", 3)
         elif e == ETAT_SCRIPT and jeu.lire("hBoite") == 1 and jeu.lire("wDlgPhase") in (DLG["DLG_ATTENTE"], DLG["DLG_CHOIX"]):
             lu = [l for l in tc.lignes(jeu) if l]
-            if lu and (not j.boites or j.boites[-1] != lu):
-                j.boites.append(lu)
+            if lu and (not j.boites_brutes or j.boites_brutes[-1] != lu):
+                j.boites_brutes.append(lu)
+                j.boites = retirer_les_offres(j.boites_brutes)
                 if "boite" in photos and photos["boite"] == len(j.boites):
                     photo(jeu, photos["nom_boite"])
-            if jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"]:
+            if jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"] and not lu:
+                pass                                # la boite des reponses vient d'etre validee : deja effacee, on attend la suite
+            elif jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"] and est_une_offre(lu):
+                jeu.attendre(tm.tc.GARDE + 3)
+                if j.offres < refus:
+                    tm.tc.presser(jeu, "down")      # « Plus tard »
+                tm.tc.presser(jeu, "a")
+                j.offres += 1
+            elif jeu.lire("wDlgPhase") == DLG["DLG_CHOIX"]:
                 jeu.attendre(tm.tc.GARDE + 3)
                 for _ in range(reponses[faits]):
                     tm.tc.presser(jeu, "down")
@@ -173,9 +231,9 @@ def aborder(jeu, col, ligne):
     raise AssertionError(f"personne ne peut etre approche en ({col}, {ligne})")
 
 
-def parler_a(jeu, perso, reponses=(), photos=None):
+def parler_a(jeu, perso, reponses=(), photos=None, refus=0):
     aborder(jeu, *perso)
-    return jouer(jeu, reponses, photos)
+    return jouer(jeu, reponses, photos, refus=refus)
 
 
 def lire_a(jeu, a_pied, d, reponses=(), photos=None):

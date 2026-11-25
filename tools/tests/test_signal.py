@@ -115,8 +115,9 @@ def test_le_hall_la_fleche_sur_le_plan_puis_elle_s_eteint(v):
     n = attendre_fleche(jeu, DELAI + 60)
     v.verifier("un nouveau delai la rallume", n is not None and DELAI - 40 <= n <= DELAI + 5, True)
     f = fleches(jeu)
-    # le plan a servi : elle va a Karim (perso 6 4 : centre X = 56, haut = 32)
-    v.verifier("le plan a servi : la fleche est sur Karim", abs((f[0][1][1] - 8 + 4) - 56) <= 1 and f[0][1][0] - 16 <= 32, True)
+    # le plan a servi : elle va a la chose jouable la plus proche qui n'a pas servi. Depuis A14 (mission 31), c'est l'affiche du hall
+    # (declencheur 9 2 4 2 : centre X = 9 * 8 + 16 = 88, haut = 16), plus proche du plan que Karim (perso 6 4 : centre X = 56, haut = 32).
+    v.verifier("le plan a servi : la fleche est sur l'affiche (la plus proche)", abs((f[0][1][1] - 8 + 4) - 88) <= 1 and f[0][1][0] - 16 <= 16, True)
     jeu.attendre(2)
     photo(jeu, "T89-hall-karim")
     # on quitte le hall et on y revient : le plan est toujours « servi »
@@ -124,7 +125,7 @@ def test_le_hall_la_fleche_sur_le_plan_puis_elle_s_eteint(v):
     charger(jeu, ECRANS["E_MOU_08"], 9, 15)
     n = attendre_fleche(jeu, DELAI + 60)
     f = fleches(jeu)
-    v.verifier("apres un aller-retour : toujours sur Karim, pas sur le plan", n is not None and abs((f[0][1][1] - 8 + 4) - 56) <= 1, True)
+    v.verifier("apres un aller-retour : toujours sur Karim (le plus proche depuis l'entree), pas sur le plan", n is not None and abs((f[0][1][1] - 8 + 4) - 56) <= 1, True)
     jeu.fin()
 
 

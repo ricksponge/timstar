@@ -261,6 +261,7 @@ def test_a_qui_parler_parcours_exemplaire_trois_adultes_visibles(v):
     v.verifier("fini : niveau 3, quatre points", (pa.etat(jeu, M), pa.niveau(jeu, M), flags(jeu, FLAGS_PARLER)), (FINIE, 3, (True, False, True, True, True)))
     v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
     v.verifier("Lise et Samia sont reparties : Karim est seul", presents(jeu), 1)
+    tc.fixer(jeu, "karate_fini")          # M2 : Karim proposerait ensuite le karate (test_karate.py)
     j = tv.parler_a(jeu, KARIM)
     v.verifier("apres la mission, Karim est le Karim ordinaire", tv.commence_par(j, "college_karim_numeros"), [])
     jeu.fin()
@@ -346,10 +347,12 @@ def test_les_aiguillages_gardent_leurs_lignes_cles(v):
         return [re.sub(r";.*", "", l).strip() for l in lire("donnees", "scripts", fichier).splitlines()]
     karim, samia, chartier = code("perso_karim.asm"), code("perso_samia.asm"), code("perso_chartier.asm")
     v.verifier("Karim : aiguiller A3", "aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardKarim" in karim, True)
-    v.verifier("Karim : aiguiller et proposer A9",
-               ("aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim" in karim, "proposer DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim" in karim), (True, True))
-    v.verifier("Samia : aiguiller et proposer A3",
-               ("aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardSamia" in samia, "proposer DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardSamia" in samia), (True, True))
+    v.verifier("Karim : aiguiller et proposer A9 (M2 : il demande « Tu as un moment ? », `proposer_offre`)",
+               ("aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim" in karim,
+                any(l.startswith("proposer_offre DR_PARLER_PRIS, DR_PARLER_FINI, DR_PARLER_PLUS_TARD, Script_ParlerKarim") for l in karim)), (True, True))
+    v.verifier("Samia : aiguiller et proposer A3 (M2 : `proposer_offre`)",
+               ("aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardSamia" in samia,
+                any(l.startswith("proposer_offre DR_RETARD_PRIS, DR_RETARD_FINI, DR_RETARD_PLUS_TARD, Script_RetardSamia") for l in samia)), (True, True))
     v.verifier("Mme Chartier : aiguiller A3", "aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardChartier" in chartier, True)
     v.verifier("A9 : Karim leve la presence de Lise et de Samia", "poser DR_PARLER_LA" in code("a_qui_parler.asm"), True)
     for fichier in ("mot_de_retard.asm", "a_qui_parler.asm"):

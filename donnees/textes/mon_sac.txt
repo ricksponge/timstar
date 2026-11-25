@@ -33,3 +33,9 @@ tout seul !
 @
 Un autre sac ?
 Allez, on y va.
+
+[sac_occupe]
+@
+Une autre chose
+d'abord. Finis-la,
+puis reviens.

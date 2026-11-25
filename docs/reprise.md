@@ -1,7 +1,19 @@
 # Reprise — où en est TIMSTAR
 
-Dernière mise à jour : **18 novembre 2026, au soir.**
+Dernière mise à jour : **25 novembre 2026** (journal des décisions du 25 novembre juste après cette ligne ; le reste date du 18).
 À lire en entier avant de relancer le moindre agent.
+
+
+### Journal du 25 novembre 2026 (jalon 5, par l'intégrateur)
+Décisions de l'auteur, toutes jouées aux vraies touches (721 tests, 0 échec, mesurés en trois tranches) :
+- **Missions libres.** Aucune mission de l'élève n'est obligatoire, aucune n'est cachée derrière une autre. Chaque personnage propose la première de
+  ses missions pas finie (« Tu as un moment ? / Oui / Plus tard »). Règle et macros : `docs/v2/42-un-personnage-plusieurs-missions.md`, partie 3.
+- **La visite est une mission comme les autres** (deux missions : « Derrière la grille », puis « Cinq lieux » ; seul cet ordre reste). Plus de barrière « visite finie ».
+- **La fin du jeu vient à 70 %** des missions de l'élève finies (M1, `FIN_POURCENT`), plus à la dernière : 19 missions, seuil de 14. Avant : 18 missions, puis 19 avec le karaté.
+- **Karaté** : mini-jeu `MJ_KARATE` = 12, mission 33 (épisode `eleve_06_vendredi`, 4 missions au plus par épisode). Les 3 missions de contenu : 25, 31, 32.
+- **Les épisodes ne sont PAS renommés** : l'auteur le fera.
+- **PROVISOIRE qui restent** : voir `grep -rn PROVISOIRE src donnees` ; notamment la ceinture du karaté (aucun objet) et l'affiche du hall (aucune tuile dessinée).
+- **Pas vérifié** : jeu sur émulateur autre que PyBoy (mGBA), relecture des textes d'offre par l'auteur, un changement de saison ou de moment quand la visite commence après d'autres missions.
 
 ---
 

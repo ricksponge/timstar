@@ -31,6 +31,7 @@ Script_RespireLise:
     poser DR_RESPIRE_BIS                      ; la troisieme visite : « Re-bonjour » comme avant (test_college), puis la proposition vient
     aller Script_CollegeLiseBureau
 .offre
+    autres_missions Script_CollegeLiseBureau  ; une autre mission est en cours : la Lise d'avant (une seule mission a la fois)
     choix TEXTE_RESPIRE_LISE_OFFRE
     selon .oui, .non
 .oui

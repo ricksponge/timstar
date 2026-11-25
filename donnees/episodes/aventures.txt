@@ -61,7 +61,7 @@ heros eleve
 rang 6
 titre Vendredi
 saison septembre
-missions la_recreation, un_coin_calme, aider_louane
+missions la_recreation, un_coin_calme, aider_louane, karate
 
 ; ---------------------------------------------------------------- l'educatrice (docs/v2/22, partie 5)
 [educatrice_01_premier_matin]

@@ -35,25 +35,7 @@ SECTION "ScriptsUnCoinCalme", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 ; ------------------------------------------------------------
 Script_CoinOctave:
     si DR_COIN_PRIS, .rappel
-    sinon DR_VISITE_LIEUX_FINI, .avant                                   ; pas avant la fin de la visite
-    aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_CahierOctave   ; une autre mission est en cours : l'Octave d'avant
-    aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_CahierOctave
-    aiguiller DR_PORTES_PRIS, DR_PORTES_FINI, Script_CahierOctave
-    aiguiller DR_CAHIER_PRIS, DR_CAHIER_FINI, Script_CahierOctave
-    aiguiller DR_OSER_PRIS, DR_OSER_FINI, Script_CahierOctave
-    aiguiller DR_PLATEAU_PRIS, DR_PLATEAU_FINI, Script_CahierOctave
-    aiguiller DR_RESPIRE_PRIS, DR_RESPIRE_FINI, Script_CahierOctave
-    aiguiller DR_SAC_PRIS, DR_SAC_FINI, Script_CahierOctave
-    aiguiller DR_QUATRE_PRIS, DR_QUATRE_FINI, Script_CahierOctave
-    aiguiller DR_RECRE_PRIS, DR_RECRE_FINI, Script_CahierOctave
-    aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_CahierOctave
-    aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_CahierOctave
-    aiguiller DR_SPORT_PRIS, DR_SPORT_FINI, Script_CahierOctave
-    aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_CahierOctave
-    aiguiller DR_CHEMIN_PRIS, DR_CHEMIN_FINI, Script_CahierOctave
-    aiguiller DR_CARNET_PRIS, DR_CARNET_FINI, Script_CahierOctave
-    aiguiller DR_AFFICHE_PRIS, DR_AFFICHE_FINI, Script_CahierOctave
-    aiguiller DR_AIDER_PRIS, DR_AIDER_FINI, Script_CahierOctave
+    autres_missions Script_CahierOctave
     mission M_UN_COIN_CALME             ; la mission commence : etape 1, zero point
     choix TEXTE_COIN_OCTAVE_DEBUT
     selon .oui, .lise
@@ -72,8 +54,6 @@ Script_CoinOctave:
 .rappel
     dire TEXTE_COIN_OCTAVE_RAPPEL
     fin
-.avant
-    aller Script_CahierOctave
 
 ; ------------------------------------------------------------
 ;  Octave au hall (MOU-08) : il n'est la que pendant la mission (presence=coin_hall)
