@@ -168,3 +168,32 @@ sac_pris                 Timothee a commence la mission « Mon sac, tout seul »
 sac_fait                 Un sac complet a ete ferme dans le mini-jeu « Mon sac » (leve par le mini-jeu lui-meme : le script ne peut pas lire le score).
 sac_fini                 La mission « Mon sac, tout seul » est finie : Timothee a prepare son sac sans aide.
 @commun
+
+; Mission « Quatre adultes » (paquet A, A8, mission 28) : donnees/missions/quatre_adultes.txt, scripts donnees/scripts/quatre_adultes.asm,
+; textes donnees/textes/quatre_adultes.txt. Propres a l'eleve. UNE plage : de quatre_pris a quatre_fini (« Rejouer » les baisse).
+@propre eleve
+quatre_pris      Samia a commence la mission « Quatre adultes » a la grille (MOU-06) : Timothee va voir les autres adultes.
+quatre_samia     Samia a dit son nom et ce pour quoi on peut la voir.
+quatre_karim     Karim (MOU-08) a dit son nom et ce pour quoi on peut le voir.
+quatre_lise      Lise (MOU-12) a dit son nom et ce pour quoi on peut la voir.
+quatre_chartier  Mme Chartier (MOU-10) a dit son nom et ce pour quoi on peut la voir.
+quatre_fini      Les quatre adultes sont connus : la mission est finie.
+@commun
+
+; Mission « Un coin calme » (paquet A, A11, mission 29) : donnees/missions/un_coin_calme.txt, scripts donnees/scripts/un_coin_calme.asm,
+; textes donnees/textes/un_coin_calme.txt. Propres a l'eleve. UNE plage : de coin_pris a coin_fini. coin_hall et coin_bureau sont des
+; drapeaux de PRESENCE : Octave « suit » en apparaissant au hall (MOU-08) puis au bureau de Lise (MOU-12).
+@propre eleve
+coin_pris        Octave a trop de bruit autour de lui (MOU-10) : Timothee l'accompagne vers un coin calme.
+coin_hall        Octave attend Timothee dans le hall (MOU-08) : il est present dans cet ecran.
+coin_bureau      Octave est au bureau de Lise (MOU-12) : il est present dans cet ecran.
+coin_assis       Lise a ouvert sa porte sans question : on peut s'asseoir, prendre un livre.
+coin_fini        Timothee a choisi quoi faire dans le coin calme : la mission est finie.
+@commun
+
+; Mission « La recreation » (paquet A, A12, mission 30) : donnees/missions/recreation.txt, scripts donnees/scripts/recreation.asm,
+; textes donnees/textes/recreation.txt. Propres a l'eleve. UNE plage : de recre_pris a recre_fini.
+@propre eleve
+recre_pris       Karim, qui surveille la cour (MOU-07), a dit que c'est la recre : Timothee choisit sa place.
+recre_fini       Timothee a choisi sa place (pres d'Agathe, pres de Malo ou sur le banc) : la mission est finie.
+@commun

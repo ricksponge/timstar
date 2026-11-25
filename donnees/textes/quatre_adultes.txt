@@ -1,0 +1,55 @@
+; Textes de la mission « Quatre adultes » (paquet A, A8). Scripts : donnees/scripts/quatre_adultes.asm. Mission : donnees/missions/quatre_adultes.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Chaque adulte dit son NOM et UNE chose pour laquelle on peut venir le voir. Un adulte qui aide, rien de plus.
+
+[quatre_samia] Samia
+Moi, c'est Samia.
+Je suis à la
+grille.
+---
+Un carnet oublié ?
+Viens me voir.
+Je t'aide.
+---
+Karim est au hall.
+Lise a son bureau.
+Mme Chartier, A12.
+
+[quatre_samia_rappel] Samia
+Un carnet oublié ?
+Viens me voir.
+---
+Et dis bonjour aux
+autres adultes !
+
+[quatre_karim] Karim
+Moi, c'est Karim.
+Je suis à la
+vie scolaire.
+---
+Perdu ? Viens !
+Je te montre
+le chemin.
+
+[quatre_lise] Lise
+Moi, c'est Lise.
+Ma porte est
+ouverte.
+---
+Tu veux du calme ?
+Viens quand
+tu veux.
+
+[quatre_chartier] Mme Chartier
+Moi, c'est
+Mme Chartier.
+Je suis ta prof.
+---
+Une question sur
+le cours ? Dis-le
+au début du cours.
+
+[quatre_fin]
+Tu connais quatre
+adultes par leur
+nom. Bravo !

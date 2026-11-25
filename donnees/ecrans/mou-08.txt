@@ -46,3 +46,6 @@ perso karim 6 4 regard=bas script=KarimAiguillage
 
 ; Le plan du college, au mur (T69) : A devant lui le lit.
 declencheur 12 8 2 2 mode=a script=VisitePlan
+
+; A11 « Un coin calme » : Octave « suit » Timothee, il attend ici pendant la mission (presence=coin_hall).
+perso octave 13 5 regard=bas presence=coin_hall script=CoinOctaveHall

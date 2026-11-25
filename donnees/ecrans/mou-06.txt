@@ -34,4 +34,5 @@ grille
 fin
 
 ; Samia accueille a la grille : elle regarde les carnets (script : src/scripts_college.asm, T69).
-perso samia 13 10 regard=gauche script=VisiteSamia
+; Depuis A8, son script est son AIGUILLAGE (donnees/scripts/perso_samia.asm) : la visite, « Quatre adultes », puis la Samia ordinaire.
+perso samia 13 10 regard=gauche script=SamiaAiguillage

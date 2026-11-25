@@ -1,0 +1,82 @@
+; Textes de la mission « Un coin calme » (paquet A, A11). Scripts : donnees/scripts/un_coin_calme.asm. Mission : donnees/missions/un_coin_calme.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; AUCUNE explication, AUCUN mot de sante : Lise est un adulte qui aide, Octave a juste trop de bruit autour de lui.
+
+[coin_octave_debut] Octave
+Il y a trop de
+bruit ici.
+---
+Je voudrais un
+endroit calme.
+Tu viens ?
+{choix}
+> Oui, viens
+> Chez Lise
+
+[coin_octave_oui] Octave
+D'accord. Je te
+suis.
+
+[coin_octave_lise] Octave
+Lise ? D'accord.
+On y va.
+
+[coin_octave_rappel] Octave
+On va au hall ?
+Je te suis.
+
+[coin_octave_hall]
+Octave hoche la
+tête. Il te suit
+sans un mot.
+
+[coin_octave_bureau]
+Octave regarde un
+livre. Il reste
+assis, tranquille.
+
+[coin_lise_seul] Lise
+Ma porte est
+ouverte.
+---
+Octave peut venir
+avec toi.
+
+[coin_lise_accueil] Lise
+Entrez, tous les
+deux. La porte est
+ouverte.
+---
+Pas de question.
+Il y a des livres,
+si vous voulez.
+
+[coin_lise_livre] Lise
+Un livre ?
+Ou juste rester ?
+{choix}
+> Un livre
+> Rester assis
+> Repartir
+
+[coin_lise_livre_ok] Lise
+Bonne idée. Prenez
+votre temps.
+
+[coin_lise_assis] Lise
+Très bien. On est
+bien ici.
+
+[coin_lise_repartir] Lise
+D'accord. Vous
+repartez quand
+vous voulez.
+
+[coin_lise_fin] Lise
+Ma porte reste
+ouverte. Revenez
+quand vous voulez.
+---
+Tu sais qu'il y a
+un coin calme.
+On y entre.

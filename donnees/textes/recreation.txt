@@ -1,0 +1,55 @@
+; Textes de la mission « La recreation » (paquet A, A12). Scripts : donnees/scripts/recreation.asm. Mission : donnees/missions/recreation.txt.
+; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Trois places, trois bonnes reponses : pres d'Agathe, pres de Malo, sur le banc. Un adulte (Karim) surveille la cour.
+
+[recre_karim_debut] Karim
+C'est la récré !
+Je surveille la
+cour.
+---
+Va où tu veux :
+Agathe, Malo,
+ou le banc.
+
+[recre_karim_rappel] Karim
+Agathe, Malo, ou
+le banc : choisis.
+Je surveille.
+
+[recre_karim_fini] Karim
+Bonne récré !
+Je surveille la
+cour.
+
+[recre_agathe] Agathe
+Viens, Timothée !
+Je connais tout
+le monde.
+---
+Je te présente :
+tout le monde
+dit bonjour ici.
+
+[recre_malo] Malo
+Salut ! Je montre
+les repères ici.
+---
+Là, la porte du
+hall. Là, le self.
+---
+Et le banc, pour
+se poser. Voilà !
+
+[recre_banc]
+Un banc au calme.
+Tu regardes la
+cour. Karim salue.
+
+[recre_banc_simple]
+Un banc au soleil.
+On peut s'y poser.
+
+[recre_fin]
+Tu sais où aller
+en récré : on
+choisit sa place.

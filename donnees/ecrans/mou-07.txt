@@ -39,8 +39,13 @@ porte 14 4 vers MOU-11 9 15
 porte 15 4 vers MOU-11 10 15
 
 ; Malo (4e) accueille les nouveaux ; Agathe (5e) connait deja tout le monde (scripts : src/scripts_college.asm, T69).
-perso malo 6 6 regard=bas script=VisiteMalo
-perso agathe 11 7 regard=gauche script=CollegeAgathe
+perso malo 6 6 regard=bas script=MaloAiguillage
+perso agathe 11 7 regard=gauche script=AgatheAiguillage
 
 ; L'enseigne SELF (T69) : A devant le mur a droite de la porte du self la lit.
 declencheur 16 3 2 2 mode=a script=CollegePorteSelf
+
+; A12 « La recreation » : Karim surveille la cour (une copie du Karim du hall), present une fois la visite finie. Malo et Agathe ont un AIGUILLAGE
+; (donnees/scripts/perso_malo.asm, perso_agathe.asm). Le banc, a gauche (cases 2 et 3 de la rangee 7), se lit avec A depuis la case en dessous.
+perso karim 17 10 regard=gauche presence=visite_lieux_fini script=RecreKarim
+declencheur 2 7 2 1 mode=a script=RecreBanc

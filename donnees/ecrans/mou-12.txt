@@ -35,5 +35,8 @@ fin
 porte 9 16 vers MOU-08 14 4
 porte 10 16 vers MOU-08 15 4
 
-; Lise, l'adulte qui aide (script : src/scripts_college.asm, T69).
-perso lise 12 7 regard=bas script=RespireLise
+; Lise, l'adulte qui aide (script : src/scripts_college.asm, T69). Son script est son AIGUILLAGE (donnees/scripts/perso_lise.asm).
+perso lise 12 7 regard=bas script=LiseAiguillage
+
+; A11 « Un coin calme » : Octave est venu au bureau de Lise pendant la mission (presence=coin_bureau).
+perso octave 7 8 regard=droite presence=coin_bureau script=CoinOctaveBureau
