@@ -72,7 +72,19 @@ DEF NOTE_DO7  EQU 1985
 DEF BRUIT_VALIDER EQU 0   ; on valide une boite de dialogue (voie 2 : deux notes montantes)
 DEF BRUIT_CARNET  EQU 1   ; on ouvre le carnet (voie 4 : froissement de page)
 DEF BRUIT_COFFRE  EQU 2   ; on ouvre le coffre surprise (voie 2 : trois notes montantes, la recompense)
-DEF BRUIT_NB      EQU 3   ; nombre de bruitages ecrits (un numero plus grand ne joue rien)
+; Ticket BRUITAGES (25 novembre 2026) : onze bruitages doux de plus, branches aux bons moments (liste : docs/reprise.md, section son).
+DEF BRUIT_PAS     EQU 3   ; un pas en marchant, tous les 16 pixels (voie 4 : un petit tap sourd)
+DEF BRUIT_PORTE   EQU 4   ; on change d'ecran : porte ou bord (voie 4 : un souffle doux)
+DEF BRUIT_OBJET   EQU 5   ; un objet est donne (voie 2 : un tintement et son echo)
+DEF BRUIT_CURSEUR EQU 6   ; le curseur d'un choix bouge (voie 2 : un tout petit tic)
+DEF BRUIT_MISSION EQU 7   ; mission reussie : l'ecran de fin de mission (voie 2 : cinq notes montantes, distinct du coffre)
+DEF BRUIT_MJBON  EQU 8   ; mini-jeu : un coup reussi, un but, un sac complet (voie 2 : deux notes claires)
+DEF BRUIT_MJRATE EQU 9   ; mini-jeu : un coup rate, un tir arrete (voie 2 : deux notes douces qui montent, comme une question)
+DEF BRUIT_PAROLE  EQU 10  ; on parle a quelqu'un (voie 2 : un petit « pop »)
+DEF BRUIT_SAUVE   EQU 11  ; « Partie gardee. » (voie 2 : deux notes qui se posent)
+DEF BRUIT_FIN     EQU 12  ; l'ecran du tresor, la fin du jeu (voie 2 : arpege lumineux, 1,8 seconde)
+DEF BRUIT_MUR     EQU 13  ; on tape dans un mur ou un personnage (voie 4 : un « toc » discret)
+DEF BRUIT_NB      EQU 14  ; nombre de bruitages ecrits (un numero plus grand ne joue rien)
 DEF BRUIT_AUCUN   EQU $FF ; wSonDemande : aucune demande en attente
 
 ; --- le format d'un bruitage (donnees : src/bruitages.asm, banque BANQUE_SON) ---

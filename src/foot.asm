@@ -289,6 +289,8 @@ FoLogique:
     ld a, [wMjLocal + FO_ZONE]
     cp b
     jr z, .arrete
+    ld a, BRUIT_MJBON                  ; BRUITAGES : un but
+    call DemanderBruitage
     ld hl, wMjLocal + FO_BUTS           ; but : le gardien est ailleurs, le ballon va au fond du but, dans le coin choisi
     inc [hl]
     ld a, b
@@ -296,6 +298,8 @@ FoLogique:
     ld b, FM_BUT
     jr .pausee
 .arrete
+    ld a, BRUIT_MJRATE                 ; BRUITAGES : un tir arrete (doux : deux notes qui montent)
+    call DemanderBruitage
     ld a, FB_RIEN                       ; arrete : rien n'est retire, le ballon disparait
     ld [wMjLocal + FO_VEUT_B], a
     ld b, FM_ARRETE

@@ -27,6 +27,8 @@ CmdDonnerObjet:
     jr nz, .rien
     ld a, d
     call CollMarquer
+    ld a, BRUIT_OBJET           ; BRUITAGES : un tintement, une seule fois par objet (un objet deja obtenu sort plus haut, sans bruit)
+    call DemanderBruitage
     ld bc, TEXTE_OBJET_RECU
     call LancerTexte
     jr c, .rien                 ; texte inconnu : l'objet est donne quand meme, on passe a la suite

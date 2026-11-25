@@ -241,6 +241,8 @@ entree_lointaine SauverSiChange     ; T92 : appelee par CmdFin (script.asm)
 ; ------------------------------------------------------------
 CmdSauver:
     call SauverPartie
+    ld a, BRUIT_SAUVE           ; BRUITAGES : seulement la sauvegarde que le joueur VOIT (« Partie gardee. »), jamais l'automatique
+    call DemanderBruitage
     ld bc, TEXTE_SAUVER_OK
     call LancerTexte
     jr nc, .lance

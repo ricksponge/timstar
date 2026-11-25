@@ -116,6 +116,8 @@ EXPORT LancerFinMission, EtatFinMission, wFmPhase, wFmMission, wFmGarde
 ; ------------------------------------------------------------
 LancerFinMission:
     ld [wFmMission], a
+    ld a, BRUIT_MISSION         ; BRUITAGES : le petit jingle de mission reussie (une fois : cette routine ne tourne qu'une fois par mission)
+    call DemanderBruitage
     call FermerBoite
     ld hl, wPalDecor
     ld de, wPalSauve

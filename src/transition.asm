@@ -227,6 +227,8 @@ LancerTransition_corps:
     ld [wTrDest], a
     ld a, c
     ld [wTrCote], a
+    ld a, BRUIT_PORTE       ; BRUITAGES : un souffle doux, une seule fois par changement d'ecran
+    call DemanderBruitage
     ld hl, wPalDecor
     ld de, wPalSauve
     ld bc, 128

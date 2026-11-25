@@ -897,6 +897,8 @@ LancerTresor_corps:
 
 ; P6TresorEntrer : commence le tresor a la premiere boite, palette sombre. Modifie tout.
 P6TresorEntrer:
+    ld a, BRUIT_FIN             ; BRUITAGES : l'arpege lumineux de la fin (une fois a l'ouverture de l'ecran du tresor)
+    call DemanderBruitage
     ld a, P6_TRESOR
     ld [wP6Mode], a
     xor a

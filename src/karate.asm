@@ -200,6 +200,8 @@ KaLogique:
     sub KA_ZONE0
     cp KA_ZONE_N
     jr nc, .rate                        ; hors du vert : rien n'est retire, le trait repart apres la pause
+    ld a, BRUIT_MJBON                  ; BRUITAGES : un coup reussi
+    call DemanderBruitage
     ld hl, wMjLocal + KA_COUPS
     inc [hl]
     ld a, [hl]
@@ -208,6 +210,8 @@ KaLogique:
     ld b, KM_BIEN
     jr .pausee
 .rate
+    ld a, BRUIT_MJRATE                 ; BRUITAGES : un coup rate (doux : deux notes qui montent)
+    call DemanderBruitage
     ld b, KM_RATE
 .pausee
     ld a, KE_PAUSE

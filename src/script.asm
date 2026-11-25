@@ -413,6 +413,8 @@ EssayerParler_corps:
     ld a, BANQUE_SCRIPTS_SUITE
 .banqueScript
     call LancerScript
+    ld a, BRUIT_PAROLE          ; BRUITAGES : un petit « pop » quand on adresse la parole a quelqu'un (une fois par conversation)
+    call DemanderBruitage
     ld a, [wScriptIdx]
     call SignalServi            ; T89 : cette personne a servi (signal.asm ; ne change aucun registre)
     ld [wScriptParleur], a

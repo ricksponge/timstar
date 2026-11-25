@@ -356,6 +356,8 @@ SacFermer:
     inc a
     ld [wMjLocal + SA_TOURS], a
 .plein
+    ld a, BRUIT_MJBON                  ; BRUITAGES : un sac complet
+    call DemanderBruitage
     ld a, DR_SAC_FAIT                   ; la mission le lit (PoserOctet : ROM0, drapeaux.asm)
     call PoserOctet
     ld a, SM_PRET

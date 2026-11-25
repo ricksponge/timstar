@@ -38,6 +38,14 @@ DeplacerJoueur_corps:
     cp l
     jr nz, .aBouge
     ; arret (ou bloque contre un mur) : pose immobile, le pas repart de zero
+    ; BRUITAGES : un « toc » seulement quand une touche de la croix VIENT d'etre enfoncee et qu'on ne bouge pas : tenir la touche contre
+    ; le mur ne le rejoue pas (une fois par appui, jamais une fois par image).
+    ldh a, [hTouchesNouvelles]
+    and (1 << TOUCHE_DROITE) | (1 << TOUCHE_GAUCHE) | (1 << TOUCHE_HAUT) | (1 << TOUCHE_BAS)
+    jr z, .muet
+    ld a, BRUIT_MUR
+    call DemanderBruitage
+.muet
     xor a
     ldh [hImage], a
     ldh [hAnim], a
@@ -47,6 +55,12 @@ DeplacerJoueur_corps:
     add c                       ; 8 pixels parcourus = on change de jambe
     and 15
     ldh [hAnim], a
+    cp c
+    jr nc, .pasDePas            ; BRUITAGES : hAnim vient de repasser par 0 = 16 pixels de marche = un pas qui sonne
+    ld a, BRUIT_PAS
+    call DemanderBruitage       ; (ne change aucun registre)
+    ldh a, [hAnim]
+.pasDePas
     swap a                      ; bit 3 -> bit 7
     rlca                        ; -> bit 0 (0 ou 1)
     and 1

@@ -24,8 +24,9 @@ SC = lire_constantes(os.path.join(SRC, "script.inc"), r"SC_[A-Z]+")
 # Les voies, et a qui elles sont (doc 06 partie 5). Les bruitages prennent 2 et 4 ; 1 et 3 sont a la musique (T57).
 VOIES_BRUITAGES = (SON["VOIE_NOTE"], SON["VOIE_BRUIT"])
 VOIES_MUSIQUE = (SON["VOIE_MELODIE"], SON["VOIE_BASSE"])
-NOMS = {SON["BRUIT_VALIDER"]: "BRUIT_VALIDER", SON["BRUIT_CARNET"]: "BRUIT_CARNET",
-        SON["BRUIT_COFFRE"]: "BRUIT_COFFRE"}
+# BRUITAGES (25 nov. 2026) : tous les bruitages declares dans son.inc, pas seulement les trois premiers
+NOMS = {valeur: nom for nom, valeur in SON.items()
+        if nom.startswith("BRUIT_") and nom not in ("BRUIT_NB", "BRUIT_AUCUN")}
 MARGE = 10          # images de patience en plus de la duree lue dans les donnees
 
 

@@ -960,6 +960,10 @@ DlgChoix:
     jr c, .change
     xor a
 .change
+    ld b, a
+    ld a, BRUIT_CURSEUR         ; BRUITAGES : un tic, une seule fois par appui sur haut ou bas (la demande n'a lieu que sur une touche NOUVELLE)
+    call DemanderBruitage
+    ld a, b
     push af                     ; le nouveau numero
     ld a, [wChoixCurseur]
     ld d, TUILE_ESPACE
