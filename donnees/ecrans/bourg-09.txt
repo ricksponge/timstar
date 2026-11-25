@@ -1,7 +1,10 @@
 ; BOURG-09 : la Grande Rue (rue pietonne : la boulangerie de tata Virginie)
 ; Voisins : la fresque (BOURG-11) au nord (colonnes 9-10), la Grand'Place (BOURG-10) a l'est, la station du T10 (BOURG-12) a l'ouest ;
-; les deux sorties laterales sont aux lignes 9 a 12. Rue pietonne, facades a volets, la boulangerie a droite (meme batiment que celui du
-; village ; sa porte donnera dans l'interieur de tata Virginie, a poser quand cet ecran existera).
+; les deux sorties laterales s'ouvrent sur la rue, qui fait DEUX lignes de large (lignes 10 et 11, libres d'un bord a l'autre ; aux bords,
+; lignes 9 a 12). Ne rien poser sur ces deux lignes : un personnage fait 2 x 2 cases et les barre (tata Virginie les barrait en (14, 10) :
+; BOURG-10 et tout ce qui est apres etaient inaccessibles a pied ; tools/tests/test_acces_bourg.py le garde). Rue pietonne, facades a volets,
+; la boulangerie a droite (meme batiment que celui du village ; sa porte donnera dans l'interieur de tata Virginie, a poser quand cet
+; ecran existera).
 
 ecran BOURG-09
 zone bourg
@@ -33,5 +36,6 @@ grille
 77777777777777777777
 fin
 
-; Tata Virginie, devant sa boulangerie. Pas encore de dialogue : un script reste a ecrire (src/).
-perso virginie 14 10 regard=bas
+; Tata Virginie, sur le trottoir sous sa boulangerie, entre le banc et le lampadaire (cases 13-14, lignes 12-13) : elle laisse la rue libre.
+; Pas encore de dialogue : un script reste a ecrire (src/).
+perso virginie 13 12 regard=haut
