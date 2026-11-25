@@ -38,4 +38,4 @@ fin
 
 ; Tata Virginie, sur le trottoir sous sa boulangerie, entre le banc et le lampadaire (cases 13-14, lignes 12-13) : elle laisse la rue libre.
 ; Pas encore de dialogue : un script reste a ecrire (src/).
-perso virginie 13 12 regard=haut
+perso virginie 13 12 regard=haut script=BourgVirginie

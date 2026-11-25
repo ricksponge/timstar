@@ -13,7 +13,7 @@ seuils 1 1
 script AfficheMur
 drapeaux affiche_pris affiche_fini
 depart MOU-08 10 4
-etape 1 Affiche, au hall
+etape 1 Panneau, au hall
 etape 2 Porte A13, étage
 note 1 A12 : salle A13
 note 2 Je lis le panneau

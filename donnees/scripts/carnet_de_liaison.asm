@@ -19,7 +19,7 @@
 ;
 ;  SANS OBJET (OBJETS2) : le carnet de correspondance ne quitte jamais l'eleve (docs/v2/20, partie 1) : il n'est pas a donner, et aucun objet de la
 ;  collection ne lui correspond. (Le porte-cles de l'ancien A5 est donne par « Je fais mon sac ».)
-;  PROVISOIRE : maman n'a que le trait « Maman » (son nom de jeu est Emilie).
+;  Dans les bulles, elle s'appelle « Maman » (decision de l'auteur du 17 novembre 2026 : on dit maman et papa, pas les prenoms).
 ;
 ; AVENTURE: eleve
 ; ============================================================

@@ -45,3 +45,6 @@ perso girard 15 7 regard=haut presence=bourg04_girard_venu script=Bourg04Girard
 ; La porte de la mairie (ligne 6) donne dans INT-04 (cree plus tard).
 porte 9 6 vers INT-04 9 15
 porte 10 6 vers INT-04 10 15
+
+; Finitions : A devant la porte dit pourquoi on n entre pas (avant : rien).
+declencheur 9 6 2 1 mode=a script=PorteMairie

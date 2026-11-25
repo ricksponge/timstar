@@ -6,7 +6,7 @@
 ;  drapeaux : affiche_... (propres a l'eleve) ; ecrans : donnees/ecrans/mou-08.txt (l'affiche, mur du hall), mou-09.txt (la porte A13).
 ;
 ;  DEROULE (une etape = une personne ou un objet, et un endroit) :
-;    1. L'affiche, au hall (MOU-08), A : « A12 : francais en salle A13 aujourd'hui. » La mission commence.
+;    1. Le panneau, au hall (MOU-08, le mur sous l'enseigne VIE SCOLAIRE), A : « A12 : francais en salle A13 aujourd'hui. » La mission commence.
 ;    2. La porte A13, a l'etage (MOU-09), A : une voix dit « C'est ici, entrez ! » (la porte reste fermee, aucun ecran de plus). On salue :
 ;       « Bonjour ! », « Merci ! » ou « J'arrive ! » : trois reponses, toutes bonnes. Fin de mission.
 ;
@@ -18,7 +18,7 @@
 ;
 ;  LIBRE, MAIS UNE SEULE MISSION A LA FOIS (docs/v2/42, section 2) : l'affiche ne commence rien si une autre mission de Timothee est en cours.
 ;
-;  PROVISOIRE : le hall n'a pas de tuile d'affiche (aucun dessin) : le declencheur est sur le mur du fond.
+;  Le hall n'a pas de tuile d'affiche (aucun dessin) : le declencheur couvre le mur du fond sous l'enseigne (mou-08.txt), et le texte dit « panneau ».
 ;  OBJET (OBJETS2) : la fin donne l'autocollant « L'affiche couloir » (`donner_objet OBJET_EL_AFFICHE`), une seule fois.
 ;
 ; AVENTURE: eleve

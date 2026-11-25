@@ -60,6 +60,7 @@ declencheur 12 8 2 2 mode=a script=VisitePlan
 ; A11 « Un coin calme » : Octave « suit » Timothee, il attend ici pendant la mission (presence=coin_hall).
 perso octave 13 5 regard=bas presence=coin_hall script=CoinOctaveHall
 
-; A14 « Lire le panneau » (mission 31) : l'affiche du hall, au mur du fond : A depuis les cases de la ligne 4 (colonnes 9 a 12), face au mur.
-; PROVISOIRE : aucune tuile d'affiche n'est dessinee (le mur est celui de l'enseigne) ; un ticket de dessin posera une affiche sur ces quatre cases.
-declencheur 9 2 4 2 mode=a script=AfficheMur
+; A14 « Lire le panneau » (mission 31) : le panneau du hall, c'est le mur du fond sous l'enseigne VIE SCOLAIRE : A depuis la ligne 4, face au mur.
+; Finitions (26 nov. 2026) : aucune affiche n'est dessinee, donc le texte dit « panneau » (honnete), et la zone couvre toute la largeur de l'enseigne
+; (colonnes 2 a 13) au lieu de quatre cases cachees : un enfant qui cherche « le panneau, au hall » le trouve ou qu'il se mette sous l'enseigne.
+declencheur 2 2 12 2 mode=a script=AfficheMur

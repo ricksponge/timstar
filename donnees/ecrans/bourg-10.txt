@@ -37,4 +37,4 @@ porte 12 6 vers INT-14 9 15
 porte 13 6 vers INT-14 10 15
 
 ; Mamie Myriam, devant la mediatheque. Pas de dialogue ici : elle parle dans la mediatheque (INT-14).
-perso myriam 14 7 regard=bas
+perso myriam 14 7 regard=bas script=BourgMyriam

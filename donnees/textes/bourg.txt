@@ -114,3 +114,49 @@ sort du four.
 ---
 Venez tôt : à midi
 il n'y en a plus !
+
+; ---------------------------------------------------------------- Finitions (26 nov. 2026)
+; Trois portes du bourg dont l'interieur n'est pas dessine : on dit pourquoi on n'entre pas (avant : A et la croix ne faisaient rien).
+[porte_boulangerie]
+@
+C'est fermé.
+René vend son pain
+dehors, à côté.
+
+[porte_mairie]
+@
+La porte de la
+mairie est fermée.
+
+[porte_ecole]
+@
+C'est l'école des
+Tilleuls. La porte
+est fermée.
+
+; Trois habitants du bourg qui ne repondaient rien a A : une phrase simple chacun, rien sur la famille ni sur l'enquete.
+[bourg09_virginie] Virginie
+Coucou Timothée !
+Je me repose un
+peu sur ce banc.
+---
+Le pain d'ici sent
+si bon le matin !
+
+[bourg10_myriam] Myriam
+Coucou Timothée !
+Je lis un peu
+dehors, au soleil.
+---
+Les livres sont
+dedans. C'est
+calme. Entre voir.
+
+[bourg12_jeanclaude] Jean-Claude
+Bonjour Timothée !
+Moi, je conduis
+la rame.
+---
+La rame va au
+collège. Bon
+trajet !

@@ -38,3 +38,6 @@ perso nadia 12 11 regard=gauche script=Bourg06Nadia
 ; La porte de l'ecole (ligne 7) donne dans la salle de classe INT-06 (creee plus tard).
 porte 9 7 vers INT-06 9 15
 porte 10 7 vers INT-06 10 15
+
+; Finitions : A devant la porte dit pourquoi on n entre pas (avant : rien).
+declencheur 9 7 2 1 mode=a script=PorteEcole

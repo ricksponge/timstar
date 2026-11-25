@@ -42,3 +42,6 @@ perso girard 14 10 regard=bas script=GirardAiguillage
 ; La porte de la boulangerie (ligne 9) donne dans INT-05 (cree plus tard).
 porte 16 9 vers INT-05 9 15
 porte 17 9 vers INT-05 10 15
+
+; Finitions : tant que l interieur n est pas dessine, A devant la porte dit pourquoi on n entre pas (avant : rien).
+declencheur 16 9 2 1 mode=a script=PorteBoulangerie
