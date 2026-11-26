@@ -147,6 +147,7 @@ class Jeu:
             self.pb.tick(1, False)      # sans dessiner l'image : le demarrage n'a rien a montrer
             if self.pb.memory[hEtat] == etats["ETAT_TITRE"]:
                 self.pb.memory[hEtat] = etats["ETAT_EXPLORATION"]
+                self.pb.memory[self.adresse("hPalettes")] = 1   # FIX-BOOT : le demarrage a voile la console de blanc ; on rend les couleurs de l'ecran
                 self.demarre = True
                 return n
         return images

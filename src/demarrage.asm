@@ -106,6 +106,12 @@ Demarrage:
     call PreparerPersonnages
     call hCopieOAM
 
+    ; FIX-BOOT : si le jeu commence par le titre, les couleurs de la console passent au blanc AVANT de rallumer
+    ; (sinon la facade de l'ecran de depart se voit pendant les images d'attente du titre). Le titre pose les siennes.
+    ld a, BANQUE_ACCUEIL
+    ld hl, TitreVoile
+    call AppelLointain
+
     ; rallumer l'ecran : decor + personnages
     ld a, %10010011
     ldh [rLCDC], a
