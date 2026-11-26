@@ -600,7 +600,7 @@ DlgLireEntete:
 DlgEcrit:
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_B, a
-    jp nz, DlgBoitePrecedente   ; T68 : B = relire la boite d'avant
+    jp nz, DlgFermer            ; T102 : B ferme le dialogue, a n'importe quelle boite
     bit TOUCHE_A, a
     jr z, .pasA
     ld a, 1
@@ -771,7 +771,7 @@ DlgAttente:
     call nz, DlgEcrireFleche    ; (si la file etait pleine, on reessaie a l'image suivante)
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_B, a
-    jp nz, DlgBoitePrecedente   ; T68 : B = relire la boite d'avant
+    jr nz, DlgFermer            ; T102 : B ferme le dialogue, a n'importe quelle boite
     bit TOUCHE_A, a
     ret z
     ld a, BRUIT_VALIDER         ; T61 : on valide la boite
@@ -781,6 +781,11 @@ DlgAttente:
     jp z, DlgBoiteSuivante      ; oui : boite suivante
     cp DLG_SORTIE_CHOIX
     jp z, DlgChoixApresA        ; fin sur un choix : les reponses remplacent le texte
+; T102 : DlgFermer = fin du dialogue (A sur la derniere boite, ET B a n'importe quelle boite : la 1re, la 2e, la 3e...). B la ferme que la boite
+; s'ecrive encore (DLG_ECRIT) ou attende (DLG_ATTENTE). Le script qui a lance le texte reprend a la ligne d'apres, comme apres un A sur la
+; derniere boite : `dire X` / `poser DR_LU_..` pose donc son drapeau meme si on a ferme avant la fin. Le choix de reponse (DLG_CHOIX) garde
+; le B de T68 (relire) : le nouveau jeu n'en a aucun. Modifie AF, BC, HL.
+DlgFermer:
     ld a, DLG_FINI
     ld [wDlgResultat], a
     call FermerBoite

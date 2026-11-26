@@ -1,38 +1,41 @@
 ; ============================================================
-;  La barre des decouvertes (ticket T90, reprise par CARNET3). Chantier K (carnet). Incluse par decouvertes.asm (main.asm est gele).
+;  La barre de progression (ticket T90, CARNET3, puis T102). Chantier K (carnet). Incluse par decouvertes.asm (main.asm est gele).
 ;
 ;  CONTRAT
-;    - Entree : BarreVersTresor, appelee par la page Decouvertes (decouvertes.asm) APRES le fond et les reperes. Meme banque que la
-;      page (BANQUE_CARNET) : un simple `call`. Rien n'est ecrit en banque 0 (sauf BarreLire, plus bas : elle change de banque).
+;    - Entree : BarreVersTresor, appelee par la page Progression (decouvertes.asm) APRES le fond et les reperes. Meme banque que la
+;      page (BANQUE_CARNET) : un simple `call`. Rien n'est ecrit en banque 0.
 ;    - Sortie : ret ; modifie tout ; n'ecrit que dans wCarnetImage : rangee 1 « n sur N », rangee 2 « choses apprises », rangee 3 la barre
 ;      (un bord, 15 cases de 8 pixels, l'etoile au bout), rangee 4 le repere « l'etoile » avec un petit triangle sous la case ou la barre
 ;      passe FIN_POURCENT (70 %, lu dans episode.asm : le seuil de la fin du jeu). Aucune touche prise.
-;    - Elle laisse derriere elle : wBarreFaites, wBarreTotal, wBarrePixels (lisibles par les tests) et wBarreListe : les numeros des
-;      missions FAITES, dans l'ordre des episodes (wBarreListe[0] a wBarreListe[wBarreFaites - 1]). C'est la liste de la page
-;      Decouvertes. Elle ecrase wBarreEntree et wBarreTitre (BarreLire les relit toujours avant de s'en servir).
+;    - Elle laisse derriere elle : wBarreFaites, wBarreTotal, wBarrePixels (lisibles par les tests).
 ;
-;  CE QUI A CHANGE (CARNET3, decision de l'auteur du 26 novembre 2026 : « n sur 31 choses apprises »)
-;    Le texte dit maintenant « n sur N » : un total, donc ce qui reste a trouver se devine. C'est voulu par l'auteur (maquette validee).
-;    Le titre « VERS LE TRESOR » et « C'est parti ! » n'existent plus. Les mots restent positifs : « choses apprises », jamais de
-;    reussite ni d'echec.
-;
-;  CE QUI RESTE VRAI (regle de conception de l'auteur, ticket #204)
-;    LA BARRE NE DESCEND JAMAIS. Une mission est comptee des qu'elle a une appreciation (wMissionNiveaux, gardee meme quand on la
-;    rejoue) ou qu'elle est marquee finie (wMissionEtapes). Une mission REJOUEE repasse a l'etape 1 mais garde son appreciation :
-;    elle reste comptee. Tant qu'une mission n'est pas finie une premiere fois, elle ne compte pas.
+;  T102 : CE QUI EST COMPTE. Plus de missions : les LECTURES. n = les drapeaux DR_LU_xxx leves (51 au total, LU_NB, episode.asm). Chaque
+;  point lu leve son drapeau a la premiere lecture ; relire ne le compte pas deux fois. Le meme compte sert a la fin du jeu
+;  (FinJeuControler, episode.asm), donc la barre et la fin ne peuvent pas se contredire. LA BARRE NE DESCEND JAMAIS (un drapeau lu reste leve).
 ;
 ;  CE QUI EST CALCULE (jamais ecrit en dur)
-;    faites = les missions des episodes du HEROS JOUE (TableEpisodes, comme EpisodeSuivant : un episode avec un titre et au
-;             moins une mission) qui sont finies. total = toutes les missions de ces episodes.
 ;    pixels = faites * 120 / total, a l'entier inferieur, mais au moins 1 des qu'une chose est faite, et 120 seulement quand tout
 ;             est fait : la barre est pleine a la toute fin, jamais avant, et ne deborde jamais.
 ;    le repere : BARRE_SEUIL_PIXELS = 120 x FIN_POURCENT / 100 (84 aujourd'hui), la case = 84 / 8 = la 11e (colonne BARRE_COL_SEUIL).
-;    Le jour ou une mission s'ajoute a un episode, total monte tout seul : la barre RECULE en pourcentage alors que le nombre de
-;    choses apprises ne bouge pas. C'est voulu : le chiffre en toutes lettres est ce que l'enfant lit, la barre n'est que l'image.
+;    Le chiffre en toutes lettres est ce que l'enfant lit, la barre n'est que l'image. Les mots restent positifs : « choses apprises ».
 ;
 ;  LES TUILES : barre_0 a barre_8 (0 a 8 pixels de bleu) et barre_debut, dans donnees/interface/police.txt (T90) ; le triangle
 ;  pict_haut (CARNET3).
 ; ============================================================
+
+; AVENTURE: eleve
+; T102 : LE NOUVEAU JEU COMPTE DES LECTURES, PLUS DES MISSIONS. UN SEUL ENDROIT : ici. Les 51 drapeaux DR_LU_A01 a DR_LU_D13 (donnees/drapeaux.txt)
+; forment DEUX SUITES de numeros : les 48 premiers (propres a l'eleve, A01 a C12) et les 3 derniers (communs, C13 a C15). Le compteur
+; (BarreCompter, plus bas) les parcourt ; le total est LU_NB ; la fin se gagne a faites x 100 >= FIN_POURCENT x LU_NB, soit LU_SEUIL
+; lectures (70 % de 51 arrondi au-dessus = 36). Un drapeau de lecture de plus = declarer le drapeau (a la suite d'une des deux suites) ; si une
+; suite change de taille, ces lignes la suivent toutes seules (tools/tests/test_lecture_compteur.py verifie que les 51 sont bien dans les deux suites).
+DEF LU_PROPRES_PREMIER   EQU DR_LU_A01
+DEF LU_PROPRES_NB        EQU DR_LU_C12 - DR_LU_A01 + 1
+DEF LU_COMMUNS_PREMIER   EQU DR_LU_C13
+DEF LU_COMMUNS_NB        EQU DR_LU_C15 - DR_LU_C13 + 1
+DEF LU_NB                EQU LU_PROPRES_NB + LU_COMMUNS_NB
+DEF LU_SEUIL             EQU (LU_NB * FIN_POURCENT + 99) / 100
+ASSERT LU_PROPRES_NB > 0 && LU_COMMUNS_NB > 0 && LU_NB < 256, "T102 : les deux suites de drapeaux de lecture sont mal bornees"
 
 DEF BARRE_COL_TITRE   EQU 2
 DEF BARRE_RANGEE_NOMBRE EQU 1      ; « n sur N »
@@ -45,72 +48,13 @@ ASSERT BARRE_LARGEUR == BARRE_CELLULES * 8
 DEF BARRE_SEUIL_PIXELS EQU BARRE_LARGEUR * FIN_POURCENT / 100   ; FIN_POURCENT : episode.asm (le seuil de la fin du jeu)
 DEF BARRE_COL_SEUIL   EQU 2 + BARRE_SEUIL_PIXELS / 8           ; la colonne de la case ou la barre passe ce seuil
 ASSERT BARRE_COL_SEUIL >= 2 && BARRE_COL_SEUIL < 2 + BARRE_CELLULES, "le repere doit tomber sur une case de la barre"
-DEF BARRE_EPISODES    EQU 32                       ; EPISODE_RANGS_MAX : les episodes d'une aventure
-DEF BARRE_TITRE_MAX   EQU 15                       ; caracteres du titre d'episode gardes par BarreLire
-DEF BARRE_LISTE_MAX   EQU MISSIONS_MAX             ; au plus une ligne par numero de mission
 ASSERT TUILE_BARRE_8 == TUILE_BARRE_0 + 8, "les neuf tuiles de la barre se suivent"
 
 SECTION "CarnetBarre_vars", WRAM0
 wBarreFaites: ds 1          ; les missions finies de l'aventure
 wBarreTotal:  ds 1          ; les missions de l'aventure
 wBarrePixels: ds 1          ; 0 a BARRE_LARGEUR
-wBarreBase:   ds 1          ; travail : le premier episode de l'aventure du heros
-wBarreRang:   ds 1          ; travail : l'episode lu
 wBarreTexte:  ds 20         ; le texte de la rangee 1
-wBarreListe:  ds BARRE_LISTE_MAX   ; les numeros des missions faites, dans l'ordre des episodes
-wBarreEntree: ds 5          ; BarreLire : l'episode lu : nombre de missions, puis leurs numeros
-wBarreTitre:  ds BARRE_TITRE_MAX + 1   ; BarreLire : son titre (premiere ligne), fini par 0 ; vide = pas d'episode
-
-SECTION "CarnetPage1_barre", ROM0
-
-EXPORT BarreLire, wBarreEntree, wBarreTitre, wBarreListe
-
-; BarreLire (ex P5Lire, page Episodes) : C = numero d'episode -> wBarreEntree (nombre de missions, puis leurs 4 numeros) et wBarreTitre
-;   (le titre, sa premiere ligne, BARRE_TITRE_MAX caracteres au plus, fini par 0). Premier octet de wBarreTitre a 0 = il n'y a pas
-;   d'episode a ce numero. TableEpisodes est dans BANQUE_EPISODES : cette routine, en banque 0, la rend visible le temps de lire.
-;   Modifie tout.
-BarreLire:
-    xor a
-    ld [wBarreTitre], a
-    ld a, c
-    cp NB_EPISODES
-    ret nc
-    ldh a, [hBanque]
-    push af
-    ld a, BANQUE_EPISODES
-    call ChangerBanque
-    call EpisodeAdresse         ; HL = l'entree de C
-    ld de, wBarreEntree
-    ld b, EPI_TITRE             ; nombre de missions + leurs 4 numeros
-.entree
-    ld a, [hli]
-    ld [de], a
-    inc de
-    dec b
-    jr nz, .entree
-    ld a, [hli]                 ; EPI_TITRE : l'adresse du titre
-    ld h, [hl]
-    ld l, a
-    or h
-    jr z, .fin                  ; 0 = pas d'episode
-    ld de, wBarreTitre
-    ld b, BARRE_TITRE_MAX
-.titre
-    ld a, [hli]
-    and a
-    jr z, .fini
-    cp TXT_LIGNE
-    jr z, .fini                 ; la premiere ligne seulement
-    ld [de], a
-    inc de
-    dec b
-    jr nz, .titre
-.fini
-    xor a
-    ld [de], a
-.fin
-    pop af
-    jp ChangerBanque
 
 SECTION "CarnetBarre_moteur", ROMX, BANK[BANQUE_CARNET]
 
@@ -132,75 +76,36 @@ BarreAfficher:
     call BarreDessiner
     jp BarreEcrireTexte
 
-; BarreCompter : range dans wBarreFaites et wBarreTotal le compte des missions de l'aventure du heros joue. Modifie tout.
+; BarreCompter (T102) : wBarreFaites = le nombre de drapeaux de lecture DR_LU_xxx leves (LU_NB au plus), wBarreTotal = LU_NB.
+;   Les deux suites de numeros viennent de episode.asm (LU_PROPRES_*, LU_COMMUNS_*) : un drapeau lu compte UNE fois, relire ne change rien.
+;   Avant T102 elle comptait les missions finies des episodes ; wBarreListe n'est plus rempli. Modifie tout.
 BarreCompter:
     xor a
     ld [wBarreFaites], a
+    ld a, LU_NB
     ld [wBarreTotal], a
-    ld [wBarreRang], a
-    ld a, [wHerosJoue]
-    rrca
-    rrca
-    rrca
-    and %11100000                   ; heros x 32 : le premier numero de son aventure (comme EpisodeSuivant)
-    ld [wBarreBase], a
-.episode
-    ld a, [wBarreBase]
-    ld hl, wBarreRang
-    add [hl]
-    ld c, a
-    call BarreLire                  ; (banque 0) wBarreEntree : le nombre de missions puis leurs numeros ; wBarreTitre : vide = pas d'episode
-    ld a, [wBarreTitre]
-    and a
-    jr z, .suivant                  ; entree vide
-    ld a, [wBarreEntree]
-    and a
-    jr z, .suivant                  ; sans mission : il ne compte pas
-    ld b, a
-    ld hl, wBarreEntree + 1
-.mission
-    ld a, [hli]
-    push hl
+    ld d, 0                         ; D = les drapeaux leves
+    ld c, LU_PROPRES_PREMIER
+    ld e, LU_PROPRES_NB
+    call .suite
+    ld c, LU_COMMUNS_PREMIER
+    ld e, LU_COMMUNS_NB
+    call .suite
+    ld a, d
+    ld [wBarreFaites], a
+    ret
+; .suite : C = le premier octet de drapeau, E = combien (des octets qui se suivent) ; D monte de 1 par drapeau leve. Modifie AF, BC, E, HL.
+.suite
+    ld a, c
     push bc
-    cp MISSIONS_MAX
-    jr nc, .pasUne                  ; MISSION_AUCUNE : une place vide
-    ld e, a
-    ld d, 0
-    ld hl, wBarreTotal
-    inc [hl]
-    ld hl, wMissionNiveaux
-    add hl, de
-    ld a, [hl]
-    and a
-    jr nz, .faite                   ; une appreciation : finie au moins une fois (et rejouee ou non, elle compte)
-    ld hl, wMissionEtapes
-    add hl, de
-    ld a, [hl]
-    cp MISSION_FINIE
-    jr nz, .pasUne
-.faite
-    ld a, [wBarreFaites]        ; CARNET3 : on garde son numero (E) dans la liste des missions faites
-    cp BARRE_LISTE_MAX
-    jr nc, .compte              ; (garde-fou : jamais plus de lignes que de numeros de mission)
-    ld c, a
-    ld b, 0
-    ld hl, wBarreListe
-    add hl, bc
-    ld [hl], e
-.compte
-    ld hl, wBarreFaites
-    inc [hl]
-.pasUne
+    call TesterOctet                ; NZ = leve
     pop bc
-    pop hl
-    dec b
-    jr nz, .mission
-.suivant
-    ld hl, wBarreRang
-    inc [hl]
-    ld a, [hl]
-    cp BARRE_EPISODES
-    jr c, .episode
+    jr z, .baisse
+    inc d
+.baisse
+    inc c
+    dec e
+    jr nz, .suite
     ret
 
 ; BarrePixelsCalculer : wBarrePixels = wBarreFaites * 120 / wBarreTotal (voir le CONTRAT). Modifie tout.

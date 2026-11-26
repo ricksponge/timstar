@@ -14,26 +14,27 @@
 ;  Les personnages sont caches tant que hCarnet = 1 (CarnetCacher, appelee par la boucle). Le jeu
 ;  les redessine a chaque image : ils reviennent tout seuls a la fermeture.
 ;
-;  UN CARNET A TROIS PAGES (ticket T39 : la charpente ; CARNET3 : de six pages a trois, decision de l'auteur du 26 novembre 2026)
+;  UN CARNET A QUATRE PAGES (T102 ; avant : trois, CARNET3 ; ticket T39 : la charpente ; CARNET3 : de six pages a trois, decision de l'auteur du 26 novembre 2026)
 ;  Une page = une routine CarnetPageN dans son fichier src/carnet/, et une ligne de TablePagesCarnet. La routine compose
 ;  le tampon APRES CarnetFond et CarnetReperes : elle ecrit son titre en rangee 0 (colonne 1) puis son contenu, et
 ;  seulement dans wCarnetImage.
 ;  Gauche / droite tournent la page (EtatCarnet) : wCarnetPage change, puis CarnetComposer et CarnetEnvoyer redessinent.
 ;  Les deux sens bouclent (page 1 a gauche depuis la 3, et l'inverse).
-;  Les trois pages : Decouvertes (decouvertes.asm), Carte (page3.asm), Reglages (page6.asm).
+;  Les quatre pages (T102) : Progression (decouvertes.asm), Carte (page3.asm), Le but du jeu (but.asm), Reglages (page6.asm).
 ;  Retirees par CARNET3 : En cours, A moi / Reperes, Collection, Episodes (et leur rejeu), la page « Personnages » devenue
-;  « Reglages ». Ce que la charpente dessine pour toutes les pages : le cadre, « B Fermer » et « n/3 » en bas.
+;  « Reglages ». Ce que la charpente dessine pour toutes les pages : le cadre, « B Fermer » et « n/4 » en bas.
 ; ============================================================
 
 DEF CARNET_COLS       EQU 20
 DEF CARNET_ROWS       EQU 18
 DEF CARNET_CASES      EQU CARNET_COLS * CARNET_ROWS
-DEF CARNET_NB_PAGES   EQU 3     ; CARNET3 : trois pages, une routine et un fichier chacune
-; Les trois pages, dans l'ordre ou gauche et droite les font tourner.
-DEF CARNET_PAGE_DECOUVERTES EQU 0   ; Decouvertes : « n sur N choses apprises », la barre, la liste, le detail (decouvertes.asm)
+DEF CARNET_NB_PAGES   EQU 4     ; T102 : quatre pages (CARNET3 en avait trois), une routine et un fichier chacune
+; Les quatre pages, dans l'ordre ou gauche et droite les font tourner.
+DEF CARNET_PAGE_DECOUVERTES EQU 0   ; Progression : « n sur 51 », la barre, le repere des 70 % (decouvertes.asm ; le nom de constante date de CARNET3)
 DEF CARNET_PAGE_CARTE       EQU 1   ; Carte : la ville, le lieu du personnage, le « ! » (T41)
-DEF CARNET_PAGE_REGLAGES    EQU 2   ; Reglages : garder, options (son, eclairs), effacer, tresor (page6.asm, T40)
-ASSERT CARNET_NB_PAGES <= 9         ; le numero de page est affiche sur UN chiffre (« n/3 »)
+DEF CARNET_PAGE_BUT         EQU 2   ; Le but du jeu : un texte (carnet/but.asm, T102)
+DEF CARNET_PAGE_REGLAGES    EQU 3   ; Options : garder, options (son, eclairs), effacer, tresor (page6.asm, T40 ; le titre reste « Réglages »)
+ASSERT CARNET_NB_PAGES <= 9         ; le numero de page est affiche sur UN chiffre (« n/4 »)
 DEF CARNET_CASE_NUMERO EQU CARNET_COLS * (CARNET_ROWS - 1) + 14   ; la case du chiffre, dans le tampon
 DEF CARNET_ESPACE     EQU CHARVAL(" ")   ; le code de l'espace dans la police (pour couper un texte)
 
@@ -189,9 +190,11 @@ CarnetTouchesPage:
 ; CarnetPasDeTouches. T40 (page 6) remplit CarnetPage6Touches, les autres pages changent leur ligne ici.
 TablePagesTouches:
     ASSERT @ - TablePagesTouches == CARNET_PAGE_DECOUVERTES * 2
-    dw CarnetDecouvertesTouches     ; Decouvertes (decouvertes.asm)
+    dw CarnetPasDeTouches           ; Progression (decouvertes.asm) : aucune touche (T102)
     ASSERT @ - TablePagesTouches == CARNET_PAGE_CARTE * 2
     dw CarnetPage3Touches           ; Carte (page3.asm, T41)
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_BUT * 2
+    dw CarnetPasDeTouches           ; Le but du jeu (but.asm) : aucune touche (T102)
     ASSERT @ - TablePagesTouches == CARNET_PAGE_REGLAGES * 2
     dw CarnetPage6Touches           ; Reglages (page6.asm)
     ASSERT @ - TablePagesTouches == CARNET_NB_PAGES * 2
@@ -250,9 +253,11 @@ CarnetComposer:
 ; CARNET_PAGE_... : un ASSERT avant chaque ligne refuse un oubli ou une inversion.
 TablePagesCarnet:
     ASSERT @ - TablePagesCarnet == CARNET_PAGE_DECOUVERTES * 2
-    dw CarnetDecouvertes    ; Decouvertes (decouvertes.asm)
+    dw CarnetDecouvertes    ; Progression (decouvertes.asm)
     ASSERT @ - TablePagesCarnet == CARNET_PAGE_CARTE * 2
     dw CarnetPage3          ; Carte (page3.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_BUT * 2
+    dw CarnetBut            ; Le but du jeu (but.asm)
     ASSERT @ - TablePagesCarnet == CARNET_PAGE_REGLAGES * 2
     dw CarnetPage6          ; Reglages (page6.asm)
     ASSERT @ - TablePagesCarnet == CARNET_NB_PAGES * 2   ; la table a exactement CARNET_NB_PAGES pages
@@ -260,7 +265,7 @@ TablePagesCarnet:
 ; ------------------------------------------------------------
 ; CarnetReperes : ce que la charpente ecrit sur toutes les pages, dans le bord du bas :
 ;   colonne  1 : « B Fermer »
-;   colonne 12 : « n/3 » entre deux chevrons, le rappel que gauche et droite tournent la page
+;   colonne 12 : « n/4 » entre deux chevrons, le rappel que gauche et droite tournent la page
 ; Le titre de la page, lui, est ecrit par la routine de la page (rangee 0, colonne 1).
 ; Modifie tout.
 ; ------------------------------------------------------------

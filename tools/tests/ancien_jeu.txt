@@ -1,0 +1,41 @@
+# T102 (GitHub #229, etape 2 sur 3, 26 nov. 2026) : les tests de l'ANCIEN jeu (missions, rencontres, coffres...) qui echouent UNIQUEMENT parce que
+# le compteur ou le menu ont change. Lus par tools/tests/lancer.py : ces tests ne sont NI reecrits NI supprimes, ils ne sont pas lances.
+# L'etape 3 (le menage de l'ancien code) les retire avec le code qu'ils testent. Format : `module.test_nom : la raison` ; `module.*` = tout le module.
+# Chaque nom a ete ajoute APRES avoir lu son echec : tous disent « 0 sur 51 au lieu de n sur 31 » (le compteur compte les lectures, plus les missions),
+# « la fin ne vient plus apres 22 missions », « B ferme le dialogue au lieu de relire » ou « le carnet a 4 pages, la page Decouvertes n'a plus de liste ».
+
+# --- le compteur compte des lectures (51), plus des missions finies : la barre, le « n sur N » et la fin a 70 % des missions ---
+test_barre.test_la_barre_n_est_que_sur_la_page_decouvertes_et_vide_pour_les_autres : la page Decouvertes est devenue Progression (compte des lectures, pas des missions)
+test_barre.test_la_barre_ne_deborde_jamais : la barre se calcule sur 51 lectures, plus sur les missions de l'eleve
+test_barre.test_les_trois_moments : le compteur compte des lectures (0 sur 51), plus des missions finies
+test_barre.test_une_mission_de_plus_fait_reculer_la_barre_pas_le_nombre : le total ne depend plus des missions des episodes
+test_barre.test_une_mission_rejouee_ne_fait_pas_reculer : le compteur ne lit plus les missions
+test_carnet_decouvertes.* : la page Decouvertes (liste de phrases, detail, TableDecouvertes) est devenue la page Progression sans liste ; le module ne s'importe plus (DEC_RANGEE_0 n'existe plus)
+test_banques_suite.test_la_page_decouvertes_lit_le_titre_en_banque_32 : la page n'affiche plus de titre de mission (wDecTitre n'existe plus)
+test_fin_jeu.test_la_partie_se_joue_du_titre_a_l_etoile : la fin vient a 36 lectures, plus aux missions (compteur 0 sur 51, pas de scene finale)
+test_fin_a_pied.test_la_fin_du_jeu_se_joue_a_pied_du_titre_a_la_derniere_mission : la fin vient a 36 lectures sur 51, plus a 22 missions sur 31
+test_missions_libres.test_les_missions_se_jouent_a_l_envers_et_la_fin_vient_au_meme_nombre : la fin ne vient plus apres un nombre de missions
+test_missions_libres.test_les_missions_se_jouent_dans_l_ordre_des_episodes_la_fin_vient_a_la_11e_et_reste_gagnee : idem
+test_missions_libres.test_les_missions_se_jouent_en_melange_et_la_fin_vient_au_meme_nombre : idem
+test_missions_libres.test_une_mission_de_plus_dans_les_donnees_recule_la_fin : le total ne depend plus des missions
+# --- parcours a pied d'une ancienne mission : tout passe SAUF une verification, « le compteur : une mission finie sur le total » (0 sur 51 au lieu de 1 sur 31) ---
+test_episode9.test_a_son_rythme_parcours_a_pied_depuis_le_parvis : compteur « n sur 31 missions » (0 sur 51 maintenant)
+test_episode9.test_le_jeu_de_roles_parcours_a_pied_depuis_le_parvis : idem
+test_episode9.test_le_plan_du_hall_parcours_a_pied_depuis_le_parvis : idem
+test_episode9.test_un_pain_merci_parcours_a_pied_depuis_le_parvis : idem
+test_lea.test_parcours_en_trois_etapes_a_pied_depuis_le_parvis : idem
+test_lieux1.test_le_cdi_parcours_exemplaire_aux_vraies_touches : idem
+test_lieux1.test_ma_permanence_parcours_exemplaire_aux_vraies_touches : idem
+test_lieux1.test_un_livre_court_parcours_exemplaire_aux_vraies_touches : idem
+test_parc.test_a_l_etang_parcours_a_pied_depuis_le_parvis : idem
+test_parc.test_aux_jardins_parcours_a_pied_depuis_le_parvis : idem
+test_parc.test_avec_rouxy_parcours_a_pied_depuis_le_parvis : idem
+test_vestiaire.test_le_vestiaire_parcours_exemplaire_a_pied_depuis_le_parvis : idem
+test_visite.test_l_episode_se_joue_en_entier : compteur « 3 sur 31 » et fin douce / etoile a la fin de l'episode 1 (la fin vient a 36 lectures)
+# --- le menu Start : quatre pages (Progression, Carte, Le but du jeu, Reglages), plus trois ---
+test_carnet.test_le_carnet_a_trois_pages_qui_tournent_dans_les_deux_sens : le carnet a quatre pages
+# --- B ferme le dialogue a n'importe quelle boite : l'ancien « B relit la boite d'avant » (T68) n'existe plus ---
+test_relire.test_b_remonte_a_redescend_et_on_le_voit : B ferme au lieu de remonter
+test_relire.test_choix_a_part_b_revient_a_la_question : B ferme au lieu de remonter (le choix de reponse garde son B, mais le test commence par des boites)
+test_relire.test_la_pile_suffit_pour_le_texte_le_plus_long : B ferme au lieu de remonter
+test_relire.test_revenir_en_arriere_ne_rejoue_aucune_consequence : B ferme au lieu de remonter

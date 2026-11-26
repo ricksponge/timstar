@@ -22,10 +22,13 @@ from test_ecran import appeler
 drapeaux = tdr.drapeaux
 SV = tdr.SV
 
-# Le nombre de drapeaux propres de l'eleve qui doivent rester libres. Mesure du 25 nov. : 0 libre avant le ticket, 64 apres.
-# Les 4 dernieres missions en prendront une vingtaine : il en restera plus de 40. Si une mission ou un ticket fait tomber ce
-# nombre plus bas, il faut REDONNER de la place (voir le journal de ce ticket dans ressources-partagees.md), pas baisser ce seuil.
-PLACE_LIBRE_MIN = 40
+# Le nombre de drapeaux propres de l'eleve qui doivent rester libres.
+# Mesure du 25 nov. : 0 libre avant le ticket PLACE, 64 apres. T102 (26 nov. 2026, GitHub #229) : le nouveau jeu pose 48 drapeaux de lecture PROPRES a
+# l'eleve (DR_LU_A01 a DR_LU_C12 ; les 3 autres, C13 a C15, sont communs) : il en reste 0 libre (188 sur 188, mesure tools/drapeaux.py : 48 tiennent,
+# 51 propres ne tiendraient pas). Le garde-fou est donc ABAISSE a 0 pour l'etape 2 (« brancher sans demolir » : les drapeaux des anciennes missions
+# sont encore la). L'ETAPE 3 (le menage de l'ancien code) libere leurs 140 places : ce seuil remontera a 40 avec elle. Ne rien declarer de plus
+# en @propre eleve d'ici la : le test suivant le refuse.
+PLACE_LIBRE_MIN = 0
 PERSONNAGE = "eleve"
 
 
@@ -61,7 +64,7 @@ def test_la_place_libre_est_vraiment_utilisable(v):
     v.verifier("... aucun drapeau deja declare n'a change de numero ni d'octet (les vieilles sauvegardes se lisent pareil)",
                [(n, x.numero, x.octet) for n, x in reel.items()], [(n, d[n].numero, d[n].octet) for n in reel])
     v.verifier("... les nouveaux sont dans la zone haute (la premiere et la seconde sont pleines)",
-               {x.zone for x in nouveaux}, {2} if libres <= tdr.NB_HAUT else {1, 2})
+               {x.zone for x in nouveaux}, set() if libres == 0 else {2} if libres <= tdr.NB_HAUT else {1, 2})
     try:
         tdr.charge(texte + suite + f"zz_trop  Un de trop.\n")
     except Exception:

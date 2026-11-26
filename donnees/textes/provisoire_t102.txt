@@ -1,0 +1,23 @@
+; PROVISOIRE-T102 : texte d'essai de la page « Le but du jeu » du menu Start (src/carnet/but.asm, TEXTE_PAGE_BUT).
+; Il reprend les 12 premieres lignes de « Le but du jeu » (docs/archive/maquettes/t101/hors-points.txt, texte de l'auteur).
+; L'agent contenu ajoute le vrai texte TEXTE_BUT_DU_JEU ; l'integrateur de T102 remplace TEXTE_PAGE_BUT par lui et SUPPRIME ce fichier.
+[provisoire_t102_but]
+@
+Tu entres au
+collège.
+Promène-toi.
+---
+@
+Parle aux gens.
+Lis ce que tu
+trouves.
+---
+@
+Chaque chose
+apprise fait
+avancer la barre.
+---
+@
+Quand tu en sais
+assez, tu connais
+la vérité sur

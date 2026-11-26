@@ -96,6 +96,7 @@ DEF EPISODES_OCTETS      EQU 4    ; les octets de « episodes termines » d'une 
 DEF EPISODE_RANGS_MAX    EQU 32   ; episodes par aventure (un bit chacun)
 DEF EPISODE_MISSIONS_MAX EQU 4    ; missions par episode (doc v2/02, partie 5 : 2 a 4)
 DEF FIN_POURCENT         EQU 70   ; M1 : la fin du jeu se gagne quand faites x 100 >= FIN_POURCENT x total (missions de l'eleve)
+; T102 : le nouveau jeu compte des LECTURES : LU_NB, LU_SEUIL et les deux suites de drapeaux sont definis dans carnet/barre.asm (un seul endroit).
 ; La taille de la place gardee dans la sauvegarde fait foi : si elle change, ces deux lignes ne s'assemblent plus.
 ASSERT EPISODES_OCTETS == SVP_DRAPEAUX - SVP_EPISODES, "episodes termines : SVP_EPISODES ne fait plus 4 octets"
 ASSERT EPISODE_RANGS_MAX == EPISODES_OCTETS * 8, "EPISODE_RANGS_MAX doit etre 8 bits par octet garde"
