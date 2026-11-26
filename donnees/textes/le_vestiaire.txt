@@ -1,6 +1,6 @@
 ; Textes de la mission « Le vestiaire » (paquet B, B3, numero 38). Scripts : donnees/scripts/le_vestiaire.asm. Mission : donnees/missions/le_vestiaire.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
-; Malo, un eleve de 4e, montre le vestiaire. Aucun mot de sante. Malo parle de sport et de sacs, jamais de tenue ni de corps.
+; Malo, un eleve de 4e, montre le vestiaire. Aucun mot de sante. Malo parle de sport et de sacs : « on se change vite » est un geste de tous les jours, jamais un mot sur le corps ni la tenue de quelqu'un.
 ; Voix (TEXTES-I) : Malo parle ; Timothee dit « je » (ses choix, son « A RETENIR ») ; la narration n'a pas de nom et ne dit jamais « tu ».
 ; Les trois conseils : se changer vite, nommer son sac, dire un oubli au prof de sport (a verifier : usages courants, pas un reglement).
 
@@ -50,7 +50,8 @@ Il est là pour ça.
 Mon sac, je le
 mets où ?
 ---
-Mets ton prénom
+Sur un banc, avec
+ton prénom écrit
 sur ton sac.
 ---
 Comme ça, tu le
@@ -98,7 +99,7 @@ Voilà. Tu sais où
 te changer, et où
 poser ton sac.
 ---
-Au fait, on dit
+Ah, et on dit
 qu'une étoile est
 tombée du ciel !
 ---

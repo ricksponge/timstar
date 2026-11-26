@@ -46,8 +46,8 @@ demain.
 ---
 @ Papa
 Le soir, un sac de
-sport se pose près
-de la porte.
+sport se prépare
+pour demain.
 
 [sport_papa_armoire] Timothée
 Il est sur
@@ -60,8 +60,8 @@ près du lit !
 ---
 @ Papa
 Le soir, un sac de
-sport se pose près
-de la porte.
+sport se prépare
+pour demain.
 
 [sport_papa_maman] Timothée
 Je crois qu'il est

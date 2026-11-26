@@ -28,7 +28,7 @@ Tu cherches
 quelque chose ?
 {choix}
 > Pas de cahier
-> Je vois Octave
+> Voir Octave
 > Rien, merci
 
 [cahier_main] Mme Chartier
@@ -46,7 +46,8 @@ Je t'aide.
 
 [cahier_vers_octave] Mme Chartier
 @ Timothée
-Je vois Octave.
+Je vais voir
+Octave.
 ---
 Bonne idée.
 Octave est là-bas,

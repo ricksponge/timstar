@@ -26,8 +26,8 @@ appuie sur <BOUTON_A>.
 
 [respire_lise_fin] Lise
 Un geste à toi :
-respire comme sur
-une bougie.
+souffle doucement
+comme une bougie.
 ---
 Avant de parler,
 ou s'il y a du

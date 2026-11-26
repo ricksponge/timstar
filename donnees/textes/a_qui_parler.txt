@@ -80,7 +80,7 @@ est là, elle aide.
 [parler_lise_s3] Lise
 Viens quand tu
 veux. Mon bureau
-est calme, ouvert.
+est calme.
 
 [parler_samia_s1] Samia
 Tu cherches ta

@@ -47,8 +47,8 @@ Que faire ?
 
 ; Suites du choix (T18) : un texte par reponse. Rien d'humiliant dans aucune.
 [bourg02_pf_mairie] Timothée
-On le porte à la
-mairie.
+Je dis : à la
+mairie !
 ---
 @ Client
 D'accord, je le
@@ -58,16 +58,16 @@ Merci du conseil !
 @ Timothée
 À retenir :
 Objet trouvé : je
-donne à un adulte.
+le rapporte.
 
 [bourg02_pf_brigade] Timothée
-On le porte à la
-brigade.
+Je dis : à la
+brigade !
 ---
 @ Client
-Merci ! Le voici.
-Trouvé vers 8 h,
-près du banc.
+Merci ! Je le
+porte là-bas.
+Bon conseil !
 ---
 @ Client
 Les gens de la
@@ -77,7 +77,7 @@ quoi faire.
 @ Timothée
 À retenir :
 Objet trouvé : je
-donne à un adulte.
+le rapporte.
 
 ; BOURG-04, place de la Mairie : Léa, à gauche de la fontaine
 [bourg04_lea] Léa

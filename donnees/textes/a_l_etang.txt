@@ -72,7 +72,7 @@ J'écoute l'eau.
 @
 Plouf... plouf...
 L'eau fait un doux
-bruit. Il sourit.
+bruit. Tim sourit.
 
 [etang_canards_fin] Timothée
 Papy Pierre est au
@@ -93,9 +93,9 @@ Tu les as vus ?
 Moi, rien pris.
 J'aime le calme.
 ---
-Quand ça s'agite,
-je viens ici. Je
-parle tout bas.
+Quand ça va trop
+vite, je viens ici
+et je respire.
 ---
 Hier soir, le ciel
 était dans l'eau.
@@ -103,8 +103,8 @@ Même les étoiles !
 ---
 @ Timothée
 À retenir :
-Ça s'agite ? Je
-respire, tout bas.
+Trop vite ? Je
+respire un coup.
 
 [etang_ordinaire] Papy
 Je pêche. Ici, on

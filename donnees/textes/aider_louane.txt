@@ -10,8 +10,8 @@ où aller.
 ---
 @ Timothée
 Je t'écoute.
-Dis-moi ce que
-tu veux.
+Dis-moi où tu
+veux aller.
 
 [aider_louane_question] Louane
 Tu connais déjà le
@@ -34,7 +34,7 @@ La cour, oui !
 ---
 Après la grille,
 il y a la cour.
-Le hall, en haut.
+Le hall, à gauche.
 
 [aider_louane_hall] Timothée
 Le hall, oui !

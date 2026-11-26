@@ -71,8 +71,8 @@ est nombreux !
 ---
 @ Louane
 Si ça ne va pas,
-on le dit à Samia
-ou à Karim.
+on le dit à la
+vie scolaire.
 ---
 J'ai peur ? Je le
 dis à la vie
@@ -308,9 +308,9 @@ D'accord. Ma porte
 est ouverte.
 ---
 @ Lise
-Elle est dans le
-hall, avec une
-étoile au mur.
+Mon bureau est
+dans le hall, avec
+une étoile au mur.
 ---
 Lise est dans le
 hall. Sa porte est
@@ -328,9 +328,9 @@ Je suis ta
 professeure
 principale.
 ---
-Tu peux me voir
-quand tu veux.
-Je peux répéter.
+Pose-moi une
+question quand tu
+veux. Je répète.
 ---
 @ Timothée
 Pas compris ? Je
@@ -468,8 +468,8 @@ calme.
 ---
 @ Lise
 Respire doucement.
-Reste aussi
-longtemps.
+Reste autant
+que tu veux.
 ---
 Trop de bruit ? Je
 vais chez Lise et

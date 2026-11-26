@@ -11,13 +11,12 @@ Je voudrais un
 endroit calme.
 Tu viens ?
 {choix}
-> Oui, viens
+> Oui, allons-y
 > Chez Lise
 
 [coin_octave_oui] Octave
 @ Timothée
-Oui, viens avec
-moi !
+Oui, allons-y !
 ---
 D'accord. Je te
 suis.
@@ -48,7 +47,7 @@ assis, tranquille.
 Ma porte est
 ouverte.
 ---
-Octave peut venir
+Un ami peut venir
 avec toi.
 
 [coin_lise_accueil] Lise
@@ -103,7 +102,7 @@ sur le mur ? Un
 ---
 Il dit qu'une
 vraie est tombée
-du ciel. Je crois.
+du ciel. Peut-être
 ---
 @ Timothée
 À RETENIR :
