@@ -1,7 +1,11 @@
-; Textes de l'episode 1 de Timothee, « La visite » (ticket T77). Scripts : src/scripts_visite.asm. Missions : donnees/missions/visite.txt.
+; Textes de l'episode 1 de Timothee, « La visite » (ticket T77, reecrits en TEXTES-J). Scripts : src/scripts_visite.asm.
+; Donnees de la visite : donnees/missions/visite.txt.
 ; Juin, en CM2. TOUTE la classe decouvre le college ce jour-la : Louane, Ryan, Lila le disent aussi (docs/v2/20, ligne 278).
+; Deux conversations : « Passer la grille » (trouver son chemin : grille, cour, deux portes) et « Les cinq lieux »
+; (la vie scolaire, c'est pour tout : je demande la d'abord).
+; LES TROIS VOIX : un personnage dit « tu » ; Timothee dit « je » (etiquette « Timothée ») ; la narration (« @ » seul) n'a jamais de « tu ».
 ; Les regles de confort (une consigne par boite, aucun chrono, se tromper ne coute jamais de points, B pour relire) sont celles de
-; donnees/textes/college.txt. Aucun mot medical : l'infirmerie est un LIEU, on dit sa porte et son couloir, rien de plus.
+; donnees/textes/college.txt. Aucun mot medical : l'endroit ou un adulte aide est un LIEU, on dit sa porte, rien de plus.
 ; Le college n'a aucun service qui « suive » Timothee : personne ne pose la question (docs/v2/20, ligne 426).
 
 ; ============================================================
@@ -16,8 +20,14 @@ Toute la classe
 vient. C'est ma
 première fois.
 ---
-Va voir Samia,
-à la grille.
+@ Timothée
+Moi aussi ! Je ne
+sais pas encore où
+aller.
+---
+Va voir Samia, à
+la grille. Elle
+montre le chemin.
 
 [visite_louane_grille] Louane
 Je reste près de
@@ -48,9 +58,13 @@ Waouh ! C'est bien
 plus grand que
 l'école !
 ---
-Personne ici ne
-l'a vu de près.
-C'est une visite.
+Ma mamie dit
+qu'une étoile est
+tombée par ici.
+---
+Tout le monde est
+un peu perdu. Je
+demande à Louane !
 
 [visite_panneau]
 @
@@ -58,10 +72,10 @@ COLLÈGE
 ROMAIN ROLLAND
 Plessis-Robinson
 ---
-@
-C'est un vrai
-collège. Et on y
-entre aujourd'hui.
+@ Timothée
+C'est ici.
+C'est grand, mais
+je vais y arriver.
 
 ; ============================================================
 ;  MOU-06 : la grille. Samia accueille les CM2.
@@ -74,11 +88,16 @@ ne presse.
 Moi, c'est Samia.
 Je suis à la vie
 scolaire.
+---
+La vie scolaire,
+c'est pour tout.
+Demande-moi !
 
 ; SIMPL-A : la derniere boite de Samia dit ou aller. Plus de panneau a lire : Samia envoie vers Malo.
 [visite_samia_malo] Samia
 Va voir Malo,
-dans la cour.
+dans la cour. Il
+montre le chemin.
 
 [visite_indice_malo] Samia
 Malo est dans la
@@ -112,11 +131,10 @@ Salut ! Moi, c'est
 Malo, en 4e. Je
 guide la visite.
 ---
-Au début, tout le
-monde découvre.
-C'est normal.
----
+Au début, on se
+repère peu à peu.
 Regarde la cour.
+---
 Qu'est-ce que tu
 vois ?
 {choix}
@@ -124,29 +142,49 @@ vois ?
 > Deux portes
 > C'est grand
 
-[visite_cour_monde] Malo
+[visite_cour_monde] Timothée
+Je vois du monde.
+---
+@ Malo
 Oui ! Plein
 d'élèves. On s'y
 fait peu à peu.
 
-[visite_cour_portes] Malo
+[visite_cour_portes] Timothée
+Je vois deux
+portes.
+---
+@ Malo
 Oui : deux portes.
 À gauche, le hall.
 À droite, le self.
 
-[visite_cour_grand] Malo
+[visite_cour_grand] Timothée
+C'est grand.
+---
+@ Malo
 Oui, c'est grand.
 Il y a de la
 place pour tous.
 
 [visite_cour_fin] Malo
-Voilà : tu es
-dans la cour. Le
-collège est réel.
+Voilà la cour.
+Elle mène aux
+deux portes.
 ---
 Reviens me voir :
 je te montre cinq
 lieux utiles.
+---
+@ Timothée
+Pour me repérer :
+grille, cour,
+puis deux portes.
+---
+@ Timothée
+Si je ne sais pas,
+je demande à Samia
+ou à Malo.
 
 ; apres la visite de la cour, avant les cinq lieux (Malo n'a plus rien a dire de neuf)
 [visite_malo_lieux] Malo
@@ -155,11 +193,12 @@ utiles tout de
 suite.
 ---
 La vie scolaire,
-l'infirmerie,
-le CDI.
+A03 (un adulte qui
+aide) et le CDI.
 ---
-Le self, et les
-toilettes.
+Le self et les
+toilettes. Le plan
+les montre.
 ---
 Va voir Karim,
 au hall.
@@ -170,15 +209,22 @@ trouver. Va voir
 Karim, au hall.
 
 [visite_malo_fin] Malo
-Tu as trouvé les
-cinq lieux !
+Tu connais les
+cinq lieux,
+maintenant.
 ---
 Tiens, le plan du
 collège, plié.
 Garde-le.
 ---
+@ Timothée
+Un plan m'aide :
+je trouve mon
+chemin.
+---
 En septembre, tu
-sauras où aller.
+retrouveras ton
+chemin.
 
 [visite_fin_bus]
 @
@@ -188,27 +234,29 @@ plie le plan.
 ---
 @
 Il le glisse dans
-sa poche. Le
-collège est réel.
+sa poche. Il saura
+qui demander.
 
 ; ============================================================
-;  MOU-08 : le hall. Karim (vie scolaire) et le plan, trois questions.
+;  MOU-08 : le hall. Karim (vie scolaire) et le plan, trois lieux.
 ; ============================================================
 [visite_karim] Karim
 Bonjour ! Ici,
 c'est la vie
 scolaire.
 ---
-Un souci ? Venez
-me voir. Je suis
-toujours là.
+La vie scolaire,
+c'est pour tout.
+Viens me voir !
 ---
-Lis le plan, sur
-le mur. Appuie
-sur A.
+@ Timothée
+Un doute ? Je vais
+d'abord à la vie
+scolaire.
 ---
-Le self ? Va voir
-Lila, au self.
+Le plan est sur le
+mur. Le self ? Va
+voir Lila.
 
 [visite_karim_deja] Karim
 Le plan est sur le
@@ -219,7 +267,7 @@ self, à droite.
 @
 LE PLAN
 À gauche : A03,
-l'infirmerie
+un adulte qui aide
 ---
 @
 À droite : A04,
@@ -230,17 +278,26 @@ toilettes
 Le self : la cour,
 à droite. Ici : la
 vie scolaire.
+---
+@ Timothée
+Un plan m'aide :
+je trouve mon
+chemin.
 
 [visite_tout_trouve]
 @
-Tu as trouvé les
-cinq lieux ! Le
+Les cinq lieux
+sont repérés. Le
 plan est plié.
 ---
-@
-Garde-le. En
-septembre, tu
-sauras où aller.
+@ Timothée
+En septembre, je
+saurai où aller.
+---
+@ Timothée
+Pour tout, je vais
+d'abord à la vie
+scolaire.
 
 ; ============================================================
 ;  MOU-11 : le self. Lila decouvre aussi.
@@ -253,6 +310,15 @@ l'an prochain.
 Moi aussi, c'est
 ma première fois.
 Je regarde tout !
+---
+Ici, tout le monde
+parle d'une étoile
+tombée du ciel.
+---
+@ Timothée
+Au self, je prends
+un plateau. Je
+peux demander.
 
 [visite_lila_deja] Lila
 Je regarde encore
