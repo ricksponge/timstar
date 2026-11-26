@@ -169,7 +169,7 @@ def test_les_numeros_de_karate_sont_ceux_des_sources(v):
 
 def test_les_textes_de_karate_sont_simples_et_sans_mot_medical(v):
     noms = [n for n in TEXTES.par_nom if n.startswith("karate_")]
-    v.verifier("cinq textes de Karim", len(noms), 5)
+    v.verifier("cinq textes de Karim", len(noms), 8)
     for n in noms:
         t = TEXTES.par_nom[n]
         corps = " ".join(l for b in t.boites for l in b.lignes)
@@ -318,8 +318,8 @@ def test_la_mission_se_joue_chez_karim_aux_vraies_touches(v):
                (False, False, False))
     karim_parle(jeu)
     vu = tr.pilote(jeu, reponses=(0,), minijeu=jouer_cinq, jeu_attendu=KARATE)       # « Oui, d'accord » ; puis cinq coups, puis B
-    attendues = [tr.vues("karate_karim_offre"), tr.vues("karate_karim_debut"), tr.vues("karate_karim_fin"),
-                tr.vues("objet_recu")]      # T100 : la ceinture donne la boite commune « Tu as recu un objet ! »
+    attendues = [tr.vues("karate_karim_offre"), tr.vues("karate_timo_oui"), tr.vues("karate_karim_debut"), tr.vues("karate_karim_fin"),
+                tr.vues("karate_retenir"), tr.vues("objet_recu")]      # T100 : la ceinture donne la boite commune « Tu as recu un objet ! »
     v.verifier("Karim a fait son offre, puis explique, puis dit son mot de la fin (les boites lues a l'ecran)", vu["boites"], [b for t in attendues for b in t])
     v.verifier("le mini-jeu s'est lance une fois", vu["minijeux"], 1)
     v.verifier("l'ecran de fin de mission est venu, puis le coffre", (vu["fin_mission"] >= 1, vu["coffres"] >= 1), (True, True))
@@ -338,7 +338,7 @@ def test_on_ne_perd_pas_et_on_ne_reste_pas_bloque_en_sortant_tout_de_suite(v):
     vu = tr.pilote(jeu, reponses=(0,), minijeu=lambda j: j.tenir("b", 2), jeu_attendu=KARATE)     # B des l'arrivee : aucun coup
     v.verifier("sans un coup, Karim dit la meme chose et la mission finit quand meme",
                (tc.drapeau(jeu, "karate_fini"), tm.lire_tab(jeu, "wMissionEtapes", M_KARATE), tmj.record(jeu, KARATE)), (True, tm.FINIE, 0))
-    v.verifier("... les memes boites de fin", vu["boites"][-len(tr.vues("karate_karim_fin")) - 1:], tr.vues("karate_karim_fin") + tr.vues("objet_recu"))
+    v.verifier("... les memes boites de fin", vu["boites"][-len(tr.vues("karate_karim_fin")) - len(tr.vues("karate_retenir")) - 1:], tr.vues("karate_karim_fin") + tr.vues("karate_retenir") + tr.vues("objet_recu"))
     jeu.fin()
 
 
@@ -348,11 +348,11 @@ def test_plus_tard_ne_commence_rien_et_karim_redemande(v):
     vu = tr.pilote(jeu, reponses=(1,))          # « Plus tard »
     v.verifier("Karim dit « Pas de souci » ; aucun mini-jeu, aucune mission ; la premiere fois il a fait toute son offre",
                (vu["boites"], vu["minijeux"], tc.drapeau(jeu, "karate_pris"), tc.drapeau(jeu, "karate_bis"), tmj.est_ouvert(jeu, KARATE)),
-               ([b for t in (tr.vues("karate_karim_offre"), tr.vues("karate_karim_non")) for b in t], 0, False, True, False))
+               ([b for t in (tr.vues("karate_karim_offre"), tr.vues("karate_timo_plus_tard"), tr.vues("karate_karim_non")) for b in t], 0, False, True, False))
     karim_parle(jeu)
     vu = tr.pilote(jeu, reponses=(1,))
     v.verifier("la fois suivante il redemande, plus court (et « plus tard » est toujours permis)",
-               (vu["boites"], vu["minijeux"]), ([b for t in (tr.vues("karate_karim_redemande"), tr.vues("karate_karim_non")) for b in t], 0))
+               (vu["boites"], vu["minijeux"]), ([b for t in (tr.vues("karate_karim_redemande"), tr.vues("karate_timo_plus_tard"), tr.vues("karate_karim_non")) for b in t], 0))
     karim_parle(jeu)
     vu = tr.pilote(jeu, reponses=(0,), minijeu=jouer_cinq, jeu_attendu=KARATE)
     v.verifier("puis on dit oui : le mini-jeu se lance et la mission finit", (vu["minijeux"], tc.drapeau(jeu, "karate_fini")), (1, True))

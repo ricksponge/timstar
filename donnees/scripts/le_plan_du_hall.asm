@@ -39,6 +39,7 @@ Script_PlanKarim:
 .suite
     sinon DR_PLAN_BUREAU, .reste
     dire TEXTE_PLAN_FIN                 ; le bureau de Lise est vu
+    dire TEXTE_PLAN_RETENIR             ; TEXTES-H : « A retenir », dit par Timothee
     note 4
     points 1
     poser DR_PLAN_FINI

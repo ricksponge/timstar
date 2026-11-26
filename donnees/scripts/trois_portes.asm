@@ -51,6 +51,7 @@ Script_PortesHugo:
     dire TEXTE_PORTES_HUGO_MERCI
     points 1
     dire TEXTE_PORTES_HUGO_ADIEU
+    dire TEXTE_PORTES_RETENIR       ; TEXTES-H : « A retenir », dit par Timothee
     poser DR_PORTES_FINI
     fin_mission                     ; l'ecran de fin ; le script reprend ensuite
     fin

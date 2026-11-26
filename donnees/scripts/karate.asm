@@ -32,12 +32,14 @@ Script_KarateKarim:
 .oui
     mission M_KARATE                           ; etape 1, zero point
     poser DR_KARATE_PRIS
+    dire TEXTE_KARATE_TIMO_OUI                 ; TEXTES-H : Timothee redit son choix
     dire TEXTE_KARATE_KARIM_DEBUT
     points 2
     etape 2
     minijeu_ouvre MJ_KARATE                    ; le script reprend ici quand l'enfant sort (B)
     points 2
     dire TEXTE_KARATE_KARIM_FIN
+    dire TEXTE_KARATE_RETENIR                  ; TEXTES-H : « A retenir », dit par Timothee
     poser DR_KARATE_FINI
     donner_objet OBJET_EL_CEINTURE_KARATE   ; la ceinture (T100) : avant fin_mission, qui sauve la partie
     fin_mission
@@ -45,5 +47,6 @@ Script_KarateKarim:
 .plusTard
     poser DR_KARATE_BIS                        ; Karim redemandera plus court
     poser DR_KARATE_PLUS_TARD                  ; M2 : Karim propose une autre mission d'abord (perso_karim.asm)
+    dire TEXTE_KARATE_TIMO_PLUS_TARD           ; TEXTES-H : Timothee redit son choix
     dire TEXTE_KARATE_KARIM_NON
     fin

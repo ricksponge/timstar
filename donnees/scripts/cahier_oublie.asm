@@ -52,6 +52,7 @@ Script_CahierChartier:
     dire TEXTE_CAHIER_RIEN
     note 4
 .conclure                           ; dit + feuille + elle est au courant : trois points d'un coup
+    dire TEXTE_CAHIER_RETENIR       ; TEXTES-H : « A retenir », dit par Timothee
     points 3
     poser DR_CAHIER_FINI
     fin_mission                     ; l'ecran de fin ; le script reprend ensuite
@@ -64,6 +65,7 @@ Script_CahierChartier:
     fin
 .octave                             ; Octave a deja donne la feuille : elle est au courant maintenant
     dire TEXTE_CAHIER_CHARTIER_OCTAVE
+    dire TEXTE_CAHIER_RETENIR       ; TEXTES-H : « A retenir », dit par Timothee
     note 4
     points 1
     poser DR_CAHIER_FINI

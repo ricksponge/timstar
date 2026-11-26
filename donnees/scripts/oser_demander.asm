@@ -49,6 +49,7 @@ Script_OserKarim:
     note 2
     note 3
     dire TEXTE_OSER_KARIM_CHEMIN
+    dire TEXTE_OSER_RETENIR             ; TEXTES-H : « A retenir », dit par Timothee
     note 4
     points 3
     poser DR_OSER_FINI

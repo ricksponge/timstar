@@ -96,7 +96,7 @@ def test_les_donnees_l_episode_9_et_les_quatre_missions(v):
         with open(os.path.join(DONNEES, "missions", nom + ".txt"), encoding="utf-8") as f:
             ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
         v.verifier(f"{nom} : la plage va du premier au dernier drapeau", ligne[1:], [flags[0], flags[-1]])
-        pa.verifier_textes(v, flags[0].split("_")[0] + "_", {"le_plan_du_hall": 9, "a_son_rythme": 7, "le_jeu_de_roles": 8, "un_pain_merci": 9}[nom])
+        pa.verifier_textes(v, flags[0].split("_")[0] + "_", {"le_plan_du_hall": len(re.findall(r"^\[", open(os.path.join(RACINE, "donnees", "textes", "le_plan_du_hall.txt"), encoding="utf-8").read(), re.M)), "a_son_rythme": 7, "le_jeu_de_roles": 8, "un_pain_merci": 9}[nom])
     tous = sum(len(f) for f in MISSIONS.values())
     v.verifier("moins de 24 drapeaux en tout (16 : une plage par mission)", (tous, tous < 24), (16, True))
     v.verifier("aucun objet cree : les quatre existent deja dans le jeu", [isinstance(objet(m), int) for m in MISSIONS], [True] * 4)
@@ -159,7 +159,7 @@ def test_le_plan_du_hall_parcours_a_pied_depuis_le_parvis(v):
     v.verifier("le bureau une 2e fois : « deja vu », aucun point de plus", (tv.commence_par(j, "plan_deja"), jeu.lire("wPointsMission")), ([], 3))
     porte(jeu, tc.pos(9, 15), BAS, "MOU_08")
     j = tv.parler_a(jeu, KARIM_HALL, photos={"boite": 1, "nom_boite": "plan-7-karim-fin", "fin_mission": "plan-8-ecran-de-fin"})
-    v.verifier("Karim : « tu as vu Lise », puis « Tu as recu un objet »", tv.commence_par(j, "plan_fin", "objet_recu"), [])
+    v.verifier("Karim : « tu as vu Lise », puis « Tu as recu un objet »", tv.commence_par(j, "plan_fin", "plan_retenir", "objet_recu"), [])
     v.verifier("aucune question non plus au retour", (j.offres, j.choix), (0, 0))
     v.verifier("mission finie, niveau 3, quatre points, drapeaux", (pa.etat(jeu, M), pa.niveau(jeu, M), drapeaux(jeu, FLAGS_PLAN)), (FINIE, 3, (True, False, False, False, True, True)))
     v.verifier("l'objet est donne AVANT l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])

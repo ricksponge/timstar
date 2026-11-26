@@ -118,7 +118,7 @@ def test_lire_le_panneau_parcours_et_trois_facons_de_saluer(v):
             pa.agenda(jeu, "B3-affiche-agenda")
         tc.aller_dans(jeu, "MOU_09", 16, 15)
         j = tv.lire_a(jeu, PORTE_A13, HAUT, reponses=[k], photos=photo(k, "B3-porte-a13"))
-        v.verifier(f"la porte A13, reponse {k} : la voix, la reponse, la fin", tv.commence_par(j, "affiche_porte", texte, "affiche_porte_fin", "objet_recu"), [])
+        v.verifier(f"la porte A13, reponse {k} : la voix, la reponse, la fin", tv.commence_par(j, "affiche_porte", texte, "affiche_porte_fin", "affiche_retenir", "objet_recu"), [])
         v.verifier("OBJETS2 : l'autocollant « l'affiche couloir » est dans la collection", tdo.a_l_objet(jeu, tdo.objet("OBJET_EL_AFFICHE")), True)
         v.verifier("mission finie, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_AFFICHE)), (FINIE, 3, (True, True)))
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])

@@ -1,21 +1,26 @@
-; Textes de la mission « Cahier oublie » (paquet A, A4). Scripts : donnees/scripts/cahier_oublie.asm. Mission : donnees/missions/cahier_oublie.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Textes de la conversation « Cahier oublié » (TEXTES-H). Scripts : donnees/scripts/cahier_oublie.asm.
 ; Le premier texte de Mme Chartier est celui d'avant (college_chartier_classe) : le script le redit en premier, puis ajoute celui-ci.
+; « Dis-le au début du cours » n'est dit qu'UNE fois (cahier_main). Octave dit autre chose : « ça m'est arrivé ».
+; Trois voix : le personnage (« tu »), Timothée (« je »), narration (@, sans « tu »).
 
 [cahier_chartier_debut] Mme Chartier
 Sortez le cahier
 de maths, s'il
 vous plaît.
 ---
-@
+@ Timothée
 Zut ! Mon cahier
 n'est pas dans
 mon sac.
 ---
-@
 Je peux le dire à
 Mme Chartier ou
 à Octave.
+---
+@
+L'autocollant
+d'Octave brille :
+c'est une étoile.
 
 [cahier_chartier_question] Mme Chartier
 Oui, Timothée ?
@@ -27,6 +32,10 @@ quelque chose ?
 > Rien, merci
 
 [cahier_main] Mme Chartier
+@ Timothée
+Je n'ai pas mon
+cahier.
+---
 Merci de me le
 dire ! Voici une
 feuille.
@@ -36,6 +45,9 @@ au début du cours.
 Je t'aide.
 
 [cahier_vers_octave] Mme Chartier
+@ Timothée
+Je vois Octave.
+---
 Bonne idée.
 Octave est là-bas,
 à droite.
@@ -46,28 +58,37 @@ Octave est là-bas,
 à droite. Il aide.
 
 [cahier_rien] Mme Chartier
+@ Timothée
+Rien, merci.
+---
 Je vois que tu
 cherches. Pas de
 cahier ?
 ---
 Voici une feuille.
-La prochaine fois,
-dis-le au début.
+Tu peux le dire.
+Je t'aide.
 
 [cahier_octave_aide] Octave
-Pas de cahier ?
+@ Timothée
+Je n'ai pas mon
+cahier, Octave.
+---
 Ça m'est arrivé.
 Prends ma feuille.
 ---
+@ Timothée
+Merci, Octave !
+---
 Dis-le aussi à
-Mme Chartier :
-dis-le au début.
+Mme Chartier.
 
 [cahier_chartier_octave] Mme Chartier
 Octave t'a aidé ?
-Bien. Merci de me
-le dire aussi.
----
-La prochaine fois,
-dis-le au début
-du cours.
+Merci de me le
+dire aussi.
+
+[cahier_retenir] Timothée
+Un oubli ? Je lève
+la main, ou je
+demande au voisin.

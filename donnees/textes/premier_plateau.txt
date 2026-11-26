@@ -1,11 +1,12 @@
-; Textes de la mission « Le premier plateau » (paquet A, A10). Scripts : donnees/scripts/premier_plateau.asm. Mission : donnees/missions/premier_plateau.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
-; Le premier texte de Lila est celui d'avant (college_lila_self) : le script le redit en premier, puis ajoute celui-ci.
+; Textes de la conversation « Le premier plateau » (TEXTES-H). Scripts : donnees/scripts/premier_plateau.asm.
+; Le premier texte de Lila est celui d'avant (college_lila_self : plateau, comptoir, place) : le script le redit en premier, puis ajoute celui-ci.
+; Message : je prends mon temps, je peux demander ce que c'est, je m'assois où je veux, avec ou sans copain.
+; Trois voix : Lila (« tu »), Timothée (« je »), narration (@, sans « tu »).
 
 [plateau_lila_debut] Lila
-Le self a un sens.
-plateau, comptoir,
-table, sortie.
+Si un plat est
+inconnu, demande :
+c'est quoi ?
 ---
 Reviens me voir :
 on choisit où
@@ -20,16 +21,27 @@ t'asseoir ?
 > Tout seul
 
 [plateau_lila_pres] Lila
+@ Timothée
+Je m'assois près
+de toi !
+---
 Super ! Viens,
 je te fais de la
 place.
 
 [plateau_lila_bout] Lila
+@ Timothée
+Je vais au bout.
+---
 Bonne idée. Il y
 a de la place au
 bout de la table.
 
 [plateau_lila_seul] Lila
+@ Timothée
+Je m'assois tout
+seul.
+---
 D'accord. Une
 place tranquille,
 c'est bien aussi.
@@ -39,6 +51,13 @@ Après, on rapporte
 le plateau à la
 sortie. Voilà !
 ---
-Tu sais comment
-marche le self !
-Bon appétit !
+Au fait, un élève
+a vu une lumière
+filer, cette nuit.
+
+[plateau_retenir] Timothée
+Au self, je prends
+mon temps.
+---
+Je peux demander :
+c'est quoi ?

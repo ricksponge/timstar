@@ -73,6 +73,7 @@ Script_AffichePorte:
     dire TEXTE_AFFICHE_PORTE_ARRIVE
 .fin
     dire TEXTE_AFFICHE_PORTE_FIN
+    dire TEXTE_AFFICHE_RETENIR      ; TEXTES-H : « A retenir », dit par Timothee
     note 4
     points 2                        ; on est a la bonne porte, on a salue
     poser DR_AFFICHE_FINI

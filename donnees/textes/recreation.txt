@@ -1,15 +1,20 @@
-; Textes de la mission « La recreation » (paquet A, A12). Scripts : donnees/scripts/recreation.asm. Mission : donnees/missions/recreation.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
-; Trois places, trois bonnes reponses : pres d'Agathe, pres de Malo, sur le banc. Un adulte (Karim) surveille la cour.
+; Textes de la conversation « La récréation » (TEXTES-H). Scripts : donnees/scripts/recreation.asm.
+; Trois places : près d'Agathe, près de Malo, sur le banc. Un adulte (Karim) surveille la cour.
+; Message : en récré, je peux demander à jouer, ou rester sur un banc. Les deux, c'est bien.
+; Trois voix : le personnage (« tu »), Timothée (« je »), narration (@, sans « tu »).
 
 [recre_karim_debut] Karim
 C'est la récré !
 Je surveille la
 cour.
 ---
-Va où tu veux :
-Agathe, Malo,
-ou le banc.
+Tu peux aller vers
+Agathe ou Malo, ou
+te poser au banc.
+---
+Au fait, on dit
+qu'une étoile est
+tombée au parc.
 
 [recre_karim_rappel] Karim
 Agathe, Malo, ou
@@ -22,34 +27,41 @@ Je surveille la
 cour.
 
 [recre_agathe] Agathe
-Viens, Timothée !
-Je connais tout
-le monde.
+Salut, Timothée !
+On joue à chat.
 ---
-Je te présente :
-tout le monde
-dit bonjour ici.
+@ Timothée
+Je peux jouer ?
+---
+@ Agathe
+Bien sûr ! Viens
+courir avec nous.
 
 [recre_malo] Malo
 Salut ! Je montre
-les repères ici.
+les repères.
 ---
-Là, la porte du
-hall. Là, le self.
+La porte du hall,
+là. Le self, là.
 ---
 Et le banc, pour
-se poser. Voilà !
+se poser. C'est
+bien aussi.
 
 [recre_banc]
 Un banc au calme.
-Tu regardes la
-cour. Karim salue.
+Karim fait un
+signe, de loin.
+---
+@ Timothée
+Je me pose un peu.
+C'est bien aussi.
 
 [recre_banc_simple]
 Un banc au soleil.
 On peut s'y poser.
 
-[recre_fin]
-Tu sais où aller
-en récré : on
-choisit sa place.
+[recre_fin] Timothée
+En récré, je peux
+demander à jouer,
+ou rester au banc.

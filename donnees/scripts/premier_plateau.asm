@@ -46,6 +46,7 @@ Script_PlateauLila:
     note 2
     note 3
     dire TEXTE_PLATEAU_LILA_FIN
+    dire TEXTE_PLATEAU_RETENIR          ; TEXTES-H : « A retenir », dit par Timothee
     note 4
     points 3
     poser DR_PLATEAU_FINI

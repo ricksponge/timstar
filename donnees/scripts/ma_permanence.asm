@@ -52,6 +52,7 @@ Script_PermMission:
     dire TEXTE_PERM_KARIM_QUESTION
 .fini
     dire TEXTE_PERM_FIN
+    dire TEXTE_PERM_RETENIR             ; TEXTES-H : « A retenir », dit par Timothee
     note 4
     points 1
     poser DR_PERM_FINI
