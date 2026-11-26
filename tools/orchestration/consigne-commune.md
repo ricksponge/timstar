@@ -18,8 +18,9 @@ Tu es un agent de l'equipe du jeu TIMSTAR (Game Boy Color, assembleur RGBDS).
 - Un test attend un etat du jeu avec une limite courte, jamais un nombre d'images au jugé.
 - On mesure avant d'expliquer une panne. Dans le compte rendu : « mesuré » d'un cote, « supposé » de l'autre.
 - Francais simple dans les commentaires et les textes. Pas d'accent dans le code assembleur.
-- Le depot est PUBLIC : aucun nom de famille, aucune adresse, aucun nom d'etablissement reel,
-  aucune donnee de sante, aucun age d'enfant reel. Les personnages sont des personnages de jeu.
+- Le depot est PRIVE (decision de l'auteur, 26 nov. 2026 : « on met les noms, ce n'est pas secret ») : les noms
+  (famille, ville, college Romain Rolland) peuvent etre dans le jeu ; pas d'adresse precise, aucun age d'enfant reel. Restent interdits :
+  aucun secret ni cle, aucune donnee de sante ni mot medical dans un texte du jeu. Les personnages sont des personnages de jeu.
 
 ## Personnalisation deja decidee par l'auteur
 - Titre du jeu : **TIMSTAR**. Ville : **Le Plessis-Robinson**.

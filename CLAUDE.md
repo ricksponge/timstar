@@ -71,7 +71,7 @@ Moteur : un ticket à la fois par ressource partagée. Contenu : autant qu'on ve
   qu'elles ne dépendent pas de la visibilité : **aucun secret ni clé**, **aucune donnée de santé** (pas de
   trouble, pas de diagnostic, pas de prise en charge, pas de sigle qui en désigne une) et aucun mot médical
   dans un texte du jeu. Un adulte qui aide un élève est « un adulte qui aide », rien de plus.
-- Les prénoms de la famille et le nom de la ville sont dans le jeu : c'est la décision de l'auteur. Les
+- Les prénoms de la famille, le nom de la ville et le nom du collège (Romain Rolland) sont dans le jeu : c'est la décision de l'auteur. Les
   personnages restent des personnages de jeu.
 
 ## Dispositif CI/CD & MCP Cloud (gbc-oracle)

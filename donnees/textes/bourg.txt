@@ -99,7 +99,7 @@ boulanger est venu
 sur la place.
 
 ; BOURG-04 : René, le boulanger, present sur la place apres la premiere parole de Léa (T17)
-[bourg04_girard] René
+[bourg04_girard] René Girard
 Bonjour ! Je livre
 le pain à la
 mairie.
@@ -109,7 +109,7 @@ boulangerie : le
 pain est chaud !
 
 ; BOURG-04 : Sophie, la factrice, près du banc de droite
-[bourg04_sophie] Sophie
+[bourg04_sophie] Sophie Garnier
 Bonjour ! Pas le
 temps de bavarder,
 j'ai ma tournée.
@@ -119,7 +119,7 @@ Je connais chaque
 boîte aux lettres.
 
 ; BOURG-06, école des Tilleuls : Nadia, la directrice
-[bourg06_nadia] Nadia
+[bourg06_nadia] Nadia Morel
 Bonjour ! Je suis
 la directrice de
 l'école.
@@ -129,7 +129,7 @@ en classe. Reviens
 nous voir bientôt.
 
 ; BOURG-02 : René, devant sa boulangerie (T22) : ce qu'il dit hors de la mission « Le doudou perdu »
-[bourg02_girard] René
+[bourg02_girard] René Girard
 Bonjour ! Le pain
 sort du four.
 ---

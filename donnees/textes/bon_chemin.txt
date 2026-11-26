@@ -1,7 +1,7 @@
 ; Textes de la mission « Le bon chemin » (paquet A, A7). Scripts : donnees/scripts/bon_chemin.asm. Mission : donnees/missions/bon_chemin.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Les deux departs (papa, maman) disent le meme fait : deux maisons, un seul carrefour (donnees/textes/deux_maisons.txt).
-; Voix (TEXTES-K) : Timothee dit « je » ; @ = narration, sans « tu ». Le panneau ne porte aucun nom de college (le college est sans nom, docs/README.md).
+; Voix (TEXTES-K) : Timothee dit « je » ; @ = narration, sans « tu ». Le panneau porte le nom du college : COLLEGE ROMAIN ROLLAND (decision de l'auteur, depot prive).
 
 [chemin_papa_depart] Timothée
 Demain matin, je
@@ -59,8 +59,12 @@ de traverser.
 
 [chemin_panneau] Timothée
 Le panneau dit :
-COLLÈGE. C'est
-le bon chemin !
+COLLÈGE ROMAIN
+ROLLAND.
+---
+@ Timothée
+C'est le bon
+chemin !
 
 [chemin_panneau_libre]
 @

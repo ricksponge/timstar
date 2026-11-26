@@ -5,7 +5,7 @@
 ; Voix (TEXTES-K) : les gens disent « tu » ; Timothee dit « je » et redit son choix ; @ = narration, sans « tu ».
 ; Message : demander poliment dans un commerce (« Oser demander » parle de demander son chemin).
 
-[pain_debut] Sophie
+[pain_debut] Sophie Garnier
 Bonjour Timothée !
 J'aimerais un pain
 de chez René.
@@ -14,17 +14,17 @@ Il est dans la rue
 vers le sud. Dis
 bonjour, demande.
 
-[pain_rappel] Sophie
+[pain_rappel] Sophie Garnier
 René est dans la
 rue, vers le sud.
 Demande un pain.
 
-[pain_indice] Sophie
+[pain_indice] Sophie Garnier
 Sors de la place
 par le sud. René
 t'attend là-bas.
 
-[pain_question] René
+[pain_question] René Girard
 Oui ? Tu veux
 quelque chose ?
 {choix}
@@ -89,11 +89,11 @@ Je cuis la nuit.
 Une lumière filait
 dans le ciel.
 
-[pain_deja] René
+[pain_deja] René Girard
 Sophie t'attend
 sur la place. Va !
 
-[pain_fin] Sophie
+[pain_fin] Sophie Garnier
 Il sent si bon !
 Merci beaucoup,
 Timothée !
