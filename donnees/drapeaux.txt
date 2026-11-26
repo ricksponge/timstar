@@ -395,3 +395,61 @@ pain_plus_tard   Timothee a dit « plus tard » a Sophie pour le pain : elle red
 pain_pain        Rene Girard (BOURG-02) a donne le pain : Timothee le porte a Sophie.
 pain_fini        Sophie a recu le pain et donne l'autocollant de la boulangerie : la mission est finie.
 @commun
+
+; T102 (GitHub #229) : un drapeau par point de lecture du nouveau jeu, 51 en tout. Il se pose a la premiere lecture ; le compteur les compte.
+; MESURE (26 nov. 2026, tools/drapeaux.py) : 48 tiennent en @propre eleve, 51 non ; il reste 4 places en @commun (avant l'evenement d'essai, numero 48).
+; Les 48 premiers sont propres a l'eleve, les 3 derniers sont communs : un script les nomme pareil (DR_LU_...).
+@propre eleve
+lu_a01   Point A01 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a02   Point A02 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a03   Point A03 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a04   Point A04 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a05   Point A05 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a06   Point A06 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a07   Point A07 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a08   Point A08 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a09   Point A09 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_a10   Point A10 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b01   Point B01 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b02   Point B02 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b03   Point B03 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b04   Point B04 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b05   Point B05 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b06   Point B06 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b07   Point B07 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b08   Point B08 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b09   Point B09 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b10   Point B10 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b11   Point B11 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b12   Point B12 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_b13   Point B13 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d01   Point D01 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d02   Point D02 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d03   Point D03 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d04   Point D04 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d05   Point D05 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d06   Point D06 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d07   Point D07 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d08   Point D08 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d09   Point D09 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d10   Point D10 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d11   Point D11 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d12   Point D12 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_d13   Point D13 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c01   Point C01 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c02   Point C02 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c03   Point C03 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c04   Point C04 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c05   Point C05 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c06   Point C06 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c07   Point C07 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c08   Point C08 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c09   Point C09 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c10   Point C10 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c11   Point C11 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c12   Point C12 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+@commun
+lu_c13   Point C13 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c14   Point C14 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+lu_c15   Point C15 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
+@commun
