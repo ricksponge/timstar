@@ -592,11 +592,12 @@ InTexteEcran4:
     db "qui la méritera.", 0
 InTexteEcran5:
     db "Timothée,", TXT_LIGNE
-    db "c'est toi.", 0
+    db "c'est toi.", TXT_LIGNE
+    db "Tu vas au collège.", 0
 InTexteEcran6:
-    db "Fais des missions.", TXT_LIGNE
-    db "Trouve les", TXT_LIGNE
-    db "indices.", 0
+    db "Parle aux gens.", TXT_LIGNE
+    db "Découvre des", TXT_LIGNE
+    db "choses utiles.", 0
 InTexteEcran7:
     db "Réveille-toi !", 0
 InTexteAide:

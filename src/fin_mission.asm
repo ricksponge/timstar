@@ -734,13 +734,13 @@ FmTextes:
     ld e, %00001000 | FM_PAL_INVITE
     jp FmEcrireCentre
 
-FmTexteEntete:   db "Mission terminée", 0
-FmTexteMarchand: db "Cheffe Marchand", 0
+FmTexteEntete:   db "Chose apprise !", 0
+FmTexteMarchand: db "En bref :", 0          ; PIVOT : avant, le nom de la cheffe qui signe le bilan ; maintenant un mot neutre
 FmTexteInvite:   db "<BOUTON_A> Continuer", 0
 FmNiveaux:       dw FmTexteNiveau1, FmTexteNiveau2, FmTexteNiveau3
-FmTexteNiveau1:  db "Travail correct", 0
-FmTexteNiveau2:  db "Bon travail", 0
-FmTexteNiveau3:  db "Excellent travail", 0
+FmTexteNiveau1:  db "Bien vu !", 0          ; PIVOT : plus de note, les trois niveaux disent la meme chose
+FmTexteNiveau2:  db "Bien vu !", 0
+FmTexteNiveau3:  db "Bien vu !", 0
 
 ; --- les palettes (4 couleurs de 2 octets : rouge + vert x 32 + bleu x 1024, chaque canal de 0 a 31) ---
 MACRO FM_RGB

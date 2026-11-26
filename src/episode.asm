@@ -1233,14 +1233,14 @@ EcLigneMission:
     ret
 
 EcTexteEpisode: db "Épisode ", 0
-EcTexteFini:    db "Épisode terminé", 0
-EcTexteSuite:   db "À suivre", 0
+EcTexteFini:    db "Chose apprise !", 0
+EcTexteSuite:   db "La suite arrive", 0
 EcTexteGardee:  db "Partie gardée.", 0
 EcTexteInvite:  db "<BOUTON_A> Continuer", 0
 EcNiveaux:      dw EcTexteNiveau1, EcTexteNiveau2, EcTexteNiveau3
-EcTexteNiveau1: db "Travail correct", 0
-EcTexteNiveau2: db "Bon travail", 0
-EcTexteNiveau3: db "Excellent travail", 0
+EcTexteNiveau1: db "Bien vu !", 0           ; PIVOT : plus de note, les trois niveaux disent la meme chose
+EcTexteNiveau2: db "Bien vu !", 0
+EcTexteNiveau3: db "Bien vu !", 0
 
 ; --- les palettes (4 couleurs de 2 octets : FM_RGB, defini dans fin_mission.asm) ---
 EcPaletteInterface:         ; blanc, bleu clair, marine, noir : la palette 7 de l'interface (donnees/palettes.txt)

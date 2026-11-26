@@ -42,6 +42,18 @@ def lire_constantes(chemin, motif):
     return out
 
 
+def texte_source(fichier, etiquette):
+    """PIVOT : rend les chaines entre guillemets de la ligne `etiquette: db "..."` ou `message2 etiquette, "..", ".."`
+    du fichier src/<fichier>. Un test lit ainsi un texte du jeu a la source au lieu d'en garder une copie."""
+    chemin = os.path.join(RACINE, "src", fichier)
+    with open(chemin, encoding="utf-8") as f:
+        for ligne in f:
+            m = re.match(r"\s*(?:message\d\s+)?%s\b:?(.*)$" % re.escape(etiquette), ligne)
+            if m:
+                return re.findall(r'"([^"]*)"', m.group(1))
+    raise AssertionError(f"{etiquette} introuvable dans src/{fichier}")
+
+
 def ecrans_libres():
     """Numeros d'ecran QUE PERSONNE N'UTILISE, lus dans build/donnees/ecrans.inc (jamais ecrits en dur : le jour ou on
     dessine l'ecran qu'un test croyait inexistant, ce test ne doit pas tomber). Rend (dans, hors) :

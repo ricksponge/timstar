@@ -690,9 +690,9 @@ ASSERT (@ - FoMessages) / 2 == FM_FINI + 3, "un texte par message"
     message2 FoMsgVise,   " Gauche ou droite,", " puis appuie sur <BOUTON_A>"
     message2 FoMsgBut,    "      But !       ", "    Bien tiré !   "
     message2 FoMsgArrete, "     Arrêté !     ", "   Pas grave !    "
-    message2 FoMsgFini0,  "  Bravo, 5 tirs ! ", " On s'entraîne !  "
-    message2 FoMsgFini1,  "  Bravo, 5 tirs ! ", "   Beau match !   "
-    message2 FoMsgFini2,  "  Bravo, 5 tirs ! ", "  Quel tireur !   "
+    message2 FoMsgFini0,  "5 tirs, bien joué!", " On s'entraîne !  "
+    message2 FoMsgFini1,  "5 tirs, bien joué!", "   Beau match !   "
+    message2 FoMsgFini2,  "5 tirs, bien joué!", "  Quel tireur !   "
 
 FootTitre:      db "Foot : tir au but", 0
 FootTexteTirs:  db "Tirs", 0

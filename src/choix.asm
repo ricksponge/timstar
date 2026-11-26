@@ -1114,7 +1114,7 @@ ChTexteOui:      db "Oui", 0
 ChTexteNon:      db "Non", 0
 ChTexteNouveau:  db "Nouveau", 0
 ChTexteEpisode:  db "Episode ", 0
-ChTexteTermine:  db "Terminé", 0
+ChTexteTermine:  db "Tout vu", 0
 
 ; --- les palettes (4 couleurs de 2 octets : rouge + vert x 32 + bleu x 1024, chaque canal de 0 a 31) ---
 MACRO CH_RGB

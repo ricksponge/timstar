@@ -27,7 +27,9 @@ POLICE_NB_TUILES = lire_constantes(os.path.join(RACINE, "build", "donnees", "pol
 CARTE = 0x9800                  # CARTE_FOND (materiel.inc) : la carte de fond, banque video 0 = les numeros de tuiles
 LIMITE = 400                    # images au plus pour qu'un ecran de l'intro soit pret
 MOTS_INTERDITS = ("autis", "tdah", "dys", "trouble", "diagnos", "medic", "médic", "hopital", "hôpital", "docteur", "therap", "thérap",
-                  "sanofi", "mourenx", "plessis", "fontenay", "romain", "cadeau", "noel", "noël", "collège", "college", "brigade")
+                  "sanofi", "mourenx", "plessis", "fontenay", "romain", "cadeau", "noel", "noël", "brigade")
+# PIVOT (26 nov. 2026) : « collège » / « college » ne sont plus interdits : l'ecran 5 dit « Tu vas au collège. » (decision de l'auteur,
+# le mot est generique, pas un lieu reel ; « romain » reste interdit : aucun nom d'etablissement)
 
 
 class _Echec:

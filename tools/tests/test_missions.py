@@ -13,7 +13,7 @@ import shutil
 import sys
 import tempfile
 
-from outils import RACINE, Jeu, lire_constantes, lire_symboles, taper_si_coffre
+from outils import RACINE, Jeu, lire_constantes, lire_symboles, taper_si_coffre, texte_source
 
 sys.path.insert(0, os.path.join(RACINE, "tools"))
 import missions  # noqa: E402
@@ -413,7 +413,10 @@ OR = rgb((31, 31, 31), (31, 30, 21), (30, 24, 6), (17, 11, 2))
 GRISE = rgb((31, 31, 31), (28, 28, 28), (22, 22, 22), (13, 13, 13))
 CACHEE = rgb((31, 31, 31), (31, 31, 31), (31, 31, 31), (31, 31, 31))
 
-NIVEAUX = {1: ("Travail correct", 0), 2: ("Bon travail", 2), 3: ("Excellent travail", 4)}
+# PIVOT : les libelles sont lus dans src/fin_mission.asm ; les points (0, 2, 4) donnent toujours le niveau 1, 2, 3
+NIVEAUX = {n: (texte_source("fin_mission.asm", f"FmTexteNiveau{n}")[0], pts) for n, pts in ((1, 0), (2, 2), (3, 4))}
+TEXTE_ENTETE = texte_source("fin_mission.asm", "FmTexteEntete")[0]
+TEXTE_SIGNATURE = texte_source("fin_mission.asm", "FmTexteMarchand")[0]
 BILANS = {1: ["Retenez ceci :", "notez l'heure et", "la cause d'abord."],
           2: ["Presque parfait :", "relisez vos notes", "pour la prochaine."],
           3: ["Tout est juste !", "Un compte rendu", "comme on les aime."]}
@@ -428,10 +431,10 @@ def test_l_ecran_de_fin_pour_chaque_niveau(v):
         jeu.attendre(3)
         while jeu.lire("wFmVisible") != 1:           # l'invite clignote : on photographie quand elle est la
             jeu.attendre(1)
-        v.verifier(f"niveau {niveau} : en-tete", texte_rangee(jeu, RANGEE_ENTETE).strip(), "Mission terminée")
+        v.verifier(f"niveau {niveau} : en-tete", texte_rangee(jeu, RANGEE_ENTETE).strip(), TEXTE_ENTETE)
         v.verifier(f"niveau {niveau} : titre de la mission", texte_rangee(jeu, RANGEE_TITRE).strip(), "Le panneau tombé")
         v.verifier(f"niveau {niveau} : texte du niveau (doc 02)", texte_rangee(jeu, RANGEE_NIVEAU).strip(), texte)
-        v.verifier(f"niveau {niveau} : Marchand", texte_rangee(jeu, RANGEE_NOM).strip(), "Cheffe Marchand")
+        v.verifier(f"niveau {niveau} : Marchand", texte_rangee(jeu, RANGEE_NOM).strip(), TEXTE_SIGNATURE)
         v.verifier(f"niveau {niveau} : le bilan du niveau, ligne par ligne",
                    [texte_rangee(jeu, RANGEE_BILAN + i).strip() for i in range(3)], BILANS[niveau])
         v.verifier(f"niveau {niveau} : invite", texte_rangee(jeu, RANGEE_INVITE).strip(), "<BOUTON_A> Continuer")

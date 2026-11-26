@@ -454,7 +454,7 @@ ASSERT (@ - KaMessages) / 2 == KM_FINI + 1, "un texte par message"
     message3 KaMsgVise, "   Appuie sur <BOUTON_A>   ", "  quand le trait  ", " est dans le vert."
     message3 KaMsgBien, "                  ", "    Bien joué !   ", "                  "
     message3 KaMsgRate, "    Pas grave !   ", " La barre repart. ", "                  "
-    message3 KaMsgFini, "   Cinq coups !   ", " Ceinture jaune ! ", "      Bravo !     "
+    message3 KaMsgFini, "   Cinq coups !   ", " Ceinture jaune ! ", "    Bien joué !   "
 
 KarateTitre:    db "Karaté", 0
 KaTexteCoups:   db "Coups :", 0

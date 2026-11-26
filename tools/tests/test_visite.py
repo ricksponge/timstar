@@ -20,7 +20,7 @@ import re
 import shutil
 import sys
 
-from outils import RACINE, Jeu, lire_constantes
+from outils import RACINE, Jeu, lire_constantes, texte_source
 import test_college as tc
 import test_doudou as dd
 import test_drapeaux as td
@@ -398,7 +398,7 @@ def test_l_episode_se_joue_en_entier(v):
     v.verifier("fin de mission de l'eleve : ni « Cheffe », ni « Marchand », ni niveau, ni « travail »",
                [m for m in ("Cheffe", "Marchand", "Excellent", "Bon travail", "correct", "travail") if m in ecran], [])
     v.verifier("fin de mission de l'eleve : l'en-tete et le titre restent", (j.ecrans_de_fin[0][1].strip(), j.ecrans_de_fin[0][3].strip()),
-               ("Mission terminée", "Passer la grille"))
+               (texte_source("fin_mission.asm", "FmTexteEntete")[0], "Passer la grille"))
     v.verifier("fin de mission de l'eleve : son bilan (ce qu'il a fait), a la rangee de l'eleve",
                [j.ecrans_de_fin[0][FMC["FM_RANGEE_BILAN_ELEVE"] + i].strip() for i in range(3)],
                ["Tu as tout vu :", "le collège est", "un vrai lieu."])

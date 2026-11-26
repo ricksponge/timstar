@@ -8,7 +8,7 @@ Ce qu'on verifie :
   - GAUCHE / DROITE changent le coin choisi, sans sortir des trois coins ; le gardien change de coin lentement (toutes les FO_PAS images, aller-retour) ;
   - un tir dans un coin sans gardien = un BUT (le ballon va au fond du but, le compteur monte) ; un tir dans le coin du gardien = ARRETE : AUCUNE perte
     (les buts ne baissent pas, le jeu continue, un message doux) ;
-  - cinq tirs : « Bravo, 5 tirs ! » et un mot doux selon les buts (0-1, 2-3, 4-5), le jeu s'arrete ; le score rendu au cadre (le record) = les buts ;
+  - cinq tirs : la ligne « 5 tirs, bien joué! » et un mot doux selon les buts (0-1, 2-3, 4-5), le jeu s'arrete ; le score rendu au cadre (le record) = les buts ;
   - AUCUN chrono (600 images sans toucher : rien ne change) ; B sort a tout moment et garde le record, un record plus bas ne le baisse jamais ;
   - une memoire pas a zero au demarrage (une vraie console) ne change rien ; « Plus tard » ne commence rien ; une autre mission en cours : Malo ne propose rien ;
   - aucun mot medical dans les textes ; aucune tuile de plus (la police n'a rien gagne pour « Foot »).
@@ -18,7 +18,7 @@ import os
 import re
 import sys
 
-from outils import RACINE, lire_constantes
+from outils import RACINE, lire_constantes, texte_source
 import test_college as tc
 import test_donner_objet as tdo
 import test_minijeux as tmj
@@ -37,6 +37,8 @@ BUILD = os.path.join(RACINE, "build", "donnees")
 ETAT_EXPLORATION, ETAT_MINIJEU = tmj.ETAT_EXPLORATION, tmj.ETAT_MINIJEU
 MJ = tmj.MJ
 FOOT = lire_constantes(os.path.join(SRC, "minijeux.inc"), r"MJ_FOOT")["MJ_FOOT"]
+# PIVOT : la 1re ligne de fin est lue dans src/foot.asm (sans espaces, comme le texte rendu par message())
+TIRS = texte_source("foot.asm", "FoMsgFini0")[0].replace(" ", "")
 F = lire_constantes(os.path.join(SRC, "foot.asm"), r"FO_[A-Z_0-9]+|FE_[A-Z]+|FM_[A-Z]+|FB_[A-Z]+")
 TUILES = lire_constantes(os.path.join(BUILD, "police.inc"), r"TUILE_DISQUE_[A-Z]+")
 ESPACE = lire_constantes(os.path.join(SRC, "dialogue.asm"), r"TUILE_ESPACE")["TUILE_ESPACE"]
@@ -153,7 +155,7 @@ def malo_parle(jeu):
 
 
 def jouer_cinq(jeu):
-    """Cinq tirs (des buts), puis B quand « Bravo, 5 tirs ! » est a l'ecran."""
+    """Cinq tirs (des buts), puis B quand la ligne « 5 tirs, bien joué! » est a l'ecran."""
     for _ in range(F["FO_TIRS_MAX"]):
         tirer(jeu)
         fin_de_pause(jeu)
@@ -350,8 +352,8 @@ def test_aucun_chrono_et_cinq_tirs_donnent_bravo(v):
     tirer(jeu)
     v.verifier("cinquieme tir : 5 sur 5, la pause du dernier tir (le resultat), puis la fin", (ligne_nb(jeu), local(jeu, "FO_ETAT")), ("Tirs5/5Buts5", F["FE_PAUSE"]))
     fin_de_pause(jeu)
-    v.verifier("« Bravo, 5 tirs ! » et le mot des quatre-cinq buts ; le jeu s'arrete",
-               (message(jeu), local(jeu, "FO_ETAT")), ("Bravo,5tirs!Queltireur!", F["FE_FINI"]))
+    v.verifier("la ligne « 5 tirs, bien joué! » et le mot des quatre-cinq buts ; le jeu s'arrete",
+               (message(jeu), local(jeu, "FO_ETAT")), (TIRS + "Queltireur!", F["FE_FINI"]))
     jeu.photo("FOOT-fini")
     v.verifier("la barre est toute sombre", [palette_case(jeu, F["FO_COL_BARRE"] + i, F["FO_RANGEE_BARRE"]) for i in range(15)], [F["FO_PAL_SOMBRE"]] * 15)
     v.verifier("le record du cadre montre 5", record_ecran(jeu), "Record:5")
@@ -369,7 +371,7 @@ def test_aucun_chrono_et_cinq_tirs_donnent_bravo(v):
 
 def test_le_mot_de_fin_est_doux_selon_les_buts(v):
     """Tout arrete : 0 but (« On s'entraine ! ») ; deux buts : « Beau match ! ». Aucun mot ne dit « perdu »."""
-    for buts, attendu in ((0, "Bravo,5tirs!Ons'entraîne!"), (2, "Bravo,5tirs!Beaumatch!")):
+    for buts, attendu in ((0, TIRS + "Ons'entraîne!"), (2, TIRS + "Beaumatch!")):
         jeu = tmj.demarrer()
         lancer_et_attendre(jeu)
         for k in range(F["FO_TIRS_MAX"]):

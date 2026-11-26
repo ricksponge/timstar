@@ -14,7 +14,7 @@ import os
 import shutil
 import sys
 
-from outils import RACINE, Jeu, lire_constantes, taper_si_coffre
+from outils import RACINE, Jeu, lire_constantes, taper_si_coffre, texte_source
 from test_ecran import appeler
 import test_episodes as te
 import test_missions as tm
@@ -36,7 +36,10 @@ R = {n: ECE[n] for n in ECE if n.startswith("ECE_R_")}
 HEROS_SANS_NOTE = ("eleve", "rouxy")        # doc v2/02, 5 et question 6 : pas d'appreciation chiffree pour eux
 INVITE = "<BOUTON_A> Continuer"
 GARDEE = "Partie gardée."
-NIVEAUX = {1: "Travail correct", 2: "Bon travail", 3: "Excellent travail"}
+# PIVOT : les libelles sont lus dans src/episode.asm (plus de copie du texte du jeu)
+NIVEAUX = {n: texte_source("episode.asm", f"EcTexteNiveau{n}")[0] for n in (1, 2, 3)}
+TEXTE_FINI = texte_source("episode.asm", "EcTexteFini")[0]
+TEXTE_SUITE = texte_source("episode.asm", "EcTexteSuite")[0]
 VRAIS = [e for e in te.TOUS if not e.nom.startswith("essai")]
 TITRE_M1 = next(m.titre for m in te.MISSIONS if m.numero == te.M1)
 TITRE_M2 = next(m.titre for m in te.MISSIONS if m.numero == te.M2)
@@ -179,7 +182,7 @@ def test_l_ecran_de_fin_liste_les_missions_avec_leur_appreciation(v):
     jeu = e.jeu
     invite_visible(jeu)
     r = R["ECE_R_MISSIONS"]
-    v.verifier("l'en-tete", rangee(jeu, R["ECE_R_ENTETE"]), "Épisode terminé")
+    v.verifier("l'en-tete", rangee(jeu, R["ECE_R_ENTETE"]), TEXTE_FINI)
     v.verifier("le titre de l'episode", rangee(jeu, R["ECE_R_FIN_TITRE"]), te.ESSAI.titre)
     v.verifier("1re mission de la liste, puis son appreciation (4 points : niveau 3)",
                [rangee(jeu, r), rangee(jeu, r + 1)], [TITRE_M1, NIVEAUX[3]])
@@ -269,7 +272,7 @@ def test_a_suivre_seulement_s_il_y_a_un_episode_derriere(v):
         ok = montrer(jeu, ECE_FIN, ep.numero, ep.heros)
         v.verifier(f"{ep.nom} : l'ecran de fin arrive", ok, True)
         v.verifier(f"{ep.nom} : « A suivre » {'present' if suivant else 'absent'}",
-                   rangee(jeu, R["ECE_R_SUITE"]), "À suivre" if suivant else "")
+                   rangee(jeu, R["ECE_R_SUITE"]), TEXTE_SUITE if suivant else "")
         v.verifier(f"{ep.nom} : le titre", [rangee(jeu, R["ECE_R_FIN_TITRE"] + i) for i in range(2)],
                    [t for t, _ in ep.titre_lignes] + [""] * (2 - len(ep.titre_lignes)))
     jeu.fin()
