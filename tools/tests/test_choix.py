@@ -429,15 +429,16 @@ def parcourir_jusqu_au_choix(jeu):
 
 
 def test_le_vrai_dialogue_du_client(v):
-    textes_attendus = {0: ("D'accord, je le", 0), 1: ("Merci ! Le voici.", 1)}
+    # TEXTES-K : la reponse commence par une boite de Timothee (« On le porte a la / mairie. » ou « brigade. ») : on lit la 2e ligne.
+    textes_attendus = {0: ("mairie.", 0), 1: ("brigade.", 1)}
     for i, (ligne, pts) in textes_attendus.items():
         jeu = demarrer()
         vers_le_client(jeu)
         jeu.attendre(5)
         v.verifier(f"reponse {i} : le client parle (etat script)", jeu.lire("hEtat"), ETAT_SCRIPT)
         parcourir_jusqu_au_choix(jeu)
-        v.verifier(f"reponse {i} : la question est visible avec les reponses", ligne_boite(jeu, 0), "Qu'en dites-vous ?".ljust(18))
-        v.verifier(f"reponse {i} : reponses", (reponse(jeu, 1), reponse(jeu, 2)), ((CURSEUR, "À la mairie"), (ESPACE, "Je m'en occupe")))
+        v.verifier(f"reponse {i} : la question est visible avec les reponses", ligne_boite(jeu, 0), "Que faire ?".ljust(18))
+        v.verifier(f"reponse {i} : reponses", (reponse(jeu, 1), reponse(jeu, 2)), ((CURSEUR, "À la mairie"), (ESPACE, "À la brigade")))
         if i == 0:
             jeu.photo("T18-choix-du-client")
             shutil.copy(os.path.join(RACINE, "build", "tests", "T18-choix-du-client.png"),
@@ -447,7 +448,7 @@ def test_le_vrai_dialogue_du_client(v):
         presser(jeu, "a")
         assert attendre_phase_s(jeu, DLG_ATTENTE, 300)
         jeu.attendre(3)
-        v.verifier(f"reponse {i} : la bonne suite", ligne_boite(jeu, 0), ligne.ljust(18))
+        v.verifier(f"reponse {i} : la bonne suite", ligne_boite(jeu, 1), ligne.ljust(18))
         ts.finir_script(jeu)
         v.verifier(f"reponse {i} : exploration", jeu.lire("hEtat"), ETAT_EXPLORATION)
         v.verifier(f"reponse {i} : {pts} point(s)", jeu.lire("wPointsMission"), pts)
