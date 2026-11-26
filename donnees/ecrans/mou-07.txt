@@ -32,28 +32,23 @@ grille
 ÆÆÆÆÆÆÆÆÈÈÈÈÆÆÆÆÆÆÆÆ
 ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
 fin
-
 porte 4 4 vers MOU-08 9 15
 porte 5 4 vers MOU-08 10 15
 porte 14 4 vers MOU-11 9 15
 porte 15 4 vers MOU-11 10 15
-
 ; Le vestiaire (mission 38) : la porte du milieu, entre le hall et le self, sous la plaque « EPS ». On arrive en dessous (colonnes 10 et 11, ligne 5).
 porte 10 4 vers MOU-15 9 15
 porte 11 4 vers MOU-15 10 15
 
-; Malo (4e) accueille les nouveaux ; Agathe (5e) connait deja tout le monde (scripts : src/scripts_college.asm, T69).
-perso malo 6 6 regard=bas script=MaloAiguillage
-perso agathe 11 7 regard=gauche script=AgatheAiguillage
-
-; L'enseigne SELF (T69) : A devant le mur a droite de la porte du self la lit.
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; B06 : Malo, un élève de 4e
+perso malo 6 6 regard=bas script=Point_B06
+; B07 : Agathe, une élève de 5e
+perso agathe 11 7 regard=gauche script=Point_B07
+; B08 : Le banc de la cour
+declencheur 2 7 2 1 mode=a script=Point_B08
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 16 3 2 2 mode=a script=CollegePorteSelf
-
-; A12 « La recreation » : Karim surveille la cour (une copie du Karim du hall), present des le debut (M2 : la visite n'est plus obligatoire). Malo et Agathe ont un AIGUILLAGE
-; (donnees/scripts/perso_malo.asm, perso_agathe.asm). Le banc, a gauche (cases 2 et 3 de la rangee 7), se lit avec A depuis la case en dessous.
-perso karim 17 10 regard=gauche script=RecreKarim
-declencheur 2 7 2 1 mode=a script=RecreBanc
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
 declencheur 16 7 2 1 mode=a script=BourgBanc
 declencheur 3 12 2 1 mode=a script=BourgBanc

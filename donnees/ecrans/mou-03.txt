@@ -32,16 +32,13 @@ grille
 ÀÀÀÀÀÀÀÀÈÈÇÇÀÀÀÀÀÀÀÆ
 ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
 fin
-
-; A7 « Le bon chemin » (mission 27), le passage pieton : A depuis la route, devant la bande (lignes 1 a 3, colonnes 8 a 11).
-; `mode=marche` n'est pas lu par le moteur : on regarde le passage avec A.
-declencheur 8 1 4 3 mode=a script=ChemPassage
-
-; Rencontre : papa, en civil (dessin `croise_gendarme`), sur la pelouse de gauche, tourne vers la rue (colonnes 8 a 11, qu'on suit en montant).
-; Un seul jeu de personnages sur l'ecran. Echange court et repetable, sans drapeau (donnees/scripts/rencontres.asm).
-perso croise_gendarme 6 8 regard=droite script=RencontrePapa
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; A07 : Papa, en civil, sur la pelouse
+perso croise_gendarme 6 8 regard=droite script=Point_A07
+; A08 : le passage piéton
+declencheur 8 1 4 3 mode=a script=Point_A08
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 2 7 2 1 mode=a script=BourgBanc
 declencheur 14 7 2 1 mode=a script=BourgBanc
 declencheur 5 11 1 1 mode=a script=BourgLampe

@@ -31,21 +31,14 @@ _[V...:,...:,...:V]_
 _(bbbbbbb=+bbbbbbb)_
 ____________________
 fin
-
 porte 9 16 vers MOU-08 14 4
 porte 10 16 vers MOU-08 15 4
 
-; Lise, l'adulte qui aide (script : src/scripts_college.asm, T69). Son script est son AIGUILLAGE (donnees/scripts/perso_lise.asm).
-perso lise 12 7 regard=bas script=LiseAiguillage
-
-; A11 « Un coin calme » : Octave est venu au bureau de Lise pendant la mission (presence=coin_bureau).
-perso octave 7 8 regard=droite presence=coin_bureau script=CoinOctaveBureau
-
-; A13 « Le plan du hall » (mission 6) : le bureau de Lise (colonnes 9 et 10, lignes 6 et 7) : A depuis la ligne 8, face au bureau.
-; Avant la mission, il dit seulement un mot. Script : donnees/scripts/le_plan_du_hall.asm.
-declencheur 9 6 2 2 mode=a script=PlanBureau
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; D04 : Lise, l'adulte qui aide
+perso lise 12 7 regard=bas script=Point_D04
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 15 4 1 2 mode=a script=BourgArmoire
 declencheur 4 4 2 2 mode=a script=BourgEtagere
 declencheur 2 14 1 2 mode=a script=BourgPlante

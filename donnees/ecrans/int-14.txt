@@ -31,13 +31,12 @@ _[V...:,...:,...:V]_
 _(bbbbbbb=+bbbbbbb)_
 ____________________
 fin
-
 porte 9 16 vers BOURG-10 12 7
 porte 10 16 vers BOURG-10 13 7
 
-; Mamie Myriam, au milieu de la salle (script de la mission 37 : donnees/scripts/un_livre_court.asm).
-perso myriam 12 6 regard=bas script=LivreMyriam
-
-; Les etageres du fond : A depuis la case juste en dessous.
-declencheur 2 4 4 2 mode=a script=LivreRayon
-declencheur 14 4 4 2 mode=a script=LivreRayon
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; D13 : l'étagère de la médiathèque
+declencheur 2 4 4 2 mode=a script=Point_D13
+; D13 : l'étagère de la médiathèque
+declencheur 14 4 4 2 mode=a script=Point_D13

@@ -32,16 +32,17 @@ grille
 5.a.b.bcccccab..aca4
 77777777777777777777
 fin
-
-; Tonton Jean-Claude, sur le quai, devant sa rame. Pas encore de dialogue : un script reste a ecrire (src/).
-perso jeanclaude 7 9 regard=bas script=BourgJeanclaude
-
 ; Vers le college (T69) : la rame (colonnes 8-9) mene au parvis du college (MOU-05). Le doc 04 relie la station au parvis.
 porte 8 6 vers MOU-05 1 12
 porte 9 6 vers MOU-05 2 12
 
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; C09 : tonton Jean-Claude, conducteur du T10
+perso jeanclaude 7 9 regard=bas script=Point_C09
+; C14 : le panneau T10 de la station
+declencheur 3 9 3 1 mode=a script=Point_C14
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 3 5 12 2 mode=a script=BourgRame
 declencheur 13 9 4 3 mode=a script=BourgAbri
-declencheur 3 9 3 1 mode=a script=BourgT10
 declencheur 4 10 1 2 mode=a script=BourgLampe

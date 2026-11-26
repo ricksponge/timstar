@@ -33,16 +33,9 @@ Bχχψχχψχχ::χψχχχψχχB
 BχχψψχΑχχχχΔΕΔΕΔΕΔΕB
 22222222222222222222
 fin
-
-; Papi Jacques, sur sa parcelle (jardins partages) : mission 4 « Aux jardins » (donnees/scripts/aux_jardins.asm). On entre par le cote droit de la parcelle (colonne 7).
-perso jacques 2 10 regard=bas script=JardinsJacques
-
-; Les pousses : la rangee du haut (ligne 9) et celle du bas (ligne 12) de la parcelle. A depuis le labour (lignes 10 et 11), colonnes 4 a 6.
-declencheur 4 9 3 1 mode=a script=JardinsPousses
-declencheur 4 12 3 1 mode=a script=JardinsPousses
-
-; L'habitant du bois : il montre le chemin de la brigade (indice, hors mission : donnees/scripts/indice_brigade.asm). Au bord de l'allee, a droite.
-perso habitant 12 12 regard=gauche script=IndiceBrigade
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; C11 : papi Jacques, sur sa parcelle
+perso jacques 2 10 regard=bas script=Point_C11
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 6 16 1 1 mode=a script=BourgSouche

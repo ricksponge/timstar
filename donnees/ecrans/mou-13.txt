@@ -30,17 +30,18 @@ _[V...:,...:,...:V]_
 _(bbbbbbb=+bbbbbbb)_
 ____________________
 fin
-
 porte 9 3 vers MOU-14 9 15
 porte 10 3 vers MOU-14 10 15
 porte 9 16 vers MOU-09 3 4
 porte 10 16 vers MOU-09 4 4
 
-; Lise, au CDI. Son script est celui de la mission 35 (donnees/scripts/le_cdi.asm).
-perso lise 12 6 regard=bas script=CdiLise
-
-; Les quatre etageres : A depuis la case juste en dessous, face a l'etagere.
-declencheur 4 4 2 2 mode=a script=CdiEtagere
-declencheur 14 4 2 2 mode=a script=CdiEtagere
-declencheur 4 8 2 2 mode=a script=CdiEtagere
-declencheur 14 8 2 2 mode=a script=CdiEtagere
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; D09 : l'étagère du CDI
+declencheur 4 4 2 2 mode=a script=Point_D09
+; D09 : l'étagère du CDI
+declencheur 14 4 2 2 mode=a script=Point_D09
+; D09 : l'étagère du CDI
+declencheur 4 8 2 2 mode=a script=Point_D09
+; D10 : le tampon d'emprunt
+declencheur 9 10 2 2 mode=a script=Point_D10

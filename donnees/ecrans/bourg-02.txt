@@ -31,20 +31,14 @@ ZZZZZZZZZZZZZZZZZZZZ
 5..'".O.c::.BB.().N5
 777777777::777777777
 fin
-
-perso habitant 12 10 regard=bas script=Bourg02Habitant
-
-; Rene Girard, le boulanger, a cote de la porte de sa boulangerie (jeu de tuiles « place », T22). Temoin de
-; « Le doudou perdu ». Il laisse libres les deux cases devant la porte (colonnes 16 et 17, ligne 10) : on y arrive par
-; la bordure de la route (ligne 12). On lui parle depuis la bordure (dessous) ou depuis la case a sa droite.
-perso girard 14 10 regard=bas script=GirardAiguillage
-
 ; La porte de la boulangerie (ligne 9) donne dans INT-05 (cree plus tard).
 porte 16 9 vers INT-05 9 15
 porte 17 9 vers INT-05 10 15
 
-; Finitions : tant que l interieur n est pas dessine, A devant la porte dit pourquoi on n entre pas (avant : rien).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; C03 : René Girard, le boulanger
+perso girard 14 10 regard=bas script=Point_C03
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 16 9 2 1 mode=a script=PorteBoulangerie
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
 declencheur 3 16 2 1 mode=a script=BourgBanc

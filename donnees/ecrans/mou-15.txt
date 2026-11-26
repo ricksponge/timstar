@@ -32,17 +32,16 @@ _[VνξνξνfiijξνξνξV]_
 _(bbbbbbb=+bbbbbbb)_
 ____________________
 fin
-
 porte 9 16 vers MOU-07 10 5
 porte 10 16 vers MOU-07 11 5
 
-; Malo se change ici. Il n'apparait qu'une fois la mission commencee, et il reste ensuite (son script : donnees/scripts/le_vestiaire.asm).
-perso malo 9 7 regard=bas presence=vest_pris script=VestMalo
-
-; Les quatre bancs (avec le sac de sport a cote) : A depuis la case juste en dessous, face au banc.
-declencheur 4 9 3 1 mode=a script=VestBanc
-declencheur 12 9 3 1 mode=a script=VestBanc
-declencheur 4 12 3 1 mode=a script=VestBanc
-declencheur 12 12 3 1 mode=a script=VestBanc
-
-; Les armoires sont un decor (elles ne repondent pas) : le moteur ne lit que 4 declencheurs par ecran (src/lecture.asm, LIRE_MAX), les quatre bancs les prennent.
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; D12 : le banc du vestiaire
+declencheur 4 9 3 1 mode=a script=Point_D12
+; D12 : le banc du vestiaire
+declencheur 12 9 3 1 mode=a script=Point_D12
+; D12 : le banc du vestiaire
+declencheur 4 12 3 1 mode=a script=Point_D12
+; D12 : le banc du vestiaire
+declencheur 12 12 3 1 mode=a script=Point_D12

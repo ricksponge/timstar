@@ -32,10 +32,9 @@ grille
 ÆÆÀÀÀÀÀÀÈÈÈÈÀÀÀÀÀÀÆÆ
 ÆÆÆÆÆÆÆÆÇÇÇÇÆÆÆÆÆÆÆÆ
 fin
-
-; Samia accueille a la grille : elle regarde les carnets (script : src/scripts_college.asm, T69).
-; Son script est son AIGUILLAGE (donnees/scripts/perso_samia.asm) : la visite, « Quatre adultes » (A8), « Le mot de retard » (A3), puis la Samia ordinaire.
-perso samia 13 10 regard=gauche script=SamiaAiguillage
-
-; A7 « Le bon chemin » (mission 27), la grille : A depuis l'allee (lignes 7 et 8, colonnes 8 a 11), devant le portail ouvert.
-declencheur 8 7 4 2 mode=a script=ChemGrille
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; B04 : Samia, à la loge
+perso samia 13 10 regard=gauche script=Point_B04
+; B05 : Les horaires de la grille
+declencheur 7 7 6 2 mode=a script=Point_B05

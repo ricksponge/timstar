@@ -30,26 +30,18 @@ grille
 545454545#8454545455
 7545454548#545454547
 fin
-
-; Lea (a gauche de la fontaine) et Sophie Garnier (pres du banc de droite) : leurs vrais dessins (T13).
-; Ils sont du meme jeu de tuiles de personnages (« place ») : un ecran n'en charge qu'un (T22, tools/cartes.py).
-; Lea donne la mission « Le doudou perdu » a Timothee ; Sophie dit l'avoir vue (donnees/scripts/doudou_perdu.asm).
-perso lea 6 9 regard=droite script=DoudouLea
-perso garnier 12 9 regard=gauche script=SophieAiguillage
-
-; Le boulanger Rene Girard sur la place (T17) : absent tant que le drapeau bourg04_girard_venu est baisse, et plus
-; personne ne le leve depuis T22 (le boulanger de la mission est devant sa boulangerie, BOURG-02). Il garde sa
-; place : un autre ticket pourra le faire venir (livraison du pain a la mairie).
-perso girard 15 7 regard=haut presence=bourg04_girard_venu script=Bourg04Girard
-
 ; La porte de la mairie (ligne 6) donne dans INT-04 (cree plus tard).
 porte 9 6 vers INT-04 9 15
 porte 10 6 vers INT-04 10 15
 
-; Finitions : A devant la porte dit pourquoi on n entre pas (avant : rien).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; C04 : Léa et son ours Pompon
+perso lea 6 9 regard=droite script=Point_C04
+; C05 : Sophie Garnier, la factrice
+perso garnier 12 9 regard=gauche script=Point_C05
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 9 6 2 1 mode=a script=PorteMairie
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
 declencheur 9 9 2 2 mode=a script=BourgFontaine
 declencheur 3 9 2 1 mode=a script=BourgBanc
 declencheur 15 9 2 1 mode=a script=BourgBanc

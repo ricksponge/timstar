@@ -33,9 +33,10 @@ grille
 5pqrNb.Na.NNcacOpqr4
 77777777777777777777
 fin
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
-declencheur 3 8 3 3 mode=a script=BourgArbre
-declencheur 9 8 3 3 mode=a script=BourgPanier
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; C12 : la guinguette dans l'arbre et son panneau
+declencheur 3 8 9 3 mode=a script=Point_C12
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 6 12 2 1 mode=a script=BourgBanc
 declencheur 12 12 1 2 mode=a script=BourgLampe

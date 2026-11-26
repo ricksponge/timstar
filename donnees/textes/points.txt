@@ -1,0 +1,768 @@
+; T102 (GitHub #229) : les 51 textes du nouveau jeu (T101, docs/archive/maquettes/t101), copies tels quels.
+; Un point = un texte, le meme a chaque relecture. Personne : son nom en locuteur ; objet : narration (« @ » en tete de boite, personne ne parle).
+; Identifiant : TEXTE_POINT_<A01..D13>. Ordre : zone A, B (B01-B13), puis D (D01-D13), puis C (C01-C15).
+
+; A01 : INT-07 (l'emploi du temps affiché, coin cuisine)
+[point_a01]
+@
+L'emploi du temps
+est affiché au
+mur.
+---
+@
+On y lit les cours
+de demain. On sait
+quoi emporter.
+---
+@
+Un coup d'oeil le
+soir, et le sac se
+prépare vite.
+
+; A02 : INT-09 (Rouxy, le chien (son panier))
+[point_a02]
+@
+Rouxy dort dans
+son panier. Il
+bouge une oreille.
+---
+@
+Un souci dans la
+tête ? On peut le
+dire tout haut.
+---
+@
+À la maison, un
+adulte peut
+écouter.
+
+; A03 : INT-09 (le cahier sur la table)
+[point_a03]
+@
+Un cahier est
+resté ouvert sur
+la table.
+---
+@
+Ici, les devoirs
+se font avant le
+goûter.
+---
+@
+Chez papa, c'est
+différent. C'est
+normal.
+
+; A04 : INT-10 (le bureau sous la fenêtre)
+[point_a04]
+@
+Le bureau est
+rangé. Le sac
+attend à côté.
+---
+@
+Le soir, on met
+dans le sac les
+cahiers, trousse.
+---
+@
+Le matin, il n'y a
+plus qu'à partir,
+sans courir.
+
+; A05 : INT-11 (le sac de sport par terre)
+[point_a05]
+@
+Le sac de sport
+est par terre,
+près du lit.
+---
+@
+Pour l'EPS, on y
+met des baskets
+et un short.
+---
+@
+Si on oublie,
+c'est réparable :
+on le dit au prof.
+
+; A06 : INT-10 (l'étagère)
+[point_a06]
+@
+Sur l'étagère, les
+livres sont rangés
+par taille.
+---
+@
+Chaque chose a sa
+place. On la
+retrouve vite.
+---
+@
+Un livre du ciel
+raconte qu'une
+étoile est tombée.
+
+; A07 : MOU-03 (Papa, en civil, sur la pelouse)
+[point_a07] Papa
+Je t'ai attendu
+ici, sur la
+pelouse.
+---
+Je pars toujours
+un peu en avance.
+On ne court pas.
+---
+On arrive calme,
+et on a le temps
+de dire bonjour.
+
+; A08 : MOU-03 (le passage piéton)
+[point_a08]
+@
+Le passage piéton
+monte vers le
+collège.
+---
+@
+On s'arrête au
+bord et on regarde
+des deux côtés.
+---
+@
+On traverse quand
+la route est
+libre.
+
+; A09 : MOU-02 (la plaque du square François Rude)
+[point_a09]
+@
+La plaque dit :
+square François
+Rude.
+---
+@
+Retenir ce nom
+aide à retrouver
+son chemin.
+---
+@
+Un voisin a vu
+une lumière filer
+dans la nuit.
+
+; A10 : MOU-02 (Maman, devant chez elle)
+[point_a10] Maman
+Coucou, Timothée !
+Je pars au travail
+dans un instant.
+---
+Pense au carnet de
+liaison. Ce soir,
+je le signe.
+---
+Bonne journée !
+Je t'embrasse.
+À ce soir !
+
+; B01 : MOU-05 (Le panneau du college)
+[point_b01]
+@
+COLLÈGE
+ROMAIN ROLLAND
+Plessis-Robinson
+---
+@
+L'allée du milieu
+mène droit à la
+grille d'entrée.
+---
+@
+Lire le nom aide à
+savoir qu'on est
+au bon endroit.
+
+; B02 : MOU-05 (Ryan, un élève de 6e)
+[point_b02] Ryan
+Salut ! Moi, c'est
+Ryan, en 6e.
+---
+Je lis le panneau.
+Tout le monde est
+un peu perdu ici.
+---
+Moi, je demande
+quand je ne sais
+pas. Ça marche.
+
+; B03 : MOU-05 (Louane, une élève de 6e)
+[point_b03] Louane
+Coucou Timothée !
+J'ai un peu peur.
+C'est normal.
+---
+Je respire fort,
+puis j'avance.
+---
+Si ça ne va pas,
+on le dit à la
+vie scolaire.
+
+; B04 : MOU-06 (Samia, à la loge)
+[point_b04] Samia
+Bonjour. Je suis
+Samia, à la loge.
+---
+À la grille, on
+montre son carnet.
+Puis on entre.
+---
+Hier soir, j'ai vu
+une lumière filer
+dans le ciel.
+
+; B05 : MOU-06 (Les horaires de la grille)
+[point_b05]
+@
+HORAIRES
+La grille ouvre
+avant les cours.
+---
+@
+En cas de retard,
+on va à la loge.
+Un adulte aide.
+
+; B06 : MOU-07 (Malo, un élève de 4e)
+[point_b06] Malo
+Salut ! Moi, c'est
+Malo, en 4e.
+Je guide les 6e.
+---
+Gauche : le hall.
+Milieu : le sport.
+Droite : le self.
+---
+Chez les grands,
+on dit qu'une
+étoile est tombée.
+
+; B07 : MOU-07 (Agathe, une élève de 5e)
+[point_b07] Agathe
+Timothée ! Je suis
+en 5e. Ici depuis
+un an déjà.
+---
+Mon conseil : lis
+les panneaux. Ils
+aident vraiment.
+---
+Mon cousin dit :
+une étoile, tombée
+près d'un arbre.
+
+; B08 : MOU-07 (Le banc de la cour)
+[point_b08]
+@
+Un banc dans la
+cour. On peut s'y
+asseoir un peu.
+---
+@
+Pour jouer, on dit
+« Je peux jouer
+avec vous ? »
+
+; B09 : MOU-08 (Karim, le surveillant)
+[point_b09] Karim
+Bonjour ! Je suis
+Karim, à la vie
+scolaire.
+---
+La vie scolaire,
+c'est pour tout :
+perdu, en retard.
+---
+Beaucoup d'élèves
+viennent me voir
+le premier jour.
+
+; B10 : MOU-08 (Le plan du hall)
+[point_b10]
+@
+Plan du collège.
+Un carré foncé dit
+où l'on se trouve.
+---
+@
+Sur un plan, on
+cherche d'abord
+où l'on est.
+
+; B11 : MOU-08 (Le mur d'affichage)
+[point_b11]
+@
+Mur d'affichage.
+Menus, clubs et
+infos du jour.
+---
+@
+Une feuille dit :
+« L'étoile a filé
+sur le collège. »
+
+; B12 : MOU-09 (La plaque A12)
+[point_b12]
+@
+Plaque : A12.
+---
+@
+A dit le bâtiment.
+1 dit l'étage.
+2 dit la porte.
+---
+@
+Une plaque aide à
+trouver sa salle.
+
+; B13 : MOU-09 (Hugo, un élève de 6e)
+[point_b13] Hugo
+Salut ! Je cherche
+ma salle. Je l'ai
+oubliée !
+---
+Je lis les plaques
+au-dessus des
+portes.
+---
+Le numéro est dans
+mon sac. Demain,
+je l'ai en poche.
+
+; D01 : MOU-10 (Mme Chartier, la professeure)
+[point_d01] Mme Chartier
+Bonjour Timothée.
+Je suis Mme
+Chartier.
+---
+Si tu n'as pas
+compris, lève la
+main.
+---
+Je répète, sans
+problème. C'est
+fait pour ça.
+
+; D02 : MOU-10 (Octave, élève de 6e 2)
+[point_d02] Octave
+Moi, c'est Octave.
+Je ne connaissais
+pas mon voisin.
+---
+J'ai dit : Salut,
+moi c'est Octave.
+Ça a suffi.
+---
+Cette nuit, j'ai
+vu une lumière
+filer au ciel.
+
+; D03 : MOU-11 (Lila, élève de 6e 2)
+[point_d03] Lila
+Je suis Lila.
+Un plat inconnu :
+je demande.
+---
+Je m'assois où je
+veux : seule, ou
+avec quelqu'un.
+---
+On dit qu'une
+étoile est tombée
+cette semaine.
+
+; D04 : MOU-12 (Lise, l'adulte qui aide)
+[point_d04] Lise
+Je suis Lise.
+Ma porte est
+ouverte à tous.
+---
+S'il y a trop de
+bruit, viens ici.
+On est au calme.
+---
+Respire doucement,
+comme on souffle
+une bougie.
+
+; D05 : MOU-10 (le tableau de la classe)
+[point_d05]
+@
+Le tableau de la
+A12. La date et le
+devoir y sont.
+---
+@
+On les copie dans
+l'agenda, avant
+la sonnerie.
+---
+@
+Dans un coin, une
+étoile à la craie
+et un arbre.
+
+; D06 : MOU-10 (le bureau de la professeure)
+[point_d06]
+@
+Le bureau de
+Mme Chartier.
+---
+@
+Si on n'ose pas
+parler en classe,
+on vient ici.
+---
+@
+À la fin du cours,
+on peut lui dire
+un mot, au calme.
+
+; D07 : MOU-11 (le menu du self)
+[point_d07]
+@
+Au mur, le menu
+du self en images.
+---
+@
+Un poisson, des
+légumes, un fruit.
+On le lit d'abord.
+---
+@
+Ensuite seulement,
+on prend un
+plateau.
+
+; D08 : MOU-11 (le comptoir et les plateaux)
+[point_d08]
+@
+Le comptoir. On y
+prend un plateau,
+puis le plat.
+---
+@
+Puis on s'assoit
+et on mange sans
+se presser.
+---
+@
+À la fin, on
+rapporte son
+plateau. Voilà.
+
+; D09 : MOU-13 (l'étagère du CDI)
+[point_d09]
+@
+Étagères du CDI.
+Les livres sont
+rangés par sujet.
+---
+@
+Il y a des romans,
+des BD, des
+documentaires.
+---
+@
+Pas sûr du choix ?
+On peut demander
+à Lise.
+
+; D10 : MOU-13 (le tampon d'emprunt)
+[point_d10]
+@
+Au CDI, on peut
+emprunter un livre
+et l'emporter.
+---
+@
+Un tampon et un
+nom sur la fiche :
+c'est enregistré.
+---
+@
+Plus tard, on le
+rapporte au CDI.
+
+; D11 : MOU-14 (la table de permanence)
+[point_d11]
+@
+Une table de la
+permanence : une
+heure sans cours.
+---
+@
+On y lit, on y
+fait ses devoirs,
+en silence.
+---
+@
+Ce n'est pas une
+punition. Il y a
+un adulte là.
+
+; D12 : MOU-15 (le banc du vestiaire)
+[point_d12]
+@
+Un banc du
+vestiaire. Les
+sacs se posent là.
+---
+@
+On se change vite.
+Chacun s'occupe de
+ses affaires.
+---
+@
+Un prénom sur le
+sac, et on le
+retrouve ensuite.
+
+; D13 : INT-14 (l'étagère de la médiathèque)
+[point_d13]
+@
+À la médiathèque,
+les livres fins
+se lisent vite.
+---
+@
+On en prend un, on
+l'ouvre, on lit la
+première page.
+---
+@
+Un livre de ciel :
+une lumière tombe
+près d'un arbre.
+
+; C01 : BOURG-01 (l'habitant devant la brigade)
+[point_c01] Habitant
+Bonjour ! J'habite
+ici depuis très
+longtemps.
+---
+Si on se perd,
+on demande à un
+adulte sûr.
+---
+Un gendarme, une
+factrice, un
+boulanger : ça va.
+
+; C02 : BOURG-01 (la voiture de la brigade)
+[point_c02]
+@
+La voiture de la
+brigade est garée
+devant la porte.
+---
+@
+Une voiture peut
+partir. On regarde
+avant de passer.
+---
+@
+Gauche, droite,
+puis on traverse
+sans courir.
+
+; C03 : BOURG-02 (René Girard, le boulanger)
+[point_c03] René Girard
+Bonjour ! Le pain
+sort du four.
+---
+J'aime qu'on dise
+bonjour, en
+entrant. Et merci.
+---
+Je me lève tôt.
+Cette nuit, une
+lumière a filé.
+
+; C04 : BOURG-04 (Léa et son ours Pompon)
+[point_c04] Léa
+Salut ! Moi, c'est
+Léa. Et voici mon
+ours Pompon.
+---
+Pour se faire des
+amis, je dis mon
+prénom d'abord.
+---
+On dit qu'une
+étoile est tombée
+du ciel. Chut !
+
+; C05 : BOURG-04 (Sophie Garnier, la factrice)
+[point_c05] Sophie Garnier
+Bonjour ! Je suis
+Sophie, factrice.
+---
+Pour trouver une
+maison, je lis le
+numéro à la porte.
+---
+Au collège, c'est
+pareil : chaque
+salle a un numéro.
+
+; C06 : BOURG-06 (Nadia Morel, la directrice de l'école)
+[point_c06] Nadia Morel
+Bonjour ! Je suis
+Nadia Morel, la
+directrice.
+---
+Des enfants sont
+inquiets avant
+la 6e.
+---
+C'est normal. On
+en parle à un
+adulte : ça aide.
+
+; C07 : BOURG-09 (tata Virginie, la boulangère)
+[point_c07] tata Virginie
+Coucou Timothée !
+Je suis ta tata
+Virginie.
+---
+Le soir, je pétris
+le pain du matin.
+---
+Toi, prépare ton
+sac la veille. Le
+matin est calme.
+
+; C08 : BOURG-10 (tante Myriam, devant la médiathèque)
+[point_c08] tante Myriam
+Bonjour mon grand.
+Ici, on parle bas.
+---
+Si on cherche un
+livre, on demande.
+J'aide à choisir.
+---
+Au CDI du collège,
+on t'aide aussi.
+C'est son travail.
+
+; C09 : BOURG-12 (tonton Jean-Claude, conducteur du T10)
+[point_c09] tonton J-Claude
+Bonjour Timothée !
+Je conduis la rame
+du T10.
+---
+Au tram, on laisse
+sortir les gens,
+puis on monte.
+---
+Le T10 va au
+collège. Un arrêt,
+puis le parvis.
+
+; C10 : BOURG-14 (papy Pierre, au bout du ponton)
+[point_c10] papy Pierre
+Chut, tout doux.
+Les canards fuient
+quand on crie.
+---
+Quand ça va trop
+vite, je viens ici
+et je respire.
+---
+Hier soir, j'ai vu
+une lumière filer
+sur l'eau.
+
+; C11 : BOURG-16 (papi Jacques, sur sa parcelle)
+[point_c11] papi Jacques
+Salut, mon grand !
+Voici ma parcelle.
+On la partage.
+---
+Une pousse va
+doucement. Au
+collège aussi.
+---
+On dit qu'une
+étoile est tombée
+près d'un arbre.
+
+; C12 : BOURG-15 (la guinguette dans l'arbre et son panneau)
+[point_c12]
+@
+Un petit panneau
+raconte l'histoire
+de la ville.
+---
+@
+Autrefois, on
+mangeait là-haut,
+dans les arbres.
+---
+@
+On dit qu'une
+lumière est tombée
+près d'un arbre.
+
+; C13 : BOURG-11 (la fresque en trompe-l'oeil)
+[point_c13]
+@
+Ce mur est peint :
+fenêtres, fleurs,
+et même un chat.
+---
+@
+De loin, on croit
+une vraie rue. De
+près, un dessin.
+---
+@
+Au collège aussi,
+on regarde de près
+sans se presser.
+
+; C14 : BOURG-12 (le panneau T10 de la station)
+[point_c14]
+@
+Le panneau T10
+montre la ligne
+et les arrêts.
+---
+@
+Avant de monter,
+on lit le nom
+de l'arrêt.
+---
+@
+Si on hésite, on
+demande au
+conducteur.
+
+; C15 : BOURG-10 (la fontaine de la Grand'Place)
+[point_c15]
+@
+Une grande
+fontaine au milieu
+de la place.
+---
+@
+C'est un repère :
+on s'y retrouve,
+près de l'eau.
+---
+@
+Au collège, on
+peut choisir un
+repère entre amis.
