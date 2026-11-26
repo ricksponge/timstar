@@ -6,12 +6,12 @@
 ;  ecran : donnees/ecrans/mou-13.txt (le CDI, a l'ETAGE : porte A11 de MOU-09).
 ;
 ;  DEROULE (une etape = une personne et un endroit) :
-;    1. Lise, au CDI (MOU-13)   : elle demande « Tu veux un livre ? » (Oui / Plus tard), puis le sujet (trois reponses, toutes bonnes).
+;    1. Lise, au CDI (MOU-13)   : PARLER lance la mission (SIMPL-C : plus de « Oui / Plus tard », plus de sujet) : « Va sur une etagere ».
 ;    2. Une etagere du CDI      : A devant l'une des quatre : trois livres, tous conviennent.
 ;    3. Lise, l'emprunt         : elle tamponne la fiche. L'autocollant « le CDI » (T100), puis la fin de mission.
 ;
 ;  ON NE PEUT PAS PERDRE NI SE BLOQUER : 4 points donnes en avancant (seuils 1 1) ; chaque reponse avance ; si le jeu s'arrete entre deux
-;  paroles, Lise redit l'objectif. LIBRE, MAIS UNE SEULE MISSION A LA FOIS : Lise ne propose rien si une autre mission est en cours.
+;  paroles, Lise redit l'objectif. RELANCE : au 3e retour chez Lise sans avoir pris de livre, un indice dit OU aller (les etageres). LIBRE, MAIS UNE SEULE MISSION A LA FOIS : Lise ne propose rien si une autre mission est en cours.
 ;
 ; AVENTURE: eleve
 ; ============================================================
@@ -22,40 +22,32 @@ SECTION "ScriptsLeCdi", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 ;  Lise, au CDI (MOU-13) : son script dans le fichier d'ecran
 ; ------------------------------------------------------------
 Script_CdiLise:
+    si DR_CDI_FINI, .ordinaire                                          ; mission faite : elle redit que le CDI est ouvert
     aiguiller DR_CDI_PRIS, DR_CDI_FINI, Script_CdiMission               ; la mission est en cours
-    autres_missions .ordinaire                                          ; une autre mission est en cours : Lise n'en propose pas
-    proposer_offre DR_CDI_PRIS, DR_CDI_FINI, DR_CDI_PLUS_TARD, Script_CdiMission, TEXTE_CDI_OFFRE, TEXTE_CDI_OFFRE_NON
-    sinon DR_CDI_FINI, .nouveau_tour                                    ; reportee : on redemande a la conversation suivante
+    autres_missions .ordinaire                                          ; une autre mission est en cours : on demande « On change de mission ? » (Non : Lise n'en propose pas)
+    aller Script_CdiMission                                             ; parler lance la mission
 .ordinaire
     dire TEXTE_CDI_ORDINAIRE
     fin
-.nouveau_tour
-    oter DR_CDI_PLUS_TARD
-    aller Script_CdiLise
 
 Script_CdiMission:
     si DR_CDI_LIVRE, .emprunt
-    si DR_CDI_PRIS, .rappel
+    si DR_CDI_PRIS, .suite
     mission M_LE_CDI                    ; la mission commence : etape 1, zero point
-    choix TEXTE_CDI_DEBUT
-    selon .animaux, .espace, .volcans
-.animaux
-    dire TEXTE_CDI_SUJET_A
-    aller .parti
-.espace
-    dire TEXTE_CDI_SUJET_B
-    aller .parti
-.volcans
-    dire TEXTE_CDI_SUJET_C
-.parti
-    points 1                            ; le sujet est dit
+    dire TEXTE_CDI_DEBUT
+    points 1                            ; la mission est lancee
     note 1
     poser DR_CDI_PRIS
     etape 2
     fin
+.suite
+    relance .indice                     ; RELANCE : au 3e retour sans avoir pris de livre, un indice AVANT le rappel
 .rappel
     dire TEXTE_CDI_RAPPEL
     fin
+.indice                                 ; l'indice dit OU aller, puis le rappel (on ne bloque jamais)
+    dire TEXTE_CDI_INDICE
+    aller .rappel
 .emprunt                                ; le livre est choisi : Lise tamponne
     dire TEXTE_CDI_EMPRUNT
     note 3

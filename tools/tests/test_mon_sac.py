@@ -312,6 +312,19 @@ def jouer_sac_incomplet(jeu):
     jeu.tenir("b", 2)
 
 
+def test_parcours_en_trois_etapes_au_plus_lire_le_bureau_suffit(v):
+    """SIMPL-C : lire le bureau lance la mission ET le mini-jeu ; le sac fini = mission gagnee (une seule etape, 3 au plus)."""
+    texte = open(os.path.join(tr.DONNEES, "missions", "mon_sac.txt"), encoding="utf-8").read()
+    etapes = re.findall(r"^etape (\d+) (.*)$", texte, re.M)
+    v.verifier("le carnet : 3 etapes au plus, 18 caracteres au plus chacune", (0 < len(etapes) <= 3, all(len(t) <= 18 for _, t in etapes)), (True, True))
+    jeu = au_bureau()
+    lire_le_bureau(jeu)                                   # UNE lecture, aucune question
+    vu = tr.pilote(jeu, minijeu=jouer_sac_complet, jeu_attendu=SAC_MJ)
+    v.verifier("lire le bureau a lance le mini-jeu, sans offre ni choix", (vu["minijeux"], vu["offres"], vu["choix"]), (1, 0, 0))
+    v.verifier("le sac fini : mission gagnee", mission_en_etape(jeu), tm.FINIE)
+    jeu.fin()
+
+
 def test_la_mission_se_joue_au_bureau_aux_vraies_touches(v):
     jeu = au_bureau_neuf = au_bureau()
     avant = (tc.drapeau(jeu, "sac_pris"), tc.drapeau(jeu, "sac_fini"), tmj.est_ouvert(jeu, SAC_MJ))
@@ -350,7 +363,7 @@ def test_sortir_sans_finir_ne_perd_rien_et_on_y_revient(v):
     v.verifier("la mission est commencee mais pas finie, et la porte reste ouverte (pas de coffre, pas d'ecran de fin)",
                (tc.drapeau(jeu, "sac_pris"), tc.drapeau(jeu, "sac_fini"), vu["fin_mission"], vu["coffres"]), (True, False, 0, 0))
     v.verifier("OBJETS2 : pas de porte-cles tant que le sac n'est pas fini", tdo.a_l_objet(jeu, tdo.objet("OBJET_EL_ACC_PORTE_CLES")), False)
-    v.verifier("... elle est a l'etape 2 (« Fermer mon sac »)", mission_en_etape(jeu), 2)
+    v.verifier("... elle est a l'etape 1, la seule (SIMPL-C : lire le bureau lance la mission ET le mini-jeu)", mission_en_etape(jeu), 1)
     # un sac fermé mais incomplet n'est pas un sac prêt : meme chose
     lire_le_bureau(jeu)
     vu = tr.pilote(jeu, minijeu=jouer_sac_incomplet, jeu_attendu=SAC_MJ)

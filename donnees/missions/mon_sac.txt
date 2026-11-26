@@ -13,7 +13,6 @@ script SacChambre
 drapeaux sac_pris sac_fini
 depart INT-10 5 7
 etape 1 Bureau, chambre
-etape 2 Fermer mon sac
 bilan 3 Ton sac est prêt : | tu l'as fait | tout seul !
 bilan 2 Ton sac est prêt : | tu l'as fait | tout seul !
 bilan 1 Ton sac est prêt : | tu l'as fait | tout seul !

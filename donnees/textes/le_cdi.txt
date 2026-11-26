@@ -2,49 +2,24 @@
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Lise tient le CDI, a l'etage. Aucun mot de sante : le CDI est un endroit calme, ouvert a tous.
 
-[cdi_offre] Lise
-Bonjour ! Tu veux
-un livre ?
-{choix}
-> Oui, merci
-> Plus tard
-
-[cdi_offre_non] Lise
-Pas de souci. Le
-CDI est ouvert.
-Reviens vite !
-
 [cdi_debut] Lise
 Bienvenue au CDI !
 C'est un endroit
 calme, pour tous.
 ---
-Un livre sur quel
-sujet ?
-{choix}
-> Les animaux
-> L'espace
-> Les volcans
-
-[cdi_sujet_a] Lise
-Les animaux ? Il y
-en a plein ! Va
-sur une étagère.
-
-[cdi_sujet_b] Lise
-L'espace ? Beau
-sujet ! Cherche
-sur une étagère.
-
-[cdi_sujet_c] Lise
-Les volcans ? Il y
-a de beaux livres.
-Cherche l'étagère.
+Va sur une étagère
+et choisis un
+livre. Reviens !
 
 [cdi_rappel] Lise
 Cherche sur une
 étagère. Choisis
 un livre. Reviens.
+
+[cdi_indice] Lise
+Les étagères sont
+à gauche et à
+droite. Va lire.
 
 [cdi_etagere]
 Des livres rangés

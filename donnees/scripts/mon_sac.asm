@@ -8,7 +8,7 @@
 ;  DEROULE
 ;    - 1re fois : le texte du soir, la mission commence (2 points), le mini-jeu s'ouvre et se lance (`minijeu_ouvre`).
 ;    - Au retour (B ou sac ferme) : si un sac COMPLET a ete ferme (le mini-jeu a leve DR_SAC_FAIT : un script ne lit pas le score), le mot
-;      de la fin, les 2 autres points, la mission est finie. Sinon : « Tu peux y revenir » (la mission reste a l'etape 2).
+;      de la fin, les 2 autres points, la mission est finie. Sinon : « Tu peux y revenir » (la mission reste a l'etape 1, la seule).
 ;    - Les fois suivantes : mission commencee = « Ton sac t'attend » et le mini-jeu ; mission finie = « Un autre sac ? » et le mini-jeu.
 ;  ON NE PEUT NI PERDRE NI SE BLOQUER : pas de chrono, pas d'echec (des affaires en trop ne comptent pas contre l'enfant), recommencer
 ;  est toujours permis, sortir aussi ; aucun point n'est retire.
@@ -31,8 +31,7 @@ Script_SacChambre:
     mission M_MON_SAC                          ; etape 1, zero point
     poser DR_SAC_PRIS
     points 2
-    etape 2
-    aller .jouer
+    aller .jouer                               ; SIMPL-C : une seule etape (le bureau) ; lire le bureau lance la mission ET le mini-jeu
 .reprise
     dire TEXTE_SAC_CHAMBRE_REPRISE
 .jouer

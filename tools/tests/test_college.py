@@ -235,6 +235,22 @@ def du_parvis_au_bureau_de_lise(jeu, vus_ecrans):
     par_la_porte(jeu, pos(14, 4), HAUT, "MOU_12"); note()
 
 
+def lise_d_avant(v, nom_test, jeu, nom_texte, reponses=(1,), suite=None, capture=None):
+    """SIMPL-C : parler a Lise lance « Je respire » des la 1re visite (test_respire.py). La Lise d'AVANT (sa visite, sa question, son
+    « re-bonjour », son compteur college_lise_bureau_vu) reste celle qu'on obtient quand une AUTRE mission est en cours et qu'on repond « Non »
+    a « On change de mission ? » : on pose donc une autre mission en cours, on repond Non (reponses[0] = 1), puis le reste des reponses."""
+    fixer(jeu, "portes_pris")
+    dd.parler(jeu, 12, 7)
+    vus, _ = parcourir(jeu, list(reponses), capture=capture)
+    reste = verifier_boites(v, nom_test + " : la garde", vus, "changer_mission")
+    voulu = attendues(nom_texte)
+    v.verifier(f"{nom_test} : les boites du texte {nom_texte}", reste[:len(voulu)], voulu)
+    if suite is not None:
+        reste = verifier_boites(v, nom_test, reste, nom_texte)
+        v.verifier(f"{nom_test} : la reponse donne le texte {suite}", reste, attendues(suite))
+    v.verifier(f"{nom_test} : le jeu est revenu a l'exploration", jeu.lire("hEtat"), ETAT_EXPLORATION)
+
+
 def test_a_pied_depuis_chez_papa_jusqu_a_lise(v):
     """Chez papa (INT-07) : la porte du bas, la rue Paul Rivet, le passage, la rue du college, le parvis, la grille, la cour,
     le hall, la porte ouverte de Lise. Puis Lise parle (premiere visite)."""
@@ -245,9 +261,7 @@ def test_a_pied_depuis_chez_papa_jusqu_a_lise(v):
     par_le_bord(jeu, HAUT, 68, "MOU_05"); vus_ecrans.append(jeu.lire("wEcranNum"))
     du_parvis_au_bureau_de_lise(jeu, vus_ecrans)
     v.verifier("chez papa : les ecrans traverses, a pied, dans l'ordre", vus_ecrans, [E[n] for n in CHEMIN[:4] + CHEMIN[4:]])
-    dd.parler(jeu, 12, 7)
-    vus, _ = parcourir(jeu, [], capture="T69-chez-papa-lise")
-    verifier_boites(v, "chez papa : Lise (1re visite)", vus, "college_lise_visite")
+    lise_d_avant(v, "chez papa : Lise (1re visite)", jeu, "college_lise_visite", capture="T69-chez-papa-lise")
     v.verifier("chez papa : Lise se souvient de la visite", drapeau(jeu, "college_lise_vue"), True)
     jeu.fin()
 
@@ -269,9 +283,7 @@ def test_a_pied_depuis_chez_maman_jusqu_a_lise(v):
     du_parvis_au_bureau_de_lise(jeu, vus_ecrans)
     v.verifier("chez maman : les ecrans traverses, a pied, dans l'ordre",
                vus_ecrans, [E[n] for n in ("INT_09", "MOU_02", "MOU_03", "MOU_05", "MOU_06", "MOU_07", "MOU_08", "MOU_12")])
-    dd.parler(jeu, 12, 7)
-    vus, _ = parcourir(jeu, [], capture="T69-chez-maman-lise")
-    verifier_boites(v, "chez maman : Lise", vus, "college_lise_visite")
+    lise_d_avant(v, "chez maman : Lise", jeu, "college_lise_visite", capture="T69-chez-maman-lise")
     jeu.fin()
 
 
@@ -380,9 +392,9 @@ def test_les_deuxiemes_fois(v):
     dit(v, "Ryan 3", jeu, 6, 10, "ryan_ou_dors", reponse=1, suite="ryan_ou_dors_maman")
     jeu.fin()
     jeu = demarrer_dans("MOU_12", 9, 15)
-    dit(v, "Lise 1", jeu, 12, 7, "college_lise_visite")
-    dit(v, "Lise 2", jeu, 12, 7, "college_lise_bureau", reponse=1, suite="college_lise_bruit")
-    dit(v, "Lise 3", jeu, 12, 7, "college_lise_bis")
+    lise_d_avant(v, "Lise 1", jeu, "college_lise_visite")
+    lise_d_avant(v, "Lise 2", jeu, "college_lise_bureau", reponses=(1, 1), suite="college_lise_bruit")
+    lise_d_avant(v, "Lise 3", jeu, "college_lise_bis")
     jeu.fin()
 
 
