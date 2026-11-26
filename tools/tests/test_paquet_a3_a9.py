@@ -79,9 +79,10 @@ def test_mot_de_retard_parcours_exemplaire_trois_ecrans_trois_adultes(v):
     v.verifier("Karim, une 2e fois : il redit ou aller", tv.commence_par(j, "retard_karim_rappel"), [])
     # 3. Mme Chartier, en A12 : on montre le mot, on s'assoit
     tc.aller_dans(jeu, "MOU_10", 9, 15)
-    j = tv.parler_a(jeu, CHARTIER_A12, reponses=[0], photos={"boite": 1, "nom_boite": "A3-chartier-question", "fin_mission": "A3-fin-mission"})
-    v.verifier("Mme Chartier : la question, « Voilà mon mot », « Tu peux t'asseoir »",
-               tv.commence_par(j, "retard_chartier_question", "retard_chartier_mot", "retard_chartier_assis"), [])
+    j = tv.parler_a(jeu, CHARTIER_A12, photos={"boite": 1, "nom_boite": "A3-chartier-mot", "fin_mission": "A3-fin-mission"})
+    v.verifier("Mme Chartier : elle voit le mot (SIMPL-B : plus de question), « Tu peux t'asseoir »",
+               tv.commence_par(j, "retard_chartier_mot", "retard_chartier_assis"), [])
+    v.verifier("aucune question dans toute la mission", (j.offres, j.choix), (0, 0))
     v.verifier("fini : niveau 3, quatre points donnes en avancant", (pa.etat(jeu, M), pa.niveau(jeu, M), flags(jeu, FLAGS_RETARD)), (FINIE, 3, (True, True, True)))
     v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
     # 4. apres la mission : chacun redevient ordinaire
@@ -92,20 +93,18 @@ def test_mot_de_retard_parcours_exemplaire_trois_ecrans_trois_adultes(v):
     jeu.fin()
 
 
-def test_mot_de_retard_les_trois_reponses_sont_bonnes(v):
+def test_mot_de_retard_plus_aucune_question_et_rien_n_est_retire(v):
+    """SIMPL-B : Samia lance sans offre, Mme Chartier ne pose plus de question (ses trois reponses etaient toutes bonnes)."""
     M = pa.mission("mot_de_retard")
-    textes = ("retard_chartier_mot", "retard_chartier_desole", "retard_chartier_sais_pas")
-    for k, texte in enumerate(textes):
-        jeu = debut("MOU_06")
-        tv.parler_a(jeu, SAMIA)
-        tc.aller_dans(jeu, "MOU_08", 9, 15)
-        tv.parler_a(jeu, KARIM)
-        tc.aller_dans(jeu, "MOU_10", 9, 15)
-        j = tv.parler_a(jeu, CHARTIER_A12, reponses=[k])
-        v.verifier(f"reponse {k} : la question, la reponse, assieds-toi",
-                   tv.commence_par(j, "retard_chartier_question", texte, "retard_chartier_assis"), [])
-        v.verifier(f"reponse {k} : fini, niveau 3, rien n'est retire", (pa.etat(jeu, M), pa.niveau(jeu, M)), (FINIE, 3))
-        jeu.fin()
+    jeu = debut("MOU_06")
+    j1 = tv.parler_a(jeu, SAMIA)
+    tc.aller_dans(jeu, "MOU_08", 9, 15)
+    j2 = tv.parler_a(jeu, KARIM)
+    tc.aller_dans(jeu, "MOU_10", 9, 15)
+    j3 = tv.parler_a(jeu, CHARTIER_A12)
+    v.verifier("aucune offre, aucun choix de toute la mission", [(j.offres, j.choix) for j in (j1, j2, j3)], [(0, 0)] * 3)
+    v.verifier("fini, niveau 3, quatre points", (pa.etat(jeu, M), pa.niveau(jeu, M)), (FINIE, 3))
+    jeu.fin()
 
 
 def test_mot_de_retard_ordre_libre_on_ne_reste_jamais_bloque(v):
@@ -204,7 +203,7 @@ def test_mot_de_retard_pas_d_aiguillage_casse_pour_cahier_oublie(v):
 
 
 def test_mot_de_retard_les_textes_et_la_plage(v):
-    pa.verifier_textes(v, "retard_", 11)
+    pa.verifier_textes(v, "retard_", 10)
     interdit_chrono(v, "retard_")
     with open(os.path.join(RACINE, "donnees", "missions", "mot_de_retard.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
@@ -348,12 +347,12 @@ def test_les_aiguillages_gardent_leurs_lignes_cles(v):
         return [re.sub(r";.*", "", l).strip() for l in lire("donnees", "scripts", fichier).splitlines()]
     karim, samia, chartier = code("perso_karim.asm"), code("perso_samia.asm"), code("perso_chartier.asm")
     v.verifier("Karim : aiguiller A3", "aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardKarim" in karim, True)
-    v.verifier("Karim : aiguiller et proposer A9 (M2 : il demande « Tu as un moment ? », `proposer_offre`)",
+    v.verifier("Karim : aiguiller et proposer A9 (SIMPL-B : il lance sans question, `proposer_reporte`)",
                ("aiguiller DR_PARLER_PRIS, DR_PARLER_FINI, Script_ParlerKarim" in karim,
-                any(l.startswith("proposer_offre DR_PARLER_PRIS, DR_PARLER_FINI, DR_PARLER_PLUS_TARD, Script_ParlerKarim") for l in karim)), (True, True))
-    v.verifier("Samia : aiguiller et proposer A3 (M2 : `proposer_offre`)",
+                any(l.startswith("proposer_reporte DR_PARLER_PRIS, DR_PARLER_FINI, DR_PARLER_PLUS_TARD, Script_ParlerKarim") for l in karim)), (True, True))
+    v.verifier("Samia : aiguiller et proposer A3 (SIMPL-B : `proposer_reporte`, sans question)",
                ("aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardSamia" in samia,
-                any(l.startswith("proposer_offre DR_RETARD_PRIS, DR_RETARD_FINI, DR_RETARD_PLUS_TARD, Script_RetardSamia") for l in samia)), (True, True))
+                any(l.startswith("proposer_reporte DR_RETARD_PRIS, DR_RETARD_FINI, DR_RETARD_PLUS_TARD, Script_RetardSamia") for l in samia)), (True, True))
     v.verifier("Mme Chartier : aiguiller A3", "aiguiller DR_RETARD_PRIS, DR_RETARD_FINI, Script_RetardChartier" in chartier, True)
     v.verifier("A9 : Karim leve la presence de Lise et de Samia", "poser DR_PARLER_LA" in code("a_qui_parler.asm"), True)
     for fichier in ("mot_de_retard.asm", "a_qui_parler.asm"):

@@ -15,9 +15,8 @@ script QuatreSamia
 drapeaux quatre_pris quatre_fini
 depart MOU-06 12 10
 etape 1 Samia, à la grille
-etape 2 Karim, au hall
-etape 3 Lise, son bureau
-etape 4 Mme Chartier, A12
+etape 2 Autres adultes
+etape 3 Dernier adulte
 note 1 Arrivée : Samia
 note 2 Un chemin : Karim
 note 3 Du calme : Lise

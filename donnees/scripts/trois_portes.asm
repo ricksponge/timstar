@@ -5,15 +5,15 @@
 ;  Donnees : donnees/missions/trois_portes.txt (M_LES_TROIS_PORTES, numero 12) ; textes : donnees/textes/trois_portes.txt ;
 ;  drapeaux : portes_... (donnees/drapeaux.txt, propres a l'eleve) ; ecran : donnees/ecrans/mou-09.txt (Hugo et les trois plaques).
 ;
-;  DEROULE (une etape = une personne et un endroit) :
-;    1. Hugo, au couloir (MOU-09)   : il cherche sa salle, A12. Il explique le code (A = batiment, 1 = etage, 2 = la 2e porte).
-;    2. Hugo, porte A12             : on lit les plaques des trois portes avec A (une plaque, un point ; ordre libre).
-;    3. Hugo, au couloir            : on lui dit que A12 est la porte du milieu ; une question (A13, quelle porte ?) ; fin de mission.
+;  DEROULE (SIMPL-B : 3 etapes, vues du joueur : « va voir et reviens ») :
+;    1. Hugo, au couloir (MOU-09)   : PARLER a Hugo lance la mission (aucune question). Il explique le code (A = batiment, 1 = etage, 2 = la 2e porte).
+;    2. La plaque A12 (MOU-09)      : on la lit avec A. Les plaques A11 et A13 disent seulement « Ce n'est pas A12 » (aucun point, aucun recul).
+;    3. Hugo, au couloir            : on lui dit que A12 est la porte du milieu ; il remercie ; fin de mission (plus de question A13).
 ;
 ;  ON NE PEUT PAS PERDRE NI SE BLOQUER
-;    - aucun point n'est retire : 4 points, tous donnes en avancant (seuils 1 1) ;
-;    - une mauvaise plaque ne dit que « Ce n'est pas A12. Cherche encore. » ;
-;    - on parle a Hugo une deuxieme fois sans avoir trouve : il cherche la porte AVEC nous (il dit la plaque, la mission avance) ;
+;    - aucun point n'est retire : 4 points, tous donnes en avancant (seuils 1 1) : 1 (le code), 2 (la plaque A12), 1 (le retour) ;
+;    - RELANCE : on revient voir Hugo 3 fois de suite sans avoir lu la plaque A12 : il dit OU aller (« la 2e porte, celle du milieu »),
+;      puis redit la consigne. (Avant SIMPL-B, la 2e fois il cherchait la porte a notre place : plus necessaire, l'indice dit ou aller.)
 ;    - les plaques disent toujours leur numero, mission ou pas ; Hugo redit tout apres la mission.
 ;
 ;  Le premier mot de Hugo est le texte d'avant la mission (college_hugo_couloir) : la scene d'accueil reste ce qu'elle etait.
@@ -22,16 +22,6 @@
 ; ============================================================
 
 SECTION "ScriptsTroisPortes", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
-
-; Une plaque lue pendant la mission : un point et deux notes, une seule fois, quelle que soit la plaque.
-MACRO PortesPlaqueLue
-    si DR_PORTES_PLAQUE, .dejaLue\@
-    poser DR_PORTES_PLAQUE
-    points 1
-    note 2
-    note 3
-.dejaLue\@
-ENDM
 
 ; ------------------------------------------------------------
 ;  Hugo (MOU-09)
@@ -49,32 +39,16 @@ Script_PortesHugo:
     poser DR_PORTES_PRIS
     etape 2
     fin
-.rappel                             ; 1re fois : le sens du 2 et l'objectif ; 2e fois : il cherche avec nous
-    si DR_PORTES_AIDE, .aide
-    poser DR_PORTES_AIDE
+.rappel                             ; la plaque A12 n'est pas lue : on redit la consigne ; au 3e retour de suite, l'indice (RELANCE)
+    relance .indice
+.consigne
     dire TEXTE_PORTES_HUGO_RAPPEL
     fin
-.aide
-    dire TEXTE_PORTES_HUGO_AIDE
-    si DR_PORTES_PLAQUE, .dejaPlaque
-    poser DR_PORTES_PLAQUE
-    points 1
-    note 2
-    note 3
-.dejaPlaque
-    poser DR_PORTES_TROUVE
-    points 1
-    note 4
-    etape 3
-.rendre                             ; A12 est trouvee : merci, une question, fin de la mission
-    choix TEXTE_PORTES_HUGO_MERCI   ; « Merci ! » puis la question (les trois reponses sont accueillies)
-    selon .faux, .faux, .juste
-.faux
-    dire TEXTE_PORTES_HUGO_Q_FAUX
-    aller .fin
-.juste
-    dire TEXTE_PORTES_HUGO_Q_TROIS
-.fin
+.indice                             ; il dit OU aller, puis la consigne comme d'habitude (on ne bloque jamais)
+    dire TEXTE_PORTES_HUGO_INDICE
+    aller .consigne
+.rendre                             ; A12 est trouvee : merci, fin de la mission (plus de question)
+    dire TEXTE_PORTES_HUGO_MERCI
     points 1
     dire TEXTE_PORTES_HUGO_ADIEU
     poser DR_PORTES_FINI
@@ -90,8 +64,7 @@ Script_PortesHugo:
 Script_PortesA11:
     sinon DR_PORTES_PRIS, .simple
     si DR_PORTES_TROUVE, .simple
-    dire TEXTE_PORTES_A11_MISSION
-    PortesPlaqueLue
+    dire TEXTE_PORTES_A11_MISSION   ; « Ce n'est pas A12. Cherche encore. » : ni point, ni etape
     fin
 .simple
     dire TEXTE_PORTES_A11
@@ -101,7 +74,6 @@ Script_PortesA13:
     sinon DR_PORTES_PRIS, .simple
     si DR_PORTES_TROUVE, .simple
     dire TEXTE_PORTES_A13_MISSION
-    PortesPlaqueLue
     fin
 .simple
     dire TEXTE_PORTES_A13
@@ -111,10 +83,10 @@ Script_PortesA12:
     sinon DR_PORTES_PRIS, .simple
     si DR_PORTES_TROUVE, .simple
     dire TEXTE_PORTES_A12_MISSION
-    PortesPlaqueLue
-.trouve                             ; la bonne porte : il reste a le dire a Hugo
-    poser DR_PORTES_TROUVE
-    points 1
+    poser DR_PORTES_TROUVE          ; la bonne porte : il reste a le dire a Hugo
+    points 2                        ; la plaque lue + la bonne porte
+    note 2
+    note 3
     note 4
     etape 3
     fin

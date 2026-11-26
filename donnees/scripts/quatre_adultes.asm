@@ -5,11 +5,14 @@
 ;  Donnees : donnees/missions/quatre_adultes.txt (M_QUATRE_ADULTES, 28) ; textes : donnees/textes/quatre_adultes.txt ;
 ;  drapeaux : quatre_... (propres a l'eleve) ; ecrans : mou-06 (Samia), mou-08 (Karim), mou-12 (Lise), mou-10 (Mme Chartier).
 ;
-;  DEROULE (une etape = une personne et un endroit) :
-;    1. Samia, a la grille (MOU-06) : elle propose la mission quand rien d'autre n'est en cours (M2 : sans avoir fait la visite) : son nom, un carnet oublie.
-;    2-4. Karim (hall), Lise (son bureau), Mme Chartier (A12) : DANS L'ORDRE QU'ON VEUT. Chacun dit son nom et UNE chose pour laquelle
-;         on peut le voir ; un point et une note. L'agenda montre le prochain adulte pas encore vu (Karim, Lise, puis Mme Chartier).
-;         Le dernier finit la mission. Reparler a un adulte deja vu : il redit son texte, sans point de plus.
+;  DEROULE (SIMPL-B : 3 etapes dans le carnet, vues du joueur) :
+;    1. Samia, a la grille (MOU-06) : PARLER a Samia lance la mission (aucune question, elle ne demande plus « Tu as une minute ? ») : son nom, sa carte.
+;    2. Karim (hall), Lise (son bureau), Mme Chartier (A12) : DANS L'ORDRE QU'ON VEUT, sans retour chez Samia. Chacun dit son nom et UNE chose
+;       pour laquelle on peut le voir ; un point, une note et sa carte. Carnet : « Autres adultes » (etape 2), puis « Dernier adulte »
+;       (etape 3) quand il n'en reste qu'un. Le dernier adulte vu finit la mission, sur place. Reparler a un adulte deja vu : il redit son texte.
+;
+;  RELANCE : on revient 3 fois de suite sans avancer (Samia, ou un adulte deja vu) : un indice dit OU aller (le prochain adulte pas vu :
+;  Karim, puis Lise, puis Mme Chartier).
 ;
 ;  ON NE PEUT PAS PERDRE NI SE BLOQUER : 4 points donnes en avancant (seuils 1 1), aucun choix a faire.
 ;
@@ -29,11 +32,11 @@
 SECTION "ScriptsQuatreAdultes", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 
 ; ------------------------------------------------------------
-;  Samia (MOU-06) : appelee par son aiguillage quand la mission est en cours, ou a commencer (M2 : elle demande « Tu as une minute ? », « Plus tard » passe a la mission suivante de Samia)
+;  Samia (MOU-06) : appelee par son aiguillage quand la mission est en cours, ou a commencer (SIMPL-B : sans question, parler lance la mission)
 ; ------------------------------------------------------------
 Script_QuatreSamia:
     si DR_QUATRE_PRIS, .rappel
-    ; (CINQ-LIEUX : la garde « une autre mission est en cours » est DEJA passee dans l'aiguillage de Samia, perso_samia.asm : la redire poserait la question deux fois)
+    ; (la garde « une autre mission est en cours » est DEJA passee dans l'aiguillage de Samia, perso_samia.asm)
     mission M_QUATRE_ADULTES            ; la mission commence : etape 1, zero point
     dire TEXTE_QUATRE_SAMIA
     points 1
@@ -43,6 +46,7 @@ Script_QuatreSamia:
     donner_objet OBJET_EL_CARTE_SAMIA   ; la carte de Samia (OBJETS2)
     aller Script_QuatreSuite
 .rappel
+    relance Script_QuatreIndice         ; RELANCE : au 3e retour de suite sans avancer, l'indice dit OU aller
     dire TEXTE_QUATRE_SAMIA_RAPPEL
     fin
 
@@ -51,54 +55,78 @@ Script_QuatreSamia:
 ; ------------------------------------------------------------
 Script_QuatreKarim:
     dire TEXTE_QUATRE_KARIM
-    si DR_QUATRE_KARIM, .fin            ; deja vu : il redit son texte, pas de point de plus
+    si DR_QUATRE_KARIM, .vu            ; deja vu : il redit son texte, pas de point de plus
     poser DR_QUATRE_KARIM
     points 1
     note 2
     donner_objet OBJET_EL_CARTE_KARIM   ; la carte de Karim (OBJETS2)
     aller Script_QuatreSuite
-.fin
+.vu
+    relance Script_QuatreIndice         ; RELANCE : 3e retour de suite sans avancer : l'indice
     fin
 
 Script_QuatreLise:
     dire TEXTE_QUATRE_LISE
-    si DR_QUATRE_LISE, .fin
+    si DR_QUATRE_LISE, .vu
     poser DR_QUATRE_LISE
     points 1
     note 3
     donner_objet OBJET_ED_CARTE_CHEVALIER ; la carte de Lise (OBJETS2)
     aller Script_QuatreSuite
-.fin
+.vu
+    relance Script_QuatreIndice         ; RELANCE : 3e retour de suite sans avancer : l'indice
     fin
 
 Script_QuatreChartier:
     dire TEXTE_QUATRE_CHARTIER
-    si DR_QUATRE_CHARTIER, .fin
+    si DR_QUATRE_CHARTIER, .vu
     poser DR_QUATRE_CHARTIER
     points 1
     note 4
     donner_objet OBJET_EL_CARTE_CHARTIER ; la carte de Mme Chartier (OBJETS2) : le dernier adulte, donc avant fin_mission
     aller Script_QuatreSuite
-.fin
+.vu
+    relance Script_QuatreIndice         ; RELANCE : 3e retour de suite sans avancer : l'indice
     fin
 
 ; ------------------------------------------------------------
-;  Apres un adulte : l'agenda passe au prochain pas encore vu ; quand les quatre sont vus, la mission finit
+;  Apres un adulte : le carnet dit « Autres adultes » (au moins deux restent), puis « Dernier adulte » (un seul reste) ;
+;  quand les trois sont vus, la mission finit sur place
 ; ------------------------------------------------------------
 Script_QuatreSuite:
-    sinon DR_QUATRE_KARIM, .karim
-    sinon DR_QUATRE_LISE, .lise
-    sinon DR_QUATRE_CHARTIER, .chartier
-    dire TEXTE_QUATRE_FIN
-    poser DR_QUATRE_FINI
-    fin_mission                         ; l'ecran de fin ; le script reprend ensuite
-    fin
-.karim
-    etape 2
-    fin
-.lise
+    si DR_QUATRE_KARIM, .k
+    si DR_QUATRE_LISE, .oui_un       ; Lise vue, Karim non
+    aller .deux                      ; ni Karim ni Lise : au moins deux adultes restent
+.k
+    si DR_QUATRE_LISE, .kl
+.oui_un                              ; exactement un de Karim et Lise est vu : Mme Chartier decide
+    si DR_QUATRE_CHARTIER, .un
+    aller .deux
+.kl                                  ; Karim et Lise sont vus
+    si DR_QUATRE_CHARTIER, .fini
+.un                                  ; il reste un seul adulte
     etape 3
     fin
-.chartier
-    etape 4
+.deux
+    etape 2
+    fin
+.fini
+    dire TEXTE_QUATRE_FIN
+    poser DR_QUATRE_FINI
+    fin_mission                      ; l'ecran de fin ; le script reprend ensuite
+    fin
+
+; ------------------------------------------------------------
+;  L'indice (RELANCE) : le prochain adulte pas encore vu, et OU aller
+; ------------------------------------------------------------
+Script_QuatreIndice:
+    sinon DR_QUATRE_KARIM, .karim
+    sinon DR_QUATRE_LISE, .lise
+    dire TEXTE_QUATRE_INDICE_CHARTIER
+    fin
+.karim
+    dire TEXTE_QUATRE_INDICE_KARIM
+    fin
+.lise
+    dire TEXTE_QUATRE_INDICE_LISE
     fin

@@ -4,7 +4,7 @@
 ; LIMITE DU MOTEUR (docs/v2/40) : `mode=marche` n'est pas lu. Chaque etape est donc une zone qu'on regarde avec A (`mode=a`), pas une zone
 ; qu'on traverse. Lieux : MOU-01 (depart chez papa) ou MOU-02 (depart chez maman), MOU-03 (passage), MOU-05 (panneau), MOU-06 (grille).
 ; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un ENDROIT, 18 caracteres au plus.
-; Deroule : la porte (papa ou maman, au choix) -> le passage pieton (MOU-03) -> le panneau (MOU-05) -> la grille (MOU-06), dans l'ordre qu'on veut.
+; Deroule (SIMPL-B, 3 etapes) : la porte (papa ou maman, au choix) -> le passage pieton (MOU-03) -> la grille (MOU-06). Le panneau (MOU-05) n'est plus une etape.
 ; 4 points donnes en avancant (jamais retires) : seuils 1 1. La grille finit toujours la mission (elle donne les points qui manquent).
 
 [le_bon_chemin]
@@ -17,8 +17,7 @@ drapeaux chemin_pris chemin_fini
 depart MOU-01 6 8
 etape 1 Ma porte, départ
 etape 2 Passage piéton
-etape 3 Panneau collège
-etape 4 Grille collège
+etape 3 Grille collège
 note 1 Départ : ma porte
 note 2 Je regarde d'abord
 note 3 Panneau : collège

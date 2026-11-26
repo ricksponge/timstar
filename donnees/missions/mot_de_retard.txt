@@ -3,7 +3,7 @@
 ; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE et un ENDROIT, 18 caracteres au plus.
 ; Deroule : Samia (MOU-06, la grille) -> Karim (MOU-08, vie scolaire : le mot) -> Mme Chartier (MOU-10, A12 : on le montre, on s'assoit).
 ; Chaque adulte dit « Ce n'est pas grave ». 4 points donnes en avancant (seuils 1 1), l'eleve ne perd rien.
-; Elle ne commence qu'apres « Cinq lieux » (la visite) et seulement si aucune autre mission n'est en cours (aiguillage de Samia).
+; SIMPL-B : 3 etapes, sans question ; Samia la lance quand on lui parle (aiguillage de Samia), si aucune autre mission n'est en cours.
 
 [mot_de_retard]
 numero 14
