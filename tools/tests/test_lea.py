@@ -1,5 +1,6 @@
 """« Le doudou perdu » (mission 2), version de TIMOTHEE (25 nov. 2026), JOUEE aux vraies touches, A PIED depuis le parvis du college.
-Lea (BOURG-04), Sophie (BOURG-04), Rene Girard (BOURG-02), Pompon dans l'herbe (BOURG-01), Lea : la grosse bille (co_bille, objet existant).
+SIMPL-D : TROIS etapes : Lea (BOURG-04) lance sans question, Pompon dans l'herbe (BOURG-01), Lea : la grosse bille (co_bille, objet existant).
+Sophie (BOURG-04) et Rene Girard (BOURG-02) bavardent librement ; un indice a la 3e relance de Lea.
 Aucune tuile neuve, aucun objet cree. Remplace test_doudou.py (la mission du gendarme, T22) : les fonctions de marche y sont restees.
 Le parcours MARCHE depuis le parvis (MOU-05) : la station, la Grande Rue, la liaison BOURG-16 -> BOURG-02, puis la place (pas de
 teleportation entre ecrans ; seule la case de depart sur le parvis est posee). Les tests « Plus tard », « une seule mission a la fois »
@@ -72,7 +73,7 @@ def test_les_donnees(v):
     dd.verifier_les_donnees_de_position(v)
     m = dd.donnees_de_la_mission()
     v.verifier("numero 2 (le numero deja a Lea et au doudou)", m.numero, 2)
-    v.verifier("4 points, 4 etapes, 4 notes", (m.points, sorted(m.etapes), sorted(m.notes)), (4, [1, 2, 3, 4], [1, 2, 3, 4]))
+    v.verifier("SIMPL-D : 4 points, TROIS etapes, 4 notes", (m.points, sorted(m.etapes), sorted(m.notes)), (4, [1, 2, 3], [1, 2, 3, 4]))
     with open(os.path.join(RACINE, "donnees", "missions", "doudou.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
     v.verifier("la plage va de lea_pris a lea_fini", ligne[1:], ["lea_pris", "lea_fini"])
@@ -80,48 +81,34 @@ def test_les_donnees(v):
     v.verifier("l'episode 8 de l'eleve range le doudou en plus des 3 du parc", noms, [3, 4, 5, M])
     essai = [n for e in tb.te.TOUS if e.heros == "gendarme" and e.rang == 32 for _, n in e.missions]
     v.verifier("l'episode d'essai du gendarme n'a plus le doudou", M in essai, False)
-    pa.verifier_textes(v, "lea_", 15)
+    pa.verifier_textes(v, "lea_", 11)
     v.verifier("la grosse bille existe deja dans le jeu (aucun objet cree)", isinstance(BILLE, int), True)
 
 
-def test_parcours_a_pied_depuis_le_parvis(v):
+def test_parcours_en_trois_etapes_a_pied_depuis_le_parvis(v):
+    """SIMPL-D : trois etapes, vues du joueur : Lea (elle lance, sans question), Pompon, Lea. Sophie et Rene ne sont pas necessaires."""
     jeu = ab.au_parvis()
     a_pied_sur_la_place(jeu)
     photo(jeu, "lea-place")
-    tc.fixer(jeu, "pain_fini")          # 25 nov. 2026 (episode 9) : Sophie proposerait « Un pain merci » avant son texte d'avant ; elle se joue dans test_episode9.py
+    tc.fixer(jeu, "pain_fini")          # 25 nov. 2026 (episode 9) : Sophie lancerait « Un pain merci » avant son texte d'avant ; elle se joue dans test_episode9.py
     v.verifier("avant : rien dans la collection, aucun drapeau", (tdo.a_l_objet(jeu, BILLE), pa.flags(jeu, FLAGS)), (False, (False,) * 7))
-    j = tv.parler_a(jeu, SOPHIE)
-    v.verifier("Sophie avant la mission : son texte d'avant", (tv.commence_par(j, "bourg04_sophie"), pa.etat(jeu, M)), ([], 0))
-    j = tv.parler_a(jeu, LEA, reponses=[0], photos={"boite": 1, "nom_boite": "lea-offre"})
-    v.verifier("Lea : l'offre, la consigne", tv.commence_par(j, "lea_offre", "lea_debut"), [])
-    v.verifier("mission commencee, etape 2, un point", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
+    j = tv.parler_a(jeu, LEA, photos={"boite": 1, "nom_boite": "lea-debut"})
+    v.verifier("ETAPE 1 : Lea lance la mission toute seule, SANS question (aucune offre)", (tv.commence_par(j, "lea_debut"), j.offres, j.choix), ([], 0, 0))
+    v.verifier("mission commencee, etape 2, un point, Pompon est dans l'herbe", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission"),
+               pa.flags(jeu, FLAGS)), (2, M, 1, (True, False, False, False, True, False, False)))
     pa.agenda(jeu, "lea-agenda")
-    j = tv.parler_a(jeu, LEA)
-    v.verifier("Lea, en cours : le rappel, sans point de plus", (tv.commence_par(j, "lea_rappel"), jeu.lire("wPointsMission")), ([], 1))
-    j = tv.parler_a(jeu, SOPHIE, photos={"boite": 1, "nom_boite": "lea-sophie"})
-    v.verifier("Sophie : elle a vu Lea, un point", (tv.commence_par(j, "lea_sophie"), jeu.lire("wPointsMission")), ([], 2))
-    j = tv.parler_a(jeu, SOPHIE)
-    v.verifier("Sophie, une 2e fois : pas de point de plus", (tv.commence_par(j, "lea_sophie_deja"), jeu.lire("wPointsMission")), ([], 2))
-    ab.suivre(jeu, [(BAS, "BOURG_02")])
-    v.verifier("a pied dans la rue : on y est", jeu.lire("wEcranNum"), tc.E["BOURG_02"])
-    j = tv.parler_a(jeu, GIRARD, photos={"boite": 1, "nom_boite": "lea-girard"})
-    v.verifier("Rene Girard : ou chercher, un point, le doudou apparait", (tv.commence_par(j, "lea_girard"), jeu.lire("wPointsMission"),
-               pa.flags(jeu, FLAGS)), ([], 3, (True, False, True, True, True, False, False)))
-    v.verifier("etape 3", pa.etat(jeu, M), 3)
-    j = tv.parler_a(jeu, GIRARD)
-    v.verifier("Rene Girard, une 2e fois : pas de point de plus", (tv.commence_par(j, "lea_girard_deja"), jeu.lire("wPointsMission")), ([], 3))
-    ab.suivre(jeu, [(GAUCHE, "BOURG_01")])
+    ab.suivre(jeu, [(BAS, "BOURG_02"), (GAUCHE, "BOURG_01")])
     photo(jeu, "lea-herbe")
     j = parler_au_doudou(jeu, reponses=[0], photos={"boite": 1, "nom_boite": "lea-pompon"})
-    v.verifier("Pompon : trouve, le choix, la reponse", tv.commence_par(j, "lea_trouve", "lea_trouve_a"), [])
-    v.verifier("4 points, etape 4, Pompon n'est plus au sol", (jeu.lire("wPointsMission"), pa.etat(jeu, M), pa.flags(jeu, FLAGS)),
-               (4, 4, (True, False, True, True, False, True, False)))
+    v.verifier("ETAPE 2 : Pompon : trouve, le choix, la reponse", tv.commence_par(j, "lea_trouve", "lea_trouve_a"), [])
+    v.verifier("deux points, etape 3, Pompon n'est plus au sol", (jeu.lire("wPointsMission"), pa.etat(jeu, M), pa.flags(jeu, FLAGS)),
+               (2, 3, (True, False, False, False, False, True, False)))
     ab.suivre(jeu, [(DROITE, "BOURG_02"), (HAUT, "BOURG_04")])
     v.verifier("retour a pied sur la place", jeu.lire("wEcranNum"), tc.E["BOURG_04"])
     j = tv.parler_a(jeu, LEA, photos={"boite": 1, "nom_boite": "lea-retrouve", "fin_mission": "lea-ecran-fin"})
-    v.verifier("Lea : Pompon, la bille, puis « Tu as recu un objet »", tv.commence_par(j, "lea_retrouve", "objet_recu"), [])
+    v.verifier("ETAPE 3 : Lea : Pompon, la bille, puis « Tu as recu un objet »", tv.commence_par(j, "lea_retrouve", "objet_recu"), [])
     v.verifier("mission finie, niveau 3, quatre points", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS)),
-               (FINIE, 3, (True, False, True, True, False, True, True)))
+               (FINIE, 3, (True, False, False, False, False, True, True)))
     v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
     v.verifier("la grosse bille (objet deja dans le jeu) est dans la collection", tdo.a_l_objet(jeu, BILLE), True)
     v.verifier("le compteur : une mission finie", compteur(jeu), (1, len(tb.MISSIONS_ELEVE)))
@@ -132,44 +119,75 @@ def test_parcours_a_pied_depuis_le_parvis(v):
     jeu.fin()
 
 
-def test_sans_sophie_et_la_deuxieme_reponse(v):
-    """Sophie est facultative (Rene suffit), et la 2e reponse (« Je file chez Lea ») convient aussi : on ne peut pas se bloquer."""
-    jeu = depart("BOURG_02", 8, 11)
-    tc.fixer(jeu, "lea_pris")
-    j = tv.parler_a(jeu, GIRARD)
-    v.verifier("Rene seul : le doudou apparait", (tv.commence_par(j, "lea_girard"), pa.flags(jeu, FLAGS)), ([], (True, False, False, True, True, False, False)))
+def test_sophie_et_rene_bavardent_sans_condition(v):
+    """Sophie et Rene Girard ne sont plus des etapes : pendant la mission ils donnent un indice, sans point, sans drapeau, autant de fois qu'on veut."""
+    jeu = depart("BOURG_04", 5, 11)
+    tc.fixer(jeu, "pain_fini")
+    tv.parler_a(jeu, LEA)
+    avant = (pa.etat(jeu, M), jeu.lire("wPointsMission"), pa.flags(jeu, FLAGS))
+    for _ in range(2):
+        j = tv.parler_a(jeu, SOPHIE, photos={"boite": 1, "nom_boite": "lea-sophie"})
+        v.verifier("Sophie : elle a vu Lea, rien ne bouge (ni etape, ni point, ni drapeau)", (tv.commence_par(j, "lea_sophie"), pa.etat(jeu, M),
+                   jeu.lire("wPointsMission"), pa.flags(jeu, FLAGS)), ([], avant[0], avant[1], avant[2]))
+    ab.suivre(jeu, [(BAS, "BOURG_02")])
+    for _ in range(2):
+        j = tv.parler_a(jeu, GIRARD, photos={"boite": 1, "nom_boite": "lea-girard"})
+        v.verifier("Rene : il dit ou chercher, rien ne bouge", (tv.commence_par(j, "lea_girard"), pa.etat(jeu, M), jeu.lire("wPointsMission"),
+                   pa.flags(jeu, FLAGS)), ([], avant[0], avant[1], avant[2]))
     jeu.fin()
-    jeu = tv.eleve_chez_maman()
-    tc.fixer(jeu, "lea_pris")
-    tc.fixer(jeu, "lea_au_sol")            # avant d'entrer dans l'ecran : la liste des personnages se fait a l'arrivee
-    tc.aller_dans(jeu, "BOURG_01", 14, 12)
+
+
+def test_la_2e_reponse_et_on_ne_peut_pas_se_bloquer(v):
+    """La 2e reponse (« Je file chez Lea ») convient aussi ; et une partie ou Lea a parle mais ou Pompon n'est pas au sol : Lea le remet."""
+    jeu = depart("BOURG_04", 5, 11)
+    tc.fixer(jeu, "pain_fini")
+    tv.parler_a(jeu, LEA)                  # la vraie mission commence ; puis on marche jusqu'a l'herbe
+    ab.suivre(jeu, [(BAS, "BOURG_02"), (GAUCHE, "BOURG_01")])
     j = parler_au_doudou(jeu, reponses=[1])
-    v.verifier("la 2e reponse : sa suite, les points, l'etape", (tv.commence_par(j, "lea_trouve", "lea_trouve_b"), pa.flags(jeu, FLAGS)[4:6]), ([], (False, True)))
+    v.verifier("la 2e reponse : sa suite, les points, l'etape", (tv.commence_par(j, "lea_trouve", "lea_trouve_b"), pa.flags(jeu, FLAGS)[4:6],
+               pa.etat(jeu, M)), ([], (False, True), 3))
+    jeu.fin()
+    jeu = depart("BOURG_04", 5, 11)
+    tc.fixer(jeu, "lea_pris")              # mission commencee, mais Pompon pas pose au sol (vieille partie) : Lea le remet
+    tc.fixer(jeu, "pain_fini")
+    tv.parler_a(jeu, LEA)
+    v.verifier("Lea remet Pompon dans l'herbe", pa.flags(jeu, FLAGS)[4], True)
     jeu.fin()
 
 
-def test_lea_dit_ou_en_est_la_mission(v):
+def test_lea_rappelle_le_but_puis_donne_un_indice_a_la_3e_relance(v):
+    """RELANCE : on parle a Lea sans avancer. 1re et 2e fois : le rappel. 3e fois : l'indice (OU aller), PUIS le rappel. Et ainsi de suite."""
     jeu = depart("BOURG_04", 5, 11)
-    tc.fixer(jeu, "lea_pris")
-    tc.fixer(jeu, "lea_au_sol")
+    tc.fixer(jeu, "pain_fini")
+    tv.parler_a(jeu, LEA)                  # le debut : ne compte pas
+    for n in (1, 2):
+        j = tv.parler_a(jeu, LEA)
+        v.verifier(f"relance {n} : le rappel, pas d'indice", tv.commence_par(j, "lea_rappel"), [])
+    for n in (3, 4):
+        j = tv.parler_a(jeu, LEA)
+        v.verifier(f"relance {n} : l'indice qui dit ou aller, puis le rappel", tv.commence_par(j, "lea_indice", "lea_rappel"), [])
+    v.verifier("l'indice ne change rien a la mission", (pa.etat(jeu, M), jeu.lire("wPointsMission")), (2, 1))
+    jeu.fin()
+
+
+def test_lea_avec_pompon_en_main_finit_toujours(v):
+    jeu = depart("BOURG_04", 5, 11)
+    tc.fixer(jeu, "pain_fini")
+    tv.parler_a(jeu, LEA)                  # la vraie mission commence
+    tc.fixer(jeu, "lea_trouve")            # Pompon est en main
     j = tv.parler_a(jeu, LEA)
-    v.verifier("Pompon est visible : Lea dit de chercher dans l'herbe", tv.commence_par(j, "lea_cherche"), [])
+    v.verifier("Lea finit la mission (la bille)", (tv.commence_par(j, "lea_retrouve", "objet_recu"), pa.etat(jeu, M), tdo.a_l_objet(jeu, BILLE)), ([], FINIE, True))
     jeu.fin()
 
 
-def test_plus_tard_puis_oui_et_une_seule_mission_a_la_fois(v):
-    jeu = depart("BOURG_04", 5, 11)
-    j = tv.parler_a(jeu, LEA, reponses=[1])
-    v.verifier("« Plus tard » : rien n'est commence", (tv.commence_par(j, "lea_offre", "lea_offre_non"), pa.etat(jeu, M), pa.flags(jeu, FLAGS)),
-               ([], 0, (False, True, False, False, False, False, False)))
-    j = tv.parler_a(jeu, LEA, reponses=[0])
-    v.verifier("la conversation d'apres : elle redemande, on accepte", (tv.commence_par(j, "lea_offre", "lea_debut"), pa.etat(jeu, M)), ([], 2))
-    jeu.fin()
+def test_une_seule_mission_a_la_fois_lea_ne_demande_plus_oui_plus_tard(v):
+    """Lea ne pose plus « Oui / Plus tard ». Si une autre mission est en cours, elle garde « On change de mission ? » (Non : son texte ordinaire)."""
     for pris in [p for p, _ in PRIS_ET_FINI]:
         jeu = depart("BOURG_04", 5, 11)
         tc.fixer(jeu, pris)
         j = tv.parler_a(jeu, LEA)
-        v.verifier(f"{pris} en cours : Lea redit son texte ordinaire, rien ne commence", (tv.commence_par(j, "lea_ordinaire"), pa.etat(jeu, M)), ([], 0))
+        v.verifier(f"{pris} en cours : « On change de mission ? » Non : Lea redit son texte ordinaire, rien ne commence",
+                   (j.changements, tv.commence_par(j, "lea_ordinaire"), pa.etat(jeu, M)), (1, [], 0))
         jeu.fin()
 
 

@@ -1,7 +1,7 @@
 ; Mission « Le doudou perdu » (numero 2), version de TIMOTHEE (decision de l'auteur, 25 nov. 2026 : il est le seul heros jouable).
 ; Avant : mission du gendarme (enquete, comptes rendus a Marchand). Format complet : en tete de tools/missions.py.
 ; Script : donnees/scripts/doudou_perdu.asm ; textes : donnees/textes/lea_doudou.txt ; drapeaux : lea_... (propres a l'eleve).
-; Deroule : Lea (BOURG-04) -> Sophie (BOURG-04) -> Rene Girard (BOURG-02) -> Pompon dans l'herbe (BOURG-01) -> Lea.
+; Deroule (SIMPL-D, 3 etapes) : Lea (BOURG-04) lance -> Pompon dans l'herbe (BOURG-01) -> Lea. Sophie et Rene Girard : bavardage libre.
 ; Objet donne par Lea : la grosse bille (co_bille, objet existant). Aucun echec : 4 points donnes en avancant.
 ; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un ENDROIT, 18 caracteres au plus.
 
@@ -14,13 +14,12 @@ script DoudouLea
 drapeaux lea_pris lea_fini
 depart BOURG-04 6 8
 etape 1 Léa, la place
-etape 2 Sophie, René
-etape 3 L'herbe, l'ouest
-etape 4 Rendre à Léa
+etape 2 Pompon, l'ouest
+etape 3 Rendre à Léa
 note 1 Pompon, ours rouge
-note 2 Vu vers le pain
-note 3 Sentier, à l'ouest
-note 4 Pompon retrouvé
+note 2 Sentier, à l'ouest
+note 3 Pompon retrouvé
+note 4 Merci, Léa !
 bilan 3 Léa a retrouvé | son doudou. | Quel bon coeur !
 bilan 2 Léa a retrouvé | son doudou. | Quel bon coeur !
 bilan 1 Léa a retrouvé | son doudou. | Quel bon coeur !

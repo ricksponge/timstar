@@ -96,7 +96,7 @@ def test_les_donnees_l_episode_9_et_les_quatre_missions(v):
         with open(os.path.join(DONNEES, "missions", nom + ".txt"), encoding="utf-8") as f:
             ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
         v.verifier(f"{nom} : la plage va du premier au dernier drapeau", ligne[1:], [flags[0], flags[-1]])
-        pa.verifier_textes(v, flags[0].split("_")[0] + "_", {"le_plan_du_hall": 12, "a_son_rythme": 7, "le_jeu_de_roles": 8, "un_pain_merci": 10}[nom])
+        pa.verifier_textes(v, flags[0].split("_")[0] + "_", {"le_plan_du_hall": 12, "a_son_rythme": 7, "le_jeu_de_roles": 8, "un_pain_merci": 9}[nom])
     tous = sum(len(f) for f in MISSIONS.values())
     v.verifier("moins de 24 drapeaux en tout (16 : une plage par mission)", (tous, tous < 24), (16, True))
     v.verifier("aucun objet cree : les quatre existent deja dans le jeu", [isinstance(objet(m), int) for m in MISSIONS], [True] * 4)
@@ -434,25 +434,25 @@ def test_un_pain_merci_parcours_a_pied_depuis_le_parvis(v):
     v.verifier("sur la place (BOURG-04), venu a pied", jeu.lire("wEcranNum"), tc.E["BOURG_04"])
     v.verifier("avant : pas d'objet, aucun drapeau, pas de mission", (tdo.a_l_objet(jeu, objet("un_pain_merci")), drapeaux(jeu, FLAGS_PAIN), pa.etat(jeu, M)), (False, tous_faux(FLAGS_PAIN), 0))
     j = tv.parler_a(jeu, SOPHIE, photos={"boite": 1, "nom_boite": "pain-2-sophie-offre"})
-    v.verifier("Sophie : l'offre, puis les deux consignes", tv.commence_par(j, "pain_offre", "pain_debut"), [])
+    v.verifier("ETAPE 1 : Sophie lance la mission, sans question (aucune offre) : les deux consignes", (tv.commence_par(j, "pain_debut"), j.offres, j.choix), ([], 0, 0))
     v.verifier("mission commencee, etape 2, un point", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
     v.verifier("drapeaux : pris seulement", drapeaux(jeu, FLAGS_PAIN), (True, False, False, False))
     j = tv.parler_a(jeu, SOPHIE)
     v.verifier("Sophie, en cours, sans pain : elle redit ou aller, aucun point de plus", (tv.commence_par(j, "pain_rappel"), jeu.lire("wPointsMission")), ([], 1))
     assert ab.franchir(jeu, BAS, "BOURG_02")
     j = tv.parler_a(jeu, GIRARD, reponses=[1], photos={"boite": 1, "nom_boite": "pain-3-rene-question"})
-    v.verifier("Rene : la question, « Excusez-moi », le pain", tv.commence_par(j, "pain_question", "pain_excusez"), [])
+    v.verifier("ETAPE 2 : Rene : la question, « Excusez-moi », le pain", tv.commence_par(j, "pain_question", "pain_excusez"), [])
     v.verifier("etape 3, trois points, le pain est la", (pa.etat(jeu, M), jeu.lire("wPointsMission"), drapeaux(jeu, FLAGS_PAIN)), (3, 3, (True, False, True, False)))
     j = tv.parler_a(jeu, GIRARD)
     v.verifier("Rene, une 2e fois : « Sophie t'attend », aucun point de plus", (tv.commence_par(j, "pain_deja"), jeu.lire("wPointsMission")), ([], 3))
     assert ab.franchir(jeu, HAUT, "BOURG_04")
     j = tv.parler_a(jeu, SOPHIE, photos={"boite": 1, "nom_boite": "pain-4-sophie-merci", "fin_mission": "pain-5-ecran-de-fin"})
-    v.verifier("Sophie : merci, puis l'objet", tv.commence_par(j, "pain_fin", "objet_recu"), [])
+    v.verifier("ETAPE 3 : Sophie : merci, puis l'objet", tv.commence_par(j, "pain_fin", "objet_recu"), [])
     v.verifier("mission finie, niveau 3", *finie(jeu, "un_pain_merci", FLAGS_PAIN))
     v.verifier("quatre points, l'objet AVANT l'ecran de fin, puis le coffre", (pa.etat(jeu, M), j.evenements[:2]), (FINIE, ["fin_mission", "coffre"]))
     v.verifier("le compteur : une mission finie sur le total des missions de l'eleve", tl.compteur(jeu), (1, tl.total_des_missions()))
     j = tv.parler_a(jeu, SOPHIE)
-    v.verifier("apres : Sophie est comme avant (aucune offre du pain)", l_offre_n_est_pas_la(j, "pain_offre"), False)
+    v.verifier("apres : Sophie est comme avant (plus de pain_debut)", l_offre_n_est_pas_la(j, "pain_debut"), False)
     jeu.fin()
 
 
@@ -476,20 +476,24 @@ def test_un_pain_merci_rene_sans_mission_est_comme_avant(v):
     jeu.fin()
 
 
-def test_un_pain_merci_plus_tard_puis_oui(v):
+def test_un_pain_merci_sophie_lance_sans_question_puis_un_indice_a_la_3e_relance(v):
+    """SIMPL-D : Sophie lance la mission en parlant (aucune question). Puis, sans avancer : 1re et 2e fois le rappel, 3e fois l'indice (OU aller), puis le rappel."""
     M = pa.mission("un_pain_merci")
     jeu = tq.debut("BOURG_04", 9, 12)
-    j = tv.parler_a(jeu, SOPHIE, refus=1)
-    v.verifier("« Plus tard » : rien n'est commence", (tv.commence_par(j, "pain_offre", "pain_offre_non"), pa.etat(jeu, M), drapeaux(jeu, FLAGS_PAIN)), ([], 0, (False, True, False, False)))
     j = tv.parler_a(jeu, SOPHIE)
-    v.verifier("la conversation suivante est celle d'avant ; le « plus tard » est baisse", (l_offre_n_est_pas_la(j, "pain_offre"), tc.drapeau(jeu, "pain_plus_tard")), (False, False))
-    j = tv.parler_a(jeu, SOPHIE)
-    v.verifier("la fois d'apres : elle redemande, on accepte", (tv.commence_par(j, "pain_offre", "pain_debut"), pa.etat(jeu, M)), ([], 2))
+    v.verifier("la mission commence toute seule : aucune offre, aucun choix", (tv.commence_par(j, "pain_debut"), j.offres, j.choix, pa.etat(jeu, M)), ([], 0, 0, 2))
+    for n in (1, 2):
+        j = tv.parler_a(jeu, SOPHIE)
+        v.verifier(f"relance {n} : le rappel, pas d'indice", tv.commence_par(j, "pain_rappel"), [])
+    for n in (3, 4):
+        j = tv.parler_a(jeu, SOPHIE)
+        v.verifier(f"relance {n} : l'indice, puis le rappel", tv.commence_par(j, "pain_indice", "pain_rappel"), [])
+    v.verifier("l'indice ne change rien : etape 2, un point", (pa.etat(jeu, M), jeu.lire("wPointsMission")), (2, 1))
     jeu.fin()
 
 
 def test_un_pain_merci_une_seule_mission_a_la_fois(v):
-    une_seule_a_la_fois(v, lambda: tq.debut("BOURG_04", 9, 12), SOPHIE, "pain_offre", FLAGS_PAIN, ("plan_pris", "rythme_pris", "roles_pris", "lea_pris", "vest_pris"))
+    une_seule_a_la_fois(v, lambda: tq.debut("BOURG_04", 9, 12), SOPHIE, "pain_debut", FLAGS_PAIN, ("plan_pris", "rythme_pris", "roles_pris", "lea_pris", "vest_pris"))
 
 
 def test_un_pain_merci_rejouer_ne_redonne_pas_l_objet(v):
@@ -503,5 +507,5 @@ def test_un_pain_merci_rejouer_ne_redonne_pas_l_objet(v):
     rejouer_comme_le_moteur(jeu, FLAGS_PAIN)
     v.verifier("la plage est baissee, y compris « le pain » : Rene ne l'a plus donne", drapeaux(jeu, FLAGS_PAIN), tous_faux(FLAGS_PAIN))
     j = tv.parler_a(jeu, SOPHIE)
-    v.verifier("on rejoue : l'offre revient", (tv.commence_par(j, "pain_offre", "pain_debut"), tdo.a_l_objet(jeu, objet("un_pain_merci"))), ([], True))
+    v.verifier("on rejoue : Sophie relance la mission", (tv.commence_par(j, "pain_debut"), tdo.a_l_objet(jeu, objet("un_pain_merci"))), ([], True))
     jeu.fin()
