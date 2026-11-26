@@ -39,6 +39,7 @@ Script_FinDuJeu:
     lettre
     poser DR_ELEVE_AVENTURE_FINIE
     tresor
+.fin                            ; T104 : fin du script (FinGardeDebut reconnait les pages de la fin par l'adresse du script)
 
 SECTION "VariablesLettre", WRAM0
 
@@ -92,8 +93,67 @@ CmdLettre_corps:
     ret
 
 ; CmdTresor_corps : `tresor`. Ferme le script (CmdFin) puis ouvre l'ecran du tresor. Retenue 1 : rendre la main. Modifie tout.
+;   T104 : AVANT CmdFin, la partie est gardee « a l'etoile » (P6SauverEtoile, carnet/page6.asm) : le drapeau « aventure finie » est deja leve
+;   (poser, plus haut), alors la sauvegarde que CmdFin ferait d'elle-meme garderait ce drapeau LEVE avec la position d'ICI : eteindre pendant le
+;   tresor ramenait Timothee la, sans etoile ni indice. Maintenant la sauvegarde dit BOURG-16, devant l'etoile. NoterRepere : on dit a CmdFin que
+;   la partie vient d'etre gardee (sinon il la regarderait changee et la regarderait avec la position d'ici).
 CmdTresor_corps:
+    ld a, BANQUE_CARNET
+    ld hl, P6SauverEtoile
+    call AppelLointain
+    call NoterRepere
     call CmdFin                 ; hEtat = ETAT_EXPLORATION (et la liste des personnages refaite si un drapeau a change)
     call LancerTresor           ; refuse (retenue 1) tant que le drapeau « aventure finie » n'est pas leve : le script a fini quand meme
     scf
+    ret
+
+; FinGardeDebut (T104) : appelee par DlgNettoie (dialogue.asm) au debut de CHAQUE boite. Si le script en cours est la fin du jeu
+; (Script_FinDuJeu) ou l'etoile (Script_EtoileRejouer), wFinGarde = FIN_GARDE_ECRIT : DlgEcrit ignore A et B, puis DlgAttente fait
+; attendre FIN_GARDE_PAGE images. Sinon wFinGarde = 0 : rien ne change. On reconnait le script a sa banque et a l'adresse de son
+; pointeur (wScriptPtr, entre le debut du script et son etiquette « .fin ») : aucun octet de sauvegarde, aucun drapeau, aucune commande.
+; Modifie tout. Appelee par AppelLointain (le texte visible est remis au retour).
+EXPORT FinGardeDebut
+FinGardeDebut:
+    xor a
+    ld [wFinGarde], a
+    ld a, [wScriptPtr]
+    ld c, a
+    ld a, [wScriptPtr + 1]
+    ld b, a                     ; BC = le pointeur du script
+    ld a, [wScriptBanque]
+    cp BANK(Script_FinDuJeu)
+    jr nz, .etoile
+    ld hl, Script_FinDuJeu
+    ld de, Script_FinDuJeu.fin
+    call .dedans
+    jr c, .oui
+    ld a, [wScriptBanque]
+.etoile
+    cp BANK(Script_EtoileRejouer)
+    ret nz
+    ld hl, Script_EtoileRejouer
+    ld de, Script_EtoileRejouer.fin
+    call .dedans
+    ret nc
+.oui
+    ld a, FIN_GARDE_ECRIT
+    ld [wFinGarde], a
+    ret
+
+; .dedans : HL = debut, DE = fin (comprise), BC = pointeur. Retenue 1 = debut <= BC <= fin. Modifie A.
+.dedans
+    ld a, c
+    sub l
+    ld a, b
+    sbc h
+    jr c, .hors                 ; BC < debut
+    ld a, e
+    sub c
+    ld a, d
+    sbc b
+    jr c, .hors                 ; fin < BC
+    scf
+    ret
+.hors
+    and a
     ret

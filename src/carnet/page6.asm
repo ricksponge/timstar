@@ -475,11 +475,12 @@ P6Nom:
 P6Touches0:
     ldh a, [hTouchesNouvelles]
     ld b, a
-    bit TOUCHE_START, b
-    jr nz, .pasPrise            ; Start ferme toujours le carnet
     ld a, [wP6Mode]
     cp P6_TRESOR
-    jp z, P6TouchesTresor       ; T76 : le tresor prend ses touches (Start ferme quand meme)
+    jp z, P6TouchesTresor       ; T76 : le tresor prend ses touches, Start compris. T104 : AVANT le test de Start ci-dessous (avant, Start
+                                ; fermait le carnet sans passer par P6TresorPartir : Timothee restait la, sans etoile)
+    bit TOUCHE_START, b
+    jr nz, .pasPrise            ; Start ferme toujours le carnet
     and a
     jr nz, .sousMenu
     ; au menu : haut, bas et A seulement
@@ -913,6 +914,7 @@ P6TresorEntrer:
     xor a
     ld [wP6Boite], a
     ld [wP6Msg], a
+    call P6GardeTresor          ; T104 : la 1re page est lisible une seconde avant que A ou B la quitte
     ld a, [wP6PalDark]
     and a
     ret nz                      ; deja sombre : la vraie palette est deja gardee
@@ -927,6 +929,16 @@ P6TresorEntrer:
     ld a, 1
     ld [wP6PalDark], a
     jp DemanderPalettes
+
+; P6GardeTresor (T104) : une page du tresor vient d'apparaitre. Si le tresor est lance par LancerTresor (la fin, l'etoile : wP6Direct = 1),
+; A et B l'ignorent FIN_GARDE_PAGE images (P6TouchesTresor). Ouvert par le menu de la page : rien, le joueur lit a son rythme. Modifie A.
+P6GardeTresor:
+    ld a, [wP6Direct]
+    and a
+    ret z
+    ld a, FIN_GARDE_PAGE
+    ld [wFinGarde], a
+    ret
 
 ; P6TresorSortir : remet la palette 7 et le menu. Rend B = 1 si le tresor avait ete lance par LancerTresor. Modifie tout sauf B.
 P6TresorSortir:
@@ -962,7 +974,19 @@ P6TouchesTresor:
     ldh a, [hTouchesNouvelles]
     ld c, a
     bit TOUCHE_START, c
-    jr nz, .start
+    jr nz, .start               ; (Start n'attend jamais : il ferme et transporte, T104)
+    ld a, [wP6Direct]
+    and a
+    jr z, .libre                ; ouvert par le menu : aucun delai
+    ld a, [wFinGarde]
+    and a
+    jr z, .libre
+    dec a
+    ld [wFinGarde], a           ; T104 : la page vient d'apparaitre : A et B (et la croix) attendent la fin du compte a rebours
+    xor a
+    ldh [hTouchesNouvelles], a  ; la touche est consommee ici : la charpente du carnet (B, gauche, droite) ne la verra pas. Retenue 0 et non 1 :
+    ret                         ; une touche « prise » recompose et renvoie la page (plusieurs images), le compte a rebours irait dix fois trop lentement
+.libre
     bit TOUCHE_A, c
     jr nz, .a
     bit TOUCHE_B, c
@@ -993,6 +1017,7 @@ P6TouchesTresor:
 .suivante
     inc a
     ld [wP6Boite], a
+    call P6GardeTresor          ; T104 : la page suivante est lisible une seconde
     jr .prise
 .b
     ld a, [wP6Boite]
@@ -1000,6 +1025,7 @@ P6TouchesTresor:
     jr z, .sortie
     dec a
     ld [wP6Boite], a
+    call P6GardeTresor
     jr .prise
 .sortie
     call P6TresorSortir
@@ -1017,6 +1043,8 @@ P6TresorPartir:
     call FermerCarnet
     xor a
     ldh [hTouchesNouvelles], a
+    ld a, FIN_GARDE_ARRIVEE     ; T104 : devant l'etoile, A est ignore FIN_GARDE_ARRIVEE images d'exploration (EssayerParler) : un A en rafale
+    ld [wFinGarde], a           ; qui ferme le tresor ne relance pas la fin tout de suite
     ld a, ETOILE_ARR_COL
     ld [wTrArrCol], a
     ld a, ETOILE_ARR_LIGNE
@@ -1024,6 +1052,40 @@ P6TresorPartir:
     ld a, E_BOURG_16
     ld c, COTE_PORTE
     jp LancerTransition
+
+; P6SauverEtoile (T104) : garde la partie comme si Timothee etait deja devant l'etoile (BOURG-16, case ETOILE_ARR_COL / ETOILE_ARR_LIGNE, regard vers
+; le bas), puis remet sa vraie place : le jeu ne bouge pas. Appelee par CmdTresor (scripts_lettre.asm), juste avant que l'ecran du tresor s'ouvre.
+; Pourquoi : la fin joue ses boites a l'endroit ou Timothee a lu son 36e point, et le drapeau « aventure finie » est deja leve. Une sauvegarde
+; faite la, puis une extinction, rendait Timothee la, sans que la fin se rejoue ni que rien dise ou est l'etoile. Les pieds de Timothee : x = 8 x colonne - 4,
+; y = 8 x ligne - 8 (comme PlacerHeros, transition.asm). Le SauverPartie en banque 0 ne touche qu'a la sauvegarde. Modifie tout.
+ASSERT ETOILE_ARR_COL * 8 >= 4 && ETOILE_ARR_COL * 8 - 4 <= 255 && ETOILE_ARR_LIGNE * 8 >= 8 && ETOILE_ARR_LIGNE * 8 - 8 <= 255, "P6SauverEtoile : case hors de l'ecran"
+P6SauverEtoile:
+    ld a, [wEcranNum]
+    push af
+    ldh a, [hJoueurX]
+    push af
+    ldh a, [hJoueurY]
+    push af
+    ldh a, [hDirection]
+    push af
+    ld a, E_BOURG_16
+    ld [wEcranNum], a
+    ld a, ETOILE_ARR_COL * 8 - 4
+    ldh [hJoueurX], a
+    ld a, ETOILE_ARR_LIGNE * 8 - 8
+    ldh [hJoueurY], a
+    ld a, DIR_BAS
+    ldh [hDirection], a
+    call SauverPartie
+    pop af
+    ldh [hDirection], a
+    pop af
+    ldh [hJoueurY], a
+    pop af
+    ldh [hJoueurX], a
+    pop af
+    ld [wEcranNum], a
+    ret
 
 ; P6ComposerTresor : le tampon du carnet pour la boite wP6Boite : cadre, une etoile, trois lignes, l'aide. Modifie tout.
 P6ComposerTresor:

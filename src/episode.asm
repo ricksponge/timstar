@@ -176,6 +176,7 @@ InitEpisode:
     xor a
     ld [wEpisodeEtape], a
     ld [wLettrePart], a         ; T81 : la lettre (scripts_lettre.asm) repart de sa premiere moitie
+    ld [wFinGarde], a           ; T104 : aucun compte a rebours de la fin au demarrage (dialogue.asm)
     ld hl, wEpisodesTermines
     ld b, EPISODES_OCTETS
 .vider

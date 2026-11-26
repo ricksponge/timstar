@@ -16,3 +16,4 @@ Script_EtoileRejouer:
     dire TEXTE_FIN_DOUCE
     lettre
     tresor
+.fin                            ; T104 : fin du script (FinGardeDebut, src/scripts_lettre.asm, reconnait les pages de la fin par l'adresse du script)

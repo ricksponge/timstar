@@ -10,7 +10,7 @@ fin
 ; la VERSION de la cartouche (rangees 12 a 15) : decision de l'auteur du 26 nov. 2026 (il avait teste une ancienne cartouche sans le savoir).
 ; Elle remplace la mention de fiction. A CHANGER A CHAQUE CARTOUCHE LIVREE. (Le bloc garde le nom « mention » : l'outil et le code le lisent ainsi.)
 mention
-Version T103-1
-26 nov. 17h58
-l'etoile du jardin
+Version T104-1
+26 nov. 19h12
+la fin fiable
 fin

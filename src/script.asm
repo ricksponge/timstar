@@ -389,6 +389,23 @@ SECTION "Script_moteur", ROMX, BANK[BANQUE_HEROS]
 ; Sortie : retenue 1 = un script a demarre ; retenue 0 = rien ne s'est passe. Modifie tout.
 ; ------------------------------------------------------------
 EssayerParler_corps:
+    ld a, [wFinGarde]
+    and a
+    jr z, .libre
+    cp FIN_GARDE_ECRIT
+    jr z, .libre                ; (255 : une page de la fin s'ecrit, ce n'est pas le compte a rebours d'ici)
+    ld b, a
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_A, a
+    ld a, b
+    jr z, .compte
+    ld a, FIN_GARDE_ARRIVEE + 1 ; un A tape ici recommence le compte : il faut RELACHER A (FIN_GARDE_ARRIVEE images) avant de la rejouer
+.compte
+    dec a
+    ld [wFinGarde], a           ; T104 : on vient d'arriver devant l'etoile : A attend FIN_GARDE_ARRIVEE images (un A en rafale ne la rejoue pas)
+    and a                       ; retenue 0 : rien ne s'est passe
+    ret
+.libre
     call HerosChoisirAction     ; T31 : ce que A ferait ici (wHerosAction) ; un humain : ACTION_AUCUNE, sans calcul
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_A, a

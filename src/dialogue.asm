@@ -301,6 +301,16 @@ DEF DLG_HIST_NB EQU 4       ; T68 : boites precedentes gardees (3 suffisent : un
 
 DEF DLG_CHOIX_GARDE EQU 10  ; images pendant lesquelles les touches sont ignorees a l'apparition des reponses
 
+; T104 : LES PAGES DE LA FIN NE SE SAUTENT PAS. Pour la fin du jeu et l'etoile (fin douce, lettre, tresor), A et B sont ignores le temps de
+; LIRE : tant que la page s'ecrit, puis FIN_GARDE_PAGE images apres qu'elle est pleine (environ une seconde). Le reste du jeu n'est pas touche :
+; wFinGarde vaut 0 partout ailleurs. L'octet wFinGarde sert a trois choses, jamais ensemble :
+;   FIN_GARDE_ECRIT  (255)  une page de la fin est en train de s'ecrire (DlgEcrit ignore A et B) ;
+;   1 a FIN_GARDE_ARRIVEE   le compte a rebours : DlgAttente (apres l'ecriture), P6TouchesTresor (page du tresor), EssayerParler (devant l'etoile) ;
+;   0                       rien : le jeu normal.
+DEF FIN_GARDE_ECRIT   EQU 255
+DEF FIN_GARDE_PAGE    EQU 60    ; images d'attente apres qu'une page est lisible (une seconde)
+DEF FIN_GARDE_ARRIVEE EQU 90    ; images, devant l'etoile, avant que A puisse la rejouer (depuis le debut de l'exploration)
+
 ; ce qui suit une boite pleine (wDlgSortie)
 DEF DLG_SORTIE_SUITE EQU 0   ; une autre boite
 DEF DLG_SORTIE_FIN   EQU 1   ; le texte est fini
@@ -326,6 +336,7 @@ wDlgRangee:    ds 1    ; (nettoyage) rangee de la boite (0-4) de la prochaine ca
 wDlgClignote:  ds 1    ; compteur d'images de la fleche
 wDlgFleche:    ds 1    ; 1 = la fleche est a l'ecran, 0 = le bord
 wDlgFlecheVoulue: ds 1 ; ce que le clignotement demande
+wFinGarde:     ds 1    ; T104 : voir FIN_GARDE_xxx (la fin du jeu : A et B ignores le temps de lire). 0 = jeu normal
 wDlgNomLen:    ds 1    ; longueur du nom du locuteur
 wDlgNom:       ds DLG_NOM_MAX   ; le nom du locuteur (octets de la police)
 wDlgPrenom:    ds 2    ; T34 : prochaine lettre du prenom du heros en cours d'ecriture ({prenom}) ; octet haut a 0 = aucun
@@ -507,6 +518,9 @@ DlgNettoie:
     ld [wDlgRapide], a          ; on relit : la boite se remplit d'un coup
     ld a, 1
     ld [wDlgCol], a
+    ld a, BANQUE_EPISODES       ; T104 : cette boite est-elle une page de la fin ? (scripts_lettre.asm) wFinGarde = FIN_GARDE_ECRIT ou 0
+    ld hl, FinGardeDebut
+    call AppelLointain
     ld a, DLG_ECRIT
     ld [wDlgPhase], a
     ret
@@ -598,6 +612,9 @@ DlgLireEntete:
 ; d'un coup (wDlgRapide), les pauses sont ignorees ; si la file se remplit, on continue
 ; a l'image suivante.
 DlgEcrit:
+    ld a, [wFinGarde]
+    and a
+    jr nz, .pasA                ; T104 : page de la fin : ni A (tout d'un coup) ni B (fermer) tant qu'elle s'ecrit
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_B, a
     jp nz, DlgFermer            ; T102 : B ferme le dialogue, a n'importe quelle boite
@@ -736,6 +753,12 @@ DlgEcrit:
     ld [wDlgFleche], a          ; a l'ecran : le bord
     inc a
     ld [wDlgFlecheVoulue], a    ; on veut la fleche tout de suite
+    ld a, [wFinGarde]
+    and a
+    jr z, .sansGarde
+    ld a, FIN_GARDE_PAGE        ; T104 : page de la fin pleine : une seconde pour la lire
+    ld [wFinGarde], a
+.sansGarde
     ld a, DLG_ATTENTE
     ld [wDlgPhase], a
     ret
@@ -769,6 +792,13 @@ DlgAttente:
     ld hl, wDlgFleche
     cp [hl]
     call nz, DlgEcrireFleche    ; (si la file etait pleine, on reessaie a l'image suivante)
+    ld a, [wFinGarde]
+    and a
+    jr z, .libre
+    dec a
+    ld [wFinGarde], a           ; T104 : page de la fin : A et B attendent la fin du compte a rebours
+    ret
+.libre
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_B, a
     jr nz, DlgFermer            ; T102 : B ferme le dialogue, a n'importe quelle boite

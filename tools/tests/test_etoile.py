@@ -24,6 +24,7 @@ ARR = lire_constantes(os.path.join(SRC, "carnet", "page6.asm"), r"ETOILE_ARR_COL
 COTE_PORTE = lire_constantes(os.path.join(SRC, "transition.asm"), r"COTE_PORTE")["COTE_PORTE"]
 DIR_BAS = lire_constantes(os.path.join(SRC, "materiel.inc"), r"DIR_BAS")["DIR_BAS"]
 PRESENT_TAILLE = lire_constantes(os.path.join(SRC, "ecran.asm"), r"PRESENT_TAILLE")["PRESENT_TAILLE"]
+GARDES = lire_constantes(os.path.join(SRC, "dialogue.asm"), r"FIN_GARDE_PAGE|FIN_GARDE_ARRIVEE")   # T104 : les delais de la fin
 
 
 def boites_du_texte(nom):
@@ -79,11 +80,12 @@ def case_des_pieds(jeu):
     return (x + 4) // 8, y // 8 + 1
 
 
-def fermer_le_tresor_et_attendre_le_jardin(jeu, limite=80):
-    """A jusqu'a la derniere boite du tresor, puis le fondu, puis l'exploration dans BOURG-16."""
+def fermer_le_tresor_et_attendre_le_jardin(jeu, limite=200):
+    """A jusqu'a la derniere boite du tresor, puis le fondu, puis l'exploration dans BOURG-16 (T104 : puis le delai devant l'etoile, pour que le
+    A suivant compte). Chaque page du tresor ignore A pendant FIN_GARDE_PAGE images : on tape toutes les 10 images, comme un joueur patient."""
     for _ in range(limite):
         if jeu.lire("hEtat") == ETAT["ETAT_EXPLORATION"] and jeu.lire("wEcranNum") == E_JARDIN:
-            jeu.attendre(30)
+            jeu.attendre(GARDES["FIN_GARDE_ARRIVEE"] + 10)
             return True
         if jeu.lire("hEtat") == ETAT["ETAT_CARNET"]:
             jeu.tenir("a", 2)

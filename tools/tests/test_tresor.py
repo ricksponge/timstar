@@ -27,6 +27,13 @@ DR = lire_constantes(os.path.join(RACINE, "build", "donnees", "drapeaux.inc"), r
 ETATS = lire_constantes(os.path.join(RACINE, "src", "materiel.inc"), r"ETAT_[A-Z_]+")
 NOMS = [f"tresor_{i}" for i in range(1, 9)]
 
+# T104 : lance par LancerTresor (la fin, l'etoile), le tresor ignore A et B pendant FIN_GARDE_PAGE images apres chaque page (dialogue.asm) : on LIT d'abord.
+GARDE_PAGE = lire_constantes(os.path.join(RACINE, "src", "dialogue.asm"), r"FIN_GARDE_PAGE")["FIN_GARDE_PAGE"]
+
+
+def lire_la_page(jeu):
+    jeu.attendre(GARDE_PAGE + 3)
+
 # Le texte de l'auteur, fige (fiche #185). 8 boites de 3 lignes au plus.
 TEXTE_AUTEUR = [
     ["Bravo Timothée !", "Tu as fini", "TIMSTAR."],
@@ -127,17 +134,21 @@ def test_l_indice_s_affiche_boite_par_boite_et_se_ferme(v):
     attendre_file_vide(jeu)
     v.verifier("le carnet est ouvert", (jeu.lire("hEtat"), jeu.lire("hCarnet")), (ETATS["ETAT_CARNET"], 1))
     v.verifier("la palette 7 est sombre", palette7(jeu) != avant, True)
+    lire_la_page(jeu)
     for i, boite in enumerate(TEXTE_AUTEUR):
         voulu = boite + [""] * (3 - len(boite))
         v.verifier(f"boite {i + 1} : les lignes affichees sont celles du fichier", lignes_ecran(jeu), voulu)
         copier_capture(jeu, f"T76-tresor-{i + 1}")
         if i == 3:
             toucher(jeu, "B")
+            lire_la_page(jeu)
             v.verifier("B : la boite 3 est relue", lignes_ecran(jeu)[0], TEXTE_AUTEUR[2][0])
             toucher(jeu, "A")
+            lire_la_page(jeu)
         if i < 7:
             v.verifier(f"boite {i + 1} : vu pas encore leve", leve(jeu, "TRESOR_VU"), False)
             toucher(jeu, "A")
+            lire_la_page(jeu)
     toucher(jeu, "A")           # A sur la derniere boite : fini
     v.verifier("apres la derniere boite : drapeau vu leve", leve(jeu, "TRESOR_VU"), True)
     attendre_etat(jeu, ETATS["ETAT_EXPLORATION"], 60)
@@ -156,6 +167,7 @@ def test_gauche_droite_et_b_a_la_premiere_boite(v):
     toucher(jeu, "DROITE")
     toucher(jeu, "GAUCHE")
     v.verifier("gauche et droite ne tournent pas la page", (jeu.lire("wP6Mode"), jeu.lire("wP6Boite")), (7, 0))
+    lire_la_page(jeu)
     toucher(jeu, "B")
     attendre_etat(jeu, ETATS["ETAT_EXPLORATION"], 60)
     v.verifier("B a la premiere boite : on sort, sans lever « vu »", (jeu.lire("hEtat"), leve(jeu, "TRESOR_VU")),

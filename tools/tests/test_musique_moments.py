@@ -221,6 +221,7 @@ def test_quitter_le_tresor_arrete_la_musique(v):
     j = ouvrir_le_tresor()
     attendre(j, lambda: voies(j) & MUSIQUE, MARGE)
     v.verifier("avant de quitter : la musique sonne", voies(j) & MUSIQUE != 0, True)
+    j.attendre(tt.GARDE_PAGE + 3)                       # T104 : la page de la fin se lit d'abord (B est ignore FIN_GARDE_PAGE images)
     tt.toucher(j, "B")                                  # B a la premiere boite : on sort
     v.verifier("on est revenu a l'exploration", attendre(j, lambda: j.lire("hEtat") == ETAT["ETAT_EXPLORATION"], 120) is not None, True)
     v.verifier("la musique est arretee", attendre(j, lambda: morceau_en_cours(j) is None, MARGE) is not None, True)
