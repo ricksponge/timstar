@@ -2,9 +2,9 @@
 
   Le chemin : le parvis (MOU-05) -> la grille (MOU-06) -> la cour (MOU-07) -> la porte du milieu du batiment, sous la plaque « EPS »
   (colonnes 10-11) -> le vestiaire (MOU-15). Aucune teleportation entre les ecrans (le test depart du parvis, comme test_acces_bourg).
-  La mission : Malo (cour) propose (Oui / Plus tard) -> Malo (vestiaire) : trois reponses, toutes bonnes -> un banc : poser son sac -> Malo :
-  l'autocollant « le gymnase » (donne AVANT l'ecran de fin) -> mission finie, coffre, compteur.
-  L'aiguillage de Malo : le foot d'abord, puis le vestiaire, puis la visite / le Malo ordinaire, et le tour recommence (« Plus tard » ne cache rien).
+  La mission (SIMPL-A : trois etapes) : Malo (cour) LANCE la mission en parlant (plus de question) -> Malo (vestiaire) : trois reponses, toutes bonnes
+  -> un banc : poser son sac, l'autocollant « le gymnase » (donne AVANT l'ecran de fin) -> mission finie sur place, coffre, compteur.
+  L'aiguillage de Malo : les cinq lieux d'abord, le foot (sa question), puis le vestiaire lance sans question, puis le Malo ordinaire.
 Meme pilote que test_lieux1.py. On attend des ETATS du jeu, jamais un nombre d'images au juge ; les numeros sont LUS dans les sources.
 Controle « on retire le changement, le test echoue » : voir tools/orchestration/pr/VESTIAIRE.md. Captures : docs/archive/captures-vestiaire/ (a regarder).
 """
@@ -75,7 +75,7 @@ def test_la_porte_se_voit_une_plaque_eps_au_dessus_d_une_porte(v):
 
 
 def test_les_textes_la_plage_et_l_episode(v):
-    pa.verifier_textes(v, "vest_", 15)
+    pa.verifier_textes(v, "vest_", 14)
     with open(os.path.join(RACINE, "donnees", "missions", "le_vestiaire.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
     v.verifier("la plage va de vest_pris a vest_fini", ligne[1:], ["vest_pris", "vest_fini"])
@@ -85,6 +85,7 @@ def test_les_textes_la_plage_et_l_episode(v):
 
 # ---------------------------------------------------------------------------------------------------------------- la mission
 def test_le_vestiaire_parcours_exemplaire_a_pied_depuis_le_parvis(v):
+    """SIMPL-A : trois etapes (Malo dans la cour, Malo au vestiaire, un banc). Parler a Malo LANCE la mission ; le banc la finit."""
     M = pa.mission("le_vestiaire")
     jeu = a_pied_jusqu_a_la_cour()
     v.verifier("on est dans la cour (MOU-07), venu a pied", jeu.lire("wEcranNum"), tc.E["MOU_07"])
@@ -92,8 +93,8 @@ def test_le_vestiaire_parcours_exemplaire_a_pied_depuis_le_parvis(v):
     tq.visite_finie(jeu)
     tc.fixer(jeu, "foot_fini")
     v.verifier("avant : l'autocollant n'est pas la, aucun drapeau", (tdo.a_l_objet(jeu, OBJET), drapeaux(jeu)), (False, (False,) * 5))
-    j = tv.parler_a(jeu, MALO_COUR, reponses=[0], photos={"boite": 1, "nom_boite": "vestiaire-2-malo-offre"})
-    v.verifier("Malo (cour) : l'offre, la porte EPS", tv.commence_par(j, "vest_offre", "vest_debut"), [])
+    j = tv.parler_a(jeu, MALO_COUR, photos={"boite": 1, "nom_boite": "vestiaire-2-malo-lance"})
+    v.verifier("Malo (cour) : il lance la mission, la porte EPS ; AUCUNE offre ni question", (tv.commence_par(j, "vest_debut"), j.offres, j.choix), ([], 0, 0))
     v.verifier("mission commencee, etape 2, un point", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
     j = tv.parler_a(jeu, MALO_COUR)
     v.verifier("Malo (cour), en cours : il redit la porte, sans point de plus", (tv.commence_par(j, "vest_rappel_cour"), jeu.lire("wPointsMission")), ([], 1))
@@ -102,20 +103,18 @@ def test_le_vestiaire_parcours_exemplaire_a_pied_depuis_le_parvis(v):
     j = tv.lire_a(jeu, BANC, HAUT)
     v.verifier("banc avant que Malo ait parle : « parle a Malo », rien de plus", (tv.commence_par(j, "vest_banc_tot"), jeu.lire("wPointsMission")), ([], 1))
     j = tv.parler_a(jeu, MALO_VEST, reponses=[2], photos={"boite": 1, "nom_boite": "vestiaire-4-malo-choix"})
-    v.verifier("Malo (vestiaire) : trois reponses, on prend « deja en tenue »", tv.commence_par(j, "vest_accueil", "vest_choix_c"), [])
+    v.verifier("Malo (vestiaire) : trois reponses, on prend « deja en tenue », puis « pose ton sac »", tv.commence_par(j, "vest_accueil", "vest_choix_c", "vest_malo_sac"), [])
     v.verifier("deux points, etape 3 (le banc)", (jeu.lire("wPointsMission"), pa.etat(jeu, M), drapeaux(jeu)), (2, 3, (True, False, True, False, False)))
     j = tv.parler_a(jeu, MALO_VEST)
     v.verifier("Malo : « pose ton sac », sans point de plus", (tv.commence_par(j, "vest_malo_sac"), jeu.lire("wPointsMission")), ([], 2))
-    j = tv.lire_a(jeu, BANC, HAUT, photos={"boite": 1, "nom_boite": "vestiaire-5-banc"})
-    v.verifier("banc : le sac est pose, trois points, etape 4", (tv.commence_par(j, "vest_banc"), jeu.lire("wPointsMission"), pa.etat(jeu, M)), ([], 3, 4))
-    j = tv.lire_a(jeu, BANC, HAUT)
-    v.verifier("banc, une 2e fois : « ton sac est pose », aucun point de plus", (tv.commence_par(j, "vest_banc_deja"), jeu.lire("wPointsMission")), ([], 3))
-    j = tv.parler_a(jeu, MALO_VEST, photos={"boite": 1, "nom_boite": "vestiaire-6-malo-fin", "fin_mission": "vestiaire-7-ecran-de-fin"})
-    v.verifier("Malo : la conclusion, puis « Tu as recu un objet »", tv.commence_par(j, "vest_fin", "objet_recu"), [])
-    v.verifier("mission finie, niveau 3, drapeaux", (pa.etat(jeu, M), pa.niveau(jeu, M), drapeaux(jeu)), (FINIE, 3, (True, False, True, True, True)))
+    j = tv.lire_a(jeu, BANC, HAUT, photos={"boite": 1, "nom_boite": "vestiaire-5-banc", "fin_mission": "vestiaire-7-ecran-de-fin"})
+    v.verifier("banc : le sac, Malo dit merci, puis « Tu as recu un objet »", tv.commence_par(j, "vest_banc", "vest_fin", "objet_recu"), [])
+    v.verifier("mission finie sur place, niveau 3, quatre points, drapeaux", (pa.etat(jeu, M), pa.niveau(jeu, M), drapeaux(jeu)), (FINIE, 3, (True, False, True, True, True)))
     v.verifier("l'objet est donne AVANT l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
     v.verifier("l'autocollant « le gymnase » est dans la collection", tdo.a_l_objet(jeu, OBJET), True)
     v.verifier("le compteur : trois missions finies (les deux de la visite + celle-ci) sur le total des missions de l'eleve", tl.compteur(jeu), (3, tl.total_des_missions()))
+    j = tv.lire_a(jeu, BANC, HAUT)
+    v.verifier("banc, apres la mission : un banc et un sac, rien de plus", (tv.commence_par(j, "vest_banc_simple"), jeu.lire("wPointsMission") <= 4), ([], True))
     j = tv.parler_a(jeu, MALO_VEST)
     v.verifier("apres : Malo, au vestiaire, redit son texte ordinaire", tv.commence_par(j, "vest_ordinaire"), [])
     jeu.fin()
@@ -142,28 +141,21 @@ def test_la_sortie_ramene_devant_la_porte_eps(v):
 
 
 # ---------------------------------------------------------------------------------------------------------------- l'aiguillage de Malo
-def test_malo_le_foot_d_abord_puis_le_vestiaire_puis_la_visite_et_le_tour_recommence(v):
+def test_malo_le_foot_d_abord_puis_le_vestiaire_lance_en_parlant(v):
+    """SIMPL-A : plus de « Plus tard » pour le vestiaire. Le foot (sa propre question) passe d'abord ; « Plus tard » au foot, et Malo lance le vestiaire."""
     jeu = tq.debut("MOU_07", 9, 15)
     j = tv.parler_a(jeu, MALO_COUR, reponses=[1])
     v.verifier("1re conversation : le foot, « Plus tard »", tv.commence_par(j, "foot_malo_offre", "foot_malo_non"), [])
-    j = tv.parler_a(jeu, MALO_COUR, reponses=[1])
-    v.verifier("2e : le vestiaire, « Plus tard »", (tv.commence_par(j, "vest_offre", "vest_offre_non"), drapeaux(jeu)), ([], (False, True, False, False, False)))
     j = tv.parler_a(jeu, MALO_COUR)
-    v.verifier("3e : Malo est comme avant, et il baisse les deux « plus tard »",
-               (tv.commence_par(j, "college_malo_cour"), tc.drapeau(jeu, "foot_plus_tard"), tc.drapeau(jeu, "vest_plus_tard")), ([], False, False))
-    j = tv.parler_a(jeu, MALO_COUR, reponses=[1])
-    v.verifier("4e : le foot revient (plus court)", tv.commence_par(j, "foot_malo_redemande", "foot_malo_non"), [])
-    j = tv.parler_a(jeu, MALO_COUR, reponses=[0])
-    v.verifier("5e : le vestiaire, on dit oui : la mission commence", (tv.commence_par(j, "vest_offre", "vest_debut"), pa.etat(jeu, pa.mission("le_vestiaire"))), ([], 2))
+    v.verifier("2e : le vestiaire est lance tout de suite, sans question ni « Plus tard »",
+               (tv.commence_par(j, "vest_debut"), j.offres, j.choix, pa.etat(jeu, pa.mission("le_vestiaire")), tc.drapeau(jeu, "vest_plus_tard")), ([], 0, 0, 2, False))
     jeu.fin()
 
 
-def test_foot_fini_malo_propose_le_vestiaire_puis_la_visite_et_l_inverse(v):
+def test_foot_fini_malo_lance_le_vestiaire_puis_redevient_ordinaire(v):
     jeu = parcours_jusqu_a_la_cour_foot_fini()
-    j = tv.parler_a(jeu, MALO_COUR, reponses=[1])
-    v.verifier("foot fini : 1re conversation = le vestiaire, « Plus tard »", tv.commence_par(j, "vest_offre", "vest_offre_non"), [])
     j = tv.parler_a(jeu, MALO_COUR)
-    v.verifier("2e : Malo comme avant", (tv.commence_par(j, "college_malo_cour"), tc.drapeau(jeu, "vest_plus_tard")), ([], False))
+    v.verifier("foot fini : 1re conversation = le vestiaire, lance sans question", (tv.commence_par(j, "vest_debut"), j.offres, j.choix), ([], 0, 0))
     jeu.fin()
     jeu = parcours_jusqu_a_la_cour_foot_fini()
     tc.fixer(jeu, "vest_fini")

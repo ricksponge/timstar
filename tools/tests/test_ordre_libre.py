@@ -2,8 +2,8 @@
 
   1. La visite des lieux est une mission comme les autres : plus de garde « visite finie » dans donnees/scripts/, ni de `presence=` sur ses
      drapeaux dans les ecrans. Seul l'ordre INTERNE de la visite reste (« Derriere la grille », puis « Cinq lieux »).
-  2. Un personnage qui a plusieurs missions a proposer (Karim : Oser demander, A qui parler ?, Karate ; Samia : la visite, Quatre adultes,
-     Le mot de retard ; Louane : la visite, Aider Louane) DEMANDE « Tu as un moment ? ». « Plus tard » passe a la suivante : aucune mission
+  2. Un personnage qui a plusieurs missions a proposer (Karim : Oser demander, A qui parler ?, Karate ; Samia : Quatre adultes,
+     Le mot de retard ; Louane : Aider Louane) DEMANDE « Tu as un moment ? » (SIMPL-A : la VISITE, elle, se lance en parlant, sans question). « Plus tard » passe a la suivante : aucune mission
      n'est cachee derriere une autre, et quand toutes sont reportees le tour recommence.
   3. Quand une mission est en cours, personne n'en propose une autre. La liste de TOUTES les missions de l'eleve est a un seul endroit
      (`autres_missions`, src/script_eleve.inc) et ce test la compare aux donnees.
@@ -91,8 +91,10 @@ def test_plus_aucune_garde_visite_finie_dans_les_scripts_ni_les_ecrans(v):
     autre mission, et aucun ecran ne rend un personnage visible par un drapeau de la visite."""
     for chemin in sorted(glob.glob(os.path.join(DONNEES, "scripts", "*.asm"))):
         code = [(i + 1, l.split(";")[0]) for i, l in enumerate(lire(chemin).split("\n"))]
-        # (les lignes `sinon DR_..._FINI, .nouveau_tour` des aiguillages ne sont pas des gardes : elles disent « une mission reste a proposer »)
-        bloquantes = [i for i, l in code if re.match(r"\s*(si|sinon)\s+DR_VISITE_(GRILLE|LIEUX)_FINI\b", l) and ".nouveau_tour" not in l]
+        # (les lignes `sinon DR_..._FINI, .nouveau_tour` des aiguillages ne sont pas des gardes : elles disent « une mission reste a proposer » ;
+        #  SIMPL-A : la ligne `sinon DR_VISITE_GRILLE_FINI, .hors_visite` de Malo non plus : c'est une PRIORITE (les cinq lieux d'abord), qui ne
+        #  ferme rien : « Plus tard » ou une mission en cours la laisse passer)
+        bloquantes = [i for i, l in code if re.match(r"\s*(si|sinon)\s+DR_VISITE_(GRILLE|LIEUX)_FINI\b", l) and ".nouveau_tour" not in l and ".hors_visite" not in l]
         v.verifier(f"{os.path.basename(chemin)} : aucune ligne « si / sinon visite finie »", bloquantes, [])
     for chemin in sorted(glob.glob(os.path.join(DONNEES, "ecrans", "*.txt"))):
         presences = [l for l in lire(chemin).split("\n") if re.search(r"presence=visite_", l) and not l.lstrip().startswith(";")]
@@ -116,17 +118,16 @@ def test_une_mission_du_college_se_joue_sans_avoir_fait_la_visite(v):
     jeu.fin()
 
 
-def test_le_mot_de_retard_se_joue_sans_quatre_adultes_ni_la_visite(v):
-    """Samia propose la visite, « Quatre adultes », « Le mot de retard » : en disant « Plus tard » deux fois, on commence la derniere,
-    sans avoir fini (ni commence) les deux autres."""
-    jeu = pa.debut("MOU_06", 9, 15)
-    dire_plus_tard(jeu, SAMIA, 2)
+def test_le_mot_de_retard_se_joue_sans_quatre_adultes(v):
+    """Samia (la visite faite) propose « Quatre adultes », « Le mot de retard » : en disant « Plus tard » une fois, on commence la derniere,
+    sans avoir fini (ni commence) la premiere. (SIMPL-A : la VISITE n'est plus proposee : parler a Samia la lance, sans question.)"""
+    jeu = qc.debut("MOU_06", 9, 15)
+    dire_plus_tard(jeu, SAMIA, 1)
     tv.parler_a(jeu, SAMIA)
-    v.verifier("deux « Plus tard », puis « Le mot de retard » commence", (tv.propre(jeu, "retard_pris"), tv.etat_mission(jeu, tm.numero_mission("mot_de_retard"))), (True, 2))
-    v.verifier("... la visite et « Quatre adultes » n'ont pas commence, leur « plus tard » est leve",
-               (tv.propre(jeu, "visite_grille_pris"), tv.propre(jeu, "quatre_pris"), tv.propre(jeu, "visite_grille_plus_tard"), tv.propre(jeu, "quatre_plus_tard")),
-               (False, False, True, True))
-    v.verifier("... et rien d'autre n'a commence", en_cours(jeu, "mot_de_retard"), [])
+    v.verifier("un « Plus tard », puis « Le mot de retard » commence", (tv.propre(jeu, "retard_pris"), tv.etat_mission(jeu, tm.numero_mission("mot_de_retard"))), (True, 2))
+    v.verifier("... « Quatre adultes » n'a pas commence, son « plus tard » est leve",
+               (tv.propre(jeu, "quatre_pris"), tv.propre(jeu, "quatre_plus_tard")), (False, True))
+    v.verifier("... et rien d'autre n'a commence (la visite est la, posee finie)", en_cours(jeu, "mot_de_retard"), ["derriere_la_grille", "cinq_lieux"])
     jeu.fin()
 
 
@@ -151,11 +152,11 @@ def test_karim_propose_karate_sans_avoir_fait_oser_demander(v):
 def test_chaque_mission_d_un_personnage_a_plusieurs_missions_peut_commencer_la_premiere(v):
     """Pour chaque personnage a plusieurs missions : en disant « Plus tard » k fois, on commence la k+1-eme, sans en avoir fini aucune."""
     cas = [("MOU_08", (9, 15), KARIM, ("oser_pris", "parler_pris", "karate_pris")),
-           ("MOU_06", (9, 15), SAMIA, ("visite_grille_pris", "quatre_pris", "retard_pris")),
-           ("MOU_05", (9, 13), LOUANE, ("visite_grille_pris", "aider_pris"))]
+           ("MOU_06", (9, 15), SAMIA, ("quatre_pris", "retard_pris")),         # SIMPL-A : la visite n'est plus proposee (elle se lance en parlant), posee finie ici
+           ("MOU_05", (9, 13), LOUANE, ("aider_pris",))]
     for ident, (c, l), perso, ordre in cas:
         for k, voulu in enumerate(ordre):
-            jeu = pa.debut(ident, c, l)
+            jeu = pa.debut(ident, c, l) if perso == KARIM else qc.debut(ident, c, l)
             if perso == KARIM:
                 dire_plus_tard_a_karim(jeu, k)
             else:

@@ -8,11 +8,11 @@ Chaque test JOUE pour de vrai (comme test_visite.py : on marche, on parle, on li
 (on recupere la memoire de sauvegarde, comme le fichier .ram d'une cartouche a pile), la RALLUME avec ce contenu, et compare ce que
 le jeu a repris avec ce qu'il avait juste avant d'eteindre : l'ecran, la place, le regard, la mission en cours, son etape, ses
 points, les tables des etapes, les drapeaux de la visite. Trois moments :
-  1. PENDANT la mission 1 : le panneau est lu (etape 2, un point) ;
+  1. PENDANT la mission 1 : Samia a accueilli l'eleve (etape 3, deux points) (SIMPL-A : le panneau n'est plus une etape) ;
   2. ENTRE les deux missions : la mission 1 est finie, Malo vient de donner la mission 2 (etape 1) ;
   3. APRES 4 LIEUX SUR 5 : la vie scolaire et les trois lieux du plan sont trouves, il manque le self.
 Un quatrieme test COMPTE les ecritures dans la cartouche (OuvrirSauvegarde) : parler sans rien changer n'ecrit rien, lire le panneau
-une premiere fois ecrit une fois, le relire n'ecrit plus.
+n'ecrit rien non plus (SIMPL-A : il ne change plus rien), parler a Samia une premiere fois ecrit une fois, lui reparler n'ecrit plus.
 Aucun numero du jeu n'est recopie : etats, drapeaux, missions, places d'octets sont lus dans les sources et dans le fichier .sym.
 """
 import os
@@ -72,19 +72,20 @@ def jeu_apres_la_mission_1_et_la_mission_2_donnee():
 
 # ---------- 1. pendant la mission 1 ----------
 
-def test_eteindre_apres_le_panneau_reprend_a_l_etape_2(v):
+def test_eteindre_apres_samia_reprend_a_l_etape_3(v):
     jeu = tv.eleve_chez_maman()
     tv.aller_au_parvis(jeu)
     tv.parler_a(jeu, tv.LOUANE)
-    v.verifier("Louane a ouvert la visite : etape 1", tv.etat_mission(jeu, tv.M1), 1)
-    tv.lire_a(jeu, tc.pos(9, 9), tv.HAUT)
-    v.verifier("le panneau est lu : drapeau, etape 2, un point",
-               (tv.propre(jeu, "visite_panneau"), tv.etat_mission(jeu, tv.M1), jeu.lire("wPointsMission")), (True, 2, 1))
+    v.verifier("Louane a ouvert la visite : etape 2 (Samia), un point", (tv.etat_mission(jeu, tv.M1), jeu.lire("wPointsMission")), (2, 1))
+    tc.par_le_bord(jeu, tv.HAUT, 68, "MOU_06")
+    tv.parler_a(jeu, tv.SAMIA)
+    v.verifier("Samia a accueilli : etape 3 (Malo), deux points",
+               (tv.etat_mission(jeu, tv.M1), jeu.lire("wPointsMission")), (3, 2))
     avant, ou = etat(jeu), place(jeu)
     jeu2 = eteindre_et_rallumer(jeu)
     comparer(v, "pendant la mission 1", avant, ou, jeu2)
-    v.verifier("pendant la mission 1 : le panneau est toujours lu, l'etape est toujours la 2",
-               (tv.propre(jeu2, "visite_panneau"), tv.etat_mission(jeu2, tv.M1)), (True, 2))
+    v.verifier("pendant la mission 1 : le drapeau de Samia est toujours leve, l'etape est toujours la 3",
+               (tv.propre(jeu2, "visite_samia"), tv.etat_mission(jeu2, tv.M1)), (True, 3))
     jeu2.fin()
 
 
@@ -137,7 +138,10 @@ def test_on_n_ecrit_dans_la_cartouche_que_si_la_partie_a_avance(v):
     tv.parler_a(jeu, tv.RYAN)
     v.verifier("parler a Ryan ne change rien : aucune ecriture dans la cartouche", compte["n"], 0)
     tv.lire_a(jeu, tc.pos(9, 9), tv.HAUT)
-    v.verifier("lire le panneau (drapeau, etape, point) : une ecriture, et une seule", compte["n"], 1)
-    tv.lire_a(jeu, tc.pos(9, 9), tv.HAUT)
-    v.verifier("relire le panneau ne change rien : toujours une seule ecriture", compte["n"], 1)
+    v.verifier("lire le panneau ne change plus rien (SIMPL-A) : aucune ecriture", compte["n"], 0)
+    tc.par_le_bord(jeu, tv.HAUT, 68, "MOU_06")
+    tv.parler_a(jeu, tv.SAMIA)
+    v.verifier("parler a Samia (drapeau, etape, point) : une ecriture, et une seule", compte["n"], 1)
+    tv.parler_a(jeu, tv.SAMIA)
+    v.verifier("lui reparler ne change rien : toujours une seule ecriture", compte["n"], 1)
     jeu.fin()

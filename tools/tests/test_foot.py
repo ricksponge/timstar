@@ -491,5 +491,5 @@ def test_malo_propose_le_foot_meme_avant_la_visite_et_la_visite_vient_ensuite(v)
                ([b for t in (tr.vues("foot_malo_offre"), tr.vues("foot_malo_non")) for b in t], 0, True))
     j = tv.parler_a(jeu, MALO)
     v.verifier("la fois suivante : la visite s'ouvre (le carton), le foot n'est pas commence",
-               ("carton" in j.evenements, tv.etat_mission(jeu, tv.M1), tc.drapeau(jeu, "foot_pris")), (True, 1, False))
+               ("carton" in j.evenements, tv.etat_mission(jeu, tv.M1), tc.drapeau(jeu, "foot_pris")), (True, 2, False))   # SIMPL-A : etape 2 (Samia) des le lancement
     jeu.fin()

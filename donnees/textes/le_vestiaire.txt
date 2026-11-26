@@ -2,20 +2,11 @@
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Malo, un eleve de 4e, montre le vestiaire. Aucun mot de sante. Malo parle de sport et de sacs, jamais de tenue ni de corps.
 
-[vest_offre] Malo
-On a sport demain.
-Tu veux voir le
-vestiaire ?
-{choix}
-> Oui, merci
-> Plus tard
-
-[vest_offre_non] Malo
-Pas de souci. La
-porte EPS est
-ouverte. Reviens !
-
 [vest_debut] Malo
+On a sport demain.
+Viens voir le
+vestiaire !
+---
 La porte EPS, au
 milieu du mur.
 Je suis dedans.
@@ -24,6 +15,11 @@ Je suis dedans.
 Je t'attends là.
 Porte EPS, au
 milieu du mur.
+
+[vest_indice_cour] Malo
+Regarde en haut :
+la porte EPS est
+au milieu du mur.
 
 [vest_accueil] Malo
 Le vestiaire, ici.
@@ -62,11 +58,11 @@ Parle à Malo.
 [vest_banc]
 Tu poses ton sac
 sur le banc.
-Il t'attend là.
 
-[vest_banc_deja]
-Ton sac est posé.
-Va voir Malo.
+[vest_indice_banc] Malo
+Il y a quatre
+bancs. Lis-en un
+avec A. Simple !
 
 [vest_banc_simple]
 Un banc, et un sac

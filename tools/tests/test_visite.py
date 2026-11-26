@@ -353,23 +353,19 @@ def test_l_episode_se_joue_en_entier(v):
     # --- Louane ouvre l'episode : carton, puis ses boites, puis la mission 1
     j = parler_a(jeu, LOUANE, photos={"carton": "T77-carton", "boite": 3, "nom_boite": "T77-parvis-louane"})
     v.verifier("Louane : le carton s'est montre", "carton" in j.evenements, True)
-    v.verifier("Louane : ses quatre boites", commence_par(j, "visite_louane_debut"), [])
+    v.verifier("Louane : ses boites, sans aucune question (SIMPL-A : parler lance la mission)", (commence_par(j, "visite_louane_debut"), j.offres, j.choix), ([], 0, 0))
     v.verifier("l'episode est en cours", jeu.lire("wEpisodeEnCours"), EP)
-    v.verifier("la mission 1 est a l'etape 1", etat_mission(jeu, M1), 1)
+    v.verifier("la mission 1 est a l'etape 2 (Samia), un point : Louane a accueilli", (etat_mission(jeu, M1), jeu.lire("wPointsMission")), (2, 1))
     v.verifier("la mission 1 est commencee (drapeau)", propre(jeu, "visite_grille_pris"), True)
 
     # --- Ryan decouvre aussi
     j = parler_a(jeu, RYAN)
     v.verifier("Ryan decouvre le college lui aussi", commence_par(j, "visite_ryan"), [])
 
-    # --- le panneau : un point, l'etape 2
+    # --- le panneau : on le lit, ce n'est plus une etape (SIMPL-A) : ni point, ni etape
     j = lire_a(jeu, tc.pos(9, 9), HAUT, photos={"boite": 1, "nom_boite": "T77-parvis-panneau"})
-    v.verifier("le panneau", commence_par(j, "visite_panneau", "visite_panneau_louane"), [])
-    v.verifier("panneau lu", propre(jeu, "visite_panneau"), True)
-    v.verifier("etape 2 apres le panneau", etat_mission(jeu, M1), 2)
-    v.verifier("un point apres le panneau", jeu.lire("wPointsMission"), 1)
-    j = lire_a(jeu, tc.pos(9, 9), HAUT)
-    v.verifier("relire le panneau ne redonne aucun point", jeu.lire("wPointsMission"), 1)
+    v.verifier("le panneau : son texte seulement", commence_par(j, "visite_panneau"), [])
+    v.verifier("le panneau ne change ni l'etape ni les points", (etat_mission(jeu, M1), jeu.lire("wPointsMission")), (2, 1))
 
     # --- Samia, a la grille
     vers_la_cour_depuis_parvis = tc.par_le_bord(jeu, HAUT, 68, "MOU_06")
@@ -521,20 +517,14 @@ def test_un_personnage_croise_avant_louane_ouvre_la_visite_et_l_ordre_est_libre(
     tc.aller_dans(jeu, "MOU_07", 9, 14)
     j = parler_a(jeu, MALO)
     v.verifier("Malo, croise le premier, ouvre l'episode : le carton se montre", "carton" in j.evenements, True)
-    v.verifier("... puis il demande le panneau (pas de question avant)", commence_par(j, "visite_malo_manque_panneau"), [])
-    v.verifier("l'episode et la mission 1 sont commences", (jeu.lire("wEpisodeEnCours"), etat_mission(jeu, M1)), (EP, 1))
+    v.verifier("... puis il dit d'aller voir Samia (pas de question avant)", (commence_par(j, "visite_malo_manque_samia"), j.offres, j.choix), ([], 0, 0))
+    v.verifier("l'episode et la mission 1 sont commences : etape 2 (Samia), un point", (jeu.lire("wEpisodeEnCours"), etat_mission(jeu, M1), jeu.lire("wPointsMission")), (EP, 2, 1))
+    j = parler_a(jeu, MALO)
+    v.verifier("Malo, une 2e fois : toujours Samia d'abord, aucun point de plus", (commence_par(j, "visite_malo_manque_samia"), jeu.lire("wPointsMission")), ([], 1))
     tc.par_le_bord(jeu, BAS, 68, "MOU_06")
     j = parler_a(jeu, SAMIA)
-    v.verifier("Samia, avant le panneau : son texte, un point, l agenda reste sur Louane (etape 1)", (commence_par(j, "visite_samia", "visite_samia_louane"), jeu.lire("wPointsMission"),
-                                                                        etat_mission(jeu, M1)), ([], 1, 1))
-    tc.par_le_bord(jeu, HAUT, 68, "MOU_07")
-    j = parler_a(jeu, MALO)
-    v.verifier("Malo : toujours le panneau d'abord", commence_par(j, "visite_malo_manque_panneau"), [])
-    tc.par_le_bord(jeu, BAS, 68, "MOU_06")
-    tc.par_le_bord(jeu, BAS, 68, "MOU_05")
-    j = lire_a(jeu, tc.pos(9, 9), HAUT)
-    v.verifier("le panneau, apres Samia : deux points, l'etape ne recule pas", (jeu.lire("wPointsMission"), etat_mission(jeu, M1)), (2, 3))
-    tc.par_le_bord(jeu, HAUT, 68, "MOU_06")
+    v.verifier("Samia, avant Louane : son texte, qui dit d'aller voir Malo ; deux points, etape 3", (commence_par(j, "visite_samia", "visite_samia_malo"), jeu.lire("wPointsMission"),
+                                                                        etat_mission(jeu, M1)), ([], 2, 3))
     tc.par_le_bord(jeu, HAUT, 68, "MOU_07")
     j = parler_a(jeu, MALO, reponses=[2])
     v.verifier("Malo : la question, la 3e reponse, la fin", commence_par(j, "visite_malo_cour", "visite_cour_grand", "visite_cour_fin"),
@@ -624,5 +614,5 @@ def test_refaire_la_visite_la_remet_au_depart_et_se_rejoue_avec_les_memes_script
                (jeu.lire("wEcranNum"), jeu.position()), (E["MOU_05"], tc.pos(9, 12)))
     j = parler_a(jeu, LOUANE)
     v.verifier("Louane recommence la mission 1 comme la premiere fois", commence_par(j, "visite_louane_debut"), [])
-    v.verifier("la mission 1 est de nouveau en cours", (etat_mission(jeu, M1), propre(jeu, "visite_grille_pris")), (1, True))
+    v.verifier("la mission 1 est de nouveau en cours (etape 2 : Samia)", (etat_mission(jeu, M1), propre(jeu, "visite_grille_pris")), (2, True))
     jeu.fin()

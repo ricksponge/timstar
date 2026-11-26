@@ -17,10 +17,10 @@ seuils 2 3
 script VisiteLouane
 drapeaux visite_grille_pris visite_grille_fini
 depart MOU-05 9 12
-etape 1 Louane, au panneau
+etape 1 Louane, au parvis
 etape 2 Samia, à la grille
 etape 3 Malo, dans la cour
-note 1 Panneau du parvis
+note 1 Louane, au parvis
 note 2 Samia, à la grille
 note 3 Cour : hall, self
 bilan 3 Tu as tout vu : | le collège est | un vrai lieu.

@@ -11,9 +11,11 @@
 ;  les toilettes : on les trouve SUR LE PLAN du hall.
 ;
 ;  DEROULE
-;   Mission 1 « Derriere la grille » (3 points, un par temps fort, dans l'ordre qu'on veut mais le chemin les range) :
-;     le panneau du parvis (MOU-05) -> Samia a la grille (MOU-06) -> Malo dans la cour (MOU-07) : « Qu'est-ce que tu vois ? »
-;     Louane lance l'episode (carton, saison, mission). Samia et Malo le lancent aussi si on les croise avant elle.
+;   Mission 1 « Derriere la grille » (SIMPL-A : TROIS etapes, plus de panneau ni de question) : parler a Louane LANCE la mission (premier point,
+;     carton, saison) et elle dit d'aller voir Samia -> Samia a la grille (deuxieme point) -> Malo dans la cour : « Qu'est-ce que tu vois ? »
+;     (troisieme point, fin). Samia et Malo la lancent aussi si on les croise avant Louane (la premiere voix qu'on entend ouvre la visite).
+;     Le panneau du parvis se lit encore, sans rien changer. Le drapeau DR_VISITE_PANNEAU est leve au lancement (il ne sert plus qu'aux tests/carnet).
+;     RELANCE : Louane (Samia pas vue), Samia (Malo pas vu), Malo (Samia pas vue) donnent un indice au 3e retour de suite sans avancer.
 ;   Mission 2 « Cinq lieux du plan » (5 points) : Malo la donne ; cinq lieux, DANS L'ORDRE QU'ON VEUT :
 ;     la vie scolaire (Karim, MOU-08), l'infirmerie, le CDI et les toilettes (trois questions au plan du hall, MOU-08),
 ;     le self (Lila, MOU-11). Les cinq trouves, on retourne voir Malo : il donne le plan plie, puis la scene du bus et `fin_episode`.
@@ -52,6 +54,10 @@ MACRO VisiteDebut
     carton                          ; « Episode 1 / La visite / juin, en CM2 » ; la partie est gardee ; le script reprend apres
     mission M_DERRIERE_LA_GRILLE
     poser DR_VISITE_GRILLE_PRIS
+    poser DR_VISITE_PANNEAU         ; SIMPL-A : le panneau n'est plus une etape ; ce drapeau dit « Louane a accueilli l'eleve » (premier point)
+    points 1
+    note 1
+    etape 2                         ; deja pris : la suite est Samia
 ENDM
 
 ; ------------------------------------------------------------
@@ -64,14 +70,19 @@ Script_VisiteLouane:
     aller Script_CollegeLouane
 .debut
     VisiteDebut
-    dire TEXTE_VISITE_LOUANE_DEBUT
+    dire TEXTE_VISITE_LOUANE_DEBUT  ; SIMPL-A : parler a Louane LANCE la mission (plus de question) ; elle dit d'aller voir Samia
     fin
 .visite
-    sinon DR_VISITE_PANNEAU, .panneau
+    si DR_VISITE_SAMIA, .versMalo
+    relance .indice                 ; SIMPL-A : 3e retour de suite sans avancer : un indice qui dit OU aller
+.redit
     dire TEXTE_VISITE_LOUANE_GRILLE
     fin
-.panneau
-    dire TEXTE_VISITE_LOUANE_PANNEAU
+.indice
+    dire TEXTE_VISITE_INDICE_SAMIA
+    aller .redit
+.versMalo
+    dire TEXTE_VISITE_LOUANE_MALO
     fin
 .apres
     dire TEXTE_VISITE_LOUANE_APRES
@@ -86,23 +97,11 @@ Script_VisiteRyan:
     dire TEXTE_VISITE_RYAN
     fin
 
-; Le grand panneau (declencheur) : un point la premiere fois, ensuite on le relit sans rien changer.
+; Le grand panneau (declencheur) : pendant la visite on le lit, c'est tout (SIMPL-A : plus une etape, plus de point). Relu : rien ne change.
 Script_VisitePanneau:
     sinon DR_VISITE_GRILLE_PRIS, .normal
     si DR_VISITE_GRILLE_FINI, .normal
     dire TEXTE_VISITE_PANNEAU
-    si DR_VISITE_PANNEAU, .fin
-    poser DR_VISITE_PANNEAU
-    points 1
-    note 1
-    si DR_VISITE_SAMIA, .malo       ; ordre libre : Samia deja vue, l'agenda passe directement a Malo
-    etape 2
-    dire TEXTE_VISITE_PANNEAU_LOUANE        ; T95 : c'est Louane, une personne, qui lit avec l'eleve et dit ou aller
-    fin
-.malo
-    etape 3
-    dire TEXTE_VISITE_PANNEAU_LOUANE_MALO
-.fin
     fin
 .normal
     aller Script_CollegePanneau
@@ -119,21 +118,22 @@ Script_VisiteSamia:
     VisiteDebut
     aller Script_VisiteSamia        ; la mission est commencee : on rejoue la meme entree, qui prend l'autre chemin
 .visite
+    si DR_VISITE_SAMIA, .redit
     dire TEXTE_VISITE_SAMIA
-    sinon DR_VISITE_PANNEAU, .louane
-    dire TEXTE_VISITE_SAMIA_MALO
-    aller .point
-.louane                             ; T95 : le panneau n'est pas lu, Samia renvoie vers Louane (Malo le demanderait de toute facon)
-    dire TEXTE_VISITE_SAMIA_LOUANE
-.point
-    si DR_VISITE_SAMIA, .fin
+    dire TEXTE_VISITE_SAMIA_MALO    ; SIMPL-A : Samia dit toujours d'aller voir Malo (plus de panneau a lire avant)
     poser DR_VISITE_SAMIA
     points 1
     note 2
-    sinon DR_VISITE_PANNEAU, .fin   ; l'agenda reste sur Louane, au panneau
     etape 3
-.fin
     fin
+.redit                              ; deja vue : on redit OU aller, et au 3e retour sans avancer un indice
+    relance .indice
+.redit2
+    dire TEXTE_VISITE_SAMIA_MALO
+    fin
+.indice
+    dire TEXTE_VISITE_INDICE_MALO
+    aller .redit2
 .apres
     dire TEXTE_VISITE_SAMIA_APRES
     fin
@@ -153,7 +153,6 @@ Script_VisiteMalo:
     aller Script_VisiteMalo
 ; --- mission 1 : « Qu'est-ce que tu vois ? » (trois reponses, toutes bonnes) ---
 .grille
-    sinon DR_VISITE_PANNEAU, .manquePanneau
     sinon DR_VISITE_SAMIA, .manqueSamia
     choix TEXTE_VISITE_MALO_COUR
     selon .monde, .portes, .grand
@@ -173,17 +172,20 @@ Script_VisiteMalo:
     fin_mission                     ; l'ecran de fin, puis le coffre ; le script reprend ensuite
     sauver                          ; « Partie gardee. »
     fin
-.manquePanneau
-    dire TEXTE_VISITE_MALO_MANQUE_PANNEAU
-    fin
 .manqueSamia
+    relance .indiceSamia            ; SIMPL-A : 3e retour de suite sans avancer : un indice qui dit OU aller
+.redit
     dire TEXTE_VISITE_MALO_MANQUE_SAMIA
     fin
+.indiceSamia
+    dire TEXTE_VISITE_INDICE_SAMIA_MALO
+    aller .redit
 ; --- mission 2 : donner les cinq lieux ---
 .debut2
     choix TEXTE_OFFRE_MALO          ; CINQ-LIEUX : Malo DEMANDE (avant, la mission commencait toute seule et bloquait les autres)
     selon .ouiLieux, .nonLieux
 .nonLieux
+    poser DR_VISITE_GRILLE_PLUS_TARD ; SIMPL-A : drapeau libere (la grille ne se propose plus) : il dit « les cinq lieux, plus tard » (voir MaloAiguillage)
     dire TEXTE_OFFRE_MALO_NON       ; « Plus tard » : rien n'est commence, Malo redemandera
     fin
 .ouiLieux

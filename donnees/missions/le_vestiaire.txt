@@ -2,7 +2,7 @@
 ; Format complet : en tete de tools/missions.py. Script : donnees/scripts/le_vestiaire.asm ; textes : donnees/textes/le_vestiaire.txt ;
 ; drapeaux : vest_... (donnees/drapeaux.txt). Lieu : le vestiaire MOU-15, par la porte « EPS » de la cour (MOU-07) ; Malo.
 ; REGLE DE L'OBJECTIF (docs/v2/40) : chaque etape nomme une PERSONNE ou un OBJET et un ENDROIT, 18 caracteres au plus.
-; Deroule : Malo (la cour) propose -> Malo (vestiaire) demande ou se changer (trois reponses, toutes bonnes, dont arriver en tenue) -> un banc : poser son sac -> Malo.
+; Deroule (SIMPL-A, 3 etapes) : Malo (la cour) lance la mission -> Malo (vestiaire) demande le sport (trois reponses, toutes bonnes) -> un banc : poser son sac, fin sur place.
 ; Aucun echec : 4 points donnes en avancant (seuils 1 1). L'autocollant « le gymnase » (el_gymnase) est donne avant la fin.
 
 [le_vestiaire]
@@ -16,7 +16,6 @@ depart MOU-07 6 8
 etape 1 Malo, la cour
 etape 2 Malo, vestiaire
 etape 3 Un banc, vestiaire
-etape 4 Malo, vestiaire
 note 1 Où me changer
 note 2 Sac sur un banc
 note 3 Le vestiaire
