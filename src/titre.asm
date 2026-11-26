@@ -116,6 +116,28 @@ EtatDeDepart:
 SECTION "Titre_accueil", ROMX, BANK[BANQUE_ACCUEIL]
 
 ; ------------------------------------------------------------
+; TitreVoile (FIX-BOOT) : a la fin de Demarrage, ECRAN ETEINT. Si l'etat est le titre, met les 8 palettes de decor
+; et les 8 de personnages de la CONSOLE au blanc (les copies de travail wPalDecor / wPalPersos ne changent pas).
+; Le titre pose ses couleurs quand il se dessine (TiCharger). Un test qui saute le titre (outils.py, laisser_demarrer)
+; demande l'envoi des copies de travail (hPalettes). Modifie AF, BC.
+; ------------------------------------------------------------
+TitreVoile:
+    ldh a, [hEtat]
+    cp ETAT_TITRE
+    ret nz
+    ld a, $80
+    ldh [rBCPS], a
+    ldh [rOCPS], a
+    ld b, 64
+    ld a, $FF
+.blanc
+    ldh [rBCPD], a
+    ldh [rOCPD], a
+    dec b
+    jr nz, .blanc
+    ret
+
+; ------------------------------------------------------------
 ; TitreTour : un tour d'ecran titre. Modifie tout.
 ; ------------------------------------------------------------
 TitreTour:
