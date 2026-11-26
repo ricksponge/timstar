@@ -7,11 +7,10 @@ invite
 Appuie sur Start
 fin
 
-; la mention de fiction (rangees 12 a 15) : le jeu est une fiction, les personnages
-; et les situations sont inventes.
+; la VERSION de la cartouche (rangees 12 a 15) : decision de l'auteur du 26 nov. 2026 (il avait teste une ancienne cartouche sans le savoir).
+; Elle remplace la mention de fiction. A CHANGER A CHAQUE CARTOUCHE LIVREE. (Le bloc garde le nom « mention » : l'outil et le code le lisent ainsi.)
 mention
-Jeu de fiction :
-personnages et
-situations sont
-inventés.
+Version T102-2
+26 nov. 17h30
+nouveau jeu
 fin

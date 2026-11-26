@@ -476,10 +476,9 @@ EXPORT TiTexteInvite, TiTexteMention
 TiTexteInvite:
     db "Appuie sur Start", 0
 TiTexteMention:
-    db "Jeu de fiction :", TXT_LIGNE
-    db "personnages et", TXT_LIGNE
-    db "situations sont", TXT_LIGNE
-    db "inventés.", 0
+    db "Version T102-2", TXT_LIGNE
+    db "26 nov. 17h30", TXT_LIGNE
+    db "nouveau jeu", 0
 
 ; --- les palettes (4 couleurs de 2 octets : rouge + vert x 32 + bleu x 1024, chaque canal de 0 a 31) ---
 MACRO TI_RGB

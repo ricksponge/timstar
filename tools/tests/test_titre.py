@@ -146,10 +146,8 @@ def test_les_textes_de_la_cartouche_sont_ceux_du_fichier(v):
         attendu.append(0x00)
         v.verifier(f"{nom} : la cartouche dit ce que dit le fichier",
                    bytes(octets[debut:debut + len(attendu)]), bytes(attendu))
-    v.verifier("la mention dit que c'est une fiction",
-               "fiction" in " ".join(blocs["mention"]).lower(), True)
-    v.verifier("la mention parle des personnages et des situations",
-               all(m in " ".join(blocs["mention"]).lower() for m in ("personnages", "situations")), True)
+    v.verifier("la mention (T102) donne la version de la cartouche",
+               " ".join(blocs["mention"]).lower().startswith("version"), True)
 
 
 def test_l_entete_de_la_cartouche_porte_timstar(v):
