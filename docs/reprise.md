@@ -271,3 +271,12 @@ demandé**.
 
 Et le plus important : **c'est lui qui joue.** Aucun agent ne peut découvrir ce jeu pour la première
 fois. Quand il dit qu'il a eu du mal, c'est une mesure, pas une impression.
+
+### 26 novembre 2026 (soir) : T102, le nouveau jeu est branche (etape 2 sur 3)
+Branche `claude/t102-brancher` (depuis `claude/t101-textes`), non fusionnee dans `main`. Ticket GitHub #229. ROM : `docs/archive/cartouches/TIMSTAR-nouveau-jeu.gbc`.
+- **Le jeu** : 51 points de lecture (personnes et objets, un seul texte chacun, relisible, B ferme). Compteur « n sur 51 », fin a **36** (70 %) : `fin_douce`, lettre, tresor (inchanges). Menu Start a 4 pages : Progression, Carte, Le but du jeu, Reglages. Aucun repere lumineux (decision de l'auteur).
+- **Drapeaux (mesure)** : 51 `DR_LU_*` ; 48 tiennent en `@propre eleve` (zone pleine : 0 libre, le garde-fou passe de 40 a 0 et remontera a l'etape 3), les 3 derniers (C13 a C15) sont communs.
+- **Tests** : 4 tranches, 0 echec. 177 tests de l'ancien jeu sont dans `tools/tests/ancien_jeu.txt` (lu par `lancer.py`), ni reecrits ni supprimes : l'etape 3 les retire avec l'ancien code. Test neuf d'extinction/rallumage (les points lus sont gardes).
+- **Texte du but du jeu** raccourci a 4 boites de 3 lignes (le brouillon en faisait 15 lignes).
+- **Pas fait / a verifier** : console reelle, ancienne sauvegarde (pas de migration : lancer une partie neuve), les 5 objets (B05, B11, C12, D10, A01) sont poses sur un element existant sans dessin propre, scenes d'intro et episodes (peuvent montrer d'anciens personnages), page Progression avec une grande zone vide.
+- **Etape 3** : retirer missions, episodes, mini-jeux, coffres, collection, `page4.asm`, `rejouer.asm`, anciens tests et drapeaux.

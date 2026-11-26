@@ -9,13 +9,9 @@
 ;      n'est pas ecrit (la routine s'arrete avant le bord du bas).
 ;    - Touches : aucune (CarnetPasDeTouches). Ce qu'elle laisse derriere elle : rien (que wCarnetImage).
 ;  Le nom du locuteur (une boite de texte en a un) est sauté : la page n'en a pas. Un code {pause} est saute.
-;
-;  PROVISOIRE T102 : TEXTE_PAGE_BUT est le texte d'essai donnees/textes/provisoire_t102.txt (les 12 premieres lignes de « Le but du jeu »,
-;  docs/archive/maquettes/t101/hors-points.txt). L'agent contenu ajoute TEXTE_BUT_DU_JEU ; l'INTEGRATEUR de T102 remplace la ligne
-;  `DEF TEXTE_PAGE_BUT` ci-dessous par TEXTE_BUT_DU_JEU et supprime provisoire_t102.txt (le test test_lecture_but.py le lit ici).
-; ============================================================
+;; ============================================================
 
-DEF TEXTE_PAGE_BUT   EQU TEXTE_PROVISOIRE_T102_BUT      ; PROVISOIRE-T102 : TEXTE_BUT_DU_JEU quand l'agent contenu l'aura ecrit
+DEF TEXTE_PAGE_BUT   EQU TEXTE_BUT_DU_JEU
 DEF BUT_RANGEE_TEXTE EQU 2                              ; premiere rangee du texte
 DEF BUT_FIN_DECALAGE EQU (CARNET_ROWS - 1) * CARNET_COLS   ; la rangee du bord du bas (dans le tampon) : on n'y ecrit jamais
 

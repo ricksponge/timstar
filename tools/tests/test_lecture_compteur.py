@@ -428,3 +428,20 @@ def test_la_page_le_but_du_jeu_montre_son_texte_boite_par_boite(v):
     jeu.photo("t102-le-but-du-jeu")
     shutil.copyfile(os.path.join(RACINE, "build", "tests", "t102-le-but-du-jeu.png"), os.path.join(CAPTURES, "le-but-du-jeu.png"))
     jeu.fin()
+
+
+# ------------------------------------------------------------------ 5. la sauvegarde garde ce qui est lu (ajoute a l'integration)
+def test_eteindre_et_rallumer_garde_les_points_lus(v):
+    """Trois points lus (un propre au debut, un propre a la fin, un commun), on eteint, on rallume : le compte et les drapeaux sont les memes."""
+    jeu = nouveau_jeu()
+    for nom in ("DR_LU_A01", "DR_LU_C12", "DR_LU_C15"):
+        lire_point(jeu, nom)
+    v.verifier("avant l'extinction : 3 points lus", compter(jeu)[0], 3)
+    ram = jeu.eteindre()
+    jeu2 = Jeu(ram=ram)
+    jeu2.attendre(200)
+    v.verifier("apres l'extinction : le heros joue est toujours l'eleve", jeu2.lire("wHerosJoue"), HEROS_ELEVE)
+    v.verifier("apres l'extinction : les trois drapeaux sont leves", [leve(jeu2, n) for n in ("DR_LU_A01", "DR_LU_C12", "DR_LU_C15")], [True, True, True])
+    v.verifier("apres l'extinction : le compte est toujours 3", compter(jeu2)[0], 3)
+    v.verifier("un point jamais lu reste a zero", leve(jeu2, "DR_LU_B07"), False)
+    jeu2.fin()

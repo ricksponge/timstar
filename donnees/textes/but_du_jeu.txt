@@ -1,31 +1,23 @@
-; T102 (GitHub #229) : la page « Le but du jeu » du menu Start (docs/archive/maquettes/t101/hors-points.txt), texte copie tel quel.
-; Le source fait 15 lignes ; un texte du jeu tient 4 boites de 3 lignes (12 lignes) : il est coupe en deux textes, sans changer un mot.
-; Le moteur de la page doit lire TEXTE_BUT_DU_JEU puis TEXTE_BUT_DU_JEU_SUITE (a decider par l'auteur / le ticket de moteur).
-; Personne ne parle : « @ » en tete de boite.
+; T102 (GitHub #229) : la page « Le but du jeu » du menu Start. Texte raccourci pour tenir sur la page (4 boites de 3 lignes, 12 lignes) :
+; le brouillon de docs/archive/maquettes/t101/hors-points.txt en faisait 15. Personne ne parle : « @ » en tete de boite.
 
 [but_du_jeu]
 @
 Tu entres au
-collège.
-Promène-toi.
----
-@
-Parle aux gens.
-Lis ce que tu
-trouves.
----
-@
-Chaque chose
-apprise fait
-avancer la barre.
----
-@
-Quand tu en sais
-assez, tu connais
-la vérité sur
-
-[but_du_jeu_suite]
-@
+collège. Cherche
 l'étoile.
-Une vraie surprise
-t'attend au bout.
+---
+@
+Promène-toi, parle
+aux gens, lis ce
+que tu trouves.
+---
+@
+Chaque chose lue
+fait monter la
+barre.
+---
+@
+Presque pleine, tu
+sais la vérité, et
+une surprise.
