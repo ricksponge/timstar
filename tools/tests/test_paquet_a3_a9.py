@@ -81,7 +81,7 @@ def test_mot_de_retard_parcours_exemplaire_trois_ecrans_trois_adultes(v):
     tc.aller_dans(jeu, "MOU_10", 9, 15)
     j = tv.parler_a(jeu, CHARTIER_A12, photos={"boite": 1, "nom_boite": "A3-chartier-mot", "fin_mission": "A3-fin-mission"})
     v.verifier("Mme Chartier : elle voit le mot (SIMPL-B : plus de question), « Tu peux t'asseoir »",
-               tv.commence_par(j, "retard_chartier_mot", "retard_chartier_assis"), [])
+               tv.commence_par(j, "retard_chartier_mot", "retard_chartier_assis", "retard_retenir"), [])
     v.verifier("aucune question dans toute la mission", (j.offres, j.choix), (0, 0))
     v.verifier("fini : niveau 3, quatre points donnes en avancant", (pa.etat(jeu, M), pa.niveau(jeu, M), flags(jeu, FLAGS_RETARD)), (FINIE, 3, (True, True, True)))
     v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
@@ -184,7 +184,7 @@ def test_karim_sert_quatre_missions_dans_la_meme_partie(v):
     j = tv.parler_a(jeu, KARIM)
     v.verifier("A3 finie : Karim propose « Oser demander »", tv.commence_par(j, "college_karim_hall", "oser_karim_debut"), [])
     j = tv.parler_a(jeu, KARIM, reponses=[0])
-    v.verifier("... elle se joue et finit", (tv.commence_par(j, "oser_karim_question", "oser_karim_bonjour", "oser_karim_chemin"), pa.etat(jeu, MO)), ([], FINIE))
+    v.verifier("... elle se joue et finit", (tv.commence_par(j, "oser_karim_question", "oser_karim_bonjour", "oser_karim_chemin", "oser_retenir"), pa.etat(jeu, MO)), ([], FINIE))
     j = tv.parler_a(jeu, KARIM)
     v.verifier("« Oser demander » finie : Karim propose « A qui parler ? »", tv.commence_par(j, "parler_karim_debut", "parler_sit1"), [])
     v.verifier("... elle est commencee, etape 2, Lise et Samia sont la", (pa.etat(jeu, MP), jeu.lire("wMissionEnCours"), flags(jeu, FLAGS_PARLER)),
@@ -203,7 +203,7 @@ def test_mot_de_retard_pas_d_aiguillage_casse_pour_cahier_oublie(v):
 
 
 def test_mot_de_retard_les_textes_et_la_plage(v):
-    pa.verifier_textes(v, "retard_", 10)
+    pa.verifier_textes(v, "retard_", 11)
     interdit_chrono(v, "retard_")
     with open(os.path.join(RACINE, "donnees", "missions", "mot_de_retard.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()

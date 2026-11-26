@@ -1,21 +1,27 @@
-; Textes de la mission « Ma permanence » (paquet B, B5, numero 36). Scripts : donnees/scripts/ma_permanence.asm. Mission : donnees/missions/ma_permanence.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
-; Karim surveille la permanence. « Ce n'est pas une punition » est dit UNE seule fois (perm_debut). Aucun mot de sante.
+; Textes de la conversation « Ma permanence » (TEXTES-H). Scripts : donnees/scripts/ma_permanence.asm.
+; Karim surveille la permanence. « Ce n'est pas une punition » est dit UNE seule fois (perm_debut). Aucun mot de santé.
+; Trois voix : Karim (« tu »), Timothée (« je »), narration (@, sans « tu »).
 
 [perm_offre] Karim
 Ton cours est
-supprimé. Tu viens
-en permanence ?
+supprimé. Viens en
+permanence ?
 {choix}
 > Oui, j'arrive
 > Plus tard
 
 [perm_offre_non] Karim
+@ Timothée
+Plus tard, merci.
+---
 D'accord. La
 permanence est
 ouverte.
 
 [perm_debut] Karim
+@ Timothée
+Oui, j'arrive !
+---
 Voilà la perm. Ce
 n'est pas une
 punition.
@@ -29,35 +35,42 @@ Choisis une table
 et installe-toi.
 
 [perm_table]
-Tu t'installes.
-Que fais-tu ?
+Une table libre.
+Que faire ?
 {choix}
 > Je travaille
 > Je lis
 > Je veux demander
 
-[perm_travaille]
-Tu sors un cahier.
+[perm_travaille] Timothée
+Je sors un cahier.
 Tout est calme.
 
-[perm_lis]
-Un livre ouvert.
+[perm_lis] Timothée
+J'ouvre un livre.
 Le temps passe
 vite.
 
-[perm_demande]
-Une question ?
+[perm_demande] Timothée
+J'ai une question.
 Karim peut aider.
 
 [perm_table_fin]
-Bonne place !
+Une bonne place.
 Karim est là, au
 cas où.
+---
+Sur la table, un
+élève a dessiné
+une étoile.
+---
+Elle est au-dessus
+d'un arbre.
 
 [perm_table_deja]
-Tu es bien
-installé. Karim
-est là, au cas où.
+Une place calme.
+Karim est là, au
+cas où.
 
 [perm_table_simple]
 Une table calme.
@@ -72,18 +85,29 @@ permanence ?
 > Une question
 
 [perm_karim_oui] Karim
+@ Timothée
+Oui, ça va !
+---
 Parfait. Je suis
 là si besoin.
 
 [perm_karim_question] Karim
+@ Timothée
+J'ai une question.
+---
 Demande-moi quand
 tu veux. C'est mon
 rôle.
 
 [perm_fin] Karim
 Une heure libre,
-ça se gère. C'est
-toi qui choisis.
+ça se gère. Tu
+choisis.
+
+[perm_retenir] Timothée
+En permanence, je
+peux travailler,
+lire ou demander.
 
 [perm_ordinaire] Karim
 La permanence est

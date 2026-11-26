@@ -1,14 +1,16 @@
-; Textes de la mission « Le plan du hall » (paquet A, A13, numero 6). Scripts : donnees/scripts/le_plan_du_hall.asm. Mission : donnees/missions/le_plan_du_hall.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
-; Karim (la vie scolaire) apprend a lire le plan : un seul endroit a voir (SIMPL-B : avant, trois). Aucun mot de sante.
+; Textes de la conversation « Le plan du hall » (TEXTES-H). Scripts : donnees/scripts/le_plan_du_hall.asm.
+; Karim (la vie scolaire) apprend à lire le plan : un seul endroit à voir (SIMPL-B). Aucun mot de santé.
+; Message : sur un plan, je cherche d'abord où je suis. Trois voix : Karim (« tu »), Timothée (« je »), narration (@, sans « tu »).
 
 [plan_debut] Karim
-Regarde le plan :
-chez Lise, c'est
-son bureau.
+Sur un plan, tu
+cherches d'abord
+où tu es.
 ---
-Va le voir : c'est
-en haut à droite.
+Le bureau de Lise,
+c'est en haut à
+droite. Vas-y.
+---
 Puis reviens ici.
 
 [plan_rappel] Karim
@@ -23,24 +25,37 @@ en haut du hall,
 côté droit !
 
 [plan_fin] Karim
-Tu as vu Lise !
-Un plan, ça aide à
-se repérer.
+Tu as vu Lise.
+Avec un plan, on
+se repère seul.
+---
+Sur ce plan, on a
+dessiné une étoile
+et un arbre.
 ---
 Tiens, le plan du
 hall, en souvenir.
 Bonne journée !
 
+[plan_retenir] Timothée
+Sur un plan, je
+cherche d'abord où
+je suis.
+
 ; ---- le bureau de Lise (A depuis le sol, face a la zone)
 [plan_bureau]
 Le bureau de Lise.
-Tu as trouvé le
-bon endroit !
+La porte est
+ouverte.
+---
+@ Timothée
+Sur le plan, c'est
+là. Je me repère !
 
 [plan_deja]
-Tu l'as déjà vu.
-Retourne voir
-Karim, au hall.
+C'est le bureau de
+Lise. Karim attend
+au hall.
 
 ; ---- hors mission : seulement un objet de la salle
 [plan_salle_simple]

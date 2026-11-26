@@ -99,7 +99,7 @@ Script_ParlerSuite2:                ; « j'ai oublie mon carnet » est confie : 
     dire TEXTE_PARLER_SIT3
     fin
 Script_ParlerSuite3:                ; « un endroit calme » est confie : la mission est finie, les deux adultes repartent
-    dire TEXTE_PARLER_FIN
+    dire TEXTE_PARLER_FIN               ; TEXTES-H : Timothee dit ce qu'il retient (« Salles : Karim... »)
     points 1
     note 4
     poser DR_PARLER_FINI

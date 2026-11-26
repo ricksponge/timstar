@@ -1,10 +1,14 @@
-; Textes de la mission « Karate » (mini-jeu du meme nom). Karim, le hall (MOU-08). Francais simple, ton calme : jamais de victoire ni de defaite.
-; Script : donnees/scripts/karate.asm.
+; Textes de la conversation « Karaté » (mini-jeu du même nom). Karim, le hall (MOU-08). Français simple, ton calme : jamais de victoire ni de défaite.
+; Script : donnees/scripts/karate.asm. Message : au collège, il y a des clubs ; je peux en essayer un.
 
 [karate_karim_offre] Karim
 Le mercredi, je
 fais du karaté,
 au club.
+---
+Au collège, il y a
+des clubs. Tu peux
+en essayer un.
 ---
 Veux-tu essayer
 un coup avec moi ?
@@ -19,22 +23,38 @@ coup de karaté ?
 > Oui, d'accord
 > Plus tard
 
+[karate_timo_oui] Timothée
+Oui, d'accord !
+J'essaie.
+
+[karate_timo_plus_tard] Timothée
+Plus tard, merci.
+
 [karate_karim_debut] Karim
 Une barre va et
-vient. Quand elle
-est dans le vert,
----
+vient. Au vert,
 appuie sur <BOUTON_A>.
-Cinq coups, et
-ceinture jaune !
+---
+Cinq coups pour
+essayer. Pas de
+note : on s'amuse.
 
 [karate_karim_fin] Karim
-Bien essayé !
-Le karaté, c'est
-d'abord du calme.
+Merci d'avoir
+essayé. Au karaté,
+le calme d'abord.
+---
+Au fait, mon prof
+a vu une lumière
+tomber, une nuit.
 ---
 Reviens quand tu
 veux.
+
+[karate_retenir] Timothée
+Au collège, il y a
+des clubs. Je peux
+en essayer un.
 
 [karate_karim_non] Karim
 Pas de souci.

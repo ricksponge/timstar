@@ -1,57 +1,66 @@
-; Textes de la mission « À qui parler ? » (paquet A, A9). Scripts : donnees/scripts/a_qui_parler.asm. Mission : donnees/missions/a_qui_parler.txt.
-; Trois situations dans le hall, trois adultes visibles (Karim, Lise, Samia). Aucun n'est « faux » : chacun aide, ou oriente
-; vers l'adulte le plus utile. Regles de confort : une consigne par boite, aucun chrono, B pour relire.
+; Textes de la conversation « À qui parler ? » (TEXTES-H). Scripts : donnees/scripts/a_qui_parler.asm.
+; Trois situations dans le hall, trois adultes (Karim, Lise, Samia). Aucun n'est « faux » : chacun aide, ou oriente vers l'adulte le plus utile.
+; Règle à retenir : les salles = Karim, le carnet = Samia, le calme = Lise. Un adulte qui aide, rien de plus.
+; Trois voix : le personnage dit « tu », Timothée dit « je », la narration (@) n'a pas de « tu ».
 
 [parler_karim_debut] Karim
-Dans le hall, on
-peut parler à
-plusieurs adultes.
+Au collège, il y a
+plusieurs adultes
+à qui parler.
 ---
 Lise et Samia
-passent nous
-voir.
+passent nous voir.
+---
+Samia dit avoir vu
+une étoile tomber,
+l'autre soir.
 
-[parler_sit1]
-@
+[parler_sit1] Timothée
 Je suis perdu : je
 ne trouve plus ma
 salle.
 ---
-À qui je parle ?
+@
+À qui parler ?
 Karim, Lise ou
 Samia ?
 
-[parler_sit2]
-@
+[parler_sit2] Timothée
 J'ai oublié mon
 carnet.
 ---
-À qui je le dis ?
-Je choisis.
-
-[parler_sit3]
 @
+À qui le dire ?
+Karim, Lise ou
+Samia ?
+
+[parler_sit3] Timothée
 J'ai besoin d'un
 endroit calme.
 ---
-À qui je demande ?
-Je choisis.
-
-[parler_fin]
 @
-Chaque adulte peut
-aider, ou dire
-vers qui aller.
+À qui demander ?
+Karim, Lise ou
+Samia ?
+
+[parler_fin] Timothée
+Je ne sais plus où
+aller ? Je demande
+à un adulte.
+---
+Salles : Karim.
+Carnet : Samia.
+Calme : Lise.
 
 [parler_karim_s1] Karim
-Perdu ? Regarde le
-plan, au mur. Je
-t'explique aussi.
+Perdu ? Dis-moi
+ta salle. Je te
+donne le chemin.
 
 [parler_karim_s2] Karim
 Pas de carnet ?
-Ça arrive. Dis-le
-aussi à ta prof.
+Samia est là, tout
+près. Dis-le-lui.
 
 [parler_karim_s3] Karim
 Un endroit calme ?
@@ -59,14 +68,14 @@ Lise a un bureau
 tranquille, là.
 
 [parler_lise_s1] Lise
-Bravo d'avoir
-demandé ! Karim
-montre les salles.
+Perdu ? Demande à
+Karim : il montre
+les salles.
 
 [parler_lise_s2] Lise
-Un carnet oublié,
-c'est courant. Va
-voir Karim.
+Un carnet oublié ?
+Ça arrive. Samia
+est là, elle aide.
 
 [parler_lise_s3] Lise
 Viens quand tu

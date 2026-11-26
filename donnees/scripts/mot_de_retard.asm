@@ -77,6 +77,7 @@ Script_RetardChartier:
     sinon DR_RETARD_MOT, .pasDeMot
     dire TEXTE_RETARD_CHARTIER_MOT  ; elle voit le mot : merci (plus de question : toutes les reponses etaient bonnes)
     dire TEXTE_RETARD_CHARTIER_ASSIS
+    dire TEXTE_RETARD_RETENIR       ; TEXTES-H : « A retenir », dit par Timothee
     note 3
     note 4
     points 2

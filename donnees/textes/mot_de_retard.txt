@@ -1,15 +1,20 @@
-; Textes de la mission « Le mot de retard » (paquet A, A3). Scripts : donnees/scripts/mot_de_retard.asm. Mission : donnees/missions/mot_de_retard.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
-; Chaque adulte dit la meme chose : « Ce n'est pas grave. » La vie scolaire (Karim) vient d'abord, puis la classe.
+; Textes de la conversation « Le mot de retard » (TEXTES-H). Scripts : donnees/scripts/mot_de_retard.asm.
+; Chaque adulte dit la même chose : « Ce n'est pas grave. » La vie scolaire (Karim) vient d'abord, puis la classe.
+; Message : je montre mon mot et j'entre calmement ; le matin, papa ou maman m'aide à partir à l'heure.
+; Trois voix : le personnage (« tu »), Timothée (« je »), narration (@, sans « tu »).
 
 [retard_samia_debut] Samia
-Tu arrives un peu
-tard ? Ce n'est
-pas grave !
+En retard ? Pas de
+panique ! Ça se
+règle bien.
 ---
 D'abord, la vie
-scolaire : Karim
+scolaire. Karim
 te donne un mot.
+---
+Ce matin, on a
+beaucoup regardé
+le ciel.
 
 [retard_samia_rappel] Samia
 Karim t'attend à
@@ -61,14 +66,18 @@ donne un mot.
 
 [retard_chartier_mot] Mme Chartier
 Ton mot de la vie
-scolaire ? Merci,
-c'est parfait !
+scolaire ? Merci !
 
 [retard_chartier_assis] Mme Chartier
 Tu peux t'asseoir.
-Ce n'est pas grave
-d'être en retard.
+On commence le
+cours.
+
+[retard_retenir] Timothée
+En retard, je vais
+à la vie scolaire,
+puis j'entre.
 ---
-Retiens : la vie
-scolaire d'abord.
-Puis, la classe.
+Pour arriver à
+l'heure, papa ou
+maman m'aide.

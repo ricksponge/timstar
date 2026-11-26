@@ -1,6 +1,7 @@
-; Textes de la mission « Les trois portes » (paquet A, A1). Scripts : donnees/scripts/trois_portes.asm. Mission : donnees/missions/trois_portes.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, se tromper ne coute rien, B pour relire.
+; Textes de la conversation « Les trois portes » (TEXTES-H). Scripts : donnees/scripts/trois_portes.asm.
+; Règles de confort (donnees/textes/college.txt) : une consigne par boîte, aucun chrono, se tromper ne coûte rien, B pour relire.
 ; Le premier texte de Hugo est celui d'avant (college_hugo_couloir) : le script le redit en premier, puis ajoute ceux-ci.
+; Trois voix : Hugo (« tu »), Timothée (« je »), narration (@, sans « tu »). Les plaques sont lues par Timothée : il dit « je ».
 
 ; ============================================================
 ;  HUGO (MOU-09) : la suite de son texte d'accueil, puis les rappels, puis le merci
@@ -33,6 +34,10 @@ milieu. Lis-la !
 A12 ! C'est la
 bonne porte.
 Merci, Timothée.
+---
+Cette nuit, j'ai
+rêvé d'une étoile
+sur cette porte !
 
 [portes_hugo_adieu] Hugo
 Je ne me perds
@@ -44,8 +49,13 @@ A12, c'est ma
 salle. Je lis les
 plaques, ça aide.
 
+[portes_retenir] Timothée
+Si je doute, je
+lis la plaque.
+Ou je demande.
+
 ; ============================================================
-;  LES PLAQUES (MOU-09) : on les lit avec A. Sans la mission, elles disent juste le numero.
+;  LES PLAQUES (MOU-09) : on les lit avec A. Sans la conversation, elles disent juste le numero.
 ; ============================================================
 [portes_a11]
 @
@@ -57,9 +67,9 @@ A11 : bâtiment A,
 A11 : bâtiment A,
 étage 1, porte 1.
 ---
-@ Hugo
+@ Timothée
 Ce n'est pas A12.
-Cherche encore.
+Je cherche encore.
 
 [portes_a12]
 @
@@ -71,9 +81,9 @@ A12 : bâtiment A,
 A12 : bâtiment A,
 étage 1, porte 2.
 ---
-@ Hugo
-C'est ma salle !
-Viens me le dire.
+@ Timothée
+A12 ! C'est ici.
+Je le dis à Hugo.
 
 [portes_a13]
 @
@@ -85,6 +95,6 @@ A13 : bâtiment A,
 A13 : bâtiment A,
 étage 1, porte 3.
 ---
-@ Hugo
+@ Timothée
 Ce n'est pas A12.
-Cherche encore.
+Je cherche encore.

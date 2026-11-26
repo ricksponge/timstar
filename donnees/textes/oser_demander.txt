@@ -1,38 +1,50 @@
-; Textes de la mission « Oser demander » (paquet A, A2). Scripts : donnees/scripts/oser_demander.asm. Mission : donnees/missions/oser_demander.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Textes de la conversation « Oser demander » (TEXTES-H). Scripts : donnees/scripts/oser_demander.asm.
+; Trois voix : Karim parle (« tu »), Timothée parle (« je », il redit son choix, puis « À retenir »), la narration (@) n'a pas de « tu ».
 ; Le premier texte de Karim est celui d'avant (college_karim_hall) : le script le redit en premier, puis ajoute celui-ci.
+; Message : bonjour, ce que je cherche, merci ; on peut redemander.
 
-[oser_karim_debut]
-@
+[oser_karim_debut] Timothée
 Où est le self ?
-Je ne sais pas
-comment demander.
+J'ai envie de le
+demander. Mais...
 ---
 @
-Je parle encore à
-Karim, à la vie
-scolaire.
+Karim est à la vie
+scolaire. Il est
+là pour ça.
 
 [oser_karim_question] Karim
 Je t'écoute !
-Tu commences ta
-phrase comment ?
+Comment tu
+commences ?
 {choix}
 > Bonjour !
-> Excusez-moi…
+> Excusez-moi
 > Je ne sais pas
 
 [oser_karim_bonjour] Karim
-Très bien ! Dis :
-Bonjour, où est
-le self ?
+@ Timothée
+Je commence par :
+Bonjour !
+---
+Parfait ! Bonjour,
+puis ce que tu
+cherches. Merci !
 
 [oser_karim_excusez] Karim
-Très bien ! Dis :
-Excusez-moi,
-où est le self ?
+@ Timothée
+Je commence par :
+Excusez-moi !
+---
+Excusez-moi, c'est
+poli. Puis dis ce
+que tu cherches.
 
 [oser_karim_sais_pas] Karim
+@ Timothée
+Je ne sais pas
+trop comment...
+---
 Pas grave. Dis :
 Où est le self,
 s'il vous plaît ?
@@ -42,6 +54,19 @@ Sors par le bas.
 Puis la porte, en
 haut à droite.
 ---
-Voilà, tu as osé !
-Dire bonjour et
-merci, ça aide.
+Pas compris ?
+Dis : Pardon, vous
+pouvez répéter ?
+---
+Hier, on m'a
+demandé où une
+étoile est tombée.
+---
+Je ne sais pas
+répondre. Alors,
+je demande aussi !
+
+[oser_retenir] Timothée
+Bonjour, ce que je
+cherche, merci. Je
+peux redemander.

@@ -115,7 +115,7 @@ def test_les_trois_portes_parcours_exemplaire(v):
     agenda(jeu, "A1-agenda-etape3")
     # retour a Hugo : merci, au revoir (plus de question), l'ecran de fin, le coffre
     j = tv.parler_a(jeu, HUGO, photos={"boite": 2, "nom_boite": "A1-hugo-merci", "fin_mission": "A1-fin-mission", "coffre": "A1-coffre"})
-    v.verifier("Hugo : merci, au revoir, sans question", tv.commence_par(j, "portes_hugo_merci", "portes_hugo_adieu"), [])
+    v.verifier("Hugo : merci, au revoir, sans question", tv.commence_par(j, "portes_hugo_merci", "portes_hugo_adieu", "portes_retenir"), [])
     v.verifier("aucune question non plus au retour", (j.offres, j.choix), (0, 0))
     v.verifier("la mission est finie", etat(jeu, M), FINIE)
     v.verifier("niveau 3, quatre points donnes", (niveau(jeu, M), flags(jeu, FLAGS_PORTES)), (3, (True, True, True)))
@@ -168,7 +168,7 @@ def verifier_textes(v, prefixe, nombre):
 
 
 def test_les_trois_portes_les_textes_et_la_plage(v):
-    verifier_textes(v, "portes_", 12)
+    verifier_textes(v, "portes_", 13)
     # les 5 drapeaux forment la plage de la mission (« Rejouer » les baisse tous)
     with open(os.path.join(RACINE, "donnees", "missions", "trois_portes.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
@@ -198,7 +198,7 @@ def test_cahier_oublie_lever_la_main(v):
     v.verifier("mission commencee a l'etape 2, un point", (etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
     agenda(jeu, "A4-agenda")
     j = tv.parler_a(jeu, CHARTIER, reponses=[0], photos={"boite": 1, "nom_boite": "A4-chartier-question", "fin_mission": "A4-fin-mission"})
-    v.verifier("la question, « Pas de cahier », la feuille", tv.commence_par(j, "cahier_chartier_question", "cahier_main"), [])
+    v.verifier("la question, « Pas de cahier », la feuille", tv.commence_par(j, "cahier_chartier_question", "cahier_main", "cahier_retenir"), [])
     v.verifier("fini : niveau 3, quatre points, une seule fin de mission", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_CAHIER)),
                (FINIE, 3, (True, False, True)))
     v.verifier("l'ecran de fin puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
@@ -219,7 +219,7 @@ def test_cahier_oublie_dire_a_octave_puis_a_mme_chartier(v):
     v.verifier("Octave donne une feuille et renvoie vers Mme Chartier", tv.commence_par(j, "cahier_octave_aide"), [])
     v.verifier("trois points, etape 3 (Chartier, bureau)", (jeu.lire("wPointsMission"), etat(jeu, M)), (3, 3))
     j = tv.parler_a(jeu, CHARTIER)
-    v.verifier("Mme Chartier : « Octave t'a aide ? »", tv.commence_par(j, "cahier_chartier_octave"), [])
+    v.verifier("Mme Chartier : « Octave t'a aide ? »", tv.commence_par(j, "cahier_chartier_octave", "cahier_retenir"), [])
     v.verifier("fini : niveau 3", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_CAHIER)), (FINIE, 3, (True, True, True)))
     j = tv.parler_a(jeu, OCTAVE, reponses=[0])
     v.verifier("apres la mission, Octave redit sa place (texte d'avant)", tv.commence_par(j, "college_octave_place", "college_octave_oui"), [])
@@ -231,7 +231,7 @@ def test_cahier_oublie_ne_rien_dire_elle_remarque(v):
     jeu = debut("MOU_10", 9, 15)
     tv.parler_a(jeu, CHARTIER)
     j = tv.parler_a(jeu, CHARTIER, reponses=[2])
-    v.verifier("« Rien, merci » : elle remarque et donne une feuille", tv.commence_par(j, "cahier_chartier_question", "cahier_rien"), [])
+    v.verifier("« Rien, merci » : elle remarque et donne une feuille", tv.commence_par(j, "cahier_chartier_question", "cahier_rien", "cahier_retenir"), [])
     v.verifier("fini sans rien dire : niveau 3, aucun point retire", (etat(jeu, M), niveau(jeu, M)), (FINIE, 3))
     jeu.fin()
 
@@ -247,7 +247,7 @@ def test_cahier_oublie_octave_avant_la_mission_est_l_octave_d_avant(v):
 
 
 def test_cahier_oublie_les_textes(v):
-    verifier_textes(v, "cahier_", 8)   # RELANCE : + cahier_indice
+    verifier_textes(v, "cahier_", 9)   # RELANCE : + cahier_indice
 
 
 # =====================================================================================================================
@@ -270,7 +270,7 @@ def test_oser_demander_les_trois_facons_de_commencer_sa_phrase(v):
             agenda(jeu, "A2-agenda")
         j = tv.parler_a(jeu, KARIM, reponses=[k], photos={"boite": 1, "nom_boite": "A2-karim-question", "fin_mission": "A2-fin-mission"} if k == 0 else None)
         v.verifier(f"reponse {k} : la question, la phrase repetee, le chemin du self",
-                   tv.commence_par(j, "oser_karim_question", texte, "oser_karim_chemin"), [])
+                   tv.commence_par(j, "oser_karim_question", texte, "oser_karim_chemin", "oser_retenir"), [])
         v.verifier(f"reponse {k} : fini, niveau 3, quatre points donnes", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_OSER)),
                    (FINIE, 3, (True, True)))
         v.verifier(f"reponse {k} : l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
@@ -293,7 +293,7 @@ def test_oser_demander_pendant_cinq_lieux_karim_reste_celui_de_la_visite(v):
 
 
 def test_oser_demander_les_textes(v):
-    verifier_textes(v, "oser_", 6)
+    verifier_textes(v, "oser_", 7)
 
 
 # =====================================================================================================================
@@ -315,7 +315,7 @@ def test_premier_plateau_trois_places_trois_bonnes_reponses(v):
         if k == 0:
             agenda(jeu, "A10-agenda")
         j = tv.parler_a(jeu, LILA, reponses=[k], photos={"boite": 1, "nom_boite": "A10-lila-question", "fin_mission": "A10-fin-mission"} if k == 0 else None)
-        v.verifier(f"place {k} : la question, la reponse, le plateau", tv.commence_par(j, "plateau_lila_question", texte, "plateau_lila_fin"), [])
+        v.verifier(f"place {k} : la question, la reponse, le plateau", tv.commence_par(j, "plateau_lila_question", texte, "plateau_lila_fin", "plateau_retenir"), [])
         v.verifier(f"place {k} : fini, niveau 3", (etat(jeu, M), niveau(jeu, M), flags(jeu, FLAGS_PLATEAU)), (FINIE, 3, (True, True)))
         v.verifier(f"place {k} : l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
         j = tv.parler_a(jeu, LILA)
@@ -334,4 +334,4 @@ def test_premier_plateau_pendant_cinq_lieux_lila_reste_celle_de_la_visite(v):
 
 
 def test_premier_plateau_les_textes(v):
-    verifier_textes(v, "plateau_", 6)
+    verifier_textes(v, "plateau_", 7)

@@ -47,7 +47,7 @@ def test_karim_deux_missions_aux_vraies_touches_dans_la_meme_partie(v):
     v.verifier("« Oser demander » est commencee, etape 2", (pa.etat(jeu, MO), jeu.lire("wMissionEnCours")), (2, MO))
     # 2. en cours : on lui reparle, la question, la mission finit
     j = tv.parler_a(jeu, KARIM, reponses=[0])
-    v.verifier("Karim 2 : la question, la reponse, le chemin", tv.commence_par(j, "oser_karim_question", "oser_karim_bonjour", "oser_karim_chemin"), [])
+    v.verifier("Karim 2 : la question, la reponse, le chemin", tv.commence_par(j, "oser_karim_question", "oser_karim_bonjour", "oser_karim_chemin", "oser_retenir"), [])
     v.verifier("« Oser demander » est finie, niveau 3", (pa.etat(jeu, MO), pa.niveau(jeu, MO)), (FINIE, 3))
     # 3. finie : l'aiguillage rend le Karim ordinaire (A9 « A qui parler ? » et « Karate » (M2) sont finies aussi : elles se jouent dans
     #    test_paquet_a3_a9.py et test_karate.py)
@@ -93,7 +93,7 @@ def test_lila_deux_missions_aux_vraies_touches_dans_la_meme_partie(v):
     v.verifier("Lila 1 : l'accueil d'avant, puis le sens du self", tv.commence_par(j, "college_lila_self", "plateau_lila_debut"), [])
     v.verifier("« Le premier plateau » est commencee, etape 2", (pa.etat(jeu, MP), jeu.lire("wMissionEnCours")), (2, MP))
     j = tv.parler_a(jeu, LILA, reponses=[1])
-    v.verifier("Lila 2 : la question, la reponse, le plateau", tv.commence_par(j, "plateau_lila_question", "plateau_lila_bout", "plateau_lila_fin"), [])
+    v.verifier("Lila 2 : la question, la reponse, le plateau", tv.commence_par(j, "plateau_lila_question", "plateau_lila_bout", "plateau_lila_fin", "plateau_retenir"), [])
     v.verifier("« Le premier plateau » est finie, niveau 3", (pa.etat(jeu, MP), pa.niveau(jeu, MP)), (FINIE, 3))
     j = tv.parler_a(jeu, LILA)
     v.verifier("Lila 3 : la Lila de la rentree", tv.commence_par(j, "college_lila_self"), [])

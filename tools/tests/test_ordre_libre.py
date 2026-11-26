@@ -154,7 +154,7 @@ def test_karim_propose_karate_sans_avoir_fait_oser_demander(v):
                (True, True, False, False))
     tv.aborder(jeu, *KARIM)
     vu = tr.pilote(jeu, reponses=(0,), minijeu=lambda j: j.tenir("b", 2), jeu_attendu=tk.KARATE)      # le karate : « Oui, d'accord »
-    attendues = [tr.vues(n) for n in ("karate_karim_offre", "karate_karim_debut")]
+    attendues = [tr.vues(n) for n in ("karate_karim_offre", "karate_timo_oui", "karate_karim_debut")]
     v.verifier("la troisieme fois, Karim propose le karate (sa propre question, pas « Tu as un moment ? »), on dit oui",
                vu["boites"][:sum(len(t) for t in attendues)], [b for t in attendues for b in t])
     v.verifier("« Karate » est commencee et finie, sans « Oser demander » ni « A qui parler ? »",

@@ -73,7 +73,7 @@ Script_RecreBanc:
 
 ; La place est choisie : trois points d'un coup, la mission finit
 Script_RecreFin:
-    dire TEXTE_RECRE_FIN
+    dire TEXTE_RECRE_FIN                ; TEXTES-H : « A retenir », dit par Timothee
     note 3
     note 4
     points 3

@@ -1,6 +1,7 @@
-; Textes de la mission « Quatre adultes » (paquet A, A8). Scripts : donnees/scripts/quatre_adultes.asm. Mission : donnees/missions/quatre_adultes.txt.
-; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
-; Chaque adulte dit son NOM et UNE chose pour laquelle on peut venir le voir. Un adulte qui aide, rien de plus.
+; Textes de la conversation « Quatre adultes » (TEXTES-H). Scripts : donnees/scripts/quatre_adultes.asm.
+; Chaque adulte dit son NOM, où il est, et QUAND venir le voir. Un adulte qui aide, rien de plus.
+; « Dis-le au début du cours » n'est dit qu'une fois dans le jeu (cahier_oublie) : ici, Mme Chartier dit « lève la main ».
+; Trois voix : le personnage (« tu »), Timothée (« je »), narration (@, sans « tu »).
 
 [quatre_samia] Samia
 Moi, c'est Samia.
@@ -36,7 +37,7 @@ Moi, c'est Lise.
 Ma porte est
 ouverte.
 ---
-Tu veux du calme ?
+Besoin de calme ?
 Viens quand
 tu veux.
 
@@ -46,8 +47,12 @@ Mme Chartier.
 Je suis ta prof.
 ---
 Une question sur
-le cours ? Dis-le
-au début du cours.
+le cours ? Lève la
+main, je viens.
+---
+Ces jours-ci, on
+parle d'étoiles
+filantes.
 
 ; SIMPL-B : les indices de la commande `relance` (3e retour de suite sans avancer) : ils disent OU aller.
 [quatre_indice_karim]
@@ -65,7 +70,11 @@ Mme Chartier est
 en A12, à l'étage.
 Escalier du hall.
 
-[quatre_fin]
-Tu connais quatre
-adultes par leur
-nom. Bravo !
+[quatre_fin] Timothée
+Samia : le carnet.
+Karim : la route.
+Lise : le calme.
+---
+Mme Chartier : mon
+cours. Je sais qui
+voir !

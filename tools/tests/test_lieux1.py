@@ -200,7 +200,7 @@ def test_ma_permanence_parcours_exemplaire_aux_vraies_touches(v):
     j = tv.lire_a(jeu, TABLE_PERM, BAS)
     v.verifier("table, une 2e fois : « tu es bien installe », aucun point de plus", (tv.commence_par(j, "perm_table_deja"), jeu.lire("wPointsMission")), ([], 3))
     j = tv.parler_a(jeu, KARIM_PERM, reponses=[1], photos={"boite": 1, "nom_boite": "lieux1-perm-fin", "fin_mission": "lieux1-perm-ecran-fin"})
-    v.verifier("Karim : « une question ? », sa reponse, le mot de la fin, l'objet", tv.commence_par(j, "perm_karim_fin", "perm_karim_question", "perm_fin", "objet_recu"), [])
+    v.verifier("Karim : « une question ? », sa reponse, le mot de la fin, l'objet", tv.commence_par(j, "perm_karim_fin", "perm_karim_question", "perm_fin", "perm_retenir", "objet_recu"), [])
     v.verifier("mission finie, niveau 3, quatre points", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_PERM)), (FINIE, 3, (True, False, True, True)))
     v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
     v.verifier("l'etiquette de sac est dans la collection", tdo.a_l_objet(jeu, ETIQUETTE), True)
@@ -220,7 +220,7 @@ def test_ma_permanence_travailler_ou_demander_conviennent_aussi_et_une_seule_mis
         j = tv.lire_a(jeu, TABLE_PERM, BAS, reponses=[k])
         v.verifier(f"reponse {k} : sa suite, trois points", (tv.commence_par(j, "perm_table", suite, "perm_table_fin"), jeu.lire("wPointsMission")), ([], 3))
         j = tv.parler_a(jeu, KARIM_PERM, reponses=[0])
-        v.verifier("Karim : « ca va », le mot de la fin", tv.commence_par(j, "perm_karim_fin", "perm_karim_oui", "perm_fin", "objet_recu"), [])
+        v.verifier("Karim : « ca va », le mot de la fin", tv.commence_par(j, "perm_karim_fin", "perm_karim_oui", "perm_fin", "perm_retenir", "objet_recu"), [])
         v.verifier("mission finie, niveau 3", (pa.etat(jeu, M), pa.niveau(jeu, M)), (FINIE, 3))
         jeu.fin()
     jeu = tv.eleve_chez_maman()
@@ -241,7 +241,7 @@ def test_ma_permanence_travailler_ou_demander_conviennent_aussi_et_une_seule_mis
 
 
 def test_ma_permanence_les_textes_et_la_plage(v):
-    pa.verifier_textes(v, "perm_", 16)
+    pa.verifier_textes(v, "perm_", 17)
     with open(os.path.join(RACINE, "donnees", "missions", "ma_permanence.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
     v.verifier("la plage va de perm_pris a perm_fini", ligne[1:], ["perm_pris", "perm_fini"])

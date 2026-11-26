@@ -111,7 +111,7 @@ Script_QuatreSuite:
     etape 2
     fin
 .fini
-    dire TEXTE_QUATRE_FIN
+    dire TEXTE_QUATRE_FIN               ; TEXTES-H : « A retenir », dit par Timothee
     poser DR_QUATRE_FINI
     fin_mission                      ; l'ecran de fin ; le script reprend ensuite
     fin
