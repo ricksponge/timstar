@@ -16,7 +16,7 @@ Tu viens ?
 
 [coin_octave_oui] Octave
 @ Timothée
-Oui, allons-y !
+Oui, on y va !
 ---
 D'accord. Je te
 suis.
