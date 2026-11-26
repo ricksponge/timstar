@@ -1,6 +1,7 @@
 ; Textes de la mission « À l'étang » (numero 3). Scripts : donnees/scripts/a_l_etang.asm. Mission : donnees/missions/a_l_etang.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse.
 ; Papy Pierre pêche au bout du ponton (BOURG-14). Aucun mot de sante, rien sur la famille.
+; Voix (TEXTES-K) : Papy dit « tu » ; Timothee dit « je » et redit son choix ; @ ou sans nom = narration, sans « tu ».
 
 [etang_offre] Papy
 Salut, petit ! Tu
@@ -10,16 +11,25 @@ canards ?
 > Oui, papy
 > Plus tard
 
-[etang_offre_non] Papy
+[etang_offre_non] Timothée
+Plus tard, papy !
+---
+@ Papy
 Pas de souci. Je
 pêche ici. Passe
 quand tu veux.
 
-[etang_debut] Papy
+[etang_debut] Timothée
+Oui, papy ! Je
+viens voir les
+canards.
+---
+@ Papy
 Chut, tout doux.
 Les canards fuient
 quand on crie.
 ---
+@ Papy
 Regarde-les, là,
 sur l'eau, à côté
 du ponton.
@@ -34,53 +44,67 @@ Sur l'eau : des
 canards et un
 cormoran.
 ---
-Que fais-tu ?
+Que faire ?
 {choix}
 > Je les regarde
 > Je les compte
 > J'écoute l'eau
 
-[etang_canards_a]
-Ils glissent sur
-l'eau, tout lents.
-Quel calme !
+[etang_canards_a] Timothée
+Je les regarde.
+---
+@
+Les canards
+glissent, tout
+doux. Quel calme !
 
-[etang_canards_b]
+[etang_canards_b] Timothée
+Je les compte.
+---
+@
 Un, deux, trois,
 quatre canards, et
 un cormoran !
 
-[etang_canards_c]
+[etang_canards_c] Timothée
+J'écoute l'eau.
+---
+@
 Plouf... plouf...
 L'eau fait un doux
-bruit. Tu souris.
+bruit. Il sourit.
 
-[etang_canards_fin]
+[etang_canards_fin] Timothée
 Papy Pierre est au
 bout du ponton.
-Va le voir.
+Je vais le voir.
 
-[etang_deja]
-Tu as bien regardé
-Retourne voir
+[etang_deja] Timothée
+J'ai bien regardé.
+Je retourne voir
 papy Pierre.
 
 [etang_simple]
 L'eau est calme.
-Il y a des canards
+Quelques canards.
 
 [etang_fin] Papy
 Tu les as vus ?
-Moi, je n'ai pris
-aucun poisson.
+Moi, rien pris.
+J'aime le calme.
 ---
-Ça ne fait rien.
-J'aime être ici,
-au calme.
+Quand ça s'agite,
+je viens ici. Je
+parle tout bas.
 ---
-Tiens, voilà la
-carte du canard.
-À bientôt, petit !
+Hier soir, le ciel
+était dans l'eau.
+Même les étoiles !
+---
+@ Timothée
+À retenir :
+Ça s'agite ? Je
+respire, tout bas.
 
 [etang_ordinaire] Papy
 Je pêche. Ici, on

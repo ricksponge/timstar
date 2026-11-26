@@ -1,7 +1,8 @@
 ; Petites rencontres sur la carte (decision de l'auteur du 25 novembre 2026) : Timothee croise son papa (en civil) et sa maman.
 ; Un court echange, repetable a l'infini : AUCUN drapeau, aucune mission, aucun objet. Papa : rue du college (MOU-03).
 ; Maman : le square devant chez elle (MOU-02). Rouxy a deja sa rencontre : le parc (BOURG-13, donnees/textes/avec_rouxy.txt).
-; Regle d'ecriture : parents doux et neutres, un mot gentil, un conseil de rue. Rien sur la maison, le travail de papa, la famille.
+; Regle d'ecriture : parents doux et neutres, un mot gentil, un conseil de rue ou de famille. Rien sur la maison, le travail de papa.
+; Voix (TEXTES-K) : le parent dit « tu » ; Timothee repond avec « je ».
 
 [rencontre_papa] Papa
 Salut, Timothée !
@@ -11,19 +12,28 @@ course par ici.
 Regarde bien des
 deux côtés avant
 de traverser.
+---
+Ce soir, tu me
+racontes ta
+journée ?
 
 [rencontre_papa_re] Timothée
 Promis, papa !
-À bientôt !
+Je te raconte
+tout. À bientôt !
 
 [rencontre_maman] Maman
 Coucou, Timothée !
 Je pars au travail
 dans un instant.
 ---
-Amuse-toi bien !
+Bonne journée !
+Si c'est dur, tu
+me le dis ce soir.
+---
+On en parle.
 Je t'embrasse.
 
 [rencontre_maman_re] Timothée
-Bon travail,
-maman !
+Merci, maman !
+Bon travail !

@@ -1,87 +1,125 @@
 ; Textes de la mission « Avec Rouxy » (numero 5). Scripts : donnees/scripts/avec_rouxy.asm. Mission : donnees/missions/avec_rouxy.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse.
 ; Rouxy, le cocker, au parc (BOURG-13) : il dit « Ouaf ». Aucun mot de sante, rien sur la famille.
+; Voix (TEXTES-K) : Rouxy dit « Ouaf » ; Timothee dit « je » et redit son choix ; @ ou sans nom = narration, sans « tu ».
 
 [parc_offre] Rouxy
 Ouaf ! Ouaf !
+---
+@
 Rouxy remue la
-queue. On joue ?
+queue. Il veut
+jouer. Que faire ?
 {choix}
 > Oui, on joue
 > Plus tard
 
-[parc_offre_non] Rouxy
-Rouxy s'assoit et
-attend. Reviens
-vite !
-
-[parc_debut] Rouxy
-Ouaf ! Rouxy a
-perdu sa balle. Il
-la cherche.
+[parc_offre_non] Timothée
+Plus tard, Rouxy !
 ---
-Cherche avec lui.
-Il renifle près
-d'un banc.
+@
+Rouxy s'assoit et
+attend. Il sait
+attendre.
 
-[parc_rappel] Rouxy
-Ouaf ! Il renifle
-le banc. Cherche
-la balle.
+[parc_debut] Timothée
+Oui, on joue !
+---
+@ Rouxy
+Ouaf ! Ouaf !
+---
+@
+Rouxy a perdu sa
+balle. Il renifle
+près d'un banc.
+---
+@ Timothée
+Je cherche avec
+lui.
+
+[parc_rappel] Timothée
+Rouxy renifle le
+banc. La balle est
+peut-être là ?
 
 [parc_banc]
 Sous le banc, une
 balle. C'est celle
 de Rouxy.
 ---
-Tu la prends.
+@ Timothée
+Je la prends.
 Rouxy va être
 content !
 
-[parc_banc_deja]
-Tu as la balle.
-Rouxy t'attend.
+[parc_banc_deja] Timothée
+J'ai la balle.
+Rouxy m'attend.
 
 [parc_banc_simple]
 Un banc tranquille
 sous les arbres.
 
 [parc_retour] Rouxy
-Ouaf ! Ouaf ! Il
-voit la balle et
-remue la queue.
+Ouaf ! Ouaf !
 ---
-Que fais-tu ?
+@
+Rouxy voit la
+balle et remue la
+queue. Que faire ?
 {choix}
 > Doucement
 > Plus loin
 > Une caresse
 
-[parc_retour_a]
+[parc_retour_a] Timothée
+Je la lance
+doucement.
+---
+@
 Hop ! La balle
 vole. Rouxy court
 et la rapporte.
 
-[parc_retour_b]
+[parc_retour_b] Timothée
+Je la lance
+plus loin !
+---
+@
 Wouf ! Rouxy file
 comme le vent et
 rapporte la balle.
 
-[parc_retour_c]
+[parc_retour_c] Timothée
+Une caresse.
+---
+@
 Rouxy ferme les
 yeux. Il aime ça.
-Tu souris.
+Timothée sourit.
 
 [parc_fin] Rouxy
-Ouaf ! Rouxy est
-content. Il se met
-à côté de toi.
+Ouaf !
 ---
-Un moment tout
-calme, au parc. Ça
-fait du bien.
+@
+Rouxy se met près
+de Timothée. Un
+moment tout calme.
+---
+@
+Rouxy renifle,
+puis lève la tête
+vers le ciel.
+---
+@ Timothée
+À retenir :
+Un moment avec
+Rouxy, ça calme.
 
 [parc_ordinaire] Rouxy
-Ouaf ! Rouxy remue
-la queue. Il est
+Ouaf !
+---
+@
+Rouxy remue la
+queue. Il est
 bien, au parc.

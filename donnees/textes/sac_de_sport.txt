@@ -1,34 +1,30 @@
 ; Textes de la mission « Le sac de sport » (paquet A, A6). Scripts : donnees/scripts/sac_de_sport.asm. Mission : donnees/missions/sac_de_sport.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Deux maisons = la vie ordinaire (donnees/textes/deux_maisons.txt) : personne n'explique, personne ne plaint, un sac oublie s'arrange toujours.
+; Voix (TEXTES-K) : Papa parle (« tu ») ; Timothee dit « je » et redit son choix ; @ = narration, sans « tu ».
 
-[sport_bureau_agenda]
-@
-Agenda de demain :
-maths, anglais,
-EPS.
+[sport_bureau_agenda] Timothée
+Mon agenda de
+demain : maths,
+anglais, EPS.
 ---
-@
-Pour l'EPS, il
-faut le sac de
-sport. Voir papa.
+EPS : il me faut
+mon sac de sport.
+Je demande à papa.
 
-[sport_bureau_rappel]
-@
-EPS demain.
-Je demande à papa
+[sport_bureau_rappel] Timothée
+EPS demain. Je
+demande à papa
 où est mon sac.
 
-[sport_bureau_fini]
-@
+[sport_bureau_fini] Timothée
 Demain, EPS.
-Le sac est prêt.
+Mon sac est prêt.
 
-[sport_occupe]
-@
-Une autre chose
-d'abord. Finis-la,
-puis reviens.
+[sport_occupe] Timothée
+J'ai autre chose
+à finir d'abord.
+Puis je reviens.
 
 [sport_papa_question] Papa
 EPS demain ! Il
@@ -39,24 +35,47 @@ sport ?
 > Sur l'armoire
 > Chez maman
 
-[sport_papa_terre] Papa
-Oui, près du lit.
-Parfait : il est
-prêt pour demain.
+[sport_papa_terre] Timothée
+Il est par terre,
+près du lit.
+---
+@ Papa
+Oui. Parfait : il
+est prêt pour
+demain.
+---
+@ Papa
+Le soir, un sac de
+sport se pose près
+de la porte.
 
-[sport_papa_armoire] Papa
+[sport_papa_armoire] Timothée
+Il est sur
+l'armoire.
+---
+@ Papa
 Sur l'armoire ?
 Regarde : il est
 près du lit !
+---
+@ Papa
+Le soir, un sac de
+sport se pose près
+de la porte.
 
-[sport_papa_maman] Papa
+[sport_papa_maman] Timothée
+Je crois qu'il est
+chez maman.
+---
+@ Papa
 Chez maman ? Ça
 arrive. Demain, on
 le rapporte.
 ---
-Pour demain, un
-tee-shirt se
-demande au prof.
+@ Papa
+Un oubli ? Dis-le
+au prof avant
+le cours.
 
 [sport_papa_rappel] Papa
 Va voir près du
@@ -66,21 +85,40 @@ lit. Je suis là.
 Bonne nuit, mon
 grand. Demain,
 EPS : tu es prêt !
+---
+Avant de dormir,
+regarde le ciel.
+---
+On dit qu'une
+étoile est tombée.
 
-[sport_sac_tot]
-@
+[sport_sac_tot] Timothée
 Un sac de sport.
 Papa sait où est
 le mien.
 
-[sport_sac_pret]
-@
-Le sac de sport
-est prêt : demain,
+[sport_sac_pret] Timothée
+Mon sac de sport
+est prêt. Demain,
 EPS !
+---
+À retenir :
+Le sac de sport se
+prépare la veille.
+---
+À retenir :
+Un sac oublié ?
+Je le dis au prof.
 
-[sport_sac_maman]
-@
+[sport_sac_maman] Timothée
 Pas de sac ici.
-Demain, on le
-rapporte. Ça va !
+Papa dit : demain,
+on le rapporte.
+---
+À retenir :
+Le sac de sport se
+prépare la veille.
+---
+À retenir :
+Un sac oublié ?
+Je le dis au prof.

@@ -1,41 +1,44 @@
-; Textes de la mission « Mon sac, tout seul » (C1). Le bureau de la chambre INT-10 (declencheur, personne ne parle).
+; Textes de la mission « Mon sac, tout seul » (C1). Le bureau de la chambre INT-10 (declencheur).
+; Voix (TEXTES-K) : Timothee parle (« je ») ; une boite sans nom (@) est la narration, ecrite sans « tu ».
 ; Francais simple. Script : donnees/scripts/mon_sac.asm.
 
-[sac_chambre_debut]
-@
-Demain : l'école.
-On prépare ton sac
+[sac_chambre_debut] Timothée
+Demain, cours !
+Je prépare mon sac
 ce soir.
 ---
-@
-Regarde l'emploi
-du temps, puis
-mets tes affaires.
+Je lis l'emploi du
+temps. Je mets les
+bonnes affaires.
 
-[sac_chambre_reprise]
-@
-Ton sac t'attend.
-On le prépare ?
+[sac_chambre_reprise] Timothée
+Mon sac m'attend.
+Je le prépare ?
 
-[sac_chambre_pas_fini]
-@
-Ton sac n'est pas
+[sac_chambre_pas_fini] Timothée
+Mon sac n'est pas
 tout à fait prêt.
-Tu peux y revenir.
+J'y reviens.
 
-[sac_chambre_fin]
+[sac_chambre_fin] Timothée
+Mon sac est prêt.
+Trousse, agenda,
+cahiers : voilà.
+---
 @
-Ton sac est prêt.
-Tu l'as fait
-tout seul !
+Par la fenêtre, le
+ciel est plein
+d'étoiles.
+---
+À retenir :
+Je prépare mon sac
+le soir.
 
-[sac_chambre_encore]
-@
-Un autre sac ?
-Allez, on y va.
+[sac_chambre_encore] Timothée
+Je refais un sac ?
+Allez, j'y vais.
 
-[sac_occupe]
-@
-Une autre chose
-d'abord. Finis-la,
-puis reviens.
+[sac_occupe] Timothée
+J'ai autre chose
+à finir d'abord.
+Puis je reviens.

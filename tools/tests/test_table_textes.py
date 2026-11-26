@@ -29,8 +29,11 @@ from test_textes import ETAT_DIALOGUE, DLG_ATTENTE, attendre_phase, ligne_boite 
 
 DONNEES = os.path.join(RACINE, "donnees")
 CAPTURES = os.path.join(RACINE, "docs", "captures")
-# les textes comparés avec les captures d'avant le ticket : une boite d'essai, deux vrais dialogues
-TEXTES_CAPTURES = ("essai_accueil", "bourg04_lea", "bourg02_habitant")
+# les textes comparés avec les captures de reference : une boite d'essai, deux vrais textes du bourg.
+# TEXTES-K (26 nov. 2026) : « bourg04_lea » et « bourg02_habitant » ont ete reecrits (leur premiere boite a change, donc leur image) ; on
+# compare maintenant « bourg09_virginie » (un nom et deux boites) et « bourg_banc » (narration, sans nom), dont les references ont ete
+# prises avec la cartouche d'avant la reecriture (meme moteur). Ne pas reecrire ces deux textes sans refaire leurs images.
+TEXTES_CAPTURES = ("essai_accueil", "bourg09_virginie", "bourg_banc")
 
 
 def appeler_et_lire(jeu, nom, bc):

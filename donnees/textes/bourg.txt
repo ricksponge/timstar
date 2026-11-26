@@ -1,72 +1,93 @@
 ; Textes des habitants du bourg (ticket T16). Un habitant = un texte ; son script (src/scripts_bourg.asm)
 ; le dit quand on lui parle (touche A). Ton : calme, proche des gens, rien sur l'enquete.
 ; Textes neutres : ni « monsieur » ni « madame » (decision 4 du README).
+; Voix (TEXTES-K) : les habitants disent « tu » a Timothee ; Timothee dit « je » ; @ = narration, sans « tu ».
+; Les noms de famille ne sont plus ecrits dans les bulles (Sophie, René, Nadia) : ils sont inventes mais courants.
 
 ; BOURG-01, devant la brigade
 [bourg01_habitant] Habitant
-Bonjour ! Vous
-arrivez à Saint-
+Bonjour ! Tu
+arrives à Saint-
 Aubin ?
 ---
 Ici, tout le monde
 se connaît. C'est
 un village calme.
 ---
-La brigade, c'est
-juste derrière.
-Bon courage !
+Tu cherches
+quelque chose ?
+Demande-moi !
 
 ; BOURG-01 : ce que dit l'habitant quand on lui parle une deuxieme fois (T17)
 [bourg01_habitant_bis] Habitant
-Re-bonjour ! Vous
-avez trouvé la
-brigade ?
+Re-bonjour ! Tu
+te repères bien ?
 ---
-C'est la grande
-maison derrière
-moi. Bonne journée
+Un chemin ? On
+demande. Ça marche
+toujours.
 
 ; BOURG-02, rue principale, pres de la boulangerie
 [bourg02_habitant] Client
-Le pain de chez
-Girard, c'est le
-meilleur du coin !
+Le pain d'ici est
+le meilleur !
 ---
-Mais arrivez tôt :
+Mais arrive tôt :
 à midi, il n'en
 reste plus.
 ---
-Dites, j'ai trouvé
+Dis, j'ai trouvé
 un portefeuille
 près du banc.
 ---
-Qu'en dites-vous ?
+Que faire ?
 {choix}
 > À la mairie
-> Je m'en occupe
+> À la brigade
 
 ; Suites du choix (T18) : un texte par reponse. Rien d'humiliant dans aucune.
-[bourg02_pf_mairie] Client
+[bourg02_pf_mairie] Timothée
+On le porte à la
+mairie.
+---
+@ Client
 D'accord, je le
 porte à la mairie.
 Merci du conseil !
+---
+@ Timothée
+À retenir :
+Objet trouvé : je
+donne à un adulte.
 
-[bourg02_pf_brigade] Client
+[bourg02_pf_brigade] Timothée
+On le porte à la
+brigade.
+---
+@ Client
 Merci ! Le voici.
 Trouvé vers 8 h,
 près du banc.
 ---
-Je suis rassuré.
-Bon courage !
+@ Client
+Les gens de la
+brigade sauront
+quoi faire.
+---
+@ Timothée
+À retenir :
+Objet trouvé : je
+donne à un adulte.
 
 ; BOURG-04, place de la Mairie : Léa, à gauche de la fontaine
 [bourg04_lea] Léa
-Tu es de la
-brigade ?
+Salut ! Tu es
+nouveau ? Moi,
+c'est Léa.
 ---
-Plus tard, moi,
-je serai gendarme.
-Comme toi !
+Ici, on dit
+bonjour à tous.
+Ça fait des amis !
 
 ; BOURG-04 : Léa, deuxieme conversation (T17) : elle remarque le boulanger, arrive apres la premiere
 [bourg04_lea_bis] Léa
@@ -77,42 +98,42 @@ Regarde : le
 boulanger est venu
 sur la place.
 
-; BOURG-04 : René Girard, le boulanger, present sur la place apres la premiere parole de Léa (T17)
-[bourg04_girard] René Girard
+; BOURG-04 : René, le boulanger, present sur la place apres la premiere parole de Léa (T17)
+[bourg04_girard] René
 Bonjour ! Je livre
 le pain à la
 mairie.
 ---
-Passez à la
+Passe à la
 boulangerie : le
 pain est chaud !
 
-; BOURG-04 : Sophie Garnier, la factrice, près du banc de droite
-[bourg04_sophie] Sophie Garnier
+; BOURG-04 : Sophie, la factrice, près du banc de droite
+[bourg04_sophie] Sophie
 Bonjour ! Pas le
 temps de bavarder,
 j'ai ma tournée.
 ---
-Passez me voir.
+Passe me voir.
 Je connais chaque
-boîte aux lettres
+boîte aux lettres.
 
-; BOURG-06, école des Tilleuls : Nadia Morel, la directrice
-[bourg06_nadia] Nadia Morel
-Bonjour. L'école
-des Tilleuls est
-calme en ce moment
+; BOURG-06, école des Tilleuls : Nadia, la directrice
+[bourg06_nadia] Nadia
+Bonjour ! Je suis
+la directrice de
+l'école.
 ---
 Les enfants sont
-en classe. Revenez
+en classe. Reviens
 nous voir bientôt.
 
-; BOURG-02 : René Girard, devant sa boulangerie (T22) : ce qu'il dit hors de la mission « Le doudou perdu »
-[bourg02_girard] René Girard
+; BOURG-02 : René, devant sa boulangerie (T22) : ce qu'il dit hors de la mission « Le doudou perdu »
+[bourg02_girard] René
 Bonjour ! Le pain
 sort du four.
 ---
-Venez tôt : à midi
+Viens tôt : à midi
 il n'y en a plus !
 
 ; ---------------------------------------------------------------- Finitions (26 nov. 2026)

@@ -1,6 +1,7 @@
 ; Textes de la mission « Un livre court » (paquet B, B6, numero 37). Scripts : donnees/scripts/un_livre_court.asm. Mission : donnees/missions/un_livre_court.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Mamie Myriam parle bas, a la mediatheque (jeu de personnages « ville »). Aucun mot de sante.
+; Voix (TEXTES-K) : Mamie dit « tu » ; Timothee dit « je » ; @ ou sans nom = narration, sans « tu ».
 
 [livre_offre] Mamie
 Bonjour mon grand.
@@ -10,19 +11,30 @@ livre ?
 > Oui, mamie
 > Plus tard
 
-[livre_offre_non] Mamie
+[livre_offre_non] Timothée
+Plus tard, mamie !
+---
+@ Mamie
 Pas de souci. Je
 reste ici, à voix
 basse.
 
-[livre_debut] Mamie
-Un exposé ? Parle
-bas, c'est une
-médiathèque.
+[livre_debut] Timothée
+Oui, mamie !
+J'ai un exposé.
 ---
-Il te faut un
-livre court. Va au
+Je cherche un
+livre court.
+---
+@ Mamie
+Un livre court,
+c'est malin. Va au
 rayon du fond.
+---
+@ Mamie
+Si tu hésites,
+demande : je
+t'aide à choisir.
 
 [livre_rappel] Mamie
 Le rayon du fond.
@@ -31,18 +43,19 @@ court.
 
 [livre_rayon]
 Trois livres
-courts. Lequel ?
+courts. Lequel
+prendre ?
 {choix}
 > Les fourmis
 > La lune
 > Les pirates
 
-[livre_rayon_ok]
+[livre_rayon_ok] Timothée
 Celui-là ! Il est
 court. Je le
 montre à mamie.
 
-[livre_rayon_deja]
+[livre_rayon_deja] Timothée
 J'ai mon livre. Je
 le montre à mamie.
 
@@ -59,9 +72,14 @@ Je te fais ta
 carte. Tu pourras
 emprunter.
 ---
-Chut, on lit tout
-bas. À bientôt,
-mon grand.
+Au fait, un livre
+sur le ciel est
+rentré : étoiles !
+---
+@ Timothée
+À retenir :
+Je demande : on
+m'aide à choisir.
 
 [livre_ordinaire] Mamie
 Bienvenue, mon

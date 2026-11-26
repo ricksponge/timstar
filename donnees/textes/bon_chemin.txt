@@ -1,61 +1,52 @@
 ; Textes de la mission « Le bon chemin » (paquet A, A7). Scripts : donnees/scripts/bon_chemin.asm. Mission : donnees/missions/bon_chemin.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Les deux departs (papa, maman) disent le meme fait : deux maisons, un seul carrefour (donnees/textes/deux_maisons.txt).
+; Voix (TEXTES-K) : Timothee dit « je » ; @ = narration, sans « tu ». Le panneau ne porte aucun nom de college (le college est sans nom, docs/README.md).
 
-[chemin_papa_depart]
-@
+[chemin_papa_depart] Timothée
 Demain matin, je
 pars d'ici. Je
 refais le trajet.
 ---
-@
 Chemin : la rue,
 le passage, puis
 le collège.
 
-[chemin_maman_depart]
-@
+[chemin_maman_depart] Timothée
 Demain matin, je
 pars d'ici. Je
 refais le trajet.
 ---
-@
 Chemin : square,
 le passage, puis
 le collège.
 
-[chemin_depart_deja]
-@
+[chemin_depart_deja] Timothée
 Je suis déjà en
 route : passage,
 puis le collège.
 
 ; SIMPL-B : les indices de la commande `relance` (3e retour sur sa porte sans etre parti) : ils disent OU aller.
-[chemin_papa_indice]
-@
-Va vers le haut :
+[chemin_papa_indice] Timothée
+Je vais vers le
+haut : le passage
+piéton, la grille.
+
+[chemin_maman_indice] Timothée
+Je vais à gauche :
 le passage piéton,
 puis la grille.
 
-[chemin_maman_indice]
-@
-Va à gauche :
-le passage piéton,
-puis la grille.
-
-[chemin_depart_fini]
-@
+[chemin_depart_fini] Timothée
 Je connais le
 chemin : passage,
 puis la grille.
 
-[chemin_passage]
-@
+[chemin_passage] Timothée
 Je m'arrête. Je
 regarde à gauche,
 à droite.
 ---
-@
 Rien ne vient. Je
 traverse sans
 courir.
@@ -66,26 +57,33 @@ Le passage piéton.
 On regarde avant
 de traverser.
 
-[chemin_panneau]
-@
-COLLÈGE ROMAIN
-ROLLAND. C'est le
-bon panneau !
+[chemin_panneau] Timothée
+Le panneau dit :
+COLLÈGE. C'est
+le bon chemin !
 
 [chemin_panneau_libre]
 @
 Le panneau du
 collège est là.
 
-[chemin_grille]
-@
+[chemin_grille] Timothée
 La grille est
 ouverte. J'y suis,
 sans courir !
 ---
 @
-Demain matin, je
-sais le chemin.
+À la grille, on
+parle d'une étoile
+tombée du ciel.
+---
+À retenir :
+La veille, je
+refais le chemin.
+---
+Avec papa ou
+maman, c'est plus
+facile.
 
 [chemin_grille_libre]
 @
@@ -93,8 +91,7 @@ La grille du
 collège est grande
 ouverte.
 
-[chemin_occupe]
-@
-Une autre chose
-d'abord. Finis-la,
-puis reviens.
+[chemin_occupe] Timothée
+J'ai autre chose
+à finir d'abord.
+Puis je reviens.
