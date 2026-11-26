@@ -1,0 +1,284 @@
+; Zone C : le village et la ville. 15 points, 5 avec un indice etoile.
+; Rumeur : Lea (C04). Temoin : René Girard (C03), papy Pierre (C10). Piste : papi Jacques (C11), la guinguette (C12).
+; A trancher : l'habitant de BOURG-01 (C01) garde le nom « Habitant » ; BOURG-02 (client) et BOURG-16 (habitant du bois) ne sont pas ecrits.
+
+[C01]
+# ecran: BOURG-01
+# cible: l'habitant devant la brigade
+# type: personne
+# locuteur: Habitant
+# appris: Quand on est perdu, on demande son chemin à un adulte sûr.
+# etoile: non
+Bonjour ! J'habite
+ici depuis très
+longtemps.
+---
+Si on se perd,
+on demande à un
+adulte sûr.
+---
+Un gendarme, une
+factrice, un
+boulanger : ça va.
+
+[C02]
+# ecran: BOURG-01
+# cible: la voiture de la brigade
+# type: objet
+# locuteur: (narration)
+# appris: Avant de traverser, on regarde à gauche et à droite, sans courir.
+# etoile: non
+La voiture de la
+brigade est garée
+devant la porte.
+---
+Une voiture peut
+partir. On regarde
+avant de passer.
+---
+Gauche, droite,
+puis on traverse
+sans courir.
+
+[C03]
+# ecran: BOURG-02
+# cible: René Girard, le boulanger
+# type: personne
+# locuteur: René Girard
+# appris: En entrant dans un commerce, on dit bonjour, puis s'il vous plaît et merci.
+# etoile: oui
+Bonjour ! Le pain
+sort du four.
+---
+J'aime qu'on dise
+bonjour, en
+entrant. Et merci.
+---
+Je me lève tôt.
+Cette nuit, une
+lumière a filé.
+
+[C04]
+# ecran: BOURG-04
+# cible: Léa et son ours Pompon
+# type: personne
+# locuteur: Léa
+# appris: Pour se faire des amis, on dit bonjour et son prénom d'abord.
+# etoile: oui
+Salut ! Moi, c'est
+Léa. Et voici mon
+ours Pompon.
+---
+Pour se faire des
+amis, je dis mon
+prénom d'abord.
+---
+On dit qu'une
+étoile est tombée
+du ciel. Chut !
+
+[C05]
+# ecran: BOURG-04
+# cible: Sophie Garnier, la factrice
+# type: personne
+# locuteur: Sophie Garnier
+# appris: Pour se repérer, on lit les numéros et les plaques, comme pour les salles.
+# etoile: non
+Bonjour ! Je suis
+Sophie, factrice.
+---
+Pour trouver une
+maison, je lis le
+numéro à la porte.
+---
+Au collège, c'est
+pareil : chaque
+salle a un numéro.
+
+[C06]
+# ecran: BOURG-06
+# cible: Nadia Morel, la directrice de l'école
+# type: personne
+# locuteur: Nadia Morel
+# appris: Être un peu inquiet avant la 6e est normal : on en parle à un adulte.
+# etoile: non
+Bonjour ! Je suis
+Nadia Morel, la
+directrice.
+---
+Des enfants sont
+inquiets avant
+la 6e.
+---
+C'est normal. On
+en parle à un
+adulte : ça aide.
+
+[C07]
+# ecran: BOURG-09
+# cible: tata Virginie, la boulangère
+# type: personne
+# locuteur: tata Virginie
+# appris: On prépare ses affaires la veille au soir : le matin est plus calme.
+# etoile: non
+Coucou Timothée !
+Je suis ta tata
+Virginie.
+---
+Le soir, je pétris
+le pain du matin.
+---
+Toi, prépare ton
+sac la veille. Le
+matin est calme.
+
+[C08]
+# ecran: BOURG-10
+# cible: tante Myriam, devant la médiathèque
+# type: personne
+# locuteur: tante Myriam
+# appris: Pour choisir un livre, on demande de l'aide, à la médiathèque comme au CDI.
+# etoile: non
+Bonjour mon grand.
+Ici, on parle bas.
+---
+Si on cherche un
+livre, on demande.
+J'aide à choisir.
+---
+Au CDI du collège,
+on t'aide aussi.
+C'est son travail.
+
+[C09]
+# ecran: BOURG-12
+# cible: tonton Jean-Claude, conducteur du T10
+# type: personne
+# locuteur: tonton J-Claude
+# appris: Pour prendre le tram, on laisse descendre les gens, puis on monte.
+# etoile: non
+Bonjour Timothée !
+Je conduis la rame
+du T10.
+---
+Au tram, on laisse
+sortir les gens,
+puis on monte.
+---
+Le T10 va au
+collège. Un arrêt,
+puis le parvis.
+
+[C10]
+# ecran: BOURG-14
+# cible: papy Pierre, au bout du ponton
+# type: personne
+# locuteur: papy Pierre
+# appris: Quand tout va trop vite, on s'arrête un moment et on respire doucement.
+# etoile: oui
+Chut, tout doux.
+Les canards fuient
+quand on crie.
+---
+Quand ça va trop
+vite, je viens ici
+et je respire.
+---
+Hier soir, j'ai vu
+une lumière filer
+sur l'eau.
+
+[C11]
+# ecran: BOURG-16
+# cible: papi Jacques, sur sa parcelle
+# type: personne
+# locuteur: papi Jacques
+# appris: On apprend pas à pas : au collège aussi, on commence petit et ça grandit.
+# etoile: oui
+Salut, mon grand !
+Voici ma parcelle.
+On la partage.
+---
+Une pousse va
+doucement. Au
+collège aussi.
+---
+On dit qu'une
+étoile est tombée
+près d'un arbre.
+
+[C12]
+# ecran: BOURG-15
+# cible: la guinguette dans l'arbre et son panneau
+# type: objet
+# locuteur: (narration)
+# appris: Lire un panneau d'information aide à comprendre où l'on est.
+# etoile: oui
+Un petit panneau
+raconte l'histoire
+de la ville.
+---
+Autrefois, on
+mangeait là-haut,
+dans les arbres.
+---
+On dit qu'une
+lumière est tombée
+près d'un arbre.
+
+[C13]
+# ecran: BOURG-11
+# cible: la fresque en trompe-l'oeil
+# type: objet
+# locuteur: (narration)
+# appris: Dans un lieu nouveau, on s'approche et on prend son temps pour bien regarder.
+# etoile: non
+Ce mur est peint :
+fenêtres, fleurs,
+et même un chat.
+---
+De loin, on croit
+une vraie rue. De
+près, un dessin.
+---
+Au collège aussi,
+on regarde de près
+sans se presser.
+
+[C14]
+# ecran: BOURG-12
+# cible: le panneau T10 de la station
+# type: objet
+# locuteur: (narration)
+# appris: On lit le panneau pour se repérer, et si on hésite, on demande.
+# etoile: non
+Le panneau T10
+montre la ligne
+et les arrêts.
+---
+Avant de monter,
+on lit le nom
+de l'arrêt.
+---
+Si on hésite, on
+demande au
+conducteur.
+
+[C15]
+# ecran: BOURG-10
+# cible: la fontaine de la Grand'Place
+# type: objet
+# locuteur: (narration)
+# appris: Un lieu repère aide à se retrouver : on peut se donner rendez-vous.
+# etoile: non
+Une grande
+fontaine au milieu
+de la place.
+---
+C'est un repère :
+on s'y retrouve,
+près de l'eau.
+---
+Au collège, on
+peut choisir un
+repère entre amis.

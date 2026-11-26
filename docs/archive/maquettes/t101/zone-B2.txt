@@ -1,0 +1,247 @@
+; T101 zone B2 : la vie dans le college (identifiants D01 a D13). 13 points : 4 personnes, 9 objets, 4 indices etoile.
+; Indices : D03 Lila (rumeur), D02 Octave (temoin), D05 tableau (rumeur en image), D13 etagere de la mediatheque (piste).
+
+[D01]
+# ecran: MOU-10
+# cible: Mme Chartier, la professeure
+# type: personne
+# locuteur: Mme Chartier
+# appris: Si on n'a pas compris, on lève la main : la professeure répète volontiers.
+# etoile: non
+Bonjour Timothée.
+Je suis Mme
+Chartier.
+---
+Si tu n'as pas
+compris, lève la
+main.
+---
+Je répète, sans
+problème. C'est
+fait pour ça.
+
+[D02]
+# ecran: MOU-10
+# cible: Octave, élève de 6e 2
+# type: personne
+# locuteur: Octave
+# appris: Pour se faire un ami, on dit simplement « salut, moi c'est… » à son voisin.
+# etoile: oui
+Moi, c'est Octave.
+Je ne connaissais
+pas mon voisin.
+---
+J'ai dit : Salut,
+moi c'est Octave.
+Ça a suffi.
+---
+Cette nuit, j'ai
+vu une lumière
+filer au ciel.
+
+[D03]
+# ecran: MOU-11
+# cible: Lila, élève de 6e 2
+# type: personne
+# locuteur: Lila
+# appris: Au self, on peut demander ce qu'est un plat, et s'asseoir où l'on veut.
+# etoile: oui
+Je suis Lila.
+Un plat inconnu :
+je demande.
+---
+Je m'assois où je
+veux : seule, ou
+avec quelqu'un.
+---
+On dit qu'une
+étoile est tombée
+cette semaine.
+
+[D04]
+# ecran: MOU-12
+# cible: Lise, l'adulte qui aide
+# type: personne
+# locuteur: Lise
+# appris: Quand il y a trop de bruit, on peut venir dans un endroit calme et respirer doucement.
+# etoile: non
+Je suis Lise.
+Ma porte est
+ouverte à tous.
+---
+S'il y a trop de
+bruit, viens ici.
+On est au calme.
+---
+Respire doucement,
+comme on souffle
+une bougie.
+
+[D05]
+# ecran: MOU-10
+# cible: le tableau de la classe
+# type: objet
+# locuteur: (narration)
+# appris: Ce qui est écrit au tableau (date, devoir) se copie dans l'agenda.
+# etoile: oui
+Le tableau de la
+A12. La date et le
+devoir y sont.
+---
+On les copie dans
+l'agenda, avant
+la sonnerie.
+---
+Dans un coin, une
+étoile à la craie
+et un arbre.
+
+[D06]
+# ecran: MOU-10
+# cible: le bureau de la professeure
+# type: objet
+# locuteur: (narration)
+# appris: Si on n'ose pas parler en classe, on peut aller voir la professeure à la fin du cours.
+# etoile: non
+Le bureau de
+Mme Chartier.
+---
+Si on n'ose pas
+parler en classe,
+on vient ici.
+---
+À la fin du cours,
+on peut lui dire
+un mot, au calme.
+
+[D07]
+# ecran: MOU-11
+# cible: le menu du self
+# type: objet
+# locuteur: (narration)
+# appris: Le menu est au mur, en images : on le lit avant de prendre son plateau.
+# etoile: non
+Au mur, le menu
+du self en images.
+---
+Un poisson, des
+légumes, un fruit.
+On le lit d'abord.
+---
+Ensuite seulement,
+on prend un
+plateau.
+
+[D08]
+# ecran: MOU-11
+# cible: le comptoir et les plateaux
+# type: objet
+# locuteur: (narration)
+# appris: Au self : plateau, plat, table, puis on rapporte son plateau, sans se presser.
+# etoile: non
+Le comptoir. On y
+prend un plateau,
+puis le plat.
+---
+Puis on s'assoit
+et on mange sans
+se presser.
+---
+À la fin, on
+rapporte son
+plateau. Voilà.
+
+[D09]
+# ecran: MOU-13
+# cible: l'étagère du CDI
+# type: objet
+# locuteur: (narration)
+# appris: Au CDI, les livres sont rangés par sujet, et on peut demander de l'aide pour choisir.
+# etoile: non
+Étagères du CDI.
+Les livres sont
+rangés par sujet.
+---
+Il y a des romans,
+des BD, des
+documentaires.
+---
+Pas sûr du choix ?
+On peut demander
+à Lise.
+
+[D10]
+# ecran: MOU-13
+# cible: le tampon d'emprunt
+# type: objet
+# locuteur: (narration)
+# appris: Au CDI, on peut emprunter un livre et le rapporter plus tard.
+# etoile: non
+; Objet plausible, non vu sur l'ecran : un tampon pres de la table de lecture. Duree du pret : volontairement non dite (a verifier).
+Au CDI, on peut
+emprunter un livre
+et l'emporter.
+---
+Un tampon et un
+nom sur la fiche :
+c'est enregistré.
+---
+Plus tard, on le
+rapporte au CDI.
+
+[D11]
+# ecran: MOU-14
+# cible: la table de permanence
+# type: objet
+# locuteur: (narration)
+# appris: La permanence est une heure sans cours : on lit ou on travaille, en silence.
+# etoile: non
+Une table de la
+permanence : une
+heure sans cours.
+---
+On y lit, on y
+fait ses devoirs,
+en silence.
+---
+Ce n'est pas une
+punition. Il y a
+un adulte là.
+
+[D12]
+# ecran: MOU-15
+# cible: le banc du vestiaire
+# type: objet
+# locuteur: (narration)
+# appris: Au vestiaire, on pose son sac sur le banc, avec son prénom écrit dessus.
+# etoile: non
+Un banc du
+vestiaire. Les
+sacs se posent là.
+---
+On se change vite.
+Chacun s'occupe de
+ses affaires.
+---
+Un prénom sur le
+sac, et on le
+retrouve ensuite.
+
+[D13]
+# ecran: INT-14
+# cible: l'étagère de la médiathèque
+# type: objet
+# locuteur: (narration)
+# appris: Un livre fin se lit en quelques jours : c'est un bon début quand on cherche un livre.
+# etoile: oui
+À la médiathèque,
+les livres fins
+se lisent vite.
+---
+On en prend un, on
+l'ouvre, on lit la
+première page.
+---
+Un livre de ciel :
+une lumière tombe
+près d'un arbre.

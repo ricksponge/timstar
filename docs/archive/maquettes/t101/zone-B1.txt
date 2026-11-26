@@ -1,0 +1,228 @@
+; T101 zone B1 : l'arrivee au college (MOU-05 a MOU-09). 13 points, 4 indices etoile.
+; Horaires de la grille : texte volontairement sans heure precise (a verifier).
+
+[B01]
+# ecran: MOU-05
+# cible: Le panneau du college
+# type: objet
+# locuteur: (narration)
+# appris: Lire le nom du panneau confirme qu'on est au bon endroit ; l'allée mène à la grille.
+# etoile: non
+COLLÈGE
+ROMAIN ROLLAND
+Plessis-Robinson
+---
+L'allée du milieu
+mène droit à la
+grille d'entrée.
+---
+Lire le nom aide à
+savoir qu'on est
+au bon endroit.
+
+[B02]
+# ecran: MOU-05
+# cible: Ryan, un élève de 6e
+# type: personne
+# locuteur: Ryan
+# appris: Le premier jour, tout le monde est un peu perdu ; quand on ne sait pas, on demande.
+# etoile: non
+Salut ! Moi, c'est
+Ryan, en 6e.
+---
+Je lis le panneau.
+Tout le monde est
+un peu perdu ici.
+---
+Moi, je demande
+quand je ne sais
+pas. Ça marche.
+
+[B03]
+# ecran: MOU-05
+# cible: Louane, une élève de 6e
+# type: personne
+# locuteur: Louane
+# appris: Un peu de peur est normal ; on respire, on avance, et on le dit à la vie scolaire.
+# etoile: non
+Coucou Timothée !
+J'ai un peu peur.
+C'est normal.
+---
+Je respire fort,
+puis j'avance.
+---
+Si ça ne va pas,
+on le dit à la
+vie scolaire.
+
+[B04]
+# ecran: MOU-06
+# cible: Samia, à la loge
+# type: personne
+# locuteur: Samia
+# appris: À la grille on montre son carnet, et on le garde bien dans son sac.
+# etoile: oui
+Bonjour. Je suis
+Samia, à la loge.
+---
+À la grille, on
+montre son carnet.
+Puis on entre.
+---
+Hier soir, j'ai vu
+une lumière filer
+dans le ciel.
+
+[B05]
+# ecran: MOU-06
+# cible: Les horaires de la grille
+# type: objet
+# locuteur: (narration)
+# appris: La grille ouvre avant les cours ; en cas de retard, on va à la loge.
+# etoile: non
+; (a verifier) horaires exacts : volontairement non ecrits.
+HORAIRES
+La grille ouvre
+avant les cours.
+---
+En cas de retard,
+on va à la loge.
+Un adulte aide.
+
+[B06]
+# ecran: MOU-07
+# cible: Malo, un élève de 4e
+# type: personne
+# locuteur: Malo
+# appris: Dans la cour : porte de gauche = hall, du milieu = sport, de droite = self.
+# etoile: oui
+Salut ! Moi, c'est
+Malo, en 4e.
+Je guide les 6e.
+---
+Gauche : le hall.
+Milieu : le sport.
+Droite : le self.
+---
+Chez les grands,
+on dit qu'une
+étoile est tombée.
+
+[B07]
+# ecran: MOU-07
+# cible: Agathe, une élève de 5e
+# type: personne
+# locuteur: Agathe
+# appris: Lire les panneaux aide à se repérer, et à la cantine on peut demander.
+# etoile: oui
+Timothée ! Je suis
+en 5e. Ici depuis
+un an déjà.
+---
+Mon conseil : lis
+les panneaux. Ils
+aident vraiment.
+---
+Mon cousin dit :
+une étoile, tombée
+près d'un arbre.
+
+[B08]
+# ecran: MOU-07
+# cible: Le banc de la cour
+# type: objet
+# locuteur: (narration)
+# appris: Pour jouer avec d'autres, on peut simplement proposer de se joindre.
+# etoile: non
+Un banc dans la
+cour. On peut s'y
+asseoir un peu.
+---
+Pour jouer, on dit
+« Je peux jouer
+avec vous ? »
+
+[B09]
+# ecran: MOU-08
+# cible: Karim, le surveillant
+# type: personne
+# locuteur: Karim
+# appris: La vie scolaire est là pour tout : être perdu, en retard, avoir un souci.
+# etoile: non
+Bonjour ! Je suis
+Karim, à la vie
+scolaire.
+---
+La vie scolaire,
+c'est pour tout :
+perdu, en retard.
+---
+Beaucoup d'élèves
+viennent me voir
+le premier jour.
+
+[B10]
+# ecran: MOU-08
+# cible: Le plan du hall
+# type: objet
+# locuteur: (narration)
+# appris: Sur un plan, on cherche d'abord où l'on se trouve.
+# etoile: non
+Plan du collège.
+Un carré foncé dit
+où l'on se trouve.
+---
+Sur un plan, on
+cherche d'abord
+où l'on est.
+
+[B11]
+# ecran: MOU-08
+# cible: Le mur d'affichage
+# type: objet
+# locuteur: (narration)
+# appris: Le mur d'affichage donne les infos de la semaine : on peut le lire pour être au courant.
+# etoile: oui
+Mur d'affichage.
+Menus, clubs et
+infos du jour.
+---
+Une feuille dit :
+« L'étoile a filé
+sur le collège. »
+
+[B12]
+# ecran: MOU-09
+# cible: La plaque A12
+# type: objet
+# locuteur: (narration)
+# appris: A12 se lit ainsi : A = bâtiment, 1 = étage, 2 = porte.
+# etoile: non
+Plaque : A12.
+---
+A dit le bâtiment.
+1 dit l'étage.
+2 dit la porte.
+---
+Une plaque aide à
+trouver sa salle.
+
+[B13]
+# ecran: MOU-09
+# cible: Hugo, un élève de 6e
+# type: personne
+# locuteur: Hugo
+# appris: Lire les plaques au-dessus des portes ; garder le numéro de salle à portée de main.
+# etoile: non
+Salut ! Je cherche
+ma salle. Je l'ai
+oubliée !
+---
+Je lis les plaques
+au-dessus des
+portes.
+---
+Le numéro est dans
+mon sac. Demain,
+je l'ai en poche.

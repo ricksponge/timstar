@@ -1,0 +1,31 @@
+; T101 : les textes hors points (page du menu, fin). Proposition a relire par l'auteur.
+
+[BUT] Le but du jeu
+; Page 3 du menu Start. 18 colonnes, titre en haut, 11 lignes de texte.
+Tu entres au
+collège.
+Promène-toi.
+Parle aux gens.
+Lis ce que tu
+trouves.
+Chaque chose
+apprise fait
+avancer la barre.
+Quand tu en sais
+assez, tu connais
+la vérité sur
+l'étoile.
+Une vraie surprise
+t'attend au bout.
+
+[FIN] Tu en sais assez
+; Texte deja en place (fin_douce) : on le garde. Puis la lettre des parents et le tresor (textes de l'auteur, inchanges). Le lieu reel de la surprise est deja dit dans tresor_4 a tresor_8.
+@
+Tu as bien
+progressé ! Tu as
+appris des choses.
+---
+@
+Tu peux savoir
+la vérité sur
+l'étoile.

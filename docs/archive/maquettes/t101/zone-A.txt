@@ -1,0 +1,174 @@
+; T101 zone A : les maisons et le trajet. 9 points, 2 avec indice etoile.
+; Papa (A07) est dessine sur MOU-03 (croise_gendarme, en civil) : pas de nouveau personnage. Maman n'a pas de point (quota).
+; A01 : l'emploi du temps est suppose affiche sur le frigo ou au mur du coin cuisine (a verifier sur le dessin).
+
+[A01]
+# ecran: INT-07
+# cible: l'emploi du temps affiché, coin cuisine
+# type: objet
+# locuteur: (narration)
+# appris: L'emploi du temps affiché dit quelles affaires prendre chaque jour.
+# etoile: non
+L'emploi du temps
+est affiché au
+mur.
+---
+On y lit les cours
+de demain. On sait
+quoi emporter.
+---
+Un coup d'oeil le
+soir, et le sac se
+prépare vite.
+
+[A02]
+# ecran: INT-09
+# cible: Rouxy, le chien (son panier)
+# type: objet
+# locuteur: (narration)
+# appris: Quand quelque chose inquiète, on peut en parler à la maison, à voix haute.
+# etoile: non
+Rouxy dort dans
+son panier. Il
+bouge une oreille.
+---
+Un souci dans la
+tête ? On peut le
+dire tout haut.
+---
+À la maison, un
+adulte peut
+écouter.
+
+[A03]
+# ecran: INT-09
+# cible: le cahier sur la table
+# type: objet
+# locuteur: (narration)
+# appris: Deux maisons, deux routines : c'est normal, chacune a ses habitudes.
+# etoile: non
+Un cahier est
+resté ouvert sur
+la table.
+---
+Ici, les devoirs
+se font avant le
+goûter.
+---
+Chez papa, c'est
+différent. C'est
+normal.
+
+[A04]
+# ecran: INT-10
+# cible: le bureau sous la fenêtre
+# type: objet
+# locuteur: (narration)
+# appris: On prépare son sac la veille au soir, sans se presser.
+# etoile: non
+Le bureau est
+rangé. Le sac
+attend à côté.
+---
+Le soir, on met
+dans le sac les
+cahiers, trousse.
+---
+Le matin, il n'y a
+plus qu'à partir,
+sans courir.
+
+[A05]
+# ecran: INT-11
+# cible: le sac de sport par terre
+# type: objet
+# locuteur: (narration)
+# appris: Quand il y a EPS, le sac de sport se prépare la veille avec des baskets.
+# etoile: non
+Le sac de sport
+est par terre,
+près du lit.
+---
+Pour l'EPS, on y
+met des baskets
+et un short.
+---
+Si on oublie,
+c'est réparable :
+on le dit au prof.
+
+[A06]
+# ecran: INT-10
+# cible: l'étagère
+# type: objet
+# locuteur: (narration)
+# appris: On range ses affaires à leur place pour les retrouver facilement.
+# etoile: oui
+Sur l'étagère, les
+livres sont rangés
+par taille.
+---
+Chaque chose a sa
+place. On la
+retrouve vite.
+---
+Un livre du ciel
+raconte qu'une
+étoile est tombée.
+
+[A07]
+# ecran: MOU-03
+# cible: Papa, en civil, sur la pelouse
+# type: personne
+# locuteur: Papa
+# appris: Partir un peu en avance évite de courir et d'arriver stressé.
+# etoile: non
+Je t'ai attendu
+ici, sur la
+pelouse.
+---
+Je pars toujours
+un peu en avance.
+On ne court pas.
+---
+On arrive calme,
+et on a le temps
+de dire bonjour.
+
+[A08]
+# ecran: MOU-03
+# cible: le passage piéton
+# type: objet
+# locuteur: (narration)
+# appris: On traverse au passage piéton, après avoir regardé des deux côtés.
+# etoile: non
+Le passage piéton
+monte vers le
+collège.
+---
+On s'arrête au
+bord et on regarde
+des deux côtés.
+---
+On traverse quand
+la route est
+libre.
+
+[A09]
+# ecran: MOU-02
+# cible: la plaque du square François Rude
+# type: objet
+# locuteur: (narration)
+# appris: Retenir le nom d'un lieu aide à se repérer sur le trajet.
+# etoile: oui
+La plaque dit :
+square François
+Rude.
+---
+Retenir ce nom
+aide à retrouver
+son chemin.
+---
+Un voisin a vu
+une lumière filer
+dans la nuit.
