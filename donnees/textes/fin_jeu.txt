@@ -1,9 +1,21 @@
 ; La fin du jeu (T81). Texte lu par la macro `apres_episode` (src/script.inc).
 ;
 ; LA FIN DOUCE : elle se dit une fois, quand il n'y a plus d'episode a jouer. Elle n'a ni date, ni age, ni saison (decision de
-; l'auteur) et ne contient pas le mot « fin » : on rentre, Rouxy attend, l'agenda de demain a une ligne. Elle sert a TOUS les
+; l'auteur) et ne contient pas le mot « fin » : on rentre, Rouxy attend.
+; 26 nov. 2026 (pivot « decouvertes ») : elle commence par deux boites « tu as bien progresse, tu peux savoir la verite sur l'etoile »
+; (a 70 % des decouvertes) ; la boite de l'agenda est retiree (le carnet n'a plus d'agenda), quatre boites au plus. Elle sert a TOUS les
 ; episodes (le dernier qui a des missions la dit) : ne jamais y citer un lieu ou une personne de la classe.
 [fin_douce]
+@
+Tu as bien
+progressé ! Tu as
+appris des choses.
+---
+@
+Tu peux savoir
+la vérité sur
+l'étoile.
+---
 @
 La journée est
 finie. Tu rentres.
@@ -12,8 +24,3 @@ Rouxy t'attend.
 @
 Il remue la queue,
 comme chaque soir.
----
-@
-Dans ton agenda,
-demain n'a qu'une
-seule ligne.

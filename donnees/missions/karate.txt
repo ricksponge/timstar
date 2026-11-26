@@ -13,6 +13,6 @@ drapeaux karate_bis karate_fini
 depart MOU-08 9 12
 etape 1 Karim, le hall
 etape 2 Faire du karaté
-bilan 3 Un coup juste, | sans se presser : | bravo, Timothée !
-bilan 2 Un coup juste, | sans se presser : | bravo, Timothée !
-bilan 1 Un coup juste, | sans se presser : | bravo, Timothée !
+bilan 3 Un coup juste, | sans se presser : | chose apprise !
+bilan 2 Un coup juste, | sans se presser : | chose apprise !
+bilan 1 Un coup juste, | sans se presser : | chose apprise !

@@ -265,13 +265,13 @@ Sylvie Marchand,
 votre tutrice.
 ---
 Quand vous aurez
-une mission, venez
-me la raconter.
+du nouveau, venez
+me le raconter.
 
 [doudou_marchand_attend] Marchand
 Léa a perdu son
 doudou ? C'est une
-vraie mission.
+vraie affaire.
 ---
 Retrouvez-le, puis
 revenez me faire
@@ -342,5 +342,5 @@ Marchand m'a fait
 son rapport.
 ---
 Une première
-mission réussie.
+affaire réglée.
 Continuez ainsi.

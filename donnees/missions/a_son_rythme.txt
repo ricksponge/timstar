@@ -17,6 +17,6 @@ note 1 Sa trousse bloque
 note 2 Mon geste
 note 3 Elle l'a fermée
 note 4 Aider, pas faire
-bilan 3 Tu as aidé sans | faire à sa place. | Bravo !
-bilan 2 Tu as aidé sans | faire à sa place. | Bravo !
-bilan 1 Tu as aidé sans | faire à sa place. | Bravo !
+bilan 3 Tu as aidé sans | faire à sa place. | Chose apprise !
+bilan 2 Tu as aidé sans | faire à sa place. | Chose apprise !
+bilan 1 Tu as aidé sans | faire à sa place. | Chose apprise !

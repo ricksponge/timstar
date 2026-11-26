@@ -21,6 +21,6 @@ note 1 EPS demain
 note 2 Où est le sac ?
 note 3 On s'arrange
 note 4 Sac de sport prêt
-bilan 3 Tu as pensé à ton | sac de sport. | Bravo !
-bilan 2 Tu as pensé à ton | sac de sport. | Bravo !
-bilan 1 Tu as pensé à ton | sac de sport. | Bravo !
+bilan 3 Tu as pensé à ton | sac de sport. | Chose apprise !
+bilan 2 Tu as pensé à ton | sac de sport. | Chose apprise !
+bilan 1 Tu as pensé à ton | sac de sport. | Chose apprise !

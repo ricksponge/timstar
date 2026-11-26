@@ -29,12 +29,13 @@ fin
 ecran5
 Timothée,
 c'est toi.
+Tu vas au collège.
 fin
 
 ecran6
-Fais des missions.
-Trouve les
-indices.
+Parle aux gens.
+Découvre des
+choses utiles.
 fin
 
 ; le dernier : A lance la partie, dans la chambre

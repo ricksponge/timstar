@@ -2,9 +2,9 @@
 ; Huit boites, UNE PAR TEXTE (l'ecran du tresor lit une boite a la fois : src/carnet/page6.asm). Aucune date, aucun age, aucune saison.
 
 [tresor_1]
-Bravo Timothée !
-Tu as fini
-TIMSTAR.
+Timothée, tu as
+bien appris !
+TIMSTAR est fini.
 
 [tresor_2]
 Il te reste un

@@ -18,6 +18,6 @@ note 1 Elles ont soif
 note 2 Pousses arrosées
 note 3 Graines reçues
 note 4 Il faut attendre
-bilan 3 Tu as aidé au | jardin, sans te | presser. Bravo !
-bilan 2 Tu as aidé au | jardin, sans te | presser. Bravo !
-bilan 1 Tu as aidé au | jardin, sans te | presser. Bravo !
+bilan 3 Tu as aidé au | jardin, sans te | presser. Appris !
+bilan 2 Tu as aidé au | jardin, sans te | presser. Appris !
+bilan 1 Tu as aidé au | jardin, sans te | presser. Appris !
