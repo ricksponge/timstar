@@ -59,6 +59,10 @@ DEF P6_OPTIONS EQU 1
 DEF P6_CHOIX   EQU 2    ; quel personnage effacer
 DEF P6_CONF1   EQU 3    ; premiere confirmation
 DEF P6_CONF2   EQU 4    ; seconde confirmation
+; T103 : la case ou Timothee arrive apres le tresor (BOURG-16, ses pieds ; regard vers le bas). L'etoile est juste en dessous : colonne 8, ligne 11
+; (donnees/ecrans/bourg-16.txt, ligne « perso etoile »). Une seule definition : les tests la lisent ici.
+DEF ETOILE_ARR_COL   EQU 8
+DEF ETOILE_ARR_LIGNE EQU 10
 DEF P6_QUI    EQU 5    ; T38 : avec quel personnage jouer
 DEF P6_JOUER  EQU 6    ; T38 : « Jouer avec : X »
 DEF P6_TRESOR EQU 7    ; T76 : l'indice du tresor (8 boites ; fond sombre, une etoile)
@@ -973,7 +977,11 @@ P6TouchesTresor:
     ret
 .start
     call P6TresorSortir
-    and a                       ; retenue 0 : le carnet voit Start et se ferme
+    bit 0, b
+    jr z, .startMenu
+    call P6TresorPartir         ; T103 : lance par LancerTresor : le carnet se ferme et Timothee repart devant l'etoile
+.startMenu
+    and a                       ; retenue 0 : le carnet voit Start et se ferme (T103 : la touche a ete rendue, il ne voit plus rien)
     ret
 .a
     ld a, [wP6Boite]
@@ -997,9 +1005,25 @@ P6TouchesTresor:
     call P6TresorSortir
     bit 0, b
     jr z, .prise                ; ouvert par le menu : on y revient
-    call FermerCarnet           ; lance par LancerTresor : le carnet se ferme (retour a l'exploration)
+    call P6TresorPartir         ; lance par LancerTresor : le carnet se ferme (retour a l'exploration), puis (T103) devant l'etoile
     and a
     ret
+
+; P6TresorPartir (T103) : le tresor lance par LancerTresor est fini. Ferme le carnet, puis fait partir Timothee (fondu, comme une porte)
+; vers BOURG-16, sur la case ETOILE_ARR_COL / ETOILE_ARR_LIGNE, regard vers le bas : l'etoile est juste en dessous. Meme chemin la 1re fois
+; (la fin vient d'etre jouee, n'importe ou) et quand on rejoue depuis l'etoile (on revient devant elle). Modifie tout.
+; Piege : le carnet rendrait « B ou Start » a FermerCarnet apres nous (hEtat = exploration : il effacerait le fondu). On consomme donc les touches.
+P6TresorPartir:
+    call FermerCarnet
+    xor a
+    ldh [hTouchesNouvelles], a
+    ld a, ETOILE_ARR_COL
+    ld [wTrArrCol], a
+    ld a, ETOILE_ARR_LIGNE
+    ld [wTrArrLigne], a
+    ld a, E_BOURG_16
+    ld c, COTE_PORTE
+    jp LancerTransition
 
 ; P6ComposerTresor : le tampon du carnet pour la boite wP6Boite : cadre, une etoile, trois lignes, l'aide. Modifie tout.
 P6ComposerTresor:

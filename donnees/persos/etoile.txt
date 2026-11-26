@@ -1,0 +1,10 @@
+; T103 : l'etoile du jardin de papi Jacques. Elle n'existe qu'apres la fin du jeu (presence=eleve_aventure_finie, voir BOURG-16) ;
+; A dessus rejoue toute la fin. Un seul morceau de 8 x 8, jaune cerne de noir (palette « tete_claire » : noir, vert, jaune ; le vert n'est
+; pas utilise). Pas de poses : le moteur n'anime pas un personnage immobile, l'etoile ne clignote donc pas.
+perso etoile
+code ETOI
+planche etoile.png
+jeu base
+
+grille
+vehicule

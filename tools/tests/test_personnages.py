@@ -66,7 +66,8 @@ def test_les_tuiles_sont_comptees(v):
     _, par_nom, pe = charger()
     # T30 : trois etages en memoire video : la base, puis le heros joue, puis le jeu de l'ecran ; 64 tuiles en tout
     gros_heros = max(len(m) for m in pe.heros.values())
-    v.verifier("la base : habitant (4) + voiture (11) + doudou (1)", len(pe.tuiles), 16)
+    # T103 : + l'etoile du jardin (1 tuile de 8 x 8) : 17
+    v.verifier("la base : habitant (4) + voiture (11) + doudou (1) + etoile (1)", len(pe.tuiles), 17)
     v.verifier("les heros (T30) ne sont plus dans la base", sorted(pe.heros),
                ["educatrice", "eleve", "gendarme", "rouxy"])
     v.verifier("les heros commencent juste apres la base", pe.heros_tuile, 192 + len(pe.tuiles))
