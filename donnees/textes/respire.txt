@@ -25,13 +25,22 @@ Quand il est grand
 appuie sur <BOUTON_A>.
 
 [respire_lise_fin] Lise
-Voilà un geste
-pour se calmer.
-Il est à toi.
+Un geste à toi :
+respire comme sur
+une bougie.
 ---
-Tu peux le faire
-partout, quand tu
-veux.
+Avant de parler,
+ou s'il y a du
+bruit. Partout !
+---
+Une étoile ne se
+presse pas. Elle
+brille doucement.
+---
+@ Timothée
+À RETENIR :
+je respire avant
+de parler.
 
 [respire_lise_encore] Lise
 On respire encore

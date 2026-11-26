@@ -66,7 +66,15 @@ Script_CdiEtagere:
     si DR_CDI_FINI, .simple
     si DR_CDI_LIVRE, .deja
     choix TEXTE_CDI_ETAGERE
-    selon .ok, .ok, .ok                 ; trois livres, tous conviennent
+    selon .album, .roman, .grand        ; trois livres, tous conviennent (chacun dit son choix, puis la meme suite)
+.album
+    dire TEXTE_CDI_ETAGERE_A            ; Timothee redit son choix
+    aller .ok
+.roman
+    dire TEXTE_CDI_ETAGERE_B
+    aller .ok
+.grand
+    dire TEXTE_CDI_ETAGERE_C
 .ok
     dire TEXTE_CDI_ETAGERE_OK
     note 2

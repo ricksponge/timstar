@@ -1,5 +1,6 @@
 ; Textes de la mission « Tir au but » (mini-jeu « Foot : tir au but »). Malo, la cour (MOU-07). Francais simple, ton calme : jamais de victoire ni de defaite.
 ; Script : donnees/scripts/foot.asm.
+; Voix (TEXTES-I) : Malo parle ; Timothee dit « je » (sa reponse, son « A RETENIR ») ; la narration n'a pas de nom et ne dit jamais « tu ».
 
 [foot_malo_offre] Malo
 Je tire au but
@@ -20,6 +21,9 @@ tir au but ?
 > Plus tard
 
 [foot_malo_debut] Malo
+@ Timothée
+Oui, d'accord !
+---
 Choisis un coin,
 gauche ou droite,
 puis appuie sur
@@ -29,14 +33,27 @@ tirer. Cinq tirs,
 sans te presser.
 
 [foot_malo_fin] Malo
-Beau tir !
+Merci du tir !
 Le foot, c'est
 d'abord s'amuser.
 ---
-Reviens quand tu
-veux.
+J'ai demandé :
+je joue aussi ?
+Ils ont dit oui !
+---
+Ça file vite,
+comme une étoile
+filante !
+---
+@ Timothée
+À RETENIR :
+je peux demander :
+je joue aussi ?
 
 [foot_malo_non] Malo
+@ Timothée
+Plus tard, merci.
+---
 Pas de souci.
 Je suis là
 si tu veux.

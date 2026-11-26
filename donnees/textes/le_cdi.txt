@@ -1,11 +1,16 @@
-; Textes de la mission « Le CDI » (paquet B, B1, numero 35). Scripts : donnees/scripts/le_cdi.asm. Mission : donnees/missions/le_cdi.txt.
+; Textes de la conversation « Le CDI » (paquet B, B1, numero 35). Scripts : donnees/scripts/le_cdi.asm. Mission : donnees/missions/le_cdi.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Lise tient le CDI, a l'etage. Aucun mot de sante : le CDI est un endroit calme, ouvert a tous.
+; Voix (TEXTES-I) : Lise parle ; Timothee dit « je » (ses choix, son « A RETENIR ») ; la narration n'a pas de nom et ne dit jamais « tu ».
 
 [cdi_debut] Lise
 Bienvenue au CDI !
-C'est un endroit
-calme, pour tous.
+Un endroit calme,
+ouvert à tous.
+---
+Tu peux venir à la
+récré. Je t'aide à
+choisir un livre.
 ---
 Va sur une étagère
 et choisis un
@@ -23,19 +28,33 @@ droite. Va lire.
 
 [cdi_etagere]
 Des livres rangés
-par sujet. Lequel
-prendre ?
+par sujet.
+Que choisir ?
 {choix}
 > Un album
 > Un petit roman
 > Un grand livre
 
-[cdi_etagere_ok]
+[cdi_etagere_a] Timothée
+Un album, avec de
+belles images.
+
+[cdi_etagere_b] Timothée
+Un petit roman.
+Je le lirai chez
+moi, doucement.
+
+[cdi_etagere_c] Timothée
+Un grand livre.
+Il y a plein de
+choses dedans.
+
+[cdi_etagere_ok] Timothée
 Celui-ci me plaît.
 Je le montre à
 Lise.
 
-[cdi_etagere_deja]
+[cdi_etagere_deja] Timothée
 J'ai mon livre. Je
 le montre à Lise.
 
@@ -53,9 +72,14 @@ Tu le gardes deux
 semaines, puis tu
 le rapportes.
 ---
-Le CDI est calme.
-Tu peux revenir
-quand tu veux.
+Un livre, au fond,
+parle d'une étoile
+dans un jardin.
+---
+@ Timothée
+À RETENIR :
+je peux venir au
+CDI à la récré.
 
 [cdi_ordinaire] Lise
 Le CDI est ouvert

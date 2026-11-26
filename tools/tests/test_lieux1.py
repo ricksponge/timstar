@@ -104,7 +104,7 @@ def test_le_cdi_parcours_exemplaire_aux_vraies_touches(v):
     v.verifier("Lise, en cours : le rappel, sans point de plus", (tv.commence_par(j, "cdi_rappel"), jeu.lire("wPointsMission")), ([], 1))
     # l'etagere : trois livres, tous conviennent
     j = tv.lire_a(jeu, ETAGERE_CDI, HAUT, reponses=[2], photos={"boite": 1, "nom_boite": "lieux1-cdi-etagere"})
-    v.verifier("etagere : le choix, la reponse", tv.commence_par(j, "cdi_etagere", "cdi_etagere_ok"), [])
+    v.verifier("etagere : le choix, la reponse", tv.commence_par(j, "cdi_etagere", "cdi_etagere_c", "cdi_etagere_ok"), [])
     v.verifier("deux points, etape 3 (Lise), livre choisi", (jeu.lire("wPointsMission"), pa.etat(jeu, M), pa.flags(jeu, FLAGS_CDI)), (2, 3, (True, False, True, False)))
     j = tv.lire_a(jeu, ETAGERE_CDI, HAUT)
     v.verifier("etagere, une 2e fois : « j'ai mon livre », aucun point de plus", (tv.commence_par(j, "cdi_etagere_deja"), jeu.lire("wPointsMission")), ([], 2))
@@ -171,7 +171,7 @@ def test_le_cdi_a_la_3e_relance_un_indice_qui_dit_ou_aller(v):
 
 
 def test_le_cdi_les_textes_et_la_plage(v):
-    pa.verifier_textes(v, "cdi_", 9)
+    pa.verifier_textes(v, "cdi_", 12)
     with open(os.path.join(RACINE, "donnees", "missions", "le_cdi.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
     v.verifier("la plage va de cdi_pris a cdi_fini", ligne[1:], ["cdi_pris", "cdi_fini"])
