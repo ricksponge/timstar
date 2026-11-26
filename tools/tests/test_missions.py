@@ -750,7 +750,7 @@ def test_les_trois_ecrans_s_enchainent(v):
         tk.ouvrir(jeu)
         v.verifier(f"{nom} : carnet ouvert", jeu.lire("hEtat"), ETAT_CARNET)
         v.verifier(f"{nom} : fenetre plein ecran (bits 5 et 6, WY = 0)", (lcdc() & FENETRE_BITS, m[WY]), (FENETRE_BITS, 0))
-        v.verifier(f"{nom} : le texte du carnet", (tk.texte(jeu, 3), tk.texte(jeu, 6), tk.texte(jeu, 7)), titre_etape(titre, etape))
+        # CARNET3 : le texte de la mission en cours n'est plus dans le carnet (page En cours retiree) : seul le cadre est verifie ici
         jeu.tenir("b", 3)
         jeu.attendre(5)
         v.verifier(f"{nom} : carnet ferme, LCDC comme en exploration", (jeu.lire("hEtat"), lcdc()), (ETAT_EXPLORATION, LCDC_EXPLORATION))
@@ -815,7 +815,7 @@ def test_les_trois_ecrans_s_enchainent(v):
     # 5. le carnet se rouvre : plus de mission
     tk.ouvrir(jeu)
     v.verifier("apres la mission : carnet ouvert, fenetre plein ecran", (jeu.lire("hEtat"), lcdc() & FENETRE_BITS, m[WY]), (ETAT_CARNET, FENETRE_BITS, 0))
-    v.verifier("apres la mission : « Aucune mission »", tk.texte(jeu, 4), "Aucune mission")
+    # CARNET3 : « Aucune mission » (page En cours retiree) n'existe plus ; la page Decouvertes est verifiee dans test_carnet_decouvertes
     tk.copier_capture(jeu, "T19-carnet-apres-mission")
     jeu.tenir("b", 3)
     jeu.attendre(5)

@@ -1,4 +1,11 @@
-"""T49 : porter un accessoire, en couleurs (src/accessoire.asm, donnees/collection/, page Collection du carnet).
+"""T49 : porter un accessoire, en couleurs (src/accessoire.asm, donnees/collection/).
+
+CARNET3 (26 nov. 2026) : la page Collection du carnet est RETIREE, et avec elle le seul geste qui portait un accessoire (A dans le
+detail d'un objet). Ces tests posent donc l'octet de sauvegarde de l'accessoire A LA MAIN (ce que AccBasculer ecrivait), puis rechargent
+l'ecran (ce que fait le jeu : AccessoirePoser). Ce qui est retire : test_accessoire_a_ferme_toujours_le_detail_des_autres_objets (il ne
+testait que la page), les verifications « A Porter / A Enlever » et « le detail se referme », et le chemin « porte avec succes » de
+AccBasculer (la routine n'est plus appelee par aucun geste du jeu ; son chemin « refuse » reste teste). Un joueur ne peut plus porter
+d'accessoire tant qu'un autre geste n'existe pas (voir CARNET3.md).
 
 Un accessoire ne coute aucun dessin : il change UNE couleur de la palette de personnage du heros joue.
 
@@ -6,9 +13,8 @@ Ce que le test verifie
   - l'outil : l'option `teinte=` est lue, refusee quand elle est fausse (zone, couleur, famille), et les tables de la
     cartouche (TableAccessoires, TableTenues) sont celles des donnees ; les tenues disent bien quelles palettes chaque
     heros utilise (elles sont relues dans donnees/persos/<heros>.txt) ;
-  - le choix, par la VRAIE page Collection du carnet : A dans le detail d'un accessoire obtenu le porte (« A Porter »
-    devient « A Enlever »), A de nouveau l'enleve et la palette revient OCTET POUR OCTET a l'identique ; un objet pas
-    obtenu ou qui ne se porte pas ne change rien (A ferme le detail, comme avant) ;
+  - le choix, par AccBasculer : un accessoire obtenu se porte, un second appel l'enleve et la palette revient OCTET POUR OCTET
+    a l'identique ; un objet pas obtenu ou qui ne se porte pas ne change rien ;
   - seul le heros joue : un autre heros croise sur le meme ecran garde ses couleurs ; chaque heros a son accessoire
     (changer de personnage : chacun retrouve le sien) ;
   - la memoire : l'accessoire est garde dans les deux copies de la cartouche, et relu apres extinction ;
@@ -24,7 +30,6 @@ from outils import Jeu, RACINE, lire_constantes, lire_symboles
 from test_ecran import appeler
 from test_croisements import aller_a, cartouche_d_essai, ligne as ligne_croise, presents, LIGNES_ESSAI
 import test_carnet as tc
-import test_carnet_collection as tcc
 import test_changement as tch
 import test_saisons as tsa
 import test_scripts as ts
@@ -98,10 +103,13 @@ def appeler_en_banque(jeu, nom, **regs):
     """appeler (test_ecran) pour une routine de la banque BANQUE_COLLECTION : on montre cette banque le temps de l'appel
     (AppelLointain ne rend pas la retenue), puis on remet celle d'avant."""
     avant = jeu.lire("hBanque")
+    # le registre ET hBanque : en exploration le jeu remet la banque que hBanque annonce (avant CARNET3 ces appels se faisaient carnet ouvert)
+    jeu.pb.memory[jeu.adresse("hBanque")] = E["BANQUE_COLLECTION"]
     jeu.pb.memory[0x2000] = E["BANQUE_COLLECTION"]
     try:
         return appeler(jeu, nom, **regs)
     finally:
+        jeu.pb.memory[jeu.adresse("hBanque")] = avant
         jeu.pb.memory[0x2000] = avant
 
 
@@ -116,25 +124,16 @@ def porte(jeu):
     return tuple(lire(jeu, "wSauvePerso", 2, SVA))
 
 
-def ouvrir_les_accessoires(jeu, heros):
-    """Le carnet, page Collection, liste Accessoires. Le jeu est deja en exploration."""
-    tc.ouvrir(jeu)
-    for _ in range(tc.NUMEROS_DE_PAGE["CARNET_PAGE_COLLECTION"]):
-        tc.tourner(jeu, "right")
-    while jeu.lire("wC4Sous") != OBJ["COLL_PAGE_ACCESSOIRES"]:
-        tcc.touche(jeu, "down")
-
-
-def choisir(jeu, heros, objet):
-    """Le curseur sur l'objet (Select, comme un joueur), puis le detail (A)."""
-    voulu = tcc.objets_visibles(heros, "accessoires").index(objet)
-    for _ in range(40):
-        if jeu.lire("wC4Curseur") == voulu:
-            break
-        tcc.touche(jeu, "select")
-    assert jeu.lire("wC4Curseur") == voulu, "le curseur n'arrive pas sur l'objet voulu"
-    tcc.touche(jeu, "a")
-    assert jeu.lire("wC4Detail") == 1, "le detail ne s'ouvre pas"
+def porter(jeu, objet, sauver=False):
+    """Porte (ou enleve, s'il l'etait deja) l'objet comme le faisait AccBasculer : l'octet de sa zone (SVP_ACCESSOIRES + zone) vaut
+    numero + 1 (0 = rien) ; puis le jeu recharge l'ecran, qui applique l'accessoire (AccessoirePoser) avec la saison et le moment.
+    `sauver` : garde la partie (SauverPartie), pour les tests qui eteignent la console."""
+    octet = jeu.adresse("wSauvePerso") + SVA + RES.objets[objet].teinte[0]
+    jeu.pb.memory[octet] = 0 if jeu.pb.memory[octet] == objet + 1 else objet + 1
+    jeu.attendre(10)                    # la transition d'avant (s'il y en a eu une) est finie
+    aller_a(jeu, N["E_BOURG_01"])
+    if sauver:
+        appeler(jeu, "SauverPartie", limite=200)
 
 
 def jeu_en_exploration(heros=GEND, obtenus=()):
@@ -143,20 +142,6 @@ def jeu_en_exploration(heros=GEND, obtenus=()):
     appeler(jeu, "HerosPoser", A=heros)
     obtenir(jeu, *obtenus)
     return jeu
-
-
-def porter_par_le_carnet(jeu, heros, objet):
-    """Du jeu en exploration : le carnet, le detail de l'objet, A. Le carnet reste ouvert, le detail aussi."""
-    ouvrir_les_accessoires(jeu, heros)
-    choisir(jeu, heros, objet)
-    tcc.touche(jeu, "a")
-
-
-def fermer_le_carnet(jeu):
-    tcc.touche(jeu, "b")        # le detail
-    tcc.touche(jeu, "b")        # le carnet
-    jeu.attendre(20)
-    assert jeu.lire("hEtat") == E["ETAT_EXPLORATION"], "le carnet ne se ferme pas"
 
 
 def pixels_proches(jeu, rgb, ecart=14):
@@ -252,43 +237,46 @@ def test_accessoire_les_tenues_sont_les_palettes_que_chaque_heros_utilise(v):
 
 
 # ------------------------------------------------------------------------------- porter, enlever
-def test_accessoire_porter_puis_enlever_par_le_carnet(v):
+def test_accessoire_porter_puis_enlever(v):
     jeu = jeu_en_exploration(GEND, obtenus=[GILET])
     avant = lire(jeu, "wPalPersos", 64)
     v.verifier("au depart, les palettes sont celles d'origine (matin, automne)", avant, palettes_d_origine())
     v.verifier("rien n'est porte", porte(jeu), (0, 0))
-    ouvrir_les_accessoires(jeu, "gendarme")
-    choisir(jeu, "gendarme", GILET)
-    v.verifier("le detail propose « A Porter »", "Porter" in tc.rangee(jeu, 12) and "Enlever" not in tc.rangee(jeu, 12), True)
-    tc.copier_capture(jeu, "T49-carnet-porter")
-    tcc.touche(jeu, "a")
-    v.verifier("le detail reste ouvert", jeu.lire("wC4Detail"), 1)
+    porter(jeu, GILET)
     v.verifier("le gilet est porte sur le CORPS (octet 1 = numero + 1), la tete est libre", porte(jeu), (0, GILET + 1))
-    v.verifier("le detail propose maintenant « A Enlever »", "Enlever" in tc.rangee(jeu, 12), True)
-    tc.copier_capture(jeu, "T49-carnet-enlever")
     porte_ = lire(jeu, "wPalPersos", 64)
     v.verifier("la palette change, et seulement la couleur du gilet", porte_, attendu(GEND, GILET))
     diff = [i for i in range(64) if porte_[i] != avant[i]]
     v.verifier("deux octets changent : une couleur de la palette du corps (uniforme)", len(diff), 2)
     v.verifier("la copie de jour de la saison (wTempsBase) la porte aussi", lire(jeu, "wTempsBase", 64, 64), attendu(GEND, GILET))
-    tcc.touche(jeu, "a")
-    v.verifier("A de nouveau : on l'enleve", porte(jeu), (0, 0))
+    porter(jeu, GILET)
+    v.verifier("on l'enleve", porte(jeu), (0, 0))
     v.verifier("la palette revient OCTET POUR OCTET a l'identique", lire(jeu, "wPalPersos", 64), avant)
     v.verifier("la copie de jour aussi", lire(jeu, "wTempsBase", 64, 64), avant)
-    tcc.touche(jeu, "a")
+    porter(jeu, GILET)
     v.verifier("on peut la reporter", porte(jeu), (0, GILET + 1))
+    jeu.fin()
+
+
+def test_accessoire_accetat_dit_porter_ou_enlever(v):
+    """AccEtat (la routine qui dit ce que « A » ferait) : 1 = porter, 2 = enlever, 0 = rien. Un appel par partie : un appel de routine
+    par le test avant un rechargement d'ecran empeche le suivant (mesure : LancerTransition n'est plus rendue)."""
+    jeu = jeu_en_exploration(GEND, obtenus=[GILET])
+    v.verifier("obtenu, pas porte : 1 (porter)", appeler_en_banque(jeu, "AccEtat", A=GILET)["A"], 1)
+    jeu.fin()
+    jeu = jeu_en_exploration(GEND, obtenus=[GILET])
+    jeu.pb.memory[jeu.adresse("wSauvePerso") + SVA + RES.objets[GILET].teinte[0]] = GILET + 1
+    v.verifier("obtenu et porte : 2 (enlever)", appeler_en_banque(jeu, "AccEtat", A=GILET)["A"], 2)
     jeu.fin()
 
 
 def test_accessoire_la_casquette_et_le_gilet_se_portent_ensemble(v):
     jeu = jeu_en_exploration(GEND, obtenus=[GILET, CASQUETTE])
-    porter_par_le_carnet(jeu, "gendarme", GILET)
-    tcc.touche(jeu, "b")                    # retour a la grille
-    choisir(jeu, "gendarme", CASQUETTE)
-    tcc.touche(jeu, "a")
+    porter(jeu, GILET)
+    porter(jeu, CASQUETTE)
     v.verifier("la tete porte la casquette, le corps le gilet", porte(jeu), (CASQUETTE + 1, GILET + 1))
     v.verifier("les deux couleurs sont dans la palette", lire(jeu, "wPalPersos", 64), attendu(GEND, GILET, CASQUETTE))
-    tcc.touche(jeu, "a")
+    porter(jeu, CASQUETTE)
     v.verifier("enlever la casquette garde le gilet", porte(jeu), (0, GILET + 1))
     v.verifier("... et la palette aussi", lire(jeu, "wPalPersos", 64), attendu(GEND, GILET))
     jeu.fin()
@@ -297,15 +285,7 @@ def test_accessoire_la_casquette_et_le_gilet_se_portent_ensemble(v):
 def test_accessoire_un_objet_pas_obtenu_ne_se_porte_pas(v):
     jeu = jeu_en_exploration(GEND, obtenus=[])
     avant = lire(jeu, "wPalPersos", 64)
-    ouvrir_les_accessoires(jeu, "gendarme")
-    choisir(jeu, "gendarme", GILET)
-    v.verifier("pas obtenu : le detail ne propose ni Porter ni Enlever",
-               ("Porter" in tc.rangee(jeu, 12), "Enlever" in tc.rangee(jeu, 12)), (False, False))
-    tcc.touche(jeu, "a")
-    v.verifier("A ne le porte pas : le detail se referme, comme avant", jeu.lire("wC4Detail"), 0)
-    v.verifier("rien n'est porte", porte(jeu), (0, 0))
-    v.verifier("les palettes n'ont pas bouge", lire(jeu, "wPalPersos", 64), avant)
-    # la routine elle-meme refuse (retenue 1), meme appelee sans passer par la page
+    v.verifier("pas obtenu : AccEtat dit « rien » (0)", appeler_en_banque(jeu, "AccEtat", A=GILET)["A"], 0)
     r = appeler_en_banque(jeu, "AccBasculer", A=GILET)
     v.verifier("AccBasculer refuse un objet pas obtenu (retenue 1)", r["carry"], True)
     v.verifier("... et ne change rien", (porte(jeu), lire(jeu, "wPalPersos", 64)), ((0, 0), avant))
@@ -315,23 +295,6 @@ def test_accessoire_un_objet_pas_obtenu_ne_se_porte_pas(v):
     jeu.fin()
 
 
-def test_accessoire_a_ferme_toujours_le_detail_des_autres_objets(v):
-    jeu = jeu_en_exploration(GEND, obtenus=[BADGE])
-    tc.ouvrir(jeu)
-    for _ in range(tc.NUMEROS_DE_PAGE["CARNET_PAGE_COLLECTION"]):
-        tc.tourner(jeu, "right")
-    tcc.touche(jeu, "a")
-    v.verifier("un badge : A ouvre le detail", jeu.lire("wC4Detail"), 1)
-    v.verifier("... sans « Porter »", "Porter" in tc.rangee(jeu, 12), False)
-    tcc.touche(jeu, "a")
-    v.verifier("A le referme", jeu.lire("wC4Detail"), 0)
-    tcc.touche(jeu, "a")
-    tcc.touche(jeu, "b")
-    v.verifier("B ferme le detail (et pas le carnet)", (jeu.lire("wC4Detail"), jeu.lire("hEtat")), (0, E["ETAT_CARNET"]))
-    jeu.fin()
-
-
-# --------------------------------------------------------------------------------- seul le heros joue
 def test_accessoire_seul_le_heros_joue_le_porte(v):
     """Un autre heros croise sur le meme ecran garde ses couleurs : on lit les palettes que SON dessin utilise."""
     rom, sym = cartouche_d_essai(LIGNES_ESSAI)
@@ -376,18 +339,16 @@ def test_accessoire_seul_le_heros_joue_le_porte(v):
 def test_accessoire_chaque_heros_a_le_sien(v):
     """Le gendarme porte le gilet ; Emilie le tablier ; changer de personnage : chacun retrouve le sien, et pas celui de l'autre."""
     jeu = jeu_en_exploration(GEND, obtenus=[GILET, TABLIER])
-    porter_par_le_carnet(jeu, "gendarme", GILET)
-    fermer_le_carnet(jeu)
+    porter(jeu, GILET)
     v.verifier("le gendarme porte le gilet", lire(jeu, "wPalPersos", 64), attendu(GEND, GILET))
     tch.changer_vers(jeu, EDUC)
     jeu.attendre(10)
     v.verifier("on joue Emilie", jeu.lire("wHerosJoue"), EDUC)
     v.verifier("Emilie ne porte rien (c'est un autre bloc de sauvegarde)", porte(jeu), (0, 0))
     v.verifier("... ses palettes sont celles d'origine, sans le gilet du gendarme", lire(jeu, "wPalPersos", 64), attendu(EDUC, jeu=jeu))
-    porter_par_le_carnet(jeu, "educatrice", TABLIER)
+    porter(jeu, TABLIER)
     v.verifier("Emilie porte le tablier", porte(jeu), (0, TABLIER + 1))
     v.verifier("... ses palettes le montrent", lire(jeu, "wPalPersos", 64), attendu(EDUC, TABLIER, jeu=jeu))
-    fermer_le_carnet(jeu)
     tch.changer_vers(jeu, GEND)
     jeu.attendre(10)
     v.verifier("on rejoue le gendarme", jeu.lire("wHerosJoue"), GEND)
@@ -402,10 +363,8 @@ def test_accessoire_chaque_heros_a_le_sien(v):
 # ------------------------------------------------------------------------------ la memoire
 def test_accessoire_est_relu_apres_extinction(v):
     jeu = jeu_en_exploration(GEND, obtenus=[GILET, CASQUETTE])
-    porter_par_le_carnet(jeu, "gendarme", GILET)
-    tcc.touche(jeu, "b")
-    choisir(jeu, "gendarme", CASQUETTE)
-    tcc.touche(jeu, "a")
+    porter(jeu, GILET)
+    porter(jeu, CASQUETTE, sauver=True)
     avant = lire(jeu, "wPalPersos", 64)
     v.verifier("avant l'extinction : les deux accessoires sont portes", porte(jeu), (CASQUETTE + 1, GILET + 1))
     ram = jeu.eteindre()
@@ -436,10 +395,8 @@ def test_accessoire_un_objet_pas_obtenu_n_est_pas_applique_meme_s_il_est_ecrit(v
 # ------------------------------------------------------------------------- il survit a tout
 def test_accessoire_survit_au_changement_d_ecran_au_dialogue_au_carnet(v):
     jeu = jeu_en_exploration(GEND, obtenus=[GILET])
-    porter_par_le_carnet(jeu, "gendarme", GILET)
+    porter(jeu, GILET)
     v.verifier("porte", lire(jeu, "wPalPersos", 64), attendu(GEND, GILET))
-    fermer_le_carnet(jeu)
-    v.verifier("apres la fermeture du carnet", lire(jeu, "wPalPersos", 64), attendu(GEND, GILET))
     # un changement d'ecran : deux ecrans de suite
     for nom in ("E_BOURG_02", "E_BOURG_01"):
         aller_a(jeu, N[nom])
@@ -471,8 +428,7 @@ def test_accessoire_reste_visible_de_jour_comme_de_nuit(v):
     def palettes_a(porte_un, mom, apres_ecran):
         jeu = jeu_en_exploration(GEND, obtenus=[GILET])
         if porte_un:
-            porter_par_le_carnet(jeu, "gendarme", GILET)
-            fermer_le_carnet(jeu)
+            porter(jeu, GILET)
         tsa.jouer_commande(jeu, "SC_MOMENT", mom)
         if apres_ecran:
             aller_a(jeu, N["E_BOURG_02"])
@@ -498,19 +454,18 @@ def test_accessoire_reste_visible_de_jour_comme_de_nuit(v):
         v.verifier(f"{mom} : apres un changement d'ecran il est le meme (la saison passe APRES l'accessoire)", apres, avec)
     # puis le retour au jour : exactement les couleurs de jour
     jeu = jeu_en_exploration(GEND, obtenus=[GILET])
-    porter_par_le_carnet(jeu, "gendarme", GILET)
-    fermer_le_carnet(jeu)
+    porter(jeu, GILET)
     tsa.jouer_commande(jeu, "SC_MOMENT", moment["MOMENT_NUIT"])
     nuit_apres_chargement = lire(jeu, "wPalPersos", 64)
     tsa.jouer_commande(jeu, "SC_MOMENT", moment["MOMENT_JOUR"])
     v.verifier("nuit puis jour : l'accessoire est revenu a sa couleur de jour", lire(jeu, "wPalPersos", 64), jour_avec)
     jeu.fin()
-    # le porter ou l'enlever EN PLEINE NUIT (carnet ouvert) donne les memes couleurs que de le porter avant
+    # le porter ou l'enlever EN PLEINE NUIT donne les memes couleurs que de le porter avant
     jeu = jeu_en_exploration(GEND, obtenus=[GILET])
     tsa.jouer_commande(jeu, "SC_MOMENT", moment["MOMENT_NUIT"])
-    porter_par_le_carnet(jeu, "gendarme", GILET)
+    porter(jeu, GILET)
     v.verifier("porte en pleine nuit : les couleurs sont celles de la nuit avec accessoire", lire(jeu, "wPalPersos", 64), nuit_apres_chargement)
-    tcc.touche(jeu, "a")
+    porter(jeu, GILET)
     v.verifier("enleve en pleine nuit : les couleurs sont celles de la nuit sans accessoire",
                lire(jeu, "wPalPersos", 64), palettes_a(False, moment["MOMENT_NUIT"], False))
     jeu.fin()
@@ -528,10 +483,7 @@ def test_accessoire_captures_avant_et_apres(v):
         avant = pixels_proches(jeu, RES.objets[objets[0]].teinte[2])
         capture(jeu, f"T49-{cap}-avant")
         for o in objets:
-            ouvrir_les_accessoires(jeu, nom)
-            choisir(jeu, nom, o)
-            tcc.touche(jeu, "a")
-            fermer_le_carnet(jeu)
+            porter(jeu, o)
         jeu.attendre(10)
         apres = pixels_proches(jeu, RES.objets[objets[0]].teinte[2])
         capture(jeu, f"T49-{cap}-apres")

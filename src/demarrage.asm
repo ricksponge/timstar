@@ -64,8 +64,8 @@ Demarrage:
     call InitMiniJeux           ; minijeux.asm (T55)
     call InitSon                ; son.asm (T56)
     call SignalInit             ; T97 : signal.asm (la memoire de travail n'est pas videe au demarrage)
-    ld a, BANQUE_CARNET         ; T97 : la page Episodes du carnet (page5.asm), comme P6Init (changement.asm)
-    ld hl, P5Init
+    ld a, BANQUE_CARNET         ; T97 : la page Decouvertes du carnet (decouvertes.asm), comme P6Init (changement.asm)
+    ld hl, DecInit
     call AppelLointain
 
     ; la file d'ecritures video est vide ; aucune demande de palettes en attente

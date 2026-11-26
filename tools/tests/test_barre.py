@@ -1,21 +1,23 @@
-"""T90 : la barre « VERS LE TRESOR » de la page 2 du carnet de l'eleve (src/carnet/barre.asm, ticket #204).
+"""T90 puis CARNET3 : la barre et le compteur de la page DECOUVERTES du carnet (src/carnet/barre.asm).
 
-Deux regles de conception, et chaque test en garde une :
-  1. La barre ne descend JAMAIS : elle montre ce qui est gagne, le texte dit « n choses faites », jamais ce qui manque.
-  2. Elle vit dans le carnet (page 2), pas a l'ecran en permanence.
+CARNET3 (26 nov. 2026) : la barre est en haut de la page Decouvertes (premiere page) ; elle dit « n sur N » puis « choses apprises »
+(maquette validee par l'auteur : le total apparait) ; elle n'a plus de titre « VERS LE TRESOR » ; elle garde un repere « l'etoile » sous
+la case ou elle passe FIN_POURCENT (70 %). Ce qui reste vrai de T90 (ticket #204) : la barre ne descend JAMAIS (elle montre ce qui est
+gagne), et elle vit dans le carnet.
 
 On verifie :
-  - les trois moments (partie neuve, une mission faite, aventure finie) : le compte, les pixels, les tuiles de la rangee 14, le titre,
-    le texte, l'etoile au bout. Captures docs/captures/T90-*.png (a regarder) ;
+  - les trois moments (partie neuve, une mission faite, aventure finie) : le compte, les pixels, les tuiles de la rangee de la barre, le
+    texte « n sur N », « choses apprises », l'etoile au bout. Captures docs/captures/T90-*.png (a regarder) ;
   - le calcul des pixels pour beaucoup de totaux : jamais plus de 120, 120 seulement quand tout est fait, au moins 1 des qu'une chose
     est faite, et jamais de recul quand le nombre de choses faites monte ;
   - une mission REJOUEE (elle repasse a l'etape 1, garde son appreciation) ne fait pas reculer le compte ; une mission pas encore
     finie ne compte pas ;
   - la barre ne deborde jamais : toutes les missions finies, ou plus de missions finies que d'episodes n'en comptent : le compte
-    s'arrete au total, rien n'est ecrit au-dela de l'etoile, le titre et le texte restent dans leurs cases ;
+    s'arrete au total, rien n'est ecrit au-dela de l'etoile, les textes restent dans leurs cases ;
   - le nombre en chiffres (0, 1, 9, 10, 99, 100, 128, 255) ;
   - une mission de plus dans un episode (une DONNEE, aucune ligne de code) : le nombre de choses faites ne bouge pas, la barre
-    recule (60 -> 80 pixels sur 120 : 2 sur 3), et le texte dit toujours « 2 choses faites ».
+    recule (60 -> 80 pixels sur 120 : 2 sur 3), et le texte dit « 2 sur 3 » ;
+  - le repere des 70 % est a la bonne case (voir test_carnet_decouvertes.py).
 
 Aucun numero du jeu n'est recopie : tuiles lues dans donnees/interface/police.txt, constantes de src/, missions et episodes lus
 par les outils. Le total attendu est recalcule depuis donnees/episodes.
@@ -45,12 +47,12 @@ ESPACE = tc.CODES[" "]
 HEROS = lire_constantes(os.path.join(SRC, "heros.asm"), r"HEROS_[A-Z]+")
 BARRE_ASM = lire_constantes(os.path.join(SRC, "carnet", "barre.asm"), r"BARRE_[A-Z_]+")
 LARGEUR, CELLULES = BARRE_ASM["BARRE_LARGEUR"], BARRE_ASM["BARRE_CELLULES"]
-R_TITRE, R_BARRE, R_TEXTE = (BARRE_ASM[n] for n in ("BARRE_RANGEE_TITRE", "BARRE_RANGEE", "BARRE_RANGEE_TEXTE"))
+R_NOMBRE, R_LIBELLE, R_BARRE, R_MARQUE = (BARRE_ASM[n] for n in ("BARRE_RANGEE_NOMBRE", "BARRE_RANGEE_LIBELLE", "BARRE_RANGEE", "BARRE_RANGEE_MARQUE"))
 COL_TITRE = BARRE_ASM["BARRE_COL_TITRE"]
 MISSION_FINIE = lire_constantes(os.path.join(SRC, "script.inc"), r"MISSION_FINIE")["MISSION_FINIE"]
 MISSIONS_MAX = lire_constantes(os.path.join(SRC, "script.inc"), r"MISSIONS_MAX")["MISSIONS_MAX"]
 BANQUE_CARNET = lire_constantes(os.path.join(SRC, "materiel.inc"), r"BANQUE_CARNET")["BANQUE_CARNET"]
-PAGE_2 = tc.NUMEROS_DE_PAGE["CARNET_PAGE_AMOI"]
+PAGE = tc.NUMEROS_DE_PAGE["CARNET_PAGE_DECOUVERTES"]
 
 
 def texte_du_fichier(nom):
@@ -61,8 +63,7 @@ def texte_du_fichier(nom):
     return m.group(1)
 
 
-TITRE, ZERO = texte_du_fichier("BarreTxtTitre"), texte_du_fichier("BarreTxtZero")
-UNE, PLUSIEURS = texte_du_fichier("BarreTxtUne"), texte_du_fichier("BarreTxtPlusieurs")
+SUR, LIBELLE = texte_du_fichier("BarreTxtSur"), texte_du_fichier("BarreTxtLibelle")
 
 # les missions de l'aventure de l'eleve, lues dans donnees/episodes (un episode avec un titre et au moins une mission)
 MISSIONS_ELEVE = [n for e in te.TOUS if e.heros == "eleve" and e.missions for _, n in e.missions]
@@ -80,8 +81,8 @@ def pose(jeu, nom, valeur, index=0):
     jeu.pb.memory[jeu.adresse(nom) + index] = valeur
 
 
-def ouvrir_page_2(jeu, finies=(), rejouees=(), commencees=(), heros="HEROS_ELEVE"):
-    """L'eleve ouvre son carnet a la page 2. `finies` : etape finie + appreciation ; `rejouees` : appreciation gardee mais etape 1
+def ouvrir_page(jeu, finies=(), rejouees=(), commencees=(), heros="HEROS_ELEVE"):
+    """L'eleve ouvre son carnet (la page Decouvertes, la premiere). `finies` : etape finie + appreciation ; `rejouees` : appreciation gardee mais etape 1
     (une mission qu'on refait) ; `commencees` : etape 3, sans appreciation (jamais finie)."""
     pose(jeu, "wHerosJoue", HEROS[heros])
     for m in finies:
@@ -93,7 +94,7 @@ def ouvrir_page_2(jeu, finies=(), rejouees=(), commencees=(), heros="HEROS_ELEVE
     for m in commencees:
         pose(jeu, "wMissionEtapes", 3, m)
     tc.ouvrir(jeu)
-    for _ in range(PAGE_2):
+    for _ in range(PAGE):
         tc.tourner(jeu, "right")
 
 
@@ -132,12 +133,12 @@ def verifier_page(v, jeu, nom, faites, total):
     bord, cases, etoile, apres = la_barre(jeu)
     v.verifier(nom + " : le bord, les 15 cases, l'etoile au bout", (bord, cases, etoile), (DEBUT, cases_pour(px), ETOILE))
     v.verifier(nom + " : rien apres l'etoile (colonne 18)", apres, [ESPACE])
-    v.verifier(nom + " : le titre", tc.rangee(jeu, R_TITRE)[COL_TITRE:COL_TITRE + len(TITRE)], TITRE)
-    attendu = ZERO if faites == 0 else ("%d%s" % (faites, UNE if faites == 1 else PLUSIEURS))
-    v.verifier(nom + " : le texte dit ce qui est fait", tc.rangee(jeu, R_TEXTE)[COL_TITRE:COL_TITRE + len(attendu)], attendu)
-    v.verifier(nom + " : le texte tient dans sa rangee (colonne 19 = le cadre)", tuile(jeu, R_TEXTE, 19) in (ESPACE, P.noms["cadre_d"]), True)
-    mot_interdit = [m for m in ("reste", "manque", "encore") if m in tc.rangee(jeu, R_TEXTE).lower()]
-    v.verifier(nom + " : jamais ce qui manque", mot_interdit, [])
+    attendu = "%d%s%d" % (faites, SUR, total)
+    v.verifier(nom + " : le compteur « n sur N »", tc.rangee(jeu, R_NOMBRE)[COL_TITRE:COL_TITRE + len(attendu)], attendu)
+    v.verifier(nom + " : « choses apprises »", tc.rangee(jeu, R_LIBELLE)[COL_TITRE:COL_TITRE + len(LIBELLE)], LIBELLE)
+    v.verifier(nom + " : le compteur tient dans sa rangee (colonne 19 = le cadre)", tuile(jeu, R_NOMBRE, 19) in (ESPACE, P.noms["cadre_d"]), True)
+    mot_interdit = [m for m in ("reste", "manque", "encore", "mission", "reussi", "echec", "échec", "réussi") if m in (tc.rangee(jeu, R_NOMBRE) + tc.rangee(jeu, R_LIBELLE)).lower()]
+    v.verifier(nom + " : jamais ce qui manque, jamais « mission », aucun mot de reussite ni d'echec", mot_interdit, [])
 
 
 def capture(jeu, nom):
@@ -150,27 +151,30 @@ def test_les_trois_moments(v):
     v.verifier("l'aventure de l'eleve a des missions (sinon la barre n'a rien a compter)", TOTAL >= 2, True)
     for nom, finies in (("T90-1-partie-neuve", ()), ("T90-2-une-mission", MISSIONS_ELEVE[:1]), ("T90-3-aventure-finie", MISSIONS_ELEVE)):
         jeu = tc.demarrer()
-        ouvrir_page_2(jeu, finies=finies)
+        ouvrir_page(jeu, finies=finies)
         verifier_page(v, jeu, nom, len(finies), TOTAL)
-        v.verifier(nom + " : le carnet est bien sur la page 2", jeu.lire("wCarnetPage"), PAGE_2)
+        v.verifier(nom + " : le carnet est bien sur la page Decouvertes", jeu.lire("wCarnetPage"), PAGE)
         capture(jeu, nom)
         jeu.fin()
 
 
-def test_la_barre_n_est_que_pour_l_eleve_et_que_page_2(v):
+def test_la_barre_n_est_que_sur_la_page_decouvertes_et_vide_pour_les_autres(v):
     jeu = tc.demarrer()
-    ouvrir_page_2(jeu, finies=MISSIONS_ELEVE[:1])
-    tc.tourner(jeu, "left")            # la page 1 : l'agenda
-    v.verifier("page 1 : pas de barre", [tuile(jeu, R_BARRE, c) for c in range(1, 19)].count(DEBUT), 0)
-    tc.tourner(jeu, "right")
-    tc.tourner(jeu, "right")           # la page 3 : la carte
-    v.verifier("page 3 : pas de barre", [tuile(jeu, R_BARRE, c) for c in range(1, 19)].count(DEBUT), 0)
+    ouvrir_page(jeu, finies=MISSIONS_ELEVE[:1])
+    v.verifier("page Decouvertes : la barre est la", [tuile(jeu, R_BARRE, c) for c in range(1, 19)].count(DEBUT), 1)
+    for nom in ("CARNET_PAGE_CARTE", "CARNET_PAGE_REGLAGES"):
+        tc.tourner(jeu, "right")
+        v.verifier("page %s : pas de barre" % nom, [tuile(jeu, R_BARRE, c) for c in range(1, 19)].count(DEBUT), 0)
     jeu.fin()
     for heros in ("HEROS_GENDARME", "HEROS_EDUCATRICE", "HEROS_ROUXY"):
+        # la page lit les episodes du heros joue : son total est celui des missions de SES episodes (donnees/episodes), rien de fini
+        total = len([n for e in te.TOUS if e.heros == heros[len("HEROS_"):].lower() and e.missions for _, n in e.missions])
         jeu = tc.demarrer()
-        ouvrir_page_2(jeu, heros=heros)
-        toutes = [tuile(jeu, r, c) for r in range(1, 17) for c in range(1, 19)]
-        v.verifier(heros + " page 2 : pas de barre (la barre est celle de l'eleve)", DEBUT in toutes, False)
+        ouvrir_page(jeu, heros=heros)
+        attendu = "0%s%d" % (SUR, total)
+        v.verifier(heros + " : « 0 sur N », N = les missions de SES episodes",
+                   (lire_compte(jeu)[:2], tc.rangee(jeu, R_NOMBRE)[COL_TITRE:COL_TITRE + len(attendu)]), ((0, total), attendu))
+        v.verifier(heros + " : barre vide", la_barre(jeu)[1], [BARRE[0]] * CELLULES)
         jeu.fin()
 
 
@@ -210,7 +214,7 @@ def test_le_calcul_des_pixels(v):
 def test_une_mission_rejouee_ne_fait_pas_reculer(v):
     premiere, seconde = MISSIONS_ELEVE[0], MISSIONS_ELEVE[1]
     jeu = tc.demarrer()
-    ouvrir_page_2(jeu, finies=[premiere, seconde])
+    ouvrir_page(jeu, finies=[premiere, seconde])
     avant = lire_compte(jeu)
     jeu.tenir("b", 3)
     jeu.attendre(10)
@@ -219,33 +223,32 @@ def test_une_mission_rejouee_ne_fait_pas_reculer(v):
     pose(jeu, "wMissionEnCours", premiere)
     pose(jeu, "wMissionEtape", 1)
     tc.ouvrir(jeu)
-    tc.tourner(jeu, "right")
     apres = lire_compte(jeu)
     v.verifier("une mission rejouee reste comptee (faites, total, pixels inchanges)", apres, avant)
-    v.verifier("le texte n'a pas reculé non plus", tc.texte(jeu, R_TEXTE, COL_TITRE), "%d%s" % (avant[0], PLUSIEURS))
+    v.verifier("le texte n'a pas reculé non plus", tc.texte(jeu, R_NOMBRE, COL_TITRE), "%d%s%d" % (avant[0], SUR, avant[1]))
     jeu.fin()
     # une mission commencee et jamais finie ne compte pas
     jeu = tc.demarrer()
-    ouvrir_page_2(jeu, finies=[premiere], commencees=[seconde])
+    ouvrir_page(jeu, finies=[premiere], commencees=[seconde])
     v.verifier("une mission commencee, pas finie : pas comptee", lire_compte(jeu)[0], 1)
     jeu.fin()
 
 
 def test_la_barre_ne_deborde_jamais(v):
     jeu = tc.demarrer()
-    ouvrir_page_2(jeu, finies=range(MISSIONS_MAX))     # TOUTES les missions possibles finies : bien plus que celles des episodes
+    ouvrir_page(jeu, finies=range(MISSIONS_MAX))     # TOUTES les missions possibles finies : bien plus que celles des episodes
     faites, total, px = lire_compte(jeu)
     v.verifier("tout fini : le compte s'arrete au total des episodes", (faites, total, px), (TOTAL, TOTAL, LARGEUR))
     bord, cases, etoile, apres = la_barre(jeu)
     v.verifier("tout fini : 15 cases pleines, l'etoile, rien apres", (cases, etoile, apres), ([BARRE[8]] * CELLULES, ETOILE, [ESPACE]))
     # les rangees voisines ne sont pas mordues : le bord gauche (colonne 0) et droit (colonne 19) sont ceux du cadre
     cadre = {P.noms["cadre_g"], P.noms["cadre_d"]}
-    v.verifier("tout fini : le cadre est intact", [tuile(jeu, r, c) in cadre for r in (R_TITRE, R_BARRE, R_TEXTE) for c in (0, 19)], [True] * 6)
+    v.verifier("tout fini : le cadre est intact", [tuile(jeu, r, c) in cadre for r in (R_NOMBRE, R_LIBELLE, R_BARRE, R_MARQUE) for c in (0, 19)], [True] * 8)
     v.verifier("tout fini : la rangee 16 (sous le texte) est vide", {tuile(jeu, 16, c) for c in range(1, 19)}, {ESPACE})
     capture(jeu, "T90-4-tout-fini-au-maximum")
     jeu.fin()
     jeu = tc.demarrer()
-    ouvrir_page_2(jeu)
+    ouvrir_page(jeu)
     bord, cases, etoile, apres = la_barre(jeu)
     v.verifier("rien fini : 15 cases vides, l'etoile, rien apres", (cases, etoile, apres), ([BARRE[0]] * CELLULES, ETOILE, [ESPACE]))
     jeu.fin()
@@ -274,13 +277,13 @@ def test_une_mission_de_plus_fait_reculer_la_barre_pas_le_nombre(v):
         rom, sym = fabriquer_une_copie_avec_une_mission_a_l_episode_2(dossier)
         jeu = Jeu(rom=rom, sym=sym)
         jeu.attendre(180)
-        ouvrir_page_2(jeu, finies=MISSIONS_ELEVE)
+        ouvrir_page(jeu, finies=MISSIONS_ELEVE)
         faites, total, px = lire_compte(jeu)
         v.verifier("la copie a UNE mission de plus (une donnee, aucune ligne de code)", total, TOTAL + 1)
         v.verifier("le nombre de choses faites n'a pas bouge", faites, TOTAL)
         v.verifier("la barre a RECULE : elle n'est plus pleine", px, pixels_attendus(TOTAL, TOTAL + 1))
         v.verifier("la barre a recule d'au moins une case", px < LARGEUR, True)
         verifier_page(v, jeu, "copie avec une mission de plus", TOTAL, TOTAL + 1)
-        v.verifier("le texte dit toujours le meme nombre", tc.rangee(jeu, R_TEXTE)[COL_TITRE:COL_TITRE + len(str(TOTAL)) + 2], str(TOTAL) + PLUSIEURS[:2])
+        v.verifier("le texte dit toujours le meme nombre, sur un total plus grand", tc.rangee(jeu, R_NOMBRE)[COL_TITRE:COL_TITRE + len(str(TOTAL)) + len(SUR) + len(str(TOTAL + 1))], "%d%s%d" % (TOTAL, SUR, TOTAL + 1))
         capture(jeu, "T90-5-une-mission-de-plus")
         jeu.fin()

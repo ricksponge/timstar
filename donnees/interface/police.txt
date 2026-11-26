@@ -121,3 +121,7 @@ tuile barre_debut 24
 ; Numeros $01 et $02 : zone de controle des TEXTES, mais ces tuiles ne sont jamais ecrites dans un texte (comme barre_0 a barre_8).
 tuile disque_plein 01
 tuile disque_coin 02
+
+; --- CARNET3 : le repere « ▲ l'etoile » sous la barre de la page Decouvertes (un petit triangle vers le haut, comme `suite` est
+; un triangle vers le bas). Pose dans le carnet une tuile a la fois, et dans la ligne d'aide « ▲▼ ». Case libre $25.
+symbole pict_haut 25

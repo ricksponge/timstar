@@ -33,7 +33,7 @@ COMMANDES_SANS_PARAMETRE = {"SC_CARTON": "CmdCarton", "SC_FINEPISODE": "CmdFinEp
 # ne change pas de banque)
 ACCROCHES = ["SonImage", "SauverFinMission", "CoffreFinMission", "TempsDeJeuImage", "EtatDeDepart",
              "InitHeros", "InitAccueil", "InitEpisode", "InitChangement", "InitCoffre", "InitCollection",
-             "InitCroisements", "InitTemps", "InitMiniJeux", "InitSon"] + [f"CarnetPage{n}" for n in range(1, 7)]
+             "InitCroisements", "InitTemps", "InitMiniJeux", "InitSon"] + ["CarnetDecouvertes", "CarnetPage3", "CarnetPage4", "CarnetPage6"]   # CARNET3 : pages 1, 2 et 5 retirees ; la page 1 est Decouvertes
 
 
 def octets_rom0(adresse, n):

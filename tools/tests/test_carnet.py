@@ -1,15 +1,13 @@
-"""T20 et T39 : le carnet (src/carnet.asm), ses six pages (src/carnet/page1.asm a page6.asm).
+"""T20, T39 et CARNET3 : le carnet (src/carnet.asm) et ses TROIS pages (Decouvertes, Carte, Reglages).
 
-T39 : la charpente. Six onglets, gauche et droite tournent la page dans les deux sens et bouclent ;
-chaque page sait afficher son titre ; le bas rappelle « B Fermer » et « n/6 ». Le contenu des pages 2 a 6
-est le travail de T40 a T43 et T48 : ici on ne verifie que le titre.
+T39 : la charpente. Gauche et droite tournent la page dans les deux sens et bouclent ; chaque page sait afficher son titre ; le bas
+rappelle « B Fermer » et « n/3 ». CARNET3 (26 nov. 2026) : le carnet passe de six pages a trois ; les pages En cours, A moi, Collection
+et Episodes sont retirees (leurs tests aussi : voir tools/orchestration/pr/CARNET3.md). Le contenu de la page Decouvertes est dans
+test_carnet_decouvertes.py, celui de la Carte dans test_carnet_carte.py, celui des Reglages dans test_carnet_personnages.py.
 
 On verifie : Start ouvre le carnet depuis l'exploration (et pas pendant un dialogue ni une transition) ;
 B ou Start le ferme ; le gendarme ne bouge pas carnet ouvert ; l'image redevient identique pixel pour
-pixel a la fermeture ; le texte affiche suit la mission (sans mission, avec 2 notes, avec 4 notes) ;
-les personnages sont caches carnet ouvert ; captures dans docs/captures/.
-Le carnet lit la VRAIE mission en cours (T19 : wMissionEnCours, wMissionEtape, wMissionNotes) : les tests posent ces
-variables en memoire puis ouvrent le carnet ; la mission est « Le panneau tombe » de donnees/missions/essai.txt.
+pixel a la fermeture ; les personnages sont caches carnet ouvert ; le carnet a trois pages qui tournent et bouclent.
 """
 import os
 import re
@@ -42,15 +40,24 @@ CODES = police.charger_police(os.path.join(RACINE, "donnees")).codes
 DECODE = {c: ch for ch, c in CODES.items()}
 
 
-def titre_page(n):
-    """Le titre de l'onglet de la page n, lu dans src/carnet/pageN.asm (jamais recopie dans le test)."""
-    chemin = os.path.join(RACINE, "src", "carnet", "page%d.asm" % n)
+# Le fichier et l'etiquette du titre de chaque page (jamais recopie dans le test : le titre est lu dans la source).
+TITRES_DES_PAGES = {
+    "CARNET_PAGE_DECOUVERTES": ("decouvertes.asm", "DecTxtTitre"),
+    "CARNET_PAGE_CARTE": ("page3.asm", "TxtTitrePage3"),
+    "CARNET_PAGE_REGLAGES": ("page6.asm", "TxtTitrePage6"),
+}
+
+
+def titre_de(nom_de_page):
+    """Le titre de l'onglet de la page (son nom CARNET_PAGE_...), lu dans son fichier de src/carnet/."""
+    fichier, etiquette = TITRES_DES_PAGES[nom_de_page]
+    chemin = os.path.join(RACINE, "src", "carnet", fichier)
     with open(chemin, encoding="utf-8") as f:
         for ligne in f:
-            m = re.match(r'\s*TxtTitrePage%d:\s*db\s*"([^"]*)"' % n, ligne)
+            m = re.match(r'\s*%s:\s*db\s*"([^"]*)"' % etiquette, ligne)
             if m:
                 return m.group(1)
-    raise AssertionError("pas de TxtTitrePage%d dans %s" % (n, chemin))
+    raise AssertionError("pas de %s dans %s" % (etiquette, chemin))
 
 
 def demarrer():
@@ -94,7 +101,7 @@ def onglet(jeu):
 
 
 def bas(jeu):
-    """Le rappel « n/6 » du bord du bas (colonnes 12 a 18)."""
+    """Le rappel « n/3 » du bord du bas (colonnes 12 a 18)."""
     return rangee(jeu, 17)[12:19]
 
 
@@ -229,146 +236,36 @@ def test_start_ne_marche_pas_pendant_une_transition(v):
     jeu.fin()
 
 
-def test_le_texte_suit_la_mission(v):
-    jeu = demarrer()
-    # --- sans mission (le jeu vient de demarrer : aucune en cours)
-    v.verifier("au demarrage : aucune mission en cours", jeu.lire("wMissionEnCours"), AUCUNE)
-    ouvrir(jeu)
-    v.verifier("sans mission : onglet", onglet(jeu), titre_page(1))
-    v.verifier("sans mission : message", (texte(jeu, 4), texte(jeu, 5)), ("Aucune mission", "en cours."))
-    v.verifier("sans mission : pas de titre de mission", "Mission en cours" in "".join(texte(jeu, r) for r in range(18)), False)
-    copier_capture(jeu, "T20-carnet-sans-mission")
-    jeu.tenir("b", 3)
-    jeu.attendre(5)
-    # --- etape 1, aucune note : titre sur une ligne, etape sur une ligne
-    poser_mission(jeu, MISSION, 1, 0)
-    ouvrir(jeu)
-    v.verifier("etape 1 : onglet", onglet(jeu), titre_page(1))
-    v.verifier("etape 1 : titre", (texte(jeu, 3), texte(jeu, 4)), ("Le panneau tombé", ""))
-    v.verifier("etape 1 : etape", (texte(jeu, 6), texte(jeu, 7)), ("Écouter Nadia", ""))
-    v.verifier("etape 1 : aucune note", texte(jeu, 9), "Rien encore.")
-    jeu.tenir("b", 3)
-    jeu.attendre(5)
-    # --- etape 2 (17 caracteres : coupee sur deux lignes), deux notes dont une de 18 caracteres (coupee)
-    poser_mission(jeu, MISSION, 2, 0b11)
-    ouvrir(jeu)
-    v.verifier("etape 2 : coupee au dernier espace", (texte(jeu, 6), texte(jeu, 7)), ("Aller voir", "Sophie"))
-    v.verifier("note 1 (18 caracteres) : coupee", (texte(jeu, 9, 2), texte(jeu, 10)), ("-Panneau à terre", "8h"))
-    v.verifier("note 2 : une ligne", (texte(jeu, 11, 2), texte(jeu, 12)), ("-Vent cette nuit", ""))
-    v.verifier("pas de 3e note", [texte(jeu, r) for r in range(13, 17)], ["", "", "", ""])
-    copier_capture(jeu, "T20-carnet-avec-mission")
-    jeu.tenir("b", 3)
-    jeu.attendre(5)
-    # --- seule la note 2 recue : elle passe en premier (les notes se suivent dans l'ordre des numeros, sans trou)
-    poser_mission(jeu, MISSION, 4, 0b10)
-    ouvrir(jeu)
-    v.verifier("etape 4", texte(jeu, 6), "Rendre compte")
-    v.verifier("note 2 seule : en premiere place", (texte(jeu, 9, 2), texte(jeu, 11)), ("-Vent cette nuit", ""))
-    jeu.tenir("b", 3)
-    jeu.attendre(5)
-    # --- numeros absurdes : le carnet n'affiche rien de faux
-    poser_mission(jeu, une_case_vide(), 1, 0)     # une case vide de TableMissions : la premiere que build/donnees/missions.inc n'a pas donnee (25 nov. 2026 : la 6 est prise)
-    ouvrir(jeu)
-    v.verifier("mission sans donnees : comme aucune mission", texte(jeu, 4), "Aucune mission")
-    jeu.tenir("b", 3)
-    jeu.attendre(5)
-    poser_mission(jeu, MISSION, 9, 0xF0)    # etape hors limites, notes qui n'existent pas
-    ouvrir(jeu)
-    v.verifier("etape et notes hors limites : titre seul, rien d'invente",
-               (texte(jeu, 3), texte(jeu, 6), texte(jeu, 9)), ("Le panneau tombé", "", "Rien encore."))
-    jeu.tenir("b", 3)
-    jeu.attendre(5)
-    # --- retour a une mission : plus de trace de la precedente
-    poser_mission(jeu, MISSION, 1, 0)
-    ouvrir(jeu)
-    v.verifier("retour a l'etape 1 : plus de trace de la note 1", (texte(jeu, 7), texte(jeu, 10)), ("", ""))
-    # le cadre : les 4 coins
-    m = jeu.pb.memory
-    coins = [m[FENETRE + 0], m[FENETRE + 19], m[FENETRE + 17 * 32], m[FENETRE + 17 * 32 + 19]]
-    v.verifier("les 4 coins du cadre", coins, [0x10, 0x12, 0x15, 0x17])
-    jeu.fin()
-
-
-def test_quatre_notes_remplissent_la_page(v):
-    """La page sait afficher 4 notes de 2 lignes (la vraie mission d'essai n'en a que 2) : au moment de dessiner la
-    page, on remplace les donnees lues par 4 notes pleines."""
-    jeu = demarrer()
-    poser_mission(jeu, MISSION, 1, 0)
-    notes = ["Vers 18 h, un", "bruit de verre.", "Le voisin n'a", "rien entendu.",
-             "Une trace de", "boue au sol.", "Le livreur est", "passé hier."]
-
-    def remplir(_):
-        base = jeu.adresse("wCarnetNotes")
-        for k, ligne in enumerate(notes):
-            octets = [CODES[c] for c in ligne] + [0] * (17 - len(ligne))
-            for i, o in enumerate(octets):
-                jeu.pb.memory[base + 17 * k + i] = o
-        jeu.pb.memory[jeu.adresse("wCarnetNbNotes")] = 4
-
-    jeu.pb.hook_register(*jeu.symboles["CarnetPageMissions"], remplir, None)
-    ouvrir(jeu)
-    v.verifier("4 notes, 8 lignes", [texte(jeu, r, 2 if r % 2 else 3) for r in range(9, 17)],
-               ["-" + notes[0], notes[1], "-" + notes[2], notes[3], "-" + notes[4], notes[5], "-" + notes[6], notes[7]])
-    copier_capture(jeu, "T20-carnet-quatre-notes")
-    jeu.fin()
-
-
-def test_la_coupure_des_textes(v):
-    """CarnetCopierCoupe seule, sur des textes de toutes les longueurs (jusqu'a la limite de l'outil : 18)."""
-    jeu = demarrer()
-    m = jeu.pb.memory
-    source = jeu.adresse("wCarnetImage") + 100
-    dest = jeu.adresse("wCarnetNotes")
-
-    def couper(texte_):
-        for i in range(17 * 2):
-            m[dest + i] = 0x7F          # du reste : la routine doit tout remettre a zero
-        for i, c in enumerate(texte_):
-            m[source + i] = CODES[c]
-        m[source + len(texte_)] = 0
-        appeler(jeu, "CarnetCopierCoupe", HL=source, D=dest >> 8, E=dest & 255)
-        lignes = []
-        for k in (0, 17):
-            ligne = [m[dest + k + i] for i in range(17)]
-            assert ligne[16] == 0, "la ligne ne finit pas par 0"
-            lignes.append("".join(DECODE[o] for o in ligne if o))
-        return tuple(lignes)
-
-    v.verifier("vide", couper(""), ("", ""))
-    v.verifier("16 caracteres : une ligne", couper("Le panneau tombé"), ("Le panneau tombé", ""))
-    v.verifier("17 caracteres : coupe", couper("Aller voir Sophie"), ("Aller voir", "Sophie"))
-    v.verifier("18 caracteres : coupe", couper("Panneau à terre 8h"), ("Panneau à terre", "8h"))
-    v.verifier("18 caracteres, dernier espace tout au bout de la ligne 1", couper("Seize caracteres x"), ("Seize caracteres", "x"))
-    v.verifier("17 caracteres sans espace : coupe a 16", couper("Anticonstitution!"), ("Anticonstitution", "!"))
-    v.verifier("plusieurs espaces : le dernier qui tient", couper("a b c d e f g h i j"), ("a b c d e f g h", "i j"))
-    jeu.fin()
-
-
-def test_les_six_pages_tournent_dans_les_deux_sens(v):
-    """T39 : la charpente. Chaque page a son numero, son fichier, sa routine et son titre ; droite et
-    gauche les enchainent et bouclent. Le contenu des pages 2 a 6 n'est pas verifie ici : il n'existe pas."""
+def test_le_carnet_a_trois_pages_qui_tournent_dans_les_deux_sens(v):
+    """CARNET3 : le carnet a TROIS pages (Decouvertes, Carte, Reglages), dans cet ordre ; droite et gauche les enchainent et bouclent
+    (de la derniere on revient a la premiere, et de la premiere on passe a la derniere). Le nombre et les numeros viennent de
+    src/carnet.asm."""
+    v.verifier("le carnet a trois pages", NB_PAGES, 3)
     v.verifier("autant de numeros de page que de pages", len(NUMEROS_DE_PAGE), NB_PAGES)
     v.verifier("les numeros de page vont de 0 a NB_PAGES - 1",
                sorted(NUMEROS_DE_PAGE.values()), list(range(NB_PAGES)))
-    v.verifier("un fichier par page",
-               [os.path.exists(os.path.join(RACINE, "src", "carnet", "page%d.asm" % (n + 1))) for n in range(NB_PAGES)],
-               [True] * NB_PAGES)
-    titres = [titre_page(n + 1) for n in range(NB_PAGES)]
-    v.verifier("six titres differents et non vides", len(set(titres)) == NB_PAGES and all(titres), True)
+    v.verifier("l'ordre : Decouvertes, Carte, Reglages",
+               [n for n, _ in sorted(NUMEROS_DE_PAGE.items(), key=lambda kv: kv[1])],
+               ["CARNET_PAGE_DECOUVERTES", "CARNET_PAGE_CARTE", "CARNET_PAGE_REGLAGES"])
+    v.verifier("un titre par page", sorted(TITRES_DES_PAGES), sorted(NUMEROS_DE_PAGE))
+    titres = [titre_de(n) for n, _ in sorted(NUMEROS_DE_PAGE.items(), key=lambda kv: kv[1])]
+    v.verifier("trois titres differents et non vides", len(set(titres)) == NB_PAGES and all(titres), True)
+    v.verifier("les pages retirees n'ont plus de fichier",
+               [os.path.exists(os.path.join(RACINE, "src", "carnet", f)) for f in ("page1.asm", "page2.asm", "page5.asm")],
+               [False, False, False])
 
     jeu = demarrer()
     avant = image(jeu)
     pos = jeu.position()
     ouvrir(jeu)
     v.verifier("ouverture : la premiere page", jeu.lire("wCarnetPage"), 0)
-    # --- droite : les six pages a la suite, puis retour a la premiere
+    # --- droite : les trois pages a la suite, puis retour a la premiere
     for i in range(NB_PAGES):
         v.verifier("droite, page %d : le numero" % (i + 1), jeu.lire("wCarnetPage"), i)
         v.verifier("droite, page %d : l'onglet" % (i + 1), onglet(jeu), titres[i])
         v.verifier("droite, page %d : le rappel du bas" % (i + 1), bas(jeu), "« %d/%d »" % (i + 1, NB_PAGES))
         v.verifier("droite, page %d : toujours le carnet" % (i + 1), (etat(jeu), jeu.lire("hCarnet")), (ETAT_CARNET, 1))
         v.verifier("droite, page %d : la file est videe" % (i + 1), jeu.lire("hFileLec"), jeu.lire("hFileEcr"))
-        copier_capture(jeu, "T39-carnet-page%d" % (i + 1))
         tourner(jeu, "right")
     v.verifier("apres la derniere page : retour a la premiere", (jeu.lire("wCarnetPage"), onglet(jeu)), (0, titres[0]))
     # --- gauche : le meme chemin a l'envers (de la premiere on passe a la derniere)
@@ -376,13 +273,13 @@ def test_les_six_pages_tournent_dans_les_deux_sens(v):
         attendu = NB_PAGES - 1 - i
         tourner(jeu, "left")
         v.verifier("gauche : page %d" % (attendu + 1), (jeu.lire("wCarnetPage"), onglet(jeu)), (attendu, titres[attendu]))
-    v.verifier("six fois a gauche : revenu a la premiere", jeu.lire("wCarnetPage"), 0)
+    v.verifier("trois fois a gauche : revenu a la premiere", jeu.lire("wCarnetPage"), 0)
     # --- tourner les pages n'a touche ni le decor ni le gendarme
     jeu.tenir("b", 3)
     jeu.attendre(5)
     v.verifier("B : retour a l'exploration", (etat(jeu), jeu.lire("hCarnet")), (ETAT_EXPLORATION, 0))
-    v.verifier("apres six pages : image identique pixel pour pixel", bool((image(jeu) == avant).all()), True)
-    v.verifier("apres six pages : le gendarme est ou il etait", jeu.position(), pos)
+    v.verifier("apres trois pages : image identique pixel pour pixel", bool((image(jeu) == avant).all()), True)
+    v.verifier("apres trois pages : le gendarme est ou il etait", jeu.position(), pos)
     # --- on rouvre toujours sur la premiere page
     ouvrir(jeu)
     v.verifier("reouverture : la premiere page", (jeu.lire("wCarnetPage"), onglet(jeu)), (0, titres[0]))

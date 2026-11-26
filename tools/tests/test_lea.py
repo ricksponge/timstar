@@ -59,7 +59,7 @@ def parler_au_doudou(jeu, reponses=(), photos=None):
 
 
 def compteur(jeu):
-    tb.ouvrir_page_2(jeu)
+    tb.ouvrir_page(jeu)
     faites, total, _ = tb.lire_compte(jeu)
     jeu.tenir("b", 2)
     for _ in range(60):

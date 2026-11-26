@@ -74,7 +74,7 @@ def lire_oam(jeu, debut, nb):
     return [tuple(o[4 * (debut + i):4 * (debut + i) + 4]) for i in range(nb)]
 
 
-def appeler(jeu, nom, **regs):
+def appeler(jeu, nom, limite=8, **regs):
     """Fait executer la routine `nom` par l'emulateur, au debut d'un tour de boucle (comme dans
     test_video). Rend les registres au retour ; ceux du jeu sont remis ensuite."""
     pb = jeu.pb
@@ -100,7 +100,7 @@ def appeler(jeu, nom, **regs):
             etat["phase"] = 2
 
     pb.hook_register(0, point, au_point, None)
-    for _ in range(8):
+    for _ in range(limite):
         pb.tick(1)
         if etat["phase"] == 2:
             break
