@@ -1,5 +1,6 @@
 ; Textes de la mission « Un coin calme » (paquet A, A11). Scripts : donnees/scripts/un_coin_calme.asm. Mission : donnees/missions/un_coin_calme.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
+; Voix (TEXTES-I) : un personnage parle ; Timothee dit « je » (ses choix, son « A RETENIR ») ; la narration n'a pas de nom et ne dit jamais « tu ».
 ; AUCUNE explication, AUCUN mot de sante : Lise est un adulte qui aide, Octave a juste trop de bruit autour de lui.
 
 [coin_octave_debut] Octave
@@ -14,10 +15,18 @@ Tu viens ?
 > Chez Lise
 
 [coin_octave_oui] Octave
+@ Timothée
+Oui, viens avec
+moi !
+---
 D'accord. Je te
 suis.
 
 [coin_octave_lise] Octave
+@ Timothée
+Chez Lise ! Son
+bureau est calme.
+---
 Lise ? D'accord.
 On y va.
 
@@ -27,8 +36,8 @@ Je te suis.
 
 [coin_octave_hall]
 Octave hoche la
-tête. Il te suit
-sans un mot.
+tête. Il suit sans
+un mot.
 
 [coin_octave_bureau]
 Octave regarde un
@@ -60,23 +69,43 @@ Ou juste rester ?
 > Repartir
 
 [coin_lise_livre_ok] Lise
+@ Timothée
+Un livre, je veux
+bien.
+---
 Bonne idée. Prenez
 votre temps.
 
 [coin_lise_assis] Lise
+@ Timothée
+Je reste assis un
+moment.
+---
 Très bien. On est
 bien ici.
 
 [coin_lise_repartir] Lise
+@ Timothée
+Je repars, merci.
+---
 D'accord. Vous
 repartez quand
 vous voulez.
 
 [coin_lise_fin] Lise
 Ma porte reste
-ouverte. Revenez
-quand vous voulez.
+ouverte. On peut
+venir avec un ami.
 ---
-Tu sais qu'il y a
-un coin calme.
-On y entre.
+Tu vois l'étoile,
+sur le mur ? Un
+élève l'a faite.
+---
+Il dit qu'une
+vraie est tombée
+du ciel. Je crois.
+---
+@ Timothée
+À RETENIR :
+Trop de bruit ? Je
+vais chez Lise.

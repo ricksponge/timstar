@@ -1,15 +1,17 @@
 ; Textes de la mission « Le vestiaire » (paquet B, B3, numero 38). Scripts : donnees/scripts/le_vestiaire.asm. Mission : donnees/missions/le_vestiaire.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Malo, un eleve de 4e, montre le vestiaire. Aucun mot de sante. Malo parle de sport et de sacs, jamais de tenue ni de corps.
+; Voix (TEXTES-I) : Malo parle ; Timothee dit « je » (ses choix, son « A RETENIR ») ; la narration n'a pas de nom et ne dit jamais « tu ».
+; Les trois conseils : se changer vite, nommer son sac, dire un oubli au prof de sport (a verifier : usages courants, pas un reglement).
 
 [vest_debut] Malo
 On a sport demain.
-Viens voir le
-vestiaire !
+Je te montre le
+vestiaire ?
 ---
 La porte EPS, au
 milieu du mur.
-Je suis dedans.
+Je t'attends là.
 
 [vest_rappel_cour] Malo
 Je t'attends là.
@@ -23,27 +25,50 @@ au milieu du mur.
 
 [vest_accueil] Malo
 Le vestiaire, ici.
-On pose les sacs.
-Ton sport ?
+Qu'est-ce que tu
+veux savoir ?
 {choix}
-> Le foot
-> Courir
-> Un autre sport
+> Me changer
+> Mon sac
+> J'ai oublié
 
 [vest_choix_a] Malo
-Le foot, super !
-On pourra faire
-un tir au but.
+@ Timothée
+Je me change
+comment ?
+---
+On se change vite.
+Chacun regarde
+son sac. C'est ça.
+---
+Un doute ? Dis-le
+au prof de sport.
+Il est là pour ça.
 
 [vest_choix_b] Malo
-Courir, bien !
-La cour est grande
-pour ça.
+@ Timothée
+Mon sac, je le
+mets où ?
+---
+Mets ton prénom
+sur ton sac.
+---
+Comme ça, tu le
+retrouves vite
+après le cours.
 
 [vest_choix_c] Malo
-Un autre sport,
-très bien aussi.
-Il y en a plein.
+@ Timothée
+Et si j'oublie mes
+affaires ?
+---
+Un oubli, ça
+arrive à tout
+le monde.
+---
+Dis-le au prof
+avant le cours.
+Il t'aidera.
 
 [vest_malo_sac] Malo
 Pose ton sac sur
@@ -53,10 +78,10 @@ d'un autre sac.
 [vest_banc_tot]
 Un banc, avec un
 sac posé dessus.
-Parle à Malo.
+Malo veut parler.
 
 [vest_banc]
-Tu poses ton sac
+Le sac est posé
 sur le banc.
 
 [vest_indice_banc] Malo
@@ -69,13 +94,18 @@ Un banc, et un sac
 de sport posé là.
 
 [vest_fin] Malo
-Voilà, ton sac est
-bien posé. Merci
-d'être venu !
+Voilà. Tu sais où
+te changer, et où
+poser ton sac.
 ---
-Ici, on aime le
-sport. À bientôt.
-Bon sport !
+Au fait, on dit
+qu'une étoile est
+tombée du ciel !
+---
+@ Timothée
+À RETENIR :
+je me change vite.
+J'oublie ? Je dis.
 
 [vest_ordinaire] Malo
 Je pose mon sac

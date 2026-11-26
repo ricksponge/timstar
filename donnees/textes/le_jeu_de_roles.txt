@@ -2,6 +2,7 @@
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Agathe, dans la cour, joue une petite perdue ; Timothee est l'adulte qui aide. Trois questions calmes, toutes bonnes.
 ; La regle a retenir : si on est perdu, on reste sur place et on cherche un adulte. Aucun mot de sante.
+; Voix (TEXTES-I) : un personnage parle ; Timothee dit « je » (ses choix, son « A RETENIR ») ; la narration n'a pas de nom et ne dit jamais « tu ».
 
 [roles_offre] Agathe
 On joue à un jeu ?
@@ -12,34 +13,52 @@ toi, tu m'aides.
 > Plus tard
 
 [roles_offre_non] Agathe
+@ Timothée
+Plus tard, merci.
+---
 D'accord. Reviens
 quand tu veux.
 Je serai là.
 
 [roles_debut] Agathe
+@ Timothée
+Oui, d'accord !
+---
 Snif... Je suis
 perdue. Je ne sais
 plus où aller.
 
 [roles_question]
-Agathe attend. Tu
-es l'adulte qui
-aide. Que dis-tu ?
+Agathe attend.
+Il faut l'aider.
+Que dire ?
 {choix}
 > Ton prénom ?
 > On s'assoit ?
 > Je suis là.
 
 [roles_prenom] Agathe
+@ Timothée
+Quel est ton
+prénom ?
+---
 Moi, c'est Agathe.
 Merci de me parler
 si doucement.
 
 [roles_assoir] Agathe
+@ Timothée
+On s'assoit un
+moment ?
+---
 Oui, on s'assoit.
 Ça va déjà mieux.
 
 [roles_present] Agathe
+@ Timothée
+Je suis là, avec
+toi.
+---
 Tu es là. Merci !
 Je me sens mieux.
 
@@ -51,3 +70,12 @@ cherche un adulte.
 Merci du jeu !
 Voici le préau, en
 souvenir du jeu.
+---
+Et si c'était
+l'étoile qui était
+perdue ?
+---
+@ Timothée
+À RETENIR :
+je reste là et je
+cherche un adulte.
