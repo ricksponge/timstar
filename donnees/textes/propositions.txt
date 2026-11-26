@@ -1,7 +1,9 @@
-; Propositions de missions (M2, 25 novembre 2026). Quand un personnage a PLUSIEURS missions à proposer (Karim, Samia, Louane), il demande
-; d'abord « Tu as un moment ? » : « Plus tard » passe à sa mission suivante, rien n'est perdu (macro `proposer_offre`, src/script.inc ;
-; aiguillages donnees/scripts/perso_karim.asm, perso_samia.asm, perso_louane.asm). Français simple, ton calme, aucune mission nommée ici :
-; la mission explique ensuite ce qu'elle est.
+; Propositions (M2, 25 novembre 2026, reecrites en TEXTES-J). Quand un personnage a PLUSIEURS choses a proposer (Karim, Samia, Louane),
+; il demande d'abord « Tu as un moment ? » : « Plus tard » passe a sa proposition suivante, rien n'est perdu (macro `proposer_offre`,
+; src/script.inc ; aiguillages donnees/scripts/perso_karim.asm, perso_samia.asm, perso_louane.asm). Francais simple, ton calme.
+; LES TROIS VOIX : le personnage dit « tu » ; Timothee dit « je » : apres « Plus tard », une boite de Timothee redit sa reponse,
+; puis le personnage repond. La narration (« @ » seul) n'a jamais de « tu » ; ses questions sont « Que faire ? ».
+; (« Oui » ne passe par aucun texte d'ici : le script enchaine directement sur la suite, il n'y a donc pas de boite de Timothee pour « Oui ».)
 
 [offre_karim] Karim
 Dis, tu as un
@@ -13,7 +15,10 @@ te demander.
 > Oui, je t'écoute
 > Plus tard
 
-[offre_karim_non] Karim
+[offre_karim_non] Timothée
+Plus tard, merci.
+---
+@ Karim
 Pas de souci.
 Reviens quand tu
 veux.
@@ -26,7 +31,10 @@ toi.
 > Oui, je viens
 > Plus tard
 
-[offre_samia_non] Samia
+[offre_samia_non] Timothée
+Plus tard, merci.
+---
+@ Samia
 D'accord. On fera
 ça une autre fois.
 
@@ -36,20 +44,23 @@ Tu as un moment ?
 > Oui, bien sûr
 > Plus tard
 
-[offre_louane_non] Louane
+[offre_louane_non] Timothée
+Plus tard, merci.
+---
+@ Louane
 Pas de souci.
 À plus tard.
 
-; CINQ-LIEUX (25 novembre 2026) : une mission est en cours et on parle a quelqu'un qui en propose une autre. Jamais de blocage : on demande.
-; Oui : le personnage propose sa mission et l'ancienne est laissee (elle repart de zero, son donneur la repropose). Non : comme avant.
+; CINQ-LIEUX (25 novembre 2026) : une autre chose est en cours et on parle a quelqu'un qui en propose une nouvelle. Jamais de blocage : on demande.
+; Changer : le personnage propose la sienne et l'ancienne est laissee (elle repart de zero, son donneur la repropose). Continuer : comme avant.
 [changer_mission]
 @
-Tu as déjà une
-mission. On change
-de mission ?
+Une autre chose
+est déjà en cours.
+Que faire ?
 {choix}
-> Oui, changer
-> Non, je continue
+> Changer
+> Continuer
 
 ; CINQ-LIEUX : Malo propose « Les cinq lieux » (avant, elle commencait toute seule). « Plus tard » : rien n'est commence.
 [offre_malo] Malo
@@ -59,7 +70,10 @@ lieux utiles ?
 > Oui, allons-y
 > Plus tard
 
-[offre_malo_non] Malo
+[offre_malo_non] Timothée
+Plus tard, merci.
+---
+@ Malo
 Pas de souci.
 Reviens quand tu
 veux.
