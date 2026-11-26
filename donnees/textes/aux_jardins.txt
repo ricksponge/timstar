@@ -1,6 +1,7 @@
 ; Textes de la mission « Aux jardins » (numero 4). Scripts : donnees/scripts/aux_jardins.asm. Mission : donnees/missions/aux_jardins.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse.
 ; Papi Jacques a sa parcelle aux jardins partages (BOURG-16). Aucun mot de sante, rien sur la famille.
+; Voix (TEXTES-K) : Papi dit « tu » ; Timothee dit « je » et redit son choix ; @ ou sans nom = narration, sans « tu ».
 
 [jardins_offre] Papi
 Salut, mon grand !
@@ -10,16 +11,24 @@ arroser ?
 > Oui, papi
 > Plus tard
 
-[jardins_offre_non] Papi
+[jardins_offre_non] Timothée
+Plus tard, papi !
+---
+@ Papi
 Pas de souci. Les
 pousses attendent.
 Reviens vite !
 
-[jardins_debut] Papi
+[jardins_debut] Timothée
+Oui, papi ! Je
+t'aide à arroser.
+---
+@ Papi
 Voici mon jardin.
 On le partage avec
 d'autres.
 ---
+@ Papi
 Les pousses ont
 soif. Va les voir,
 près de moi.
@@ -34,35 +43,45 @@ De petites pousses
 vertes. Elles ont
 soif.
 ---
-Que fais-tu ?
+Que faire ?
 {choix}
 > J'arrose
 > Je regarde
 > Je touche
 
-[jardins_pousses_a]
+[jardins_pousses_a] Timothée
+J'arrose un peu.
+---
+@
 Un peu d'eau, tout
 doucement. Les
 pousses boivent.
 
-[jardins_pousses_b]
+[jardins_pousses_b] Timothée
+Je les regarde.
+---
+@
 Si petites ! Elles
 grandiront, avec
 du temps.
 
-[jardins_pousses_c]
+[jardins_pousses_c] Timothée
+Je touche la
+terre.
+---
+@
 La terre est douce
-sous tes doigts.
+sous les doigts.
 Ça sent bon.
 
-[jardins_pousses_fin]
+[jardins_pousses_fin] Timothée
 Papi Jacques est
 sur sa parcelle.
-Va le voir.
+Je vais le voir.
 
-[jardins_deja]
+[jardins_deja] Timothée
 Les pousses vont
-bien. Va voir
+bien. Je vais voir
 papi Jacques.
 
 [jardins_simple]
@@ -71,16 +90,21 @@ et de pousses.
 
 [jardins_fin] Papi
 Merci, mon grand !
-Les pousses sont
-contentes.
----
-Un jardin, ça
-grandit doucement.
-Il faut attendre.
----
 Tiens, des graines
-de capucine. À
-semer un jour.
+de capucine.
+---
+Aujourd'hui, on
+arrose ce qui
+poussera demain.
+---
+Un arbre, pareil :
+planté un jour, il
+pousse sans bruit.
+---
+@ Timothée
+À retenir :
+Ce que je prépare
+d'avance, ça aide.
 
 [jardins_ordinaire] Papi
 Salut, mon grand !

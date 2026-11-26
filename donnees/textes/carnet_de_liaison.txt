@@ -2,35 +2,35 @@
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
 ; Deux maisons = la vie ordinaire (donnees/textes/deux_maisons.txt) : le carnet se montre le soir, a la maison ou l'on est.
 ; Un « mot dans le carnet » est un mot de l'ecole comme un autre (une sortie, une date) : jamais un mot grave, jamais une punition.
+; Voix (TEXTES-K) : Maman parle (« tu ») ; Timothee dit « je » et redit son choix ; @ = narration, sans « tu ».
 
-[carnet_etagere]
-@
+[carnet_etagere] Timothée
 Ce soir, mon
 carnet de liaison
 est dans le sac.
 ---
-@
+Il relie le
+collège et la
+maison.
+---
 Je le montre à
 maman. Elle est
 dans le séjour.
 
-[carnet_etagere_rappel]
-@
+[carnet_etagere_rappel] Timothée
 Mon carnet est
 prêt. Maman est
 dans le séjour.
 
-[carnet_etagere_fini]
-@
+[carnet_etagere_fini] Timothée
 Le carnet est
-signé. Il peut
-retourner au sac.
+signé. Il retourne
+dans mon sac.
 
-[carnet_occupe]
-@
-Une autre chose
-d'abord. Finis-la,
-puis reviens.
+[carnet_occupe] Timothée
+J'ai autre chose
+à finir d'abord.
+Puis je reviens.
 
 [carnet_maman_question] Maman
 Tu as ton carnet ?
@@ -41,7 +41,11 @@ dedans ?
 > Non, rien
 > Regarde avec moi
 
-[carnet_maman_mot] Maman
+[carnet_maman_mot] Timothée
+Oui, il y a
+un mot.
+---
+@ Maman
 Un mot ? Montre.
 Je lis tranquille,
 puis je signe.
@@ -51,7 +55,11 @@ Maman écrit son
 nom en bas. Voilà,
 c'est signé !
 
-[carnet_maman_rien] Maman
+[carnet_maman_rien] Timothée
+Non, il n'y a
+pas de mot.
+---
+@ Maman
 Pas de mot ? Alors
 je signe la page,
 comme chaque soir.
@@ -61,7 +69,11 @@ Maman écrit son
 nom en bas. Voilà,
 c'est signé !
 
-[carnet_maman_ensemble] Maman
+[carnet_maman_ensemble] Timothée
+Regarde avec moi,
+s'il te plaît.
+---
+@ Maman
 Bonne idée.
 On tourne les
 pages ensemble.
@@ -75,6 +87,19 @@ nom en bas. Fait !
 Merci de me le
 montrer, Timothée.
 Bonne soirée !
+---
+Avec le carnet,
+je sais ce qui se
+passe au collège.
+---
+Regarde la lune.
+Les étoiles, on
+les compte demain.
+---
+@ Timothée
+À retenir :
+Mon carnet : je le
+montre le soir.
 
 [carnet_maman_fini] Maman
 Le carnet est

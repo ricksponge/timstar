@@ -2,9 +2,11 @@
 ; Scripts : donnees/scripts/doudou_perdu.asm. Mission : donnees/missions/doudou.txt. (Les anciens textes du gendarme restent dans doudou.txt, sans servir.)
 ; Ton : doux, phrases courtes, aucune enquete, rien de serieux. Lea est une petite fille du village ; Timothee l'aide a chercher son ours « Pompon ».
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse.
-; L'histoire : ce matin Lea a vu Sophie (la factrice) sur la place, puis elle est allee chez Rene Girard (le boulanger) acheter du pain,
+; L'histoire : ce matin Lea a vu Sophie (la factrice) sur la place, puis elle est allee chez Rene (le boulanger) acheter du pain,
 ; puis elle a couru vers l'ouest sur le sentier de l'ecole. Pompon est tombe dans l'herbe, a l'ouest de la rue (BOURG-01).
 ; Aucun mot de sante, rien sur la famille de Timothee.
+; Voix (TEXTES-K) : les gens disent « tu » ; Timothee dit « je » et redit son choix ; @ ou sans nom = narration, sans « tu ».
+; Les noms de famille ne sont plus ecrits dans les bulles : Sophie, René.
 
 ; ============================================================
 ;  BOURG-04 : Lea (la mission commence)
@@ -17,6 +19,14 @@ tout rouge a filé.
 Il est tombé dans
 l'herbe, à l'ouest
 Je reste là !
+---
+Il a filé comme
+une étoile !
+---
+@ Timothée
+Je demande aux
+gens autour : ils
+ont peut-être vu.
 
 [lea_rappel] Léa
 Pompon est petit
@@ -40,6 +50,11 @@ Merci, Timothée !
 Tiens, ma grosse
 bille. Elle porte
 bonheur !
+---
+@ Timothée
+À retenir :
+Pour retrouver, je
+demande autour.
 
 [lea_ordinaire] Léa
 Pompon, mon ours,
@@ -52,17 +67,21 @@ moi. Merci,
 Timothée !
 
 ; ============================================================
-;  BOURG-04 : Sophie Garnier, la factrice
+;  BOURG-04 : Sophie, la factrice
 ; ============================================================
-[lea_sophie] Sophie Garnier
+[lea_sophie] Sophie
 Léa et son ours ?
 Vus ce matin, vers
 la boulangerie.
+---
+Bien demandé ! Je
+passe partout : je
+vois tout.
 
 ; ============================================================
-;  BOURG-02 : Rene Girard, le boulanger
+;  BOURG-02 : René, le boulanger
 ; ============================================================
-[lea_girard] René Girard
+[lea_girard] René
 Léa ? Elle a pris
 du pain, avec son
 ours rouge.
@@ -81,17 +100,26 @@ rouge : Pompon !
 ---
 Il est un peu sale
 mais entier. Que
-fais-tu ?
+faire ?
 {choix}
 > Je le secoue
 > Je file chez Léa
 
-[lea_trouve_a]
+[lea_trouve_a] Timothée
+Je le secoue un
+peu.
+---
+@
 Hop, hop ! Plus de
-poussière. Allons
-voir Léa.
+poussière.
+---
+@ Timothée
+Je file voir Léa.
 
-[lea_trouve_b]
-Tu serres Pompon
-et tu files. Léa
-doit l'attendre !
+[lea_trouve_b] Timothée
+Je file chez Léa !
+---
+@
+Timothée serre
+Pompon et file.
+Léa attend !

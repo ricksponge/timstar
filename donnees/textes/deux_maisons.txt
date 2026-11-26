@@ -5,6 +5,8 @@
 ; Regle d'ecriture : deux maisons, c'est la vie ordinaire. Personne ne l'explique, personne ne s'en desole, personne
 ; ne plaint Timothee. Pas de « pourquoi », pas de comparaison. « Tu dors ou ce soir ? » est une question
 ; de copains, comme une autre.
+; T70 : un objet regarde (sac de sport, cahier) n'a pas de nom en en-tete : la narration (@) ; seul « A retenir » est dit par Timothee.
+; Voix (TEXTES-K) : un personnage dit « tu » ; Timothee dit « je » et redit son choix ; @ = narration, sans « tu ».
 ; Regle de jeu : on oublie parfois une affaire a l'autre maison. Ca se repare toujours (on prete, on demande, on
 ; s'arrange) et ca ne coute jamais de points.
 
@@ -31,6 +33,10 @@ matin.
 Chemin : la rue,
 puis le passage
 entre les maisons.
+---
+Pars un peu plus
+tôt : pas besoin
+de courir !
 
 [matin_maman] Maman
 Bonne journée !
@@ -40,6 +46,10 @@ matin.
 Chemin : le
 square, puis à
 gauche.
+---
+Pars un peu plus
+tôt : pas besoin
+de courir !
 
 ; Un indice pour le jeu « Le chemin de demain » : on se demande « je pars d'où ? » avant de marcher.
 [chemin_carrefour] Timothée
@@ -63,16 +73,24 @@ soir ?
 > Chez papa
 > Chez maman
 
-[ryan_ou_dors_papa] Ryan
+[ryan_ou_dors_papa] Timothée
+Chez papa !
+---
+@ Ryan
 Chez papa ? Cool.
 Moi, chez mamie.
 ---
+@ Ryan
 À demain !
 
-[ryan_ou_dors_maman] Ryan
+[ryan_ou_dors_maman] Timothée
+Chez maman !
+---
+@ Ryan
 Chez maman ? Cool.
 Moi, chez mamie.
 ---
+@ Ryan
 À demain !
 
 ; ============================================================
@@ -80,26 +98,34 @@ Moi, chez mamie.
 ; ============================================================
 [oubli_sac_sport]
 @
-Ton sac de sport
+Le sac de sport
 est resté ici.
 ---
-Pas grave. On
-s'arrange pour
-aujourd'hui.
+@
+Pas grave : un
+oubli, ça arrive
+à tout le monde.
 ---
-Un tee-shirt, ça
-se demande au
-prof.
+@ Timothée
+À retenir :
+Un sac oublié ?
+Je le dis au prof.
 
 [oubli_cahier]
 @
-Ton cahier est
+Le cahier est
 resté sur la
 table.
 ---
+@
 Pas grave. Ryan
-peut te prêter
-une feuille.
+peut prêter une
+feuille.
+---
+@ Timothée
+À retenir :
+Un oubli ? Je
+demande de l'aide.
 
 [oubli_college_feuille] Ryan
 Pas de cahier ?
@@ -108,3 +134,7 @@ feuille.
 ---
 Tu me la rends
 quand tu veux.
+---
+Ça m'arrive aussi.
+On oublie tous un
+truc. Pas grave !
