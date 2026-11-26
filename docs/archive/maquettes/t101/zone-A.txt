@@ -1,5 +1,5 @@
-; T101 zone A : les maisons et le trajet. 9 points, 2 avec indice etoile.
-; Papa (A07) est dessine sur MOU-03 (croise_gendarme, en civil) : pas de nouveau personnage. Maman n'a pas de point (quota).
+; T101 zone A : les maisons et le trajet. 10 points, 2 avec indice etoile.
+; Papa (A07) est dessine sur MOU-03 (croise_gendarme, en civil) : pas de nouveau personnage. Maman (A10) est dessinee sur MOU-02 (rencontre existante) : 51e point, decision de l'auteur du 26 nov.
 ; A01 : l'emploi du temps est suppose affiche sur le frigo ou au mur du coin cuisine (a verifier sur le dessin).
 
 [A01]
@@ -172,3 +172,22 @@ son chemin.
 Un voisin a vu
 une lumière filer
 dans la nuit.
+
+[A10]
+# ecran: MOU-02
+# cible: Maman, devant chez elle
+# type: personne
+# locuteur: Maman
+# appris: Le carnet de liaison se montre à la maison : un parent le signe.
+# etoile: non
+Coucou, Timothée !
+Je pars au travail
+dans un instant.
+---
+Pense au carnet de
+liaison. Ce soir,
+je le signe.
+---
+Bonne journée !
+Je t'embrasse.
+À ce soir !
