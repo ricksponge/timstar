@@ -119,6 +119,8 @@ ChargerEcran:
     ret
 .existe
     ld c, a
+    xor a
+    ld [wRelance], a        ; RELANCE : un nouvel ecran (ou une partie qui commence) remet le compteur d'indices a zero
     ld a, [hli]
     ld e, a
     ld a, [hl]

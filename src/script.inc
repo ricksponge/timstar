@@ -19,6 +19,7 @@
 ;      si DR_X, .etiquette       SC_SI       db drapeau, dw adresse : saute si le drapeau est LEVE
 ;      sinon DR_X, .etiquette    SC_SINON    db drapeau, dw adresse : saute si le drapeau est BAISSE
 ;      aller .etiquette          SC_ALLER    dw adresse : saute toujours
+;      relance .etiquette        SC_RELANCE  dw adresse : 3e passage de suite SANS avoir avance : saute a l'indice ; avant : compte et continue
 ;  Les drapeaux DR_<NOM> sont declares dans donnees/drapeaux.txt (tools/drapeaux.py les fabrique). Une
 ;  etiquette de saut est une adresse de la MEME banque que le script : l'assembleur le verifie (ASSERT).
 ;  Quand un script a pose ou ote un drapeau, la liste des personnages presents est refaite A LA FIN du
@@ -84,7 +85,8 @@ DEF SC_EPISODESUIVANT EQU 25 ; T81 : `episode_suivant .etiquette` : entre dans l
 DEF SC_LETTRE     EQU 26    ; T81 : `lettre` : donne l'objet « La lettre » et montre ses six boites (scripts_lettre.asm)
 DEF SC_TRESOR     EQU 27    ; T81 : `tresor` : le script se termine et l'ecran du tresor s'ouvre (scripts_lettre.asm). DERNIERE commande d'un script.
 DEF SC_DONNEROBJET EQU 28 ; T100 : `donner_objet OBJET_xxx` : ajoute l'objet a la collection (une fois) et dit « Tu as recu un objet ! » (donner_objet.asm)
-DEF SC_NB      EQU 29       ; nombre de commandes connues (une commande inconnue arrete le script)
+DEF SC_RELANCE   EQU 29 ; RELANCE : `relance .etiquette` : au 3e passage sans avancer, saute a l'indice (relance.asm)
+DEF SC_NB      EQU 30       ; nombre de commandes connues (une commande inconnue arrete le script)
 
 ; --- parametres de `tourner QUI, DIRECTION` ---
 ; QUI : QUI_PARLEUR = celui dont on execute le script ; 0 a 8 = la place dans la liste des presents
@@ -262,6 +264,13 @@ ENDM
 MACRO donner_objet      ; donner_objet OBJET_xxx (T100) : donne l'objet de la collection au heros joue, une seule fois (sans effet s'il l'a deja),
                         ; puis une boite « Tu as recu un objet ! ». Rend la main comme `dire` quand l'objet est nouveau.
     db SC_DONNEROBJET, \1
+ENDM
+
+MACRO relance           ; relance .etiquette (RELANCE) : au 3e passage de suite sans avancer, saute a l'etiquette (l'indice) ; avant : continue.
+                        ; Voir le contrat dans src/relance.asm. Mettre l'indice AVANT la question du personnage, et le faire finir par `aller` vers elle.
+    ASSERT BANK(\1) == BANK(@), "relance : l'etiquette doit etre dans la meme banque que le script"
+    db SC_RELANCE
+    dw \1
 ENDM
 
 MACRO tresor            ; tresor : ferme le script (comme `fin`) puis ouvre l'ecran du tresor. A mettre en DERNIER : il refuse de s'ouvrir

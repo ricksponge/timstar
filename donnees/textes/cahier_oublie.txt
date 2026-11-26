@@ -40,6 +40,11 @@ Bonne idée.
 Octave est là-bas,
 à droite.
 
+[cahier_indice] Mme Chartier
+Un petit conseil :
+Octave est là-bas,
+à droite. Il aide.
+
 [cahier_rien] Mme Chartier
 Je vois que tu
 cherches. Pas de

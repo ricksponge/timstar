@@ -15,7 +15,7 @@ L'orchestrateur les réserve donc avant de lancer (SKILL.md, moment 1).
 | Famille | Où elle fait foi | Table qui doit suivre | Garde-fou déjà en place |
 |---|---|---|---|
 | États du jeu `ETAT_` (0 à 12, `ETAT_NB` = 13) | `src/materiel.inc` | `TableEtats` dans `src/boucle.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
-| Commandes de script `SC_` (0 à 28, `SC_NB` = 29) | `src/script.inc` | `TableCommandes` dans `src/script.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
+| Commandes de script `SC_` (0 à 29, `SC_NB` = 30) | `src/script.inc` | `TableCommandes` dans `src/script.asm` | `ASSERT` avant chaque ligne de la table ; `verifier.py` |
 | Phases `PH_`, `FM_`, `DLG_`, `SCA_`, `COTE_` | le fichier `.asm` du module | - | tests à brancher sur `lire_constantes` (lignes `A FAIRE` de `verifier.py`) |
 | Drapeaux `DR_` | `donnees/drapeaux.txt` (le rang = le numéro) ; les **plages** `PLAGE_` / `MOITIE_` dans `src/materiel.inc` | la sauvegarde range par numéro | `tools/drapeaux.py` ; on ajoute **à la fin**, on ne retire rien ; `verifier.py` contrôle les plages ; **depuis T29** l'outil les fait respecter (`@commun` / `@propre <qui>` dans `donnees/drapeaux.txt`, octet de drapeau : 0 à 63 commun, 64 à 127 propre (zone haute, ticket PLACE ; 0 à 127 commun avant), 128 à 254 propre) |
 | Missions `M_` (25 au plus) | `donnees/missions/` | les tables de la sauvegarde | `ASSERT` dans `src/script.inc` |
@@ -119,8 +119,12 @@ veut un autre format le dit à la session principale (un script déjà écrit se
 | 23 | `SC_MOMENT` | 1 octet : le moment | T52 | `CmdMoment` (`saisons.asm`) |
 | 24 | `SC_SAISON` | 1 octet : la saison | T52 | `CmdSaison` (`saisons.asm`) |
 | 28 | `SC_DONNEROBJET` | 1 octet : numéro d'objet (`OBJET_xxx`) | T100 (réservé par le directeur) | `CmdDonnerObjet` (`donner_objet.asm`, banque 0 : elle lit son paramètre) |
+| 29 | `SC_RELANCE` | 2 octets : adresse de l'indice (même banque) | RELANCE | `CmdRelance` (`relance.asm`, banque 0 : elle lit son paramètre) |
 
-`donner_objet OBJET_xxx` (T100) : ajoute l'objet à la collection (une fois ; déjà obtenu = rien) et montre UNE boîte commune `objet_recu` (« Tu as reçu un objet ! », `donnees/textes/objet.txt`). À mettre avant `fin_mission` (qui sauve). Prochain numéro libre : 29.
+`donner_objet OBJET_xxx` (T100) : ajoute l'objet à la collection (une fois ; déjà obtenu = rien) et montre UNE boîte commune `objet_recu` (« Tu as reçu un objet ! », `donnees/textes/objet.txt`). À mettre avant `fin_mission` (qui sauve).
+
+`relance .etiquette` (RELANCE, `src/relance.asm`) : numéro **29** pris (mesuré : `SC_NB` valait 29, donc 29 était le suivant libre ; `SC_NB` = 30). Au 3e passage de suite sans avoir avancé, saute à l'indice. **WRAM prise : `wRelance`, 1 octet, non sauvegardé** (remis à zéro par `mission`, `etape`, `fin_mission`, `ChargerEcran`). Banque 0 : 37 octets (4 720 → 4 683 libres). Mode d'emploi : `tools/orchestration/pr/RELANCE.md`. Prochain numéro libre : 30.
+
 
 Un nom de commande n'a que des lettres (`SC_FINEPISODE`, pas `SC_FIN_EPISODE`) : `tools/tests/test_drapeaux.py` lit `SC_[A-Z]+`.
 

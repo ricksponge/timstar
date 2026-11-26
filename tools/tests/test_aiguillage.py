@@ -138,4 +138,4 @@ def test_l_aiguillage_ne_coute_rien_en_banque_0(v):
     m = re.search(r"MACRO proposer.*?ENDM", texte, re.S)
     corps = re.sub(r";.*", "", m.group(0))
     v.verifier("proposer = si, sinon (rien d'autre)", re.findall(r"^\s+(\w+)\s", corps, re.M), ["si", "sinon"])
-    v.verifier("toujours 29 commandes de script (T100 : donner_objet)", int(re.search(r"DEF SC_NB\s+EQU (\d+)", texte).group(1)), 29)
+    v.verifier("toujours 30 commandes de script (RELANCE : relance, apres T100 donner_objet)", int(re.search(r"DEF SC_NB\s+EQU (\d+)", texte).group(1)), 30)

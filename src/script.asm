@@ -205,6 +205,8 @@ TableCommandes:
     dw CmdTresor                ; T81 (scripts_lettre.asm)
     ASSERT @ - TableCommandes == SC_DONNEROBJET * 2
     dw CmdDonnerObjet           ; T100 (donner_objet.asm)
+    ASSERT @ - TableCommandes == SC_RELANCE * 2
+    dw CmdRelance               ; RELANCE (relance.asm)
 TableCommandesFin:
 ASSERT (TableCommandesFin - TableCommandes) == SC_NB * 2
 

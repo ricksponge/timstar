@@ -245,7 +245,7 @@ def test_cahier_oublie_octave_avant_la_mission_est_l_octave_d_avant(v):
 
 
 def test_cahier_oublie_les_textes(v):
-    verifier_textes(v, "cahier_", 7)
+    verifier_textes(v, "cahier_", 8)   # RELANCE : + cahier_indice
 
 
 # =====================================================================================================================

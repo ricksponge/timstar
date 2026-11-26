@@ -113,6 +113,10 @@ CmdMission:
 ; MissionPoserEtape : A = etape. La range pour la mission en cours (wMissionEtape et wMissionEtapes). Modifie AF, DE, HL.
 MissionPoserEtape:
     ld [wMissionEtape], a
+    push af
+    xor a
+    ld [wRelance], a            ; RELANCE : on a avance (mission, etape, chargement) : le compteur d'indices repart de zero
+    pop af
     ld d, a
     ld a, [wMissionEnCours]
     ld e, a
@@ -196,6 +200,8 @@ InitMissions_corps:
 
 ; fin_mission : pas de parametre. Appreciation, mission finie, puis l'ecran de fin (retenue 1 : le script rend la main).
 CmdFinMission_corps:
+    xor a
+    ld [wRelance], a            ; RELANCE : la mission avance (elle se finit) : le compteur d'indices repart de zero
     ld a, [wMissionEnCours]
     cp MISSION_AUCUNE
     jr z, .rien

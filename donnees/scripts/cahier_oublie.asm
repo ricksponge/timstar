@@ -5,6 +5,7 @@
 ;  Donnees : donnees/missions/cahier_oublie.txt (M_CAHIER_OUBLIE, 15) ; textes : donnees/textes/cahier_oublie.txt ;
 ;  drapeaux : cahier_... (propres a l'eleve) ; ecran : donnees/ecrans/mou-10.txt (Mme Chartier et Octave).
 ;
+;  RELANCE : si on revient trois fois de suite voir Mme Chartier sans etre alle voir Octave, elle donne un conseil (cahier_indice) avant la question.
 ;  DEROULE (une etape = une personne et un endroit) :
 ;    1. Chartier, en A12 (MOU-10)  : elle demande le cahier ; il n'est pas dans le sac.
 ;    2. Chartier, en A12           : on lui parle (A) : trois reponses, toutes bonnes : « Pas de cahier » (lever la main), « Je vois
@@ -39,6 +40,8 @@ Script_CahierChartier:
     fin
 .suite
     si DR_CAHIER_OCTAVE, .octave
+    relance .indice                 ; RELANCE : au 3e retour sans etre alle voir Octave, un petit conseil AVANT la question
+.question
     choix TEXTE_CAHIER_CHARTIER_QUESTION
     selon .main, .versOctave, .rien
 .main                               ; lever la main
@@ -53,6 +56,9 @@ Script_CahierChartier:
     poser DR_CAHIER_FINI
     fin_mission                     ; l'ecran de fin ; le script reprend ensuite
     fin
+.indice                             ; l'indice (RELANCE) : un conseil, puis la question comme d'habitude (on ne bloque jamais)
+    dire TEXTE_CAHIER_INDICE
+    aller .question
 .versOctave                         ; rien ne se perd : l'etape ne bouge pas
     dire TEXTE_CAHIER_VERS_OCTAVE
     fin
