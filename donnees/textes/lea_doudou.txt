@@ -70,6 +70,11 @@ Timothée !
 ;  BOURG-04 : Sophie, la factrice
 ; ============================================================
 [lea_sophie] Sophie Garnier
+@ Timothée
+Bonjour ! Vous
+avez vu Léa et
+son ours ?
+---
 Léa et son ours ?
 Vus ce matin, vers
 la boulangerie.
@@ -82,6 +87,10 @@ vois tout.
 ;  BOURG-02 : René, le boulanger
 ; ============================================================
 [lea_girard] René Girard
+@ Timothée
+Bonjour ! Vous
+avez vu Léa ?
+---
 Léa ? Elle a pris
 du pain, avec son
 ours rouge.

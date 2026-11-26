@@ -1,6 +1,6 @@
 ; Textes de la conversation « Le CDI » (paquet B, B1, numero 35). Scripts : donnees/scripts/le_cdi.asm. Mission : donnees/missions/le_cdi.txt.
 ; Regles de confort (donnees/textes/college.txt) : une consigne par boite, aucun chrono, aucune reponse n'est fausse, B pour relire.
-; Lise tient le CDI, a l'etage. Aucun mot de sante : le CDI est un endroit calme, ouvert a tous.
+; Lise tient le CDI, au hall (A04). Aucun mot de sante : le CDI est un endroit calme, ouvert a tous.
 ; Voix (TEXTES-I) : Lise parle ; Timothee dit « je » (ses choix, son « A RETENIR ») ; la narration n'a pas de nom et ne dit jamais « tu ».
 
 [cdi_debut] Lise
