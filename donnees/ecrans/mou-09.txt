@@ -32,7 +32,6 @@ _[Vποοοοοοοοοοποοο]_
 _(bbbbbbbbbbbbbbλμ)_
 ____________________
 fin
-
 porte 3 3 vers MOU-13 9 15
 porte 4 3 vers MOU-13 10 15
 porte 9 3 vers MOU-10 9 15
@@ -40,11 +39,9 @@ porte 10 3 vers MOU-10 10 15
 porte 16 16 vers MOU-08 16 8
 porte 17 16 vers MOU-08 17 8
 
-; Hugo cherche sa salle : le premier jour on se perd, et tout le monde le voit. Depuis la mission « Les trois portes » (paquet A, A1),
-; son script est donnees/scripts/trois_portes.asm : il redit d'abord le texte d'avant (college_hugo_couloir, src/scripts_college.asm, T69).
-perso hugo 6 5 regard=haut script=PortesHugo
-
-; Les trois plaques de porte, avec A (A11, A12, A13) : 3 declencheurs, la plaque au-dessus de la porte et la porte elle-meme.
-declencheur 3 1 3 5 mode=a script=PortesA11
-declencheur 9 1 3 5 mode=a script=PortesA12
-declencheur 15 1 3 5 mode=a script=AfficheA13   ; B3 : aiguillage (donnees/scripts/lire_le_panneau.asm) : « Lire le panneau » (A14) en cours -> la voix de A13 ; sinon la plaque d'avant
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; B13 : Hugo, un élève de 6e
+perso hugo 6 5 regard=haut script=Point_B13
+; B12 : La plaque A12
+declencheur 9 1 3 5 mode=a script=Point_B12

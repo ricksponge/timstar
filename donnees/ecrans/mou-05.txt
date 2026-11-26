@@ -34,26 +34,20 @@ grille
 ÌÌÌÌÌÌÌÌØØØØÌÌÌÌÌÌÌÌ
 ÌÌÌÌÌÌÌÌØØØØÌÌÌÌÌÌÌÌ
 fin
-
-; Deux eleves de 6e arrives en avance : le premier jour, eux aussi regardent le panneau.
-; Leurs scripts (donnees/textes/college.txt) sont dans src/scripts_college.asm (T69).
-perso ryan 6 10 regard=haut script=VisiteRyan
-; Louane a un AIGUILLAGE (donnees/scripts/perso_louane.asm, B3) : la visite, « Aider Louane » (A15, mission 32), puis la Louane ordinaire.
-perso louane 12 10 regard=haut script=LouaneAiguillage
-
-; Les panneaux (T69, coupes en deux par T91) : A les lit depuis la ligne 9, devant l'un des deux ou dans l'allee (colonnes 8 a 11 :
-; la case en face est le milieu du mur de panneaux, on lit le nom du college d'ou qu'on le regarde).
-declencheur 0 5 20 4 mode=a script=VisitePanneau
-
 ; L'arret de la ville (T69, refait en ARRET) : un abri de tram avec le panneau « T10 » (colonnes 0 a 3, lignes 9 a 11 : collee au bord, sinon il resterait une allee d'une case). Son banc (colonnes 1 et 2,
 ; ligne 11) ramene a la station du T10 (BOURG-12). On arrive juste devant lui, en (1, 12). L'accent « tram » colore le panneau (vert) : aucun
 ; autre bloc de cet ecran n'est en palette 6.
 porte 1 11 vers BOURG-12 8 7
 porte 2 11 vers BOURG-12 9 7
 
-; A7 « Le bon chemin » (mission 27), le panneau du college : A depuis l'allee (lignes 9 et 10, colonnes 8 a 11), apres le passage pieton.
-declencheur 8 9 4 2 mode=a script=ChemPanneau
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; B02 : Ryan, un élève de 6e
+perso ryan 6 10 regard=haut script=Point_B02
+; B03 : Louane, une élève de 6e
+perso louane 12 10 regard=haut script=Point_B03
+; B01 : Le panneau du college
+declencheur 0 5 20 4 mode=a script=Point_B01
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 15 11 2 1 mode=a script=BourgBanc
 declencheur 3 9 1 3 mode=a script=BourgAbri

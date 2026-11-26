@@ -31,16 +31,17 @@ i>@@@?MM\~MMPJMM\~Mo
 588899889888889888#4
 77777777788777777777
 fin
-
 ; La porte de la mediatheque (colonnes 12-13) mene a l'interieur (INT-14, mission 37).
 porte 12 6 vers INT-14 9 15
 porte 13 6 vers INT-14 10 15
 
-; Mamie Myriam, devant la mediatheque. Pas de dialogue ici : elle parle dans la mediatheque (INT-14).
-perso myriam 14 7 regard=bas script=BourgMyriam
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
-declencheur 9 9 2 2 mode=a script=BourgFontaine
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; C08 : tante Myriam, devant la médiathèque
+perso myriam 14 7 regard=bas script=Point_C08
+; C15 : la fontaine de la Grand'Place
+declencheur 9 9 2 2 mode=a script=Point_C15
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 1 9 6 2 mode=a script=BourgEtal
 declencheur 3 13 2 2 mode=a script=BourgEtal
 declencheur 12 12 2 1 mode=a script=BourgBanc

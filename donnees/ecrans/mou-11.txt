@@ -31,17 +31,16 @@ _[,.yY:,...:,.yY:,]_
 _(bbbbbbb=+bbbbbbb)_
 ____________________
 fin
-
 porte 9 16 vers MOU-07 14 5
 porte 10 16 vers MOU-07 15 5
 
-; Lila, de la 6e 2, deja assise pres du comptoir (script : src/scripts_college.asm, T69).
-; Depuis T98, son script est son AIGUILLAGE (donnees/scripts/perso_lila.asm) : il choisit entre la visite, « Le premier plateau » et la Lila ordinaire.
-perso lila 12 6 regard=bas script=LilaAiguillage
-
-; A13 « Le plan du hall » (mission 6) : le comptoir du self (colonnes 4 a 10, lignes 4 et 5) : A depuis la ligne 6, face au comptoir.
-; Avant la mission, il dit seulement un mot. Script : donnees/scripts/le_plan_du_hall.asm.
-declencheur 4 4 7 2 mode=a script=PlanSelf
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; D03 : Lila, élève de 6e 2
+perso lila 12 6 regard=bas script=Point_D03
+; D07 : le menu du self
+declencheur 8 2 5 2 mode=a script=Point_D07
+; D08 : le comptoir et les plateaux
+declencheur 4 4 7 2 mode=a script=Point_D08
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 17 4 1 2 mode=a script=BourgPlante

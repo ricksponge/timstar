@@ -34,21 +34,16 @@ grille
 ÆÀÀÀÃÀÀÀÀÀÀÀÀÀÀÀÃÀÀÀ
 ÆÀÀÀÅÀÀÀÀÀÀÀÀÀÀÀÅÀÀÀ
 fin
-
 ; La porte de chez maman (la maison de gauche) : on arrive dans la piece de vie, en bas, devant le paillasson.
 porte 5 8 vers INT-09 9 15
 porte 6 8 vers INT-09 10 15
 
-; La plaque du square (T69) : A devant la haie et sa plaque la lit.
-declencheur 3 11 15 2 mode=a script=PlaqueSquareFrancoisRude
-
-; A7 « Le bon chemin » (mission 27), le depart chez maman : A sur le dallage, devant la porte (on arrive en bas de la porte, face au square).
-declencheur 3 10 6 1 mode=a script=ChemDepartMaman
-
-; Rencontre : maman (dessin `croise_educatrice`), a droite de la maison, tournee vers le dallage (lignes 9-10) qu'on suit pour sortir.
-; Un seul jeu de personnages sur l'ecran. Echange court et repetable, sans drapeau (donnees/scripts/rencontres.asm).
-perso croise_educatrice 11 7 regard=bas script=RencontreMaman
-
-; Derniers trous : ce que l'on touche avec A (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX).
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; A10 : Maman, devant chez elle
+perso croise_educatrice 11 7 regard=bas script=Point_A10
+; A09 : la plaque du square François Rude
+declencheur 3 11 15 2 mode=a script=Point_A09
+; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 6 15 2 1 mode=a script=BourgBanc
 declencheur 12 15 2 1 mode=a script=BourgBanc

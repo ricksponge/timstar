@@ -32,16 +32,14 @@ _[,,,,,,,,,,,,,,,,]_
 _(bbbbbbb=+bbbbbbb)_
 ____________________
 fin
-
 porte 9 16 vers MOU-02 5 9
 porte 10 16 vers MOU-02 6 9
 porte 3 3 vers INT-10 9 15
 porte 4 3 vers INT-10 10 15
 
-; Le cahier, sur la table (T69) : A devant la table.
-declencheur 7 9 4 1 mode=a script=OubliCahier
-
-; B3 « Carnet a signer » (mission 25) : maman (Emilie) est dans la piece de vie des que la mission est commencee (presence=carnet_pris), pres de la table.
-; Dessin : `croise_educatrice` (le dessin d'ecran d'Emilie quand on joue un autre heros, comme papa dans INT-11). Rouxy est dans la chambre (INT-10) :
-; un ecran ne charge qu'UN jeu d'autre heros (donnees/persos/croise_*.txt), maman et Rouxy ne peuvent pas etre dans la meme piece.
-perso croise_educatrice 12 8 regard=gauche presence=carnet_pris script=CarnetMaman
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; A02 : Rouxy, le chien (son panier)
+declencheur 14 4 3 3 mode=a script=Point_A02
+; A03 : le cahier sur la table
+declencheur 7 9 4 1 mode=a script=Point_A03

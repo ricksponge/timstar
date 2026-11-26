@@ -29,17 +29,16 @@ _[,...:,...:,...:,]_
 _(bbbbbbb=+bbbbbbb)_
 ____________________
 fin
-
 porte 9 16 vers MOU-13 9 4
 porte 10 16 vers MOU-13 10 4
 
-; Karim surveille la permanence (script de la mission 36 : donnees/scripts/ma_permanence.asm).
-perso karim 12 4 regard=bas script=PermKarim
-
-; Les tables : A depuis la case en dessous. Les trois doubles tables du haut et du bas disent la meme chose.
-declencheur 4 6 2 1 mode=a script=PermTable
-declencheur 9 6 2 1 mode=a script=PermTable
-declencheur 14 6 2 1 mode=a script=PermTable
-declencheur 4 10 2 1 mode=a script=PermTable
-declencheur 9 10 2 1 mode=a script=PermTable
-declencheur 14 10 2 1 mode=a script=PermTable
+; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
+; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; D11 : la table de permanence
+declencheur 4 6 2 1 mode=a script=Point_D11
+; D11 : la table de permanence
+declencheur 9 6 2 1 mode=a script=Point_D11
+; D11 : la table de permanence
+declencheur 14 6 2 1 mode=a script=Point_D11
+; D11 : la table de permanence
+declencheur 4 10 2 1 mode=a script=Point_D11
