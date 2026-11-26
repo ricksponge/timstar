@@ -143,11 +143,11 @@ def le_chemin(v, M, jeu, nom, photos=False):
     tc.aller_dans(jeu, "MOU_03", 9, 5)
     j = tv.lire_a(jeu, PASSAGE, tc.HAUT, photos={"boite": 1, "nom_boite": "A7-passage"} if photos else None)
     v.verifier(f"{nom} : le passage pieton", tv.commence_par(j, "chemin_passage"), [])
-    v.verifier(f"{nom} : deux points, etape 3", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (2, 3))
+    v.verifier(f"{nom} : deux points, etape 3 (la grille)", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (2, 3))
     tc.aller_dans(jeu, "MOU_05", 9, 15)
     j = tv.lire_a(jeu, PANNEAU, tc.HAUT, photos={"boite": 1, "nom_boite": "A7-panneau"} if photos else None)
     v.verifier(f"{nom} : le panneau", tv.commence_par(j, "chemin_panneau"), [])
-    v.verifier(f"{nom} : trois points, etape 4", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (3, 4))
+    v.verifier(f"{nom} : SIMPL-B, le panneau n'est plus une etape : rien ne change", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (2, 3))
     tc.aller_dans(jeu, "MOU_06", 9, 15)
     return tv.lire_a(jeu, GRILLE, tc.HAUT, photos={"boite": 1, "nom_boite": "A7-grille", "fin_mission": "A7-fin-mission"} if photos else None)
 
@@ -166,7 +166,7 @@ def test_le_bon_chemin_depuis_papa_et_depuis_maman_au_meme_carrefour(v):
         v.verifier("redemander le depart : « je suis deja en route », aucun point de plus", (tv.commence_par(j, "chemin_depart_deja"), jeu.lire("wPointsMission")), ([], 1))
         j = le_chemin(v, M, jeu, f"depart {k}", photos=(k == 0))
         v.verifier("la grille : le mot de la fin", tv.commence_par(j, "chemin_grille", "objet_recu"), [])
-        v.verifier("fini, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_CHEMIN)), (FINIE, 3, (True, True, True, True)))
+        v.verifier("fini, niveau 3, quatre points donnes", (pa.etat(jeu, M), pa.niveau(jeu, M), pa.flags(jeu, FLAGS_CHEMIN)), (FINIE, 3, (True, True, False, True)))
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
         j = tv.lire_a(jeu, GRILLE, tc.HAUT)
         v.verifier("apres la mission, la grille redit un mot simple", tv.commence_par(j, "chemin_grille_libre"), [])
@@ -184,14 +184,14 @@ def test_le_bon_chemin_rien_ne_se_perd_et_l_ordre_est_libre(v):
     v.verifier("avant la mission : le passage dit un mot", tv.commence_par(j, "chemin_passage_libre"), [])
     v.verifier("... rien n'est commence", (pa.etat(jeu, M), pa.flags(jeu, FLAGS_CHEMIN)), (0, (False,) * 4))
     jeu.fin()
-    # le panneau avant le passage : l'etape ne recule pas ; la grille donne le point du passage qui manque
+    # le panneau ne compte plus ; le passage fait avancer vers la grille ; la grille donne le point du passage qui manque
     jeu, _ = partir(DEPART_PAPA)
     tc.aller_dans(jeu, "MOU_05", 9, 15)
     tv.lire_a(jeu, PANNEAU, tc.HAUT)
-    v.verifier("le panneau d'abord : deux points, etape 4", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (2, 4))
+    v.verifier("le panneau d'abord : il ne compte pas (un point, etape 2)", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (1, 2))
     tc.aller_dans(jeu, "MOU_03", 9, 5)
     tv.lire_a(jeu, PASSAGE, tc.HAUT)
-    v.verifier("le passage ensuite : trois points, l'etape ne recule pas", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (3, 4))
+    v.verifier("le passage ensuite : deux points, etape 3 (la grille)", (jeu.lire("wPointsMission"), pa.etat(jeu, M)), (2, 3))
     # la grille sans le passage ni le panneau : tous les points sont donnes quand meme
     jeu2, _ = partir(DEPART_MAMAN)
     tc.aller_dans(jeu2, "MOU_06", 9, 15)
@@ -214,7 +214,7 @@ def test_le_bon_chemin_une_seule_mission_a_la_fois(v):
 
 
 def test_le_bon_chemin_les_textes_et_la_plage(v):
-    pa.verifier_textes(v, "chemin_", 12)   # 11 textes de la mission + chemin_carrefour (deux_maisons.txt)
+    pa.verifier_textes(v, "chemin_", 14)   # 13 textes de la mission (dont 2 indices, SIMPL-B) + chemin_carrefour (deux_maisons.txt)
     with open(os.path.join(RACINE, "donnees", "missions", "bon_chemin.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
     v.verifier("la plage va de chemin_pris a chemin_fini", ligne[1:], ["chemin_pris", "chemin_fini"])

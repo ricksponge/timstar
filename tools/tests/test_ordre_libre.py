@@ -2,9 +2,11 @@
 
   1. La visite des lieux est une mission comme les autres : plus de garde « visite finie » dans donnees/scripts/, ni de `presence=` sur ses
      drapeaux dans les ecrans. Seul l'ordre INTERNE de la visite reste (« Derriere la grille », puis « Cinq lieux »).
-  2. Un personnage qui a plusieurs missions a proposer (Karim : Oser demander, A qui parler ?, Karate ; Samia : la visite, Quatre adultes,
-     Le mot de retard ; Louane : la visite, Aider Louane) DEMANDE « Tu as un moment ? ». « Plus tard » passe a la suivante : aucune mission
-     n'est cachee derriere une autre, et quand toutes sont reportees le tour recommence.
+  2. Un personnage qui a plusieurs missions a proposer (Karim : Oser demander, A qui parler ?, Karate, Le plan du hall ; Samia : la visite,
+     Quatre adultes, Le mot de retard ; Louane : la visite, Aider Louane) en propose une a la fois. SIMPL-B (26 nov. 2026) : Karim et Samia ne
+     DEMANDENT plus « Tu as un moment ? » : parler lance la premiere mission pas finie (`proposer_reporte` : un drapeau « plus tard » LEVE passe
+     son tour, ce que ces tests posent a la main ; seul « Karate » pose encore sa propre question, dans karate.asm). Louane demande encore
+     (autre ticket). Aucune mission n'est cachee derriere une autre, et quand toutes sont reportees le tour recommence.
   3. Quand une mission est en cours, personne n'en propose une autre. La liste de TOUTES les missions de l'eleve est a un seul endroit
      (`autres_missions`, src/script_eleve.inc) et ce test la compare aux donnees.
 
@@ -73,6 +75,13 @@ def dire_plus_tard_a_karim(jeu, fois):
         tr.pilote(jeu, refus=1)
 
 
+def reporter(jeu, ordre, fois):
+    """SIMPL-B : Karim et Samia ne demandent plus rien. Pour jouer la k+1-eme mission de leur liste, on pose a la main le drapeau
+    « plus tard » des `fois` premieres (ce que faisaient les refus d'avant) : `proposer_reporte` passe alors son tour."""
+    for pris in ordre[:fois]:
+        tc.fixer(jeu, pris[:-len("_pris")] + "_plus_tard")
+
+
 # ------------------------------------------------------------------ 1. les sources
 def test_la_garde_couvre_toutes_les_missions_de_l_eleve(v):
     """`autres_missions` (src/script_eleve.inc) nomme les drapeaux « pris » et « fini » de CHAQUE mission de l'eleve, ni plus, ni moins."""
@@ -117,13 +126,17 @@ def test_une_mission_du_college_se_joue_sans_avoir_fait_la_visite(v):
 
 
 def test_le_mot_de_retard_se_joue_sans_quatre_adultes_ni_la_visite(v):
-    """Samia propose la visite, « Quatre adultes », « Le mot de retard » : en disant « Plus tard » deux fois, on commence la derniere,
-    sans avoir fini (ni commence) les deux autres."""
+    """Samia lance la visite, « Quatre adultes », « Le mot de retard » dans cet ordre, sans question : si les deux premieres sont reportees
+    (drapeaux « plus tard » leves), la derniere commence, sans avoir fini (ni commence) les deux autres."""
     jeu = pa.debut("MOU_06", 9, 15)
-    dire_plus_tard(jeu, SAMIA, 2)
+    j = tv.parler_a(jeu, SAMIA)
+    v.verifier("sans report, Samia lance la premiere (la visite) sans aucune question", (j.offres, tv.propre(jeu, "visite_grille_pris")), (0, True))
+    jeu.fin()
+    jeu = pa.debut("MOU_06", 9, 15)
+    reporter(jeu, ("visite_grille_pris", "quatre_pris", "retard_pris"), 2)
     tv.parler_a(jeu, SAMIA)
-    v.verifier("deux « Plus tard », puis « Le mot de retard » commence", (tv.propre(jeu, "retard_pris"), tv.etat_mission(jeu, tm.numero_mission("mot_de_retard"))), (True, 2))
-    v.verifier("... la visite et « Quatre adultes » n'ont pas commence, leur « plus tard » est leve",
+    v.verifier("deux reports, puis « Le mot de retard » commence", (tv.propre(jeu, "retard_pris"), tv.etat_mission(jeu, tm.numero_mission("mot_de_retard"))), (True, 2))
+    v.verifier("... la visite et « Quatre adultes » n'ont pas commence, leur « plus tard » est leve (pose a la main)",
                (tv.propre(jeu, "visite_grille_pris"), tv.propre(jeu, "quatre_pris"), tv.propre(jeu, "visite_grille_plus_tard"), tv.propre(jeu, "quatre_plus_tard")),
                (False, False, True, True))
     v.verifier("... et rien d'autre n'a commence", en_cours(jeu, "mot_de_retard"), [])
@@ -133,8 +146,8 @@ def test_le_mot_de_retard_se_joue_sans_quatre_adultes_ni_la_visite(v):
 # ------------------------------------------------------------------ 3. Karim : Karate sans Oser demander
 def test_karim_propose_karate_sans_avoir_fait_oser_demander(v):
     jeu = pa.debut("MOU_08", 9, 15)
-    dire_plus_tard_a_karim(jeu, 2)                      # Oser demander : plus tard ; A qui parler ? : plus tard
-    v.verifier("deux fois « Plus tard » : Karim n'a rien commence, les deux sont reportees",
+    reporter(jeu, ("oser_pris", "parler_pris"), 2)       # Oser demander : plus tard ; A qui parler ? : plus tard (SIMPL-B : poses a la main, Karim ne demande plus)
+    v.verifier("deux reports : Karim n'a rien commence, les deux sont reportees",
                (tv.propre(jeu, "oser_plus_tard"), tv.propre(jeu, "parler_plus_tard"), tv.propre(jeu, "oser_pris"), tv.propre(jeu, "parler_pris")),
                (True, True, False, False))
     tv.aborder(jeu, *KARIM)
@@ -156,8 +169,8 @@ def test_chaque_mission_d_un_personnage_a_plusieurs_missions_peut_commencer_la_p
     for ident, (c, l), perso, ordre in cas:
         for k, voulu in enumerate(ordre):
             jeu = pa.debut(ident, c, l)
-            if perso == KARIM:
-                dire_plus_tard_a_karim(jeu, k)
+            if perso in (KARIM, SAMIA):
+                reporter(jeu, ordre, k)                      # SIMPL-B : ni Karim ni Samia ne demandent plus ; on pose le report
             else:
                 dire_plus_tard(jeu, perso, k)
             if voulu == "karate_pris":
@@ -175,7 +188,7 @@ def test_quand_tout_est_reporte_le_tour_recommence(v):
     recommence par la premiere (les « plus tard » sont baisses) : on peut alors dire oui a « Oser demander »."""
     jeu = pa.debut("MOU_08", 9, 15)
     tc.fixer(jeu, "plan_fini")                           # (25 nov. 2026 : « Le plan du hall » est la 4e offre de Karim ; elle se joue dans test_episode9.py)
-    dire_plus_tard_a_karim(jeu, 2)
+    reporter(jeu, ("oser_pris", "parler_pris"), 2)
     tv.parler_a(jeu, KARIM, reponses=[1])                # le karate pose sa propre question : « Plus tard » aussi
     v.verifier("tout est reporte : trois « plus tard » leves, rien n'est commence",
                [tv.propre(jeu, n) for n in ("oser_plus_tard", "parler_plus_tard", "karate_plus_tard", "oser_pris", "parler_pris", "karate_pris")],

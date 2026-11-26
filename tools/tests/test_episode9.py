@@ -1,6 +1,6 @@
 """Episode 9 de l'eleve « Un coup de main » (25 novembre 2026) : quatre missions, JOUEES aux vraies touches, A PIED depuis le parvis du college.
 
-  6  « Le plan du hall »  (A13)  Karim (hall MOU-08) -> le tableau de A12 (MOU-10), le comptoir du self (MOU-11), le bureau de Lise (MOU-12), dans l'ordre qu'on veut -> Karim.
+  6  « Le plan du hall »  (A13)  SIMPL-B : Karim (hall MOU-08) lance sans question -> le bureau de Lise (MOU-12), UN seul endroit -> Karim. (Le tableau de A12 et le comptoir du self ne comptent plus.)
   7  « A son rythme »     (A17)  Louane (parvis MOU-05) : une trousse qui ne ferme pas, trois gestes (attendre / vas-y / montrer), une seule conversation.
   8  « Le jeu de roles »   (A16)  Agathe (cour MOU-07) joue une petite perdue : trois questions calmes, la regle « si on est perdu, on reste et on cherche un adulte ».
   9  « Un pain merci »           Sophie Garnier (BOURG-04) -> Rene Girard (BOURG-02, trois facons de demander) -> Sophie : village voisin, a pied par la liaison BOURG-16 / BOURG-02.
@@ -96,7 +96,7 @@ def test_les_donnees_l_episode_9_et_les_quatre_missions(v):
         with open(os.path.join(DONNEES, "missions", nom + ".txt"), encoding="utf-8") as f:
             ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
         v.verifier(f"{nom} : la plage va du premier au dernier drapeau", ligne[1:], [flags[0], flags[-1]])
-        pa.verifier_textes(v, flags[0].split("_")[0] + "_", {"le_plan_du_hall": 12, "a_son_rythme": 7, "le_jeu_de_roles": 8, "un_pain_merci": 10}[nom])
+        pa.verifier_textes(v, flags[0].split("_")[0] + "_", {"le_plan_du_hall": 9, "a_son_rythme": 7, "le_jeu_de_roles": 8, "un_pain_merci": 10}[nom])
     tous = sum(len(f) for f in MISSIONS.values())
     v.verifier("moins de 24 drapeaux en tout (16 : une plage par mission)", (tous, tous < 24), (16, True))
     v.verifier("aucun objet cree : les quatre existent deja dans le jeu", [isinstance(objet(m), int) for m in MISSIONS], [True] * 4)
@@ -134,6 +134,7 @@ def porte(jeu, depuis, d, vers):
 
 
 def test_le_plan_du_hall_parcours_a_pied_depuis_le_parvis(v):
+    """SIMPL-B : Karim lance (aucune question), le bureau de Lise est le SEUL endroit, retour a Karim."""
     M = pa.mission("le_plan_du_hall")
     OBJ = objet("le_plan_du_hall")
     jeu = a_pied_jusqu_a_la_cour()
@@ -142,48 +143,35 @@ def test_le_plan_du_hall_parcours_a_pied_depuis_le_parvis(v):
     v.verifier("on est au hall (MOU-08), venu a pied", jeu.lire("wEcranNum"), tc.E["MOU_08"])
     photo(jeu, "plan-1-le-hall-et-le-plan")
     v.verifier("avant : l'objet n'est pas la, aucun drapeau, pas de mission", (tdo.a_l_objet(jeu, OBJ), drapeaux(jeu, FLAGS_PLAN), pa.etat(jeu, M)), (False, tous_faux(FLAGS_PLAN), 0))
-    j = tv.parler_a(jeu, KARIM_HALL, reponses=[0], photos={"boite": 1, "nom_boite": "plan-2-karim-offre"})
-    v.verifier("Karim : l'offre, puis les trois endroits (trois boites)", tv.commence_par(j, "plan_offre", "plan_debut"), [])
-    v.verifier("mission commencee, etape 2, zero point (rien n'est encore vu)", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 0))
+    j = tv.parler_a(jeu, KARIM_HALL, photos={"boite": 1, "nom_boite": "plan-2-karim-debut"})
+    v.verifier("Karim : le plan, le bureau de Lise (deux boites), sans offre", tv.commence_par(j, "plan_debut"), [])
+    v.verifier("aucune question avant la mission", (j.offres, j.choix), (0, 0))
+    v.verifier("mission commencee, etape 2, un point", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
     v.verifier("drapeaux : pris seulement", drapeaux(jeu, FLAGS_PLAN), (True, False, False, False, False, False))
     pa.agenda(jeu, "plan-3-agenda")
     j = tv.parler_a(jeu, KARIM_HALL)
-    v.verifier("Karim, en cours : il redit ce qui reste, sans point de plus", (tv.commence_par(j, "plan_rappel"), jeu.lire("wPointsMission")), ([], 0))
-    # 1er endroit : le bureau de Lise (le plus pres) ; l'ordre est libre
+    v.verifier("Karim, en cours : il redit ou aller, sans point de plus", (tv.commence_par(j, "plan_rappel"), jeu.lire("wPointsMission")), ([], 1))
+    # l'endroit : le bureau de Lise (porte en haut a droite du hall)
     porte(jeu, tc.pos(14, 4), HAUT, "MOU_12")
     j = tv.lire_a(jeu, BUREAU, HAUT, photos={"boite": 1, "nom_boite": "plan-4-le-bureau"})
-    v.verifier("le bureau de Lise : un point", (tv.commence_par(j, "plan_bureau"), jeu.lire("wPointsMission"), pa.etat(jeu, M)), ([], 1, 2))
+    v.verifier("le bureau de Lise : trois points, etape 3 (retour chez Karim)", (tv.commence_par(j, "plan_bureau"), jeu.lire("wPointsMission"), pa.etat(jeu, M)), ([], 3, 3))
     j = tv.lire_a(jeu, BUREAU, HAUT)
-    v.verifier("le bureau une 2e fois : « deja vu », aucun point de plus", (tv.commence_par(j, "plan_deja"), jeu.lire("wPointsMission")), ([], 1))
+    v.verifier("le bureau une 2e fois : « deja vu », aucun point de plus", (tv.commence_par(j, "plan_deja"), jeu.lire("wPointsMission")), ([], 3))
     porte(jeu, tc.pos(9, 15), BAS, "MOU_08")
-    # 2e endroit : le tableau de la salle A12
-    porte(jeu, tc.pos(16, 8), HAUT, "MOU_09")
-    porte(jeu, tc.pos(9, 4), HAUT, "MOU_10")
-    j = tv.lire_a(jeu, TABLEAU, HAUT, photos={"boite": 1, "nom_boite": "plan-5-le-tableau"})
-    v.verifier("le tableau de A12 : un point, l'etape ne bouge pas (il en reste un)", (tv.commence_par(j, "plan_salle"), jeu.lire("wPointsMission"), pa.etat(jeu, M)), ([], 2, 2))
-    porte(jeu, tc.pos(9, 15), BAS, "MOU_09")
-    porte(jeu, tc.pos(16, 15), BAS, "MOU_08")
-    # 3e endroit : le comptoir du self
-    tv.du_hall_a_la_cour(jeu)
-    tv.au_self(jeu)
-    j = tv.lire_a(jeu, COMPTOIR, HAUT, photos={"boite": 1, "nom_boite": "plan-6-le-comptoir"})
-    v.verifier("le comptoir du self : trois points, les trois sont vus : etape 3", (tv.commence_par(j, "plan_self"), jeu.lire("wPointsMission"), pa.etat(jeu, M)), ([], 3, 3))
-    v.verifier("drapeaux : les trois endroits", drapeaux(jeu, FLAGS_PLAN), (True, False, True, True, True, False))
-    tv.du_self_a_la_cour(jeu)
-    tv.au_hall(jeu)
     j = tv.parler_a(jeu, KARIM_HALL, photos={"boite": 1, "nom_boite": "plan-7-karim-fin", "fin_mission": "plan-8-ecran-de-fin"})
-    v.verifier("Karim : « tu as tout vu », puis « Tu as recu un objet »", tv.commence_par(j, "plan_fin", "objet_recu"), [])
-    v.verifier("mission finie, niveau 3, quatre points, drapeaux", (pa.etat(jeu, M), pa.niveau(jeu, M), drapeaux(jeu, FLAGS_PLAN)), (FINIE, 3, (True, False, True, True, True, True)))
+    v.verifier("Karim : « tu as vu Lise », puis « Tu as recu un objet »", tv.commence_par(j, "plan_fin", "objet_recu"), [])
+    v.verifier("aucune question non plus au retour", (j.offres, j.choix), (0, 0))
+    v.verifier("mission finie, niveau 3, quatre points, drapeaux", (pa.etat(jeu, M), pa.niveau(jeu, M), drapeaux(jeu, FLAGS_PLAN)), (FINIE, 3, (True, False, False, False, True, True)))
     v.verifier("l'objet est donne AVANT l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
     v.verifier("l'autocollant « le plan du hall » est dans la collection", tdo.a_l_objet(jeu, OBJ), True)
     v.verifier("le compteur : une mission finie sur le total des missions de l'eleve", tl.compteur(jeu), (1, tl.total_des_missions()))
     j = tv.parler_a(jeu, KARIM_HALL)
-    v.verifier("apres : Karim est comme avant (aucune offre, aucune boite du plan)", [b for b in j.boites_brutes if b == tv.boites("plan_offre")[0]], [])
+    v.verifier("apres : Karim est comme avant (aucune boite du plan)", [b for b in j.boites_brutes if b in tv.boites("plan_debut") or b in tv.boites("plan_rappel")], [])
     jeu.fin()
 
 
-def test_le_plan_l_ordre_est_libre_et_se_tromper_ne_coute_rien(v):
-    """Les trois endroits dans l'autre sens, avant la mission : un simple mot, rien ne commence. Pendant : deux fois le meme n'ajoute rien."""
+def test_le_plan_se_tromper_ne_coute_rien_et_le_tableau_et_le_comptoir_ne_comptent_plus(v):
+    """Avant la mission : un simple mot, rien ne commence. Pendant : le tableau de A12 et le comptoir du self disent ce qu'ils sont, sans rien compter."""
     M = pa.mission("le_plan_du_hall")
     jeu = pa.debut("MOU_10", 9, 15)
     j = tv.lire_a(jeu, TABLEAU, HAUT)
@@ -198,39 +186,38 @@ def test_le_plan_l_ordre_est_libre_et_se_tromper_ne_coute_rien(v):
     j = tv.lire_a(jeu, BUREAU, HAUT)
     v.verifier("avant : le bureau, un mot", (tv.commence_par(j, "plan_bureau_simple"), pa.etat(jeu, M)), ([], 0))
     jeu.fin()
-    # pendant : on les voit dans l'ordre inverse du parcours exemplaire, Karim redit ce qui reste jusqu'au bout
-    jeu = pa.debut("MOU_11", 9, 15)
-    tc.fixer(jeu, "plan_pris")
-    jeu.pb.memory[jeu.adresse("wMissionEnCours")] = M
-    j = tv.lire_a(jeu, COMPTOIR, HAUT)
-    v.verifier("le self en premier : un point, l'etape ne bouge pas", (tv.commence_par(j, "plan_self"), jeu.lire("wPointsMission"), drapeaux(jeu, FLAGS_PLAN)),
-               ([], 1, (True, False, False, True, False, False)))
-    jeu.fin()
+    # pendant : le comptoir et le tableau ne comptent pas
+    for ecran, zone, texte in (("MOU_11", COMPTOIR, "plan_self_simple"), ("MOU_10", TABLEAU, "plan_salle_simple")):
+        jeu = pa.debut(ecran, 9, 15)
+        tc.fixer(jeu, "plan_pris")
+        jeu.pb.memory[jeu.adresse("wMissionEnCours")] = M
+        j = tv.lire_a(jeu, zone, HAUT)
+        v.verifier(f"{ecran} pendant la mission : il dit ce qu'il est, ni point ni drapeau de plus", (tv.commence_par(j, texte), jeu.lire("wPointsMission"), drapeaux(jeu, FLAGS_PLAN)),
+                   ([], 0, (True, False, False, False, False, False)))
+        jeu.fin()
 
 
-def test_le_plan_plus_tard_puis_oui_et_le_tour_de_karim(v):
-    """« Plus tard » ne coute rien. Le plan est la derniere offre de Karim : quand les autres sont finies, le tour recommence et il le repropose tout de suite."""
+def test_le_plan_karim_lance_sans_question_meme_apres_un_report(v):
+    """SIMPL-B : plus de « Oui / Plus tard ». Si un vieux drapeau `plan_plus_tard` est leve, Karim recommence le tour et lance la mission quand meme."""
     jeu = tq.debut("MOU_08", 9, 12)
     karim_propose_le_plan(jeu)
     M = pa.mission("le_plan_du_hall")
-    j = tv.parler_a(jeu, KARIM_HALL, reponses=[1])
-    v.verifier("« Plus tard » : rien n'est commence, le drapeau « plus tard » est leve", (tv.commence_par(j, "plan_offre", "plan_offre_non"), pa.etat(jeu, M), drapeaux(jeu, FLAGS_PLAN)),
-               ([], 0, (False, True, False, False, False, False)))
-    j = tv.parler_a(jeu, KARIM_HALL, reponses=[0])
-    v.verifier("conversation suivante : le tour recommence, il redemande, on accepte : la mission commence",
-               (tv.commence_par(j, "plan_offre", "plan_debut"), pa.etat(jeu, M), tc.drapeau(jeu, "plan_plus_tard")), ([], 2, False))
+    tc.fixer(jeu, "plan_plus_tard")
+    j = tv.parler_a(jeu, KARIM_HALL)
+    v.verifier("le tour recommence : la mission commence, sans aucune question",
+               (tv.commence_par(j, "plan_debut"), j.offres, j.choix, pa.etat(jeu, M), tc.drapeau(jeu, "plan_plus_tard")), ([], 0, 0, 2, False))
     jeu.fin()
 
 
 def test_le_plan_une_seule_mission_a_la_fois(v):
-    """Une AUTRE mission est en cours : Karim ne propose pas le plan (liste lue dans src/script_eleve.inc, echantillon)."""
+    """Une AUTRE mission est en cours : Karim ne lance pas le plan (liste lue dans src/script_eleve.inc, echantillon)."""
     echantillon = ("rythme_pris", "roles_pris", "pain_pris", "lea_pris", "vest_pris")
     for pris in echantillon:
         jeu = tq.debut("MOU_08", 9, 12)
         karim_propose_le_plan(jeu)
         tc.fixer(jeu, pris)
         j = tv.parler_a(jeu, KARIM_HALL)
-        v.verifier(f"{pris} en cours : Karim ne propose rien du plan", (tv.boites("plan_offre")[0] in j.boites_brutes, drapeaux(jeu, FLAGS_PLAN)), (False, tous_faux(FLAGS_PLAN)))
+        v.verifier(f"{pris} en cours : Karim ne lance rien du plan", (tv.boites("plan_debut")[0] in j.boites_brutes, drapeaux(jeu, FLAGS_PLAN)), (False, tous_faux(FLAGS_PLAN)))
         jeu.fin()
 
 

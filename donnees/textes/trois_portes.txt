@@ -19,44 +19,20 @@ A12. Lis sa plaque
 avec A.
 
 [portes_hugo_rappel] Hugo
-Le 2, c'est la
-deuxième porte.
----
 Cherche la porte
 A12. Lis sa plaque
 avec A.
 
-[portes_hugo_aide] Hugo
-Viens, on regarde
-ensemble. La porte
-du milieu !
----
-A12 : bâtiment A,
-étage 1, porte 2.
-C'est ma salle !
+; SIMPL-B : l'indice de la commande `relance` (3e retour sans avoir lu la plaque A12) : il dit OU aller.
+[portes_hugo_indice] Hugo
+Le 2, c'est la 2e
+porte : celle du
+milieu. Lis-la !
 
 [portes_hugo_merci] Hugo
 A12 ! C'est la
 bonne porte.
 Merci, Timothée.
----
-Une question :
-A13, c'est quelle
-porte ?
-{choix}
-> La première
-> La deuxième
-> La troisième
-
-[portes_hugo_q_faux] Hugo
-Presque ! Le 3
-de A13, c'est la
-troisième porte.
-
-[portes_hugo_q_trois] Hugo
-Oui ! Le dernier
-chiffre dit la
-porte. Bien lu !
 
 [portes_hugo_adieu] Hugo
 Je ne me perds

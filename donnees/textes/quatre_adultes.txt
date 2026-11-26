@@ -49,6 +49,22 @@ Une question sur
 le cours ? Dis-le
 au début du cours.
 
+; SIMPL-B : les indices de la commande `relance` (3e retour de suite sans avancer) : ils disent OU aller.
+[quatre_indice_karim]
+Karim est au hall,
+porte de gauche
+dans la cour.
+
+[quatre_indice_lise]
+Lise : son bureau,
+au hall, tout en
+haut à droite.
+
+[quatre_indice_chartier]
+Mme Chartier est
+en A12, à l'étage.
+Escalier du hall.
+
 [quatre_fin]
 Tu connais quatre
 adultes par leur

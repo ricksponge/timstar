@@ -8,9 +8,10 @@
 ;       « Karate », « Le plan du hall »)                              -> le script de CETTE mission
 ;    1. une AUTRE mission est en cours (`autres_missions`, src/script.inc : la liste de toutes les missions de l'eleve)
 ;                                                                     -> le Karim ordinaire (une seule mission a la fois)
-;    2. sinon il PROPOSE, dans l'ordre : « Oser demander », « A qui parler ? », « Karate », « Le plan du hall » (A13, en dernier). Il demande d'abord « Tu as un moment ? » ;
-;       « Plus tard » passe a la suivante. Karate pose lui-meme sa question (karate.asm) et leve karate_plus_tard.
-;       Aucune n'est cachee derriere une autre : on peut commencer n'importe laquelle sans avoir fini une autre.
+;    2. sinon il LANCE la premiere mission pas finie, dans l'ordre : « Oser demander », « A qui parler ? », « Karate », « Le plan du hall » (A13, en dernier).
+;       SIMPL-B (decision de l'auteur) : PARLER a Karim lance la mission, SANS question (plus de « Tu as un moment ? / Plus tard »). Le drapeau
+;       `..._plus_tard` n'est plus pose par ce fichier : `proposer_reporte` le LIT encore (il passe son tour s'il est leve : les tests et « Karate »,
+;       qui pose sa propre question dans karate.asm, s'en servent). Une mission finie, la suivante est lancee : aucune n'est cachee derriere une autre.
 ;    3. la liste est finie (tout est fini ou reporte) : s'il reste une mission pas finie, on baisse les « plus tard » et on recommence
 ;       le tour ; sinon -> le Karim ordinaire (scripts_college.asm).
 ;  Une mission de plus pour Karim : une ligne ici, dans la liste (et sa ligne `sinon ..._FINI` du tour), rien dans les autres missions.
@@ -31,10 +32,10 @@ Script_KarimAiguillage:
     aiguiller DR_KARATE_PRIS, DR_KARATE_FINI, Script_KarateKarim                ; « Karate » en cours
     aiguiller DR_PLAN_PRIS, DR_PLAN_FINI, Script_PlanKarim                      ; « Le plan du hall » en cours (A13)
     autres_missions .ordinaire                                                  ; une autre mission est en cours : Karim n'en propose pas
-    proposer_offre DR_OSER_PRIS, DR_OSER_FINI, DR_OSER_PLUS_TARD, Script_OserKarim, TEXTE_OFFRE_KARIM, TEXTE_OFFRE_KARIM_NON
-    proposer_offre DR_PARLER_PRIS, DR_PARLER_FINI, DR_PARLER_PLUS_TARD, Script_ParlerKarim, TEXTE_OFFRE_KARIM, TEXTE_OFFRE_KARIM_NON
+    proposer_reporte DR_OSER_PRIS, DR_OSER_FINI, DR_OSER_PLUS_TARD, Script_OserKarim         ; SIMPL-B : plus de question « Oui / Plus tard » : parler lance la mission
+    proposer_reporte DR_PARLER_PRIS, DR_PARLER_FINI, DR_PARLER_PLUS_TARD, Script_ParlerKarim
     proposer_reporte DR_KARATE_PRIS, DR_KARATE_FINI, DR_KARATE_PLUS_TARD, Script_KarateKarim   ; Karate pose sa propre question
-    proposer_offre DR_PLAN_PRIS, DR_PLAN_FINI, DR_PLAN_PLUS_TARD, Script_PlanKarim, TEXTE_PLAN_OFFRE, TEXTE_PLAN_OFFRE_NON   ; « Le plan du hall » (A13) : en dernier
+    proposer_reporte DR_PLAN_PRIS, DR_PLAN_FINI, DR_PLAN_PLUS_TARD, Script_PlanKarim          ; « Le plan du hall » (A13) : en dernier
     sinon DR_OSER_FINI, .nouveau_tour                                           ; la liste est faite : une mission reportee reste a jouer
     sinon DR_PARLER_FINI, .nouveau_tour
     sinon DR_KARATE_FINI, .nouveau_tour

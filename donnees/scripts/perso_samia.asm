@@ -7,8 +7,10 @@
 ;    1. « Quatre adultes » ou « Le mot de retard » est EN COURS               -> Script_QuatreSamia / Script_RetardSamia
 ;    2. « Derriere la grille » ou « Cinq lieux » (la visite) est EN COURS      -> Script_VisiteSamia (scripts_visite.asm)
 ;    3. une AUTRE mission est en cours (`autres_missions`)                     -> la Samia ordinaire (une seule mission a la fois)
-;    4. sinon elle PROPOSE, dans l'ordre : la visite, « Quatre adultes », « Le mot de retard ». Elle demande d'abord « Tu as une
-;       minute ? » ; « Plus tard » passe a la suivante. Aucune n'est cachee derriere une autre.
+;    4. sinon elle LANCE la premiere mission pas finie, dans l'ordre : la visite, « Quatre adultes », « Le mot de retard ».
+;       SIMPL-B (decision de l'auteur) : PARLER a Samia lance la mission, SANS question (plus de « Tu as une minute ? / Plus tard »). Le drapeau
+;       `..._plus_tard` n'est plus pose ici : `proposer_reporte` le LIT encore (il passe son tour s'il est leve : les tests s'en servent).
+;       Une mission finie, la suivante est lancee : aucune n'est cachee derriere une autre.
 ;    5. la liste est finie : s'il reste une mission pas finie, on baisse les « plus tard » et on recommence le tour ; sinon
 ;       -> Script_CollegeSamia (scripts_college.asm)
 ;  Mission de plus pour Samia : une ligne `aiguiller` en haut, une ligne de proposition, une ligne au tour.
@@ -24,9 +26,9 @@ Script_SamiaAiguillage:
     aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_VisiteSamia  ; la visite, mission 1, en cours
     aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_VisiteSamia    ; la visite, mission 2, en cours
     autres_missions .ordinaire                                                  ; une autre mission est en cours : Samia n'en propose pas
-    proposer_offre DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, DR_VISITE_GRILLE_PLUS_TARD, Script_VisiteSamia, TEXTE_OFFRE_SAMIA, TEXTE_OFFRE_SAMIA_NON
-    proposer_offre DR_QUATRE_PRIS, DR_QUATRE_FINI, DR_QUATRE_PLUS_TARD, Script_QuatreSamia, TEXTE_OFFRE_SAMIA, TEXTE_OFFRE_SAMIA_NON
-    proposer_offre DR_RETARD_PRIS, DR_RETARD_FINI, DR_RETARD_PLUS_TARD, Script_RetardSamia, TEXTE_OFFRE_SAMIA, TEXTE_OFFRE_SAMIA_NON
+    proposer_reporte DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, DR_VISITE_GRILLE_PLUS_TARD, Script_VisiteSamia   ; SIMPL-B : plus de question « Tu as une minute ? » : parler lance la mission
+    proposer_reporte DR_QUATRE_PRIS, DR_QUATRE_FINI, DR_QUATRE_PLUS_TARD, Script_QuatreSamia
+    proposer_reporte DR_RETARD_PRIS, DR_RETARD_FINI, DR_RETARD_PLUS_TARD, Script_RetardSamia
     sinon DR_VISITE_GRILLE_FINI, .nouveau_tour                                  ; la liste est faite : une mission reportee reste a jouer
     sinon DR_QUATRE_FINI, .nouveau_tour
     sinon DR_RETARD_FINI, .nouveau_tour

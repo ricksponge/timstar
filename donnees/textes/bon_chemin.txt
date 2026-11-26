@@ -30,6 +30,19 @@ Je suis déjà en
 route : passage,
 puis le collège.
 
+; SIMPL-B : les indices de la commande `relance` (3e retour sur sa porte sans etre parti) : ils disent OU aller.
+[chemin_papa_indice]
+@
+Va vers le haut :
+le passage piéton,
+puis la grille.
+
+[chemin_maman_indice]
+@
+Va à gauche :
+le passage piéton,
+puis la grille.
+
 [chemin_depart_fini]
 @
 Je connais le

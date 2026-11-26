@@ -7,15 +7,17 @@
 ;
 ;  LIMITE DU MOTEUR : `mode=marche` n'est pas lu (docs/v2/40). Chaque etape est donc une zone que l'on REGARDE avec A, devant soi.
 ;
-;  DEROULE :
-;    1. Devant la maison de papa (MOU-01) OU de maman (MOU-02), A : « Demain matin, je pars d'ici. » La mission commence. Les deux departs
-;       sont equivalents (memes drapeaux, meme suite) : « les deux chemins arrivent au meme carrefour » (MOU-03).
+;  DEROULE (SIMPL-B : 3 etapes, vues du joueur) :
+;    1. Devant la maison de papa (MOU-01) OU de maman (MOU-02), A : « Demain matin, je pars d'ici. » La mission commence (aucune question).
+;       Les deux departs sont equivalents (memes drapeaux, meme suite) : « les deux chemins arrivent au meme carrefour » (MOU-03).
 ;    2. Le passage pieton (MOU-03), A : on regarde a gauche, a droite, on traverse sans courir.
-;    3. Le panneau du college (MOU-05), A.
-;    4. La grille (MOU-06), A : la mission est finie. L'ordre 2-3-4 est libre ; la grille donne les points qui manquent.
+;    3. La grille (MOU-06), A : la mission est finie. (Le panneau du college, MOU-05, n'est plus une etape : il dit son mot, sans rien compter.)
+;       La grille finit TOUJOURS la mission et donne le point du passage si on l'a saute.
 ;
-;  ON NE PEUT PAS PERDRE NI SE BLOQUER : 4 points donnes en avancant (seuils 1 1, rien n'est retire). Avant la mission, chaque zone dit
-;  un mot simple et ne commence rien.
+;  RELANCE : on revient 3 fois de suite sur sa porte de depart sans etre parti : un indice dit OU aller (le passage pieton, puis la grille).
+;
+;  ON NE PEUT PAS PERDRE NI SE BLOQUER : 4 points donnes en avancant (seuils 1 1, rien n'est retire) : 1 (le depart), 1 (le passage), 2 (la grille).
+;  Avant la mission, chaque zone dit un mot simple et ne commence rien.
 ;
 ;  UNE SEULE MISSION A LA FOIS (docs/v2/42, section 2) : un depart ne commence rien si une autre mission de Timothee est en cours.
 ;
@@ -36,9 +38,14 @@ Script_ChemDepartPapa:
     mission M_LE_BON_CHEMIN         ; la mission commence : etape 1, zero point
     dire TEXTE_CHEMIN_PAPA_DEPART
     aller Script_ChemSuiteDepart
-.deja
+.deja                               ; deja parti : au 3e retour de suite, l'indice (RELANCE)
+    relance .indice
+.consigne
     dire TEXTE_CHEMIN_DEPART_DEJA
     fin
+.indice
+    dire TEXTE_CHEMIN_PAPA_INDICE
+    aller .consigne
 .fini
     dire TEXTE_CHEMIN_DEPART_FINI
     fin
@@ -51,8 +58,13 @@ Script_ChemDepartMaman:
     dire TEXTE_CHEMIN_MAMAN_DEPART
     aller Script_ChemSuiteDepart
 .deja
+    relance .indice
+.consigne
     dire TEXTE_CHEMIN_DEPART_DEJA
     fin
+.indice
+    dire TEXTE_CHEMIN_MAMAN_INDICE
+    aller .consigne
 .fini
     dire TEXTE_CHEMIN_DEPART_FINI
     fin
@@ -79,33 +91,26 @@ Script_ChemPassage:
     points 1                        ; on regarde avant de traverser
     note 2
     poser DR_CHEMIN_PASSAGE
-    si DR_CHEMIN_PANNEAU, .fin      ; l'etape ne recule jamais
-    etape 3
-.fin
+    etape 3                         ; la grille
     fin
 .libre
     dire TEXTE_CHEMIN_PASSAGE_LIBRE
     fin
 
 ; ------------------------------------------------------------
-;  3. Le panneau du college (MOU-05)
+;  Le panneau du college (MOU-05) : SIMPL-B, ce n'est plus une etape. Pendant la mission il dit son mot, sans point ni etape.
 ; ------------------------------------------------------------
 Script_ChemPanneau:
     sinon DR_CHEMIN_PRIS, .libre
     si DR_CHEMIN_FINI, .libre
-    si DR_CHEMIN_PANNEAU, .libre
-    dire TEXTE_CHEMIN_PANNEAU
-    points 1                        ; on a repere le panneau
-    note 3
-    poser DR_CHEMIN_PANNEAU
-    etape 4
+    dire TEXTE_CHEMIN_PANNEAU       ; « C'est le bon panneau ! » (rien ne se compte)
     fin
 .libre
     dire TEXTE_CHEMIN_PANNEAU_LIBRE
     fin
 
 ; ------------------------------------------------------------
-;  4. La grille (MOU-06) : finit toujours la mission, avec les points qui manquent
+;  3. La grille (MOU-06) : finit toujours la mission, avec les points qui manquent
 ; ------------------------------------------------------------
 Script_ChemGrille:
     sinon DR_CHEMIN_PRIS, .libre
@@ -114,13 +119,10 @@ Script_ChemGrille:
     points 1                        ; le passage n'a pas ete regarde : on le compte quand meme, rien ne se perd
     note 2
 .passage_ok
-    si DR_CHEMIN_PANNEAU, .panneau_ok
-    points 1
-    note 3
-.panneau_ok
     dire TEXTE_CHEMIN_GRILLE
+    note 3
     note 4
-    points 1
+    points 2                        ; la grille + le panneau (qu'on a vu en chemin)
     poser DR_CHEMIN_FINI
     donner_objet OBJET_EL_PORTAIL   ; l'autocollant « le portail » (T100) : avant fin_mission, qui sauve la partie
     fin_mission                     ; l'ecran de fin ; le script reprend ensuite
