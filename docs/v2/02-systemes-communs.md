@@ -253,7 +253,7 @@ Une page de 80 badges ne se complète jamais : c'est pourquoi la récompense pas
 
 ## 8. Le carnet, version 2
 
-Six pages. Gauche/droite pour tourner, comme en version 1. Les deux premières sont propres au personnage.
+Six pages (trois depuis CARNET3, 26 nov. 2026 : Découvertes, Carte, Réglages). Gauche/droite pour tourner, comme en version 1. Les deux premières sont propres au personnage.
 
 | Page | Gendarme | Élève | Éducatrice | Rouxy |
 |---|---|---|---|---|
@@ -373,7 +373,7 @@ P = petit, M = moyen, G = gros. **[M]** = maquette à valider avant de coder.
 | H. Rejouer | Plage de drapeaux par mission, remise à zéro, meilleure appréciation | 1 (G) | Oui, pour l'élève |
 | I. [M] Coffres | Scène, hasard, tirage sans doublon, compteur du rare, jetons | 3 (M, M, P) | Oui |
 | J. [M] Collection | Outil et données des objets, page en grille, détail, récompenses | 3 (G, M, M) | Deux pages |
-| K. [M] Carnet version 2 | Six pages, pages propres (une par personnage) | 2 + 4 (M) | Pages 1, 4, 5, 6 |
+| K. [M] Carnet version 2 | Six pages (trois depuis CARNET3), pages propres (une par personnage) | 2 + 4 (M) | Pages 1, 4, 5, 6 |
 | L. [M] Accessoires | Couleurs (P), puis objets posés (M, M) | 3 | Couleurs seulement |
 | M. Moment, jour, saison | Trois moments, compteur de jours, palettes | 2 (M, M) | Non |
 | N. [M] Mini-jeux | Cadre commun (M), puis un ticket par mini-jeu (13 × M) | 14 | Un ou deux |

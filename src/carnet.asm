@@ -14,42 +14,26 @@
 ;  Les personnages sont caches tant que hCarnet = 1 (CarnetCacher, appelee par la boucle). Le jeu
 ;  les redessine a chaque image : ils reviennent tout seuls a la fermeture.
 ;
-;  UN CARNET A SIX PAGES (ticket T39 : la charpente)
-;  Une page = une routine CarnetPageN dans son fichier src/carnet/pageN.asm, et une ligne de
-;  TablePagesCarnet. La routine compose le tampon APRES CarnetFond et CarnetReperes : elle ecrit son
-;  titre en rangee 0 (colonne 1) puis son contenu, et seulement dans wCarnetImage.
-;  Gauche / droite tournent la page (EtatCarnet) : wCarnetPage change, puis CarnetComposer et
-;  CarnetEnvoyer redessinent. Les deux sens bouclent (page 1 a gauche depuis la 6, et l'inverse).
-;  La page 6 n'est pas la derniere par hasard : l'ordre est celui de docs/v2/02, partie 8.
-;  Ce que la charpente dessine pour toutes les pages : le cadre, « B Fermer » et « n/6 » en bas.
-;  Ce que chaque page dessine : son titre, et son contenu quand son ticket sera ecrit.
-;
-;  LES DONNEES DE LA PAGE MISSIONS
-;  Elles sont rangees en memoire de travail par CarnetChargerDonnees :
-;    wCarnetMission  0 = aucune mission, 1 = une mission en cours
-;    wCarnetTitre    titre : 2 lignes de CARNET_LIGNE octets (16 caracteres au plus chacune, finies par 0)
-;    wCarnetEtape    etape en cours : 2 lignes, comme le titre
-;    wCarnetNbNotes  nombre de notes (0 a 4)
-;    wCarnetNotes    chaque note = 2 lignes de 16 caracteres, chacune sur CARNET_LIGNE octets
-;  CarnetChargerDonnees lit la VRAIE mission en cours (missions.asm, T19) : titre, texte de l'etape, notes
-;  recues. Titre, etape et chaque note tiennent sur DEUX lignes de 16 caracteres (texte coupe a un espace).
+;  UN CARNET A TROIS PAGES (ticket T39 : la charpente ; CARNET3 : de six pages a trois, decision de l'auteur du 26 novembre 2026)
+;  Une page = une routine CarnetPageN dans son fichier src/carnet/, et une ligne de TablePagesCarnet. La routine compose
+;  le tampon APRES CarnetFond et CarnetReperes : elle ecrit son titre en rangee 0 (colonne 1) puis son contenu, et
+;  seulement dans wCarnetImage.
+;  Gauche / droite tournent la page (EtatCarnet) : wCarnetPage change, puis CarnetComposer et CarnetEnvoyer redessinent.
+;  Les deux sens bouclent (page 1 a gauche depuis la 3, et l'inverse).
+;  Les trois pages : Decouvertes (decouvertes.asm), Carte (page3.asm), Reglages (page6.asm).
+;  Retirees par CARNET3 : En cours, A moi / Reperes, Collection, Episodes (et leur rejeu), la page « Personnages » devenue
+;  « Reglages ». Ce que la charpente dessine pour toutes les pages : le cadre, « B Fermer » et « n/3 » en bas.
 ; ============================================================
 
 DEF CARNET_COLS       EQU 20
 DEF CARNET_ROWS       EQU 18
 DEF CARNET_CASES      EQU CARNET_COLS * CARNET_ROWS
-DEF CARNET_NB_PAGES   EQU 6     ; T39 : six pages, une routine et un fichier chacune
-DEF CARNET_LIGNE      EQU 17    ; octets d'une ligne de texte rangee en WRAM : 16 caracteres + 0
-DEF CARNET_MAX_NOTES  EQU 4
-; Les six pages, dans l'ordre ou gauche et droite les font tourner (docs/v2/02, partie 8).
-; Entre parentheses : le ticket qui ecrira le contenu de la page.
-DEF CARNET_PAGE_ENCOURS     EQU 0   ; En cours : mission, etape, notes (T43 ; T20 l'a deja ecrite pour le gendarme)
-DEF CARNET_PAGE_AMOI        EQU 1   ; A moi : indices, reperes, fiches, odeurs (T43)
-DEF CARNET_PAGE_CARTE       EQU 2   ; Carte : la ville, le lieu du personnage, le « ! » (T41)
-DEF CARNET_PAGE_COLLECTION  EQU 3   ; Collection : la grille et le detail (T48)
-DEF CARNET_PAGE_EPISODES    EQU 4   ; Episodes : avancement et rejouer (T42)
-DEF CARNET_PAGE_PERSONNAGES EQU 5   ; Personnages : changer, garder, options, effacer (T40)
-ASSERT CARNET_NB_PAGES <= 9         ; le numero de page est affiche sur UN chiffre (« n/6 »)
+DEF CARNET_NB_PAGES   EQU 3     ; CARNET3 : trois pages, une routine et un fichier chacune
+; Les trois pages, dans l'ordre ou gauche et droite les font tourner.
+DEF CARNET_PAGE_DECOUVERTES EQU 0   ; Decouvertes : « n sur N choses apprises », la barre, la liste, le detail (decouvertes.asm)
+DEF CARNET_PAGE_CARTE       EQU 1   ; Carte : la ville, le lieu du personnage, le « ! » (T41)
+DEF CARNET_PAGE_REGLAGES    EQU 2   ; Reglages : garder, options (son, eclairs), effacer, tresor (page6.asm, T40)
+ASSERT CARNET_NB_PAGES <= 9         ; le numero de page est affiche sur UN chiffre (« n/3 »)
 DEF CARNET_CASE_NUMERO EQU CARNET_COLS * (CARNET_ROWS - 1) + 14   ; la case du chiffre, dans le tampon
 DEF CARNET_ESPACE     EQU CHARVAL(" ")   ; le code de l'espace dans la police (pour couper un texte)
 
@@ -58,22 +42,14 @@ hCarnet: ds 1           ; 1 = carnet ouvert et dessine (la fin d'image allume la
 
 SECTION "VariablesCarnet", WRAM0
 wCarnetPage:     ds 1                                   ; page affichee (CARNET_PAGE_...)
-wCarnetMission:  ds 1                                   ; 0 = aucune mission, 1 = une mission en cours
-wCarnetTitre:    ds CARNET_LIGNE * 2
-wCarnetEtape:    ds CARNET_LIGNE * 2
-wCarnetNbNotes:  ds 1
-wCarnetNotes:    ds CARNET_LIGNE * 2 * CARNET_MAX_NOTES
-wCarnetTmp:      ds 1                                   ; petit compteur de travail
-wCarnetTextes:   ds 2                                   ; adresse des textes de la mission lue (dans la banque wCarnetBanque)
-wCarnetBanque:   ds 1                                   ; T65 : la banque de ces textes (MISSIONS_BANQUE ou BANQUE_MISSIONS_SUITE)
 wCarnetImage:    ds CARNET_CASES                        ; le tampon : tuile de chaque case de la fenetre
 
 SECTION "Carnet", ROM0
 
 EXPORT InitCarnet, EssayerCarnet, OuvrirCarnet, FermerCarnet, EtatCarnet, CarnetCacher
-EXPORT CarnetChargerDonnees, CarnetComposer, CarnetEnvoyer
+EXPORT CarnetComposer, CarnetEnvoyer
 EXPORT CarnetFond, CarnetReperes, CarnetTexte, CarnetTourner, TablePagesCarnet, TablePagesTouches, CarnetTouchesPage, CarnetPasDeTouches
-EXPORT hCarnet, wCarnetPage, wCarnetMission, wCarnetTitre, wCarnetEtape, wCarnetNbNotes, wCarnetNotes
+EXPORT hCarnet, wCarnetPage
 EXPORT wCarnetImage
 
 ; Ecrit un texte (adresse \1) dans le tampon a la colonne \2, rangee \3.
@@ -112,7 +88,7 @@ EssayerCarnet:
     ret
 
 ; ------------------------------------------------------------
-; OuvrirCarnet : compose la page Missions, la depose dans la fenetre (eteinte), puis passe a
+; OuvrirCarnet : compose la premiere page (Decouvertes), la depose dans la fenetre (eteinte), puis passe a
 ; ETAT_CARNET. Attend ~12 images (comme OuvrirBoite : la file passe 32 cases par image).
 ; Modifie tout.
 ; ------------------------------------------------------------
@@ -212,18 +188,12 @@ CarnetTouchesPage:
 ; Une routine de touches par page : retenue 1 = touche prise. Une page qui n'a rien a faire des touches pointe vers
 ; CarnetPasDeTouches. T40 (page 6) remplit CarnetPage6Touches, les autres pages changent leur ligne ici.
 TablePagesTouches:
-    ASSERT @ - TablePagesTouches == CARNET_PAGE_ENCOURS * 2
-    dw CarnetPasDeTouches           ; En cours
-    ASSERT @ - TablePagesTouches == CARNET_PAGE_AMOI * 2
-    dw CarnetPasDeTouches           ; A moi
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_DECOUVERTES * 2
+    dw CarnetDecouvertesTouches     ; Decouvertes (decouvertes.asm)
     ASSERT @ - TablePagesTouches == CARNET_PAGE_CARTE * 2
     dw CarnetPage3Touches           ; Carte (page3.asm, T41)
-    ASSERT @ - TablePagesTouches == CARNET_PAGE_COLLECTION * 2
-    dw CarnetPage4Touches           ; Collection (page4.asm, T48)
-    ASSERT @ - TablePagesTouches == CARNET_PAGE_EPISODES * 2
-    dw CarnetPage5Touches          ; Episodes (page5.asm, T42)
-    ASSERT @ - TablePagesTouches == CARNET_PAGE_PERSONNAGES * 2
-    dw CarnetPage6Touches           ; Personnages (page6.asm)
+    ASSERT @ - TablePagesTouches == CARNET_PAGE_REGLAGES * 2
+    dw CarnetPage6Touches           ; Reglages (page6.asm)
     ASSERT @ - TablePagesTouches == CARNET_NB_PAGES * 2
 
 CarnetPasDeTouches:
@@ -279,24 +249,18 @@ CarnetComposer:
 ; Une page = une routine, dans son fichier src/carnet/pageN.asm. L'ordre doit suivre les
 ; CARNET_PAGE_... : un ASSERT avant chaque ligne refuse un oubli ou une inversion.
 TablePagesCarnet:
-    ASSERT @ - TablePagesCarnet == CARNET_PAGE_ENCOURS * 2
-    dw CarnetPage1          ; En cours (page1.asm)
-    ASSERT @ - TablePagesCarnet == CARNET_PAGE_AMOI * 2
-    dw CarnetPage2          ; A moi (page2.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_DECOUVERTES * 2
+    dw CarnetDecouvertes    ; Decouvertes (decouvertes.asm)
     ASSERT @ - TablePagesCarnet == CARNET_PAGE_CARTE * 2
     dw CarnetPage3          ; Carte (page3.asm)
-    ASSERT @ - TablePagesCarnet == CARNET_PAGE_COLLECTION * 2
-    dw CarnetPage4          ; Collection (page4.asm)
-    ASSERT @ - TablePagesCarnet == CARNET_PAGE_EPISODES * 2
-    dw CarnetPage5          ; Episodes (page5.asm)
-    ASSERT @ - TablePagesCarnet == CARNET_PAGE_PERSONNAGES * 2
-    dw CarnetPage6          ; Personnages (page6.asm)
+    ASSERT @ - TablePagesCarnet == CARNET_PAGE_REGLAGES * 2
+    dw CarnetPage6          ; Reglages (page6.asm)
     ASSERT @ - TablePagesCarnet == CARNET_NB_PAGES * 2   ; la table a exactement CARNET_NB_PAGES pages
 
 ; ------------------------------------------------------------
 ; CarnetReperes : ce que la charpente ecrit sur toutes les pages, dans le bord du bas :
 ;   colonne  1 : « B Fermer »
-;   colonne 12 : « n/6 » entre deux chevrons, le rappel que gauche et droite tournent la page
+;   colonne 12 : « n/3 » entre deux chevrons, le rappel que gauche et droite tournent la page
 ; Le titre de la page, lui, est ecrit par la routine de la page (rangee 0, colonne 1).
 ; Modifie tout.
 ; ------------------------------------------------------------
@@ -417,219 +381,3 @@ CarnetEnvoyer:
     halt
     nop
     jr .vider
-
-
-; ------------------------------------------------------------
-; CarnetCopierCoupe : copie un texte de la mission (termine par 0, 18 caracteres au plus : la limite de
-; tools/missions.py) vers DEUX lignes de WRAM de CARNET_LIGNE octets chacune (16 caracteres + 0).
-;   - texte de 16 caracteres ou moins : tout sur la 1re ligne, la 2e est vide ;
-;   - sinon : coupe au DERNIER espace qui laisse 16 caracteres au plus sur la 1re ligne (l'espace n'est pas
-;     copie), le reste va sur la 2e ligne ; sans espace, coupe a 16 caracteres.
-; Les deux lignes sont d'abord remplies de 0 (rien ne reste d'un texte precedent).
-;   Entree : hl = texte source (la bonne banque de ROM doit etre visible), de = 1re ligne de destination
-;   Sortie : rien de rendu. Modifie AF, BC, DE, HL.
-; ------------------------------------------------------------
-CarnetCopierCoupe:
-    push de
-    push hl
-    ld b, CARNET_LIGNE * 2
-    xor a
-.vide
-    ld [de], a
-    inc de
-    dec b
-    jr nz, .vide
-    ; on cherche la coupure : B = longueur du texte, C = indice du dernier espace d'indice 16 au plus
-    pop hl
-    push hl
-    ld b, 0
-    ld c, $FF
-.cherche
-    ld a, [hli]
-    and a
-    jr z, .mesure
-    cp CARNET_ESPACE
-    jr nz, .pasEspace
-    ld a, b
-    cp CARNET_LIGNE                 ; indice 17 ou plus : trop loin pour finir la 1re ligne
-    jr nc, .pasEspace
-    ld c, b
-.pasEspace
-    inc b
-    ld a, b
-    cp 64                           ; garde-fou : un texte sans fin ne bloque pas le jeu
-    jr nz, .cherche
-.mesure
-    ld a, b
-    cp CARNET_LIGNE                 ; moins de 17 caracteres : une seule ligne
-    jr c, .uneLigne
-    ld a, c
-    cp $FF
-    jr nz, .coupeBon
-    ld c, CARNET_LIGNE - 1          ; pas d'espace : coupe a 16 caracteres
-    jr .coupeBon
-.uneLigne
-    ld c, $FF                       ; (indice jamais atteint)
-.coupeBon
-    pop hl                          ; le debut du texte
-    pop de                          ; la 1re ligne
-    ld b, 0                         ; indice du caractere lu
-.copie
-    ld a, [hli]
-    and a
-    ret z
-    push af
-    ld a, b
-    cp c
-    jr nz, .normal
-    ; la coupure : DE passe au debut de la 2e ligne (DE = ligne + B, la 2e ligne est a ligne + CARNET_LIGNE)
-    ld a, CARNET_LIGNE
-    sub b
-    add e
-    ld e, a
-    jr nc, .sansRetenue
-    inc d
-.sansRetenue
-    pop af
-    cp CARNET_ESPACE
-    jr z, .suivant                  ; l'espace de coupure n'est pas copie
-    jr .ecrire
-.normal
-    pop af
-.ecrire
-    ld [de], a
-    inc de
-.suivant
-    inc b
-    jr .copie
-
-; ------------------------------------------------------------
-; CarnetChargerDonnees : remplit wCarnetMission, wCarnetTitre, wCarnetEtape, wCarnetNbNotes et
-; wCarnetNotes d'apres la VRAIE mission en cours (missions.asm) :
-;   - aucune mission en cours (wMissionEnCours = MISSION_AUCUNE) : wCarnetMission = 0, le carnet dit « Aucune mission » ;
-;   - sinon : le titre, le texte de l'etape wMissionEtape et les notes dont le bit est leve dans wMissionNotes
-;     (dans l'ordre des numeros, 4 au plus) sont lus dans les textes de la mission (banque wCarnetBanque : MISSIONS_BANQUE ou BANQUE_MISSIONS_SUITE),
-;     chacun coupe sur deux lignes (CarnetCopierCoupe).
-; Un numero de mission sans donnees (case vide de TableMissions) compte comme « aucune mission ». Modifie tout.
-; ------------------------------------------------------------
-CarnetChargerDonnees:
-    ; tout est d'abord vide : titre, etape, nombre de notes, notes (rien ne reste de la fois d'avant)
-    ld hl, wCarnetTitre
-    ld bc, wCarnetTmp - wCarnetTitre
-    xor a
-.vide
-    ld [hli], a
-    dec bc
-    ld d, a
-    ld a, b
-    or c
-    ld a, d
-    jr nz, .vide
-    ld [wCarnetMission], a
-    ld a, [wMissionEnCours]
-    cp NB_MISSIONS
-    ret nc                          ; MISSION_AUCUNE ($FF), ou un numero absurde
-    call MissionEntree              ; (missions.asm) hl = son entree dans TableMissions
-    ld a, [hl]                      ; MI_POINTS
-    and a
-    ret z                           ; case vide : pas de mission
-    ld a, [wMissionEnCours]
-    call MissionTextes              ; T65 : hl = les textes de la mission, a = leur banque (MISSIONS_BANQUE ou la suite)
-    ld [wCarnetBanque], a
-    ld b, a
-    ld a, 1
-    ld [wCarnetMission], a
-    ldh a, [hBanque]
-    push af
-    ld a, b
-    call ChangerBanque
-    call CarnetLireTextes
-    pop af
-    jp ChangerBanque
-
-; CarnetLireTextes : hl = les textes de la mission, leur banque (wCarnetBanque) visible. Modifie tout.
-CarnetLireTextes:
-    ld a, l
-    ld [wCarnetTextes], a
-    ld a, h
-    ld [wCarnetTextes + 1], a
-    ; le titre
-    call CarnetPointeur             ; hl = texte pointe par la case MT_TITRE (+ 0 : la table commence par le titre)
-    ld de, wCarnetTitre
-    call CarnetCopierCoupe
-    ; l'etape en cours (1 a 8 : la case MT_ETAPES + 2 x (etape - 1)) ; 0 ou case vide : rien
-    ld a, [wMissionEtape]
-    dec a
-    cp MISSION_ETAPES_MAX
-    jr nc, .pasEtape
-    add a
-    add MT_ETAPES
-    call CarnetPointeurA
-    ld a, h
-    or l
-    jr z, .pasEtape
-    ld de, wCarnetEtape
-    call CarnetCopierCoupe
-.pasEtape
-    ; les notes : numero 0 a 3, bit k de wMissionNotes ; elles se suivent dans wCarnetNotes
-    ld de, wCarnetNotes
-    xor a
-    ld [wCarnetTmp], a              ; numero de la note regardee
-.note
-    ld a, [wCarnetTmp]
-    ld b, a
-    ld a, [wMissionNotes]
-    inc b
-.decale
-    dec b
-    jr z, .teste
-    srl a
-    jr .decale
-.teste
-    bit 0, a
-    jr z, .suivante
-    ld a, [wCarnetTmp]
-    add a
-    add MT_NOTES
-    push de
-    call CarnetPointeurA
-    pop de
-    ld a, h
-    or l
-    jr z, .suivante                 ; note que la mission n'a pas
-    ld a, [wCarnetNbNotes]
-    cp CARNET_MAX_NOTES
-    jr nc, .suivante
-    inc a
-    ld [wCarnetNbNotes], a
-    push de
-    call CarnetCopierCoupe
-    pop de
-    ld hl, CARNET_LIGNE * 2         ; la note suivante : 2 lignes plus loin
-    add hl, de
-    ld d, h
-    ld e, l
-.suivante
-    ld a, [wCarnetTmp]
-    inc a
-    ld [wCarnetTmp], a
-    cp MISSION_NOTES_MAX
-    jr nz, .note
-    ret
-
-; CarnetPointeur : hl = le texte dont l'adresse est au debut des textes de la mission. CarnetPointeurA : A = decalage de la
-; case dans la table (en octets). Rend hl = l'adresse du texte (0 = pas de texte). Modifie AF, DE, HL.
-CarnetPointeur:
-    xor a
-CarnetPointeurA:
-    ld hl, wCarnetTextes
-    ld e, [hl]
-    inc hl
-    ld d, [hl]
-    ld l, a
-    ld h, 0
-    add hl, de
-    ld a, [hli]
-    ld h, [hl]
-    ld l, a
-    ret

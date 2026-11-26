@@ -1,5 +1,8 @@
 ; ============================================================
-;  Carnet, page 6 Personnages (changer, garder, options, effacer) (ticket T40)
+;  Carnet, page 3 sur 3 : REGLAGES (garder, options, effacer, tresor) (ticket T40 ; CARNET3 : elle s'appelait « Personnages »)
+;  CARNET3 (26 novembre 2026) : c'est la troisieme et derniere page (CARNET_PAGE_REGLAGES). Le titre dit « Réglages ». Le menu n'a PAS de
+;  ligne « Changer de personnage » (retiree par T80) ; le mecanisme (P6_QUI, P6_JOUER, ChangerHeros) reste pour les scenes d'empathie.
+;  Les noms P6_xxx, CarnetPage6 et CarnetPage6Touches ne changent pas (des tests et changement.asm les lisent).
 ;  Chantier K (carnet). Charpente posee par T39 : la page est branchee dans TablePagesCarnet
 ;  (carnet.asm) et sait afficher SON TITRE. Son CONTENU est le travail de T40.
 ;
@@ -805,7 +808,7 @@ P6Effacer:
 ; ------------------------------------------------------------
 ; Les textes (14 caracteres de large au plus par ligne de liste : colonnes 3 a 18)
 ; ------------------------------------------------------------
-TxtTitrePage6:  db " Personnages ", 0
+TxtTitrePage6:  db " Réglages ", 0
 
 P6TxtTuEs:        db "Tu es", 0
 P6TxtChanger:     db "Changer", 0
@@ -881,7 +884,7 @@ LancerTresor_corps:
     ld a, 1
     ld [wP6Direct], a
     call P6TresorEntrer
-    ld a, CARNET_PAGE_PERSONNAGES
+    ld a, CARNET_PAGE_REGLAGES
     ld [wCarnetPage], a
     call CarnetComposer
     call CarnetEnvoyer

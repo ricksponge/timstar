@@ -39,7 +39,7 @@ Tu es un agent de l'equipe du jeu TIMSTAR (Game Boy Color, assembleur RGBDS).
 - Le format de sauvegarde par blocs (T27) est en service : `SAUVE_VERSION` = 2, constantes dans `src/sauvegarde.inc`
   (et plus dans `sauvegarde.asm`). Un test qui lit `SAUVE_COPIE_A` ou `SAUVE_TAILLE` les lit dans le `.inc`.
 - Sont fusionnes : T27 sauvegarde, T30 les quatre heros dessines, T31 case bas, T32 ecran titre TIMSTAR,
-  T35 episodes, T39 carnet a six pages, T44 tirage d'objets, T45 scene du coffre, T47 objets, T56 son.
+  T35 episodes, T39 carnet a six pages (trois depuis CARNET3, 26 nov. 2026), T44 tirage d'objets, T45 scene du coffre, T47 objets, T56 son.
 - Le jeu demarre maintenant sur l'ecran titre. Dans les tests : `Jeu(depart="titre")` pour l'accueil,
   `Jeu()` pour l'exploration.
 - Duree des tests : **312 tests, environ 2 minutes machine au repos** (mesure le 17 novembre au soir).

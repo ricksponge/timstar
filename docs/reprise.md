@@ -1,8 +1,20 @@
 # Reprise — où en est TIMSTAR
 
-Dernière mise à jour : **25 novembre 2026** (journaux du 25 novembre juste après cette ligne ; le reste date du 18). Le plus récent : INTRO-MUSIQUE.
+Dernière mise à jour : **26 novembre 2026** (journal du 26 novembre juste après cette ligne, puis ceux du 25 ; le reste date du 18). Le plus récent : CARNET3 (carnet à 3 pages, fusionné dans `claude/jalon-6`).
 À lire en entier avant de relancer le moindre agent.
 
+
+### Journal du 26 novembre 2026 (CARNET3 : le carnet passe à trois pages, fusion dans `claude/jalon-6`)
+Branche `claude/jalon-6` (toujours non fusionnée dans `main`). `claude/carnet-3-pages` (2db390d) fusionnée sur le pivot « découvertes » et le moteur (488b782) : un seul conflit, le binaire `gendarme.gbc` (refait). **928 tests, 0 échec**, mesurés en quatre tranches de modules contigus (246 + 238 + 235 + 209) : 161, 188, 269 et 128 s, deux à la fois sur 2 cœurs (load 0,0 au départ) : environ 457 s de mur, 746 s en tout. Avant (939 tests, relecture littéraire) : environ 430 s de mur. `make clean && make` et `verifier.py` : NUMEROS COHERENTS.
+- **Le carnet n'a plus que 3 pages** : Découvertes, Carte, Réglages. Plus de pages Collection, En cours, Mes repères, Épisodes. **Le mot « mission » n'est plus montré au joueur** (« chose apprise », « À retenir »). Détail et mode d'emploi : `ressources-partagees.md`, section « CARNET3 ».
+- **Ce qu'il a fallu changer pour que le mélange marche** : rien dans le jeu ni dans les tests (aucun conflit de texte ou de test ; le carnet avait déjà adapté ses tests, le pivot n'avait changé que des textes lus à leur source).
+- **Places libres (mesurées par `tools/budget.py`)** : banque 0 **5 058** octets ; banques de textes **11 = 156, 12 = 77, 13 = 104, 14 = 15 781** ; banque 21 : 4 618 pris. Les banques 11 à 13 sont pleines : les textes nouveaux iront en 14 (et 16 à 20 réservées).
+- **Décisions de l'auteur appliquées** : trois pages (maquette du 26 novembre, `docs/archive/maquettes/2026-11-26-carnet-3-pages-decouvertes.md`) ; plus de mot « mission » ; la fin du jeu garde le moment « Tu as bien progressé ! » avant la fin douce, à la 22e découverte (70 %).
+- **Captures du mélange** (partie jouée à pied par `test_fin_a_pied`, intro, carnet) : `docs/archive/captures-melange/`.
+- **`PROVISOIRE`** : 35 lignes avant, 27 après (les 8 de `src/carnet/page2.asm` sont parties avec la page). Les autres sont inchangés.
+- **Pas vérifié** : jeu sur mGBA ou vraie console ; musique non écoutée ; code mort `src/carnet/page4.asm` et `rejouer.asm` (ticket de ménage à ouvrir) ; porter un accessoire n'est plus possible pour le joueur (`AccBasculer` n'est plus appelé).
+
+---
 
 ### Journal du 25 novembre 2026 (INTRO-MUSIQUE : la musique à trois moments, et l'intro de la partie neuve)
 Branche `claude/intro-musique` (depuis `claude/jalon-6`, 9faacbe), non fusionnée. **Décision de l'auteur** : plus de musique qui boucle toute la partie. La musique n'a lieu qu'au **titre** (boucle), à l'**intro** (une fois) et à l'**écran du trésor** (une fois) ; partout ailleurs, **silence** (les bruitages seuls). **Aucun état, commande de script, banque, drapeau, objet ni octet de sauvegarde de plus.** Banque 0 : 4 758 -> 4 741 octets libres.
@@ -171,7 +183,7 @@ Documents : `docs/v2/40-ne-jamais-rester-bloque.md`, `docs/v2/41-montrer-ce-qui-
 | Le démarrage direct | titre, Start, sa chambre |
 | Les étapes réécrites | « Louane, au panneau », « Samia, à la grille »… |
 | La flèche d'aide | un triangle après 6 s sans rien faire, éteint dès que ça a servi |
-| La barre vers le trésor | page 2 du carnet, ne descend jamais |
+| La barre vers le trésor | page Découvertes du carnet (1/3), ne descend jamais |
 | Les chemins ouverts | le square et le parvis ne piègent plus |
 
 **La recette pour écrire un épisode** : `docs/v2/30-recette-d-un-episode.md`.

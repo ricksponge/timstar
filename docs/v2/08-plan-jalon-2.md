@@ -40,7 +40,7 @@ Le jalon 2 se branche sur des tickets du jalon 1 qui ne sont pas encore fusionn�
 | T17 drapeaux et conditions | T29 coupe ces drapeaux en deux moitiés |
 | T18 choix et points | Les appréciations gardées dans la sauvegarde |
 | T19 mission : étapes, notes, appréciation | T35 (épisodes), T37 (rejouer) et T46 (coffre de mission) s'y accrochent |
-| T20 carnet, page Missions | T39 en fait un carnet à six pages |
+| T20 carnet, page Missions | T39 en fait un carnet à six pages (trois depuis CARNET3, 26 nov. 2026) |
 | T21 sauvegarde | T27 et T28 **remplacent** T21 : le format change avant toute diffusion |
 | T23 mesure du budget | Donne les chiffres sur lesquels T59 s'appuie |
 
@@ -99,7 +99,7 @@ La numérotation continue celle du jalon 1 (dernier ticket utilisé : T24).
 
 | N° | Titre | Ce que ça apporte | Dépend de | Vérifié par | Taille |
 |---|---|---|---|---|---|
-| T39 | [M] Faire du carnet un carnet à six pages | Le joueur tourne les pages avec gauche et droite, comme un vrai carnet. | T29, T20 | Test : Start ouvre, B ferme, les six pages s'enchaînent dans les deux sens et reviennent à la première ; le carnet ne s'ouvre ni pendant un dialogue ni pendant un mini-jeu. Capture des six onglets. | M |
+| T39 | [M] Faire du carnet un carnet à six pages (trois depuis CARNET3, 26 nov. 2026) | Le joueur tourne les pages avec gauche et droite, comme un vrai carnet. | T29, T20 | Test : Start ouvre, B ferme, les six pages (trois depuis CARNET3) s'enchaînent dans les deux sens et reviennent à la première ; le carnet ne s'ouvre ni pendant un dialogue ni pendant un mini-jeu. Capture des six onglets. | M |
 | T40 | [M] Écrire la page « Personnages » : changer, garder, options, effacer | Tout ce qui touche à la partie est à un seul endroit. | T39, T38 | Test : « garder la partie » écrit bien la sauvegarde hors mission ; effacer demande deux confirmations, curseur sur « Non », et n'efface jamais la collection ; une option modifiée est relue après extinction. | M |
 | T41 | [M] Écrire la page « Carte » | Le joueur se repère et voit où aller. | T39 | Test : seuls les lieux découverts s'affichent ; le lieu du personnage clignote ; le « ! » de l'épisode suivant est au bon endroit. Capture. | M |
 | T42 | [M] Écrire la page « Épisodes » et lancer « Rejouer » depuis le carnet | Le joueur voit son avancement et refait ce qu'il veut. | T39, T37 | Test : seuls les épisodes finis sont proposés ; on peut choisir l'épisode entier ou une seule mission ; la page est inerte pendant une mission. Capture. | M |
@@ -226,7 +226,7 @@ Au jalon 1, trois conflits de fusion sont venus de là. Ce sont les fichiers à 
 | `src/interruptions.asm` | S, M | L'appel du son et l'envoi des palettes à la fin d'image |
 | `src/banques.asm` | S, J, K | Les numéros de banque et les appels lointains |
 | `src/sauvegarde.asm` | A, puis D, G, I, J, K | Chaque chantier veut ajouter son champ dans un bloc |
-| `src/carnet.asm` | les cinq tickets du chantier K | Les six pages |
+| `src/carnet.asm` | les cinq tickets du chantier K | Les trois pages (six avant CARNET3) |
 
 ---
 
@@ -283,7 +283,7 @@ Du premier à couper au dernier. Chaque ligne laisse un jeu qui tourne et se jou
 | 9 | **Les trois autres héros croisés** (T50). La ville paraît vide : c'est la coupe qui se voit le plus. | 1 ticket |
 | 10 | Dans T37, **rejouer un épisode entier**. On garde seulement « rejouer une mission ». | La moitié d'un gros ticket |
 
-**Jamais coupé** : T25 à T29 (socle, sauvegarde, drapeaux), T30 (héros variable), T32 et T33 (titre, choix), T35 et T36 (épisodes), T38 (changement de personnage), T39 (carnet à six pages), T40 (page Personnages), T43 (pages propres), T44 à T46 (coffres), et « rejouer une mission », que le cadre rend obligatoire pour l'élève.
+**Jamais coupé** : T25 à T29 (socle, sauvegarde, drapeaux), T30 (héros variable), T32 et T33 (titre, choix), T35 et T36 (épisodes), T38 (changement de personnage), T39 (carnet à six pages (trois depuis CARNET3, 26 nov. 2026)), T40 (page Personnages), T43 (pages propres), T44 à T46 (coffres), et « rejouer une mission », que le cadre rend obligatoire pour l'élève.
 
 Ordre inverse, pour mémoire : si on ne garde que six tickets, ce sont T25, T27, T28, T30, T33 et T35. Avec eux, le jeu choisit un personnage, joue, garde et reprend.
 

@@ -1,4 +1,4 @@
-"""T40 : la page « Personnages » du carnet (src/carnet/page6.asm).
+"""T40 : la page « Réglages » du carnet (src/carnet/page6.asm ; elle s'appelait « Personnages » avant CARNET3).
 
 On verifie : le menu s'affiche (prenom du heros joue, curseur sur « Garder » ; T80 : plus de ligne « Changer ») ;
 « Garder » ecrit la sauvegarde hors mission et la refuse pendant une mission ; effacer demande DEUX confirmations,
@@ -15,7 +15,7 @@ import os
 import sys
 
 from outils import Jeu, RACINE, lire_constantes
-from test_carnet import (CODES, NUMEROS_DE_PAGE, ouvrir, rangee, texte, poser_mission, copier_capture, AUCUNE)
+from test_carnet import (CODES, NUMEROS_DE_PAGE, titre_de, onglet, ouvrir, rangee, texte, poser_mission, copier_capture, AUCUNE)
 
 SRC = os.path.join(RACINE, "src")
 TOUCHES = lire_constantes(os.path.join(SRC, "materiel.inc"), r"TOUCHE_[A-Z]+")
@@ -101,9 +101,9 @@ def ouvert(jeu):
 
 
 def ouvrir_page(jeu, ram=None):
-    """Ouvre le carnet puis affiche la page Personnages (comme quand on tourne les pages)."""
+    """Ouvre le carnet puis affiche la page Reglages (comme quand on tourne les pages)."""
     ouvrir(jeu)
-    appeler(jeu, "CarnetTourner", A=NUMEROS_DE_PAGE["CARNET_PAGE_PERSONNAGES"])
+    appeler(jeu, "CarnetTourner", A=NUMEROS_DE_PAGE["CARNET_PAGE_REGLAGES"])
 
 
 def demarrer(ram=None, mission=None):
@@ -144,7 +144,7 @@ def commun(ram, copie):
 
 def test_le_menu_s_affiche(v):
     jeu = demarrer()
-    v.verifier("page 6 affichee", lu(jeu, "wCarnetPage"), NUMEROS_DE_PAGE["CARNET_PAGE_PERSONNAGES"])
+    v.verifier("page Reglages affichee", lu(jeu, "wCarnetPage"), NUMEROS_DE_PAGE["CARNET_PAGE_REGLAGES"])
     v.verifier("le prenom du heros joue", ligne(jeu, 2).strip(), "Tu es Maximilien")
     v.verifier("Garder, en haut de la liste (T80 : plus de « Changer »)", ligne(jeu, 4)[2:], "Garder la partie")
     v.verifier("Options", ligne(jeu, 6)[2:], "Options")
@@ -152,6 +152,24 @@ def test_le_menu_s_affiche(v):
     v.verifier("« Changer » n'est plus affiche", [ligne(jeu, r)[2:] for r in range(4, 12)].count("Changer"), 0)
     v.verifier("le curseur est sur « Garder »", curseur(jeu), [4])
     copier_capture(jeu, "T40-carnet-personnages-menu")
+    jeu.fin()
+
+
+def test_la_page_s_appelle_reglages_et_ne_propose_pas_de_changer_de_personnage(v):
+    """CARNET3 : la derniere page du carnet s'appelle « Réglages » (son titre est lu dans src/carnet/page6.asm) ; ni le menu ni les
+    options ne parlent de changer de personnage ; le son se regle (« Son : oui / non »)."""
+    jeu = demarrer()
+    titre = titre_de("CARNET_PAGE_REGLAGES")
+    v.verifier("le titre de la page est Reglages", titre.strip(), "Réglages")
+    v.verifier("l'onglet affiche ce titre", onglet(jeu).strip(), titre.strip())
+    menu = " ".join(ligne(jeu, r) for r in range(1, 17)).lower()
+    v.verifier("le menu : ni « changer » ni « personnage »", ("changer" in menu, "personnage" in menu), (False, False))
+    toucher(jeu, "BAS")
+    toucher(jeu, "A")
+    options = " ".join(ligne(jeu, r) for r in range(1, 17)).lower()
+    v.verifier("les options : le son se regle", "son :" in options, True)
+    v.verifier("les options : ni « changer » ni « personnage »", ("changer" in options, "personnage" in options), (False, False))
+    copier_capture(jeu, "CARNET3-reglages-options")
     jeu.fin()
 
 
@@ -233,7 +251,7 @@ def test_effacer_demande_deux_confirmations_curseur_sur_non(v):
     v.verifier("le curseur part sur le personnage joue", lu(jeu, "wP6Cur"), HEROS_JOUE_DEFAUT)
     copier_capture(jeu, "T40-carnet-personnages-effacer-choix")
     toucher(jeu, "GAUCHE")
-    v.verifier("gauche est prise (la page ne tourne pas)", lu(jeu, "wCarnetPage"), NUMEROS_DE_PAGE["CARNET_PAGE_PERSONNAGES"])
+    v.verifier("gauche est prise (la page ne tourne pas)", lu(jeu, "wCarnetPage"), NUMEROS_DE_PAGE["CARNET_PAGE_REGLAGES"])
     v.verifier("le sous-menu est toujours la", lu(jeu, "wP6Mode"), OPT["P6_CHOIX"])
     _aller_a(jeu, HEROS["HEROS_ROUXY"])
     toucher(jeu, "A")
@@ -437,7 +455,7 @@ def test_la_page_se_compose_quand_la_memoire_n_est_pas_videe_au_demarrage(v):
     for nom in ("wP6Mode", "wP6Cur", "wP6Cible", "wP6Msg", "wP6Rendu", "wP6Boite", "wP6Direct", "wP6PalDark"):
         v.verifier(f"{nom} est a zero apres le demarrage", lu(jeu, nom), 0)
     ouvrir_page(jeu)
-    v.verifier("page 6 affichee", lu(jeu, "wCarnetPage"), NUMEROS_DE_PAGE["CARNET_PAGE_PERSONNAGES"])
+    v.verifier("page Reglages affichee", lu(jeu, "wCarnetPage"), NUMEROS_DE_PAGE["CARNET_PAGE_REGLAGES"])
     v.verifier("le menu est dessine", ligne(jeu, 2).strip().startswith("Tu es"), True)
     v.verifier("le carnet est toujours ouvert", ouvert(jeu), True)
     jeu.fin()

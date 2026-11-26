@@ -11,7 +11,7 @@ Ce que le test garde (aucun nombre de missions, aucun pourcentage n'est ecrit ic
   - apres chaque mission avant le seuil : exploration, drapeau « aventure finie » baisse, pas d'etoile, pas de lettre ;
   - la mission du seuil (la 22e) : fin de mission, coffre, fin douce, lettre, drapeau leve, etoile (le cadeau), puis l'exploration ;
   - apres : les missions suivantes jusqu'a la derniere (31/31) se jouent, la scene ne se rejoue pas (ni etoile, ni fin douce, ni lettre une 2e fois) ;
-  - le compteur du carnet (page 2, « n choses faites » et la barre) montre la bonne valeur a 21, a 22 et a la fin (reutilise test_barre.verifier_page).
+  - le compteur du carnet (page Decouvertes, « n sur N » et la barre) montre la bonne valeur a 21, a 22 et a la fin (reutilise test_barre.verifier_page).
 Captures : docs/archive/captures-fin/ (a regarder ; elles sont rangees, pas jetees).
 """
 import os
@@ -200,13 +200,13 @@ def l_etoile_est_ouverte(j):
 
 
 def compteur(v, j, nom, faites, total, capture=None):
-    """Ouvre la page 2 du carnet (le compteur), verifie le texte et la barre (test_barre.verifier_page), la photographie, la referme."""
-    tb.ouvrir_page_2(j)
+    """Ouvre la page Decouvertes du carnet (le compteur), verifie le texte et la barre (test_barre.verifier_page), la photographie, la referme."""
+    tb.ouvrir_page(j)
     for _ in range(4):
-        if j.lire("wCarnetPage") == tb.PAGE_2:
+        if j.lire("wCarnetPage") == tb.PAGE:
             break
         tb.tc.tourner(j, "right")
-    v.verifier(nom + " : le carnet est sur la page 2", j.lire("wCarnetPage"), tb.PAGE_2)
+    v.verifier(nom + " : le carnet est sur la page Decouvertes", j.lire("wCarnetPage"), tb.PAGE)
     tb.verifier_page(v, j, nom, faites, total)
     if capture:
         photographier(j, capture)

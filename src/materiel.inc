@@ -92,7 +92,7 @@ DEF BANQUE_ACCUEIL          EQU 2    ; chantier C : titre, choix du personnage, 
 DEF BANQUE_EPISODES         EQU 10   ; chantiers G et D : episodes, carton, fin d'episode, changement de personnage (T35 a T38)
 DEF BANQUE_TEXTES_SUITE_PREMIERE EQU 16  ; textes des aventures : tools/textes.py passera de « 11 a 15 » a « 11 a 20 »
 DEF BANQUE_TEXTES_SUITE_DERNIERE EQU 20  ; (la reservation est ici ; la modification de l'outil est au premier ticket qui en a besoin)
-DEF BANQUE_CARNET           EQU 21   ; chantier K : les six pages du carnet (T39 a T43, T48)
+DEF BANQUE_CARNET           EQU 21   ; chantier K : les trois pages du carnet depuis CARNET3 (six avant) (T39 a T43, T48)
 DEF BANQUE_COFFRES          EQU 22   ; chantier I : coffre, hasard (T44 a T46)
 DEF BANQUE_COLLECTION       EQU 23   ; chantier J : collection (T47 a T49)
 DEF BANQUE_CROISEMENTS      EQU 24   ; chantier F : les trois autres heros, evenements communs (T50, T51)

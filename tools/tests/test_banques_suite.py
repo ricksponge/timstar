@@ -245,29 +245,29 @@ def test_l_ecran_de_fin_montre_les_memes_textes_depuis_la_banque_32(v):
     v.verifier("le titre est dessine (la rangee 3 n'est pas unie)", len(set(titre.getdata())) > 1, True)
 
 
-def carnet_de(rom, sym, mission, etape, notes):
-    jeu = demarrer(rom, sym)
-    tk.poser_mission(jeu, mission, etape, notes)
-    tk.ouvrir(jeu)
-    assert jeu.lire("hEtat") == tk.ETAT_CARNET, "le carnet ne s'ouvre pas"
-    rangees = [tk.rangee(jeu, r) for r in range(18)]
-    banque = jeu.lire("wCarnetBanque")
-    jeu.fin()
-    return rangees, banque
-
-
-def test_le_carnet_montre_les_memes_textes_depuis_la_banque_32(v):
+def test_la_page_decouvertes_lit_le_titre_en_banque_32(v):
+    """CARNET3 : la page Decouvertes (carnet) lit le titre d'une mission par DecTitreMission (banque 0 : elle change de banque).
+    Avant CARNET3 ce test regardait la page « En cours » (retiree) : il lisait les textes de la mission en cours dans la banque 1 ou 32.
+    Ici : le titre copie dans wDecTitre est le meme dans la cartouche d'essai et dans le jeu normal, et c'est le titre ecrit."""
     rom, sym, en_1, en_32 = cartouche_d_essai()
+    tous = {m.nom: m for m in missions.charger_missions(DONNEES)}
+    jeu_e, jeu_n = demarrer(rom, sym), Jeu()
+    jeu_n.attendre(180)
     for nom in en_32 + en_1:
-        n = tm.numero_mission(nom)
-        titre_attendu = next(m for m in missions.charger_missions(DONNEES) if m.nom == nom).titre
-        for etape in (1, 2):
-            essai, banque = carnet_de(rom, sym, n, etape, 0b11)
-            ref, banque_ref = carnet_de(os.path.join(RACINE, "gendarme.gbc"), os.path.join(RACINE, "build", "gendarme.sym"), n, etape, 0b11)
-            v.verifier(f"carnet « {nom} » etape {etape} : les 18 rangees sont celles du jeu normal", essai, ref)
-            v.verifier(f"carnet « {nom} » : la banque lue est {'32' if nom in en_32 else '1'} (jeu normal : 1)",
-                       (banque, banque_ref), (BANQUE_MISSIONS_SUITE if nom in en_32 else MISSIONS_BANQUE, MISSIONS_BANQUE))
-        v.verifier(f"carnet « {nom} » : le titre de la mission est ecrit", titre_attendu in " ".join(essai), True)
+        m = tous[nom]
+        lus = []
+        for jeu in (jeu_e, jeu_n):
+            a = jeu.adresse("wDecTitre")
+            for i in range(17):
+                jeu.pb.memory[a + i] = 0xEE
+            appeler(jeu, "DecTitreMission", A=m.numero, D=a >> 8, E=a & 255)
+            lus.append(bytes(jeu.pb.memory[a + i] for i in range(len(m.titre_octets) + 1)))
+        attendu = bytes(m.titre_octets) + b"\x00"
+        v.verifier(f"titre de « {nom} » (banque {'32' if nom in en_32 else '1'}) : meme octets dans les deux cartouches", lus[0], lus[1])
+        v.verifier(f"titre de « {nom} » : ce sont les octets du titre ecrit dans donnees/missions", lus[0], attendu)
+    v.verifier("la banque visible est remise (hBanque revenu a une banque de code)", jeu_e.lire("hBanque") not in (BANQUE_MISSIONS_SUITE,), True)
+    jeu_e.fin()
+    jeu_n.fin()
 
 
 def test_l_ecran_des_episodes_lit_le_titre_en_banque_32(v):

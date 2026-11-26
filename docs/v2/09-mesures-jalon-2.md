@@ -87,7 +87,7 @@ elle fait la taille du fichier). 44 banques sont vides.
 | 9 | 541 | 15 843 | les scripts (**une seule banque**) |
 | 10 | 3 669 | 12 715 | épisodes, changement de personnage |
 | 11 | 6 538 | 9 846 | les textes (**banques 11 à 15 seulement**) |
-| 21 | 5 950 | 10 434 | les six pages du carnet |
+| 21 | 5 950 | 10 434 | les six pages (trois depuis CARNET3) du carnet |
 | 22 | 1 942 | 14 442 | coffres |
 | 23 | 9 042 | 7 342 | collection |
 | 24 | 78 | 16 306 | autres héros en ville |

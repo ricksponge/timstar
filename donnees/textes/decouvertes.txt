@@ -1,0 +1,144 @@
+; CARNET3 (26 nov. 2026) : la phrase « A retenir » de chaque decouverte, montree par la page Decouvertes du carnet (detail d'une
+; chose apprise). UN texte par mission de l'eleve, UNE boite de trois lignes de 18 caracteres au plus, sans locuteur. Le nom est
+; dec_<nom de la mission> (donnees/missions) : il devient TEXTE_DEC_<NOM>, et UNE ligne `DECOUVERTE <NOM>` de
+; TableDecouvertes (src/carnet/decouvertes.asm) le relie au numero de la mission. Une decouverte de plus = un texte ici + cette ligne.
+; Ces phrases reprennent la boite « A retenir » de la conversation de la mission quand elle existe (donnees/textes/<mission>.txt) ;
+; les autres sont nouvelles. Le mot « mission » n'y est jamais ecrit. Aucun mot de reussite ni d'echec.
+
+[dec_derriere_la_grille]
+Pour entrer au
+collège, je passe
+la grille.
+
+[dec_cinq_lieux]
+Je connais cinq
+endroits du
+collège.
+
+[dec_mon_sac]
+Je prépare mon sac
+le soir.
+
+[dec_le_sac_de_sport]
+Le sac de sport se
+prépare la veille.
+
+[dec_je_respire]
+Je respire avant
+de parler.
+
+[dec_le_bon_chemin]
+La veille, je
+refais le chemin.
+
+[dec_les_trois_portes]
+Si je doute, je
+lis la plaque.
+Ou je demande.
+
+[dec_quatre_adultes]
+Au collège, des
+adultes m'aident.
+Je peux demander.
+
+[dec_mot_de_retard]
+En retard, je vais
+à la vie scolaire,
+puis j'entre.
+
+[dec_oser_demander]
+Bonjour, ce que je
+cherche, merci. Je
+peux redemander.
+
+[dec_a_qui_parler]
+Salles : Karim.
+Carnet : Samia.
+Calme : Lise.
+
+[dec_carnet_de_liaison]
+Mon carnet : je le
+montre le soir.
+
+[dec_cahier_oublie]
+Un oubli ? Je lève
+la main, ou je
+demande au voisin.
+
+[dec_premier_plateau]
+Au self, je prends
+mon temps. Je peux
+demander.
+
+[dec_lire_le_panneau]
+Ma classe change ?
+Je lis le panneau.
+Je peux demander.
+
+[dec_la_recreation]
+À la récré, je
+choisis : jouer ou
+me poser.
+
+[dec_un_coin_calme]
+Trop de bruit ? Je
+vais chez Lise.
+
+[dec_aider_louane]
+J'écoute d'abord,
+puis j'explique.
+
+[dec_karate]
+Au collège, il y a
+des clubs. Je peux
+en essayer un.
+
+[dec_le_cdi]
+Je peux venir au
+CDI à la récré.
+
+[dec_ma_permanence]
+En permanence, je
+peux travailler,
+lire ou demander.
+
+[dec_un_livre_court]
+Je demande : on
+m'aide à choisir.
+
+[dec_le_vestiaire]
+Je me change vite.
+J'oublie ? Je dis.
+
+[dec_a_l_etang]
+Trop vite ? Je
+respire un coup.
+
+[dec_aux_jardins]
+Ce que je prépare
+d'avance, ça aide.
+
+[dec_avec_rouxy]
+Un moment avec
+Rouxy, ça calme.
+
+[dec_doudou_perdu]
+Pour retrouver, je
+demande autour.
+
+[dec_le_plan_du_hall]
+Sur un plan, je
+cherche d'abord où
+je suis.
+
+[dec_a_son_rythme]
+J'aide sans faire
+à sa place.
+
+[dec_le_jeu_de_roles]
+Je reste là et je
+cherche un adulte.
+
+[dec_un_pain_merci]
+Bonjour, s'il vous
+plaît, merci.
