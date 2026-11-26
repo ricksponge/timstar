@@ -25,7 +25,7 @@ Script_LouaneAiguillage:
     aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_VisiteLouane   ; la visite, mission 2, en cours
     autres_missions .ordinaire                                                  ; une autre mission est en cours : Louane n'en propose pas
     proposer DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_VisiteLouane  ; SIMPL-A : la visite se LANCE en parlant a Louane (plus de question)
-    proposer_offre DR_AIDER_PRIS, DR_AIDER_FINI, DR_AIDER_PLUS_TARD, Script_AiderLouane, TEXTE_OFFRE_LOUANE, TEXTE_OFFRE_LOUANE_NON
+    proposer_offre_echo DR_AIDER_PRIS, DR_AIDER_FINI, DR_AIDER_PLUS_TARD, Script_AiderLouane, TEXTE_OFFRE_LOUANE, TEXTE_OFFRE_LOUANE_NON, TEXTE_OFFRE_LOUANE_OUI
     proposer_offre DR_RYTHME_PRIS, DR_RYTHME_FINI, DR_RYTHME_PLUS_TARD, Script_RythmeLouane, TEXTE_RYTHME_OFFRE, TEXTE_RYTHME_OFFRE_NON   ; « A son rythme » (A17) : en dernier
     sinon DR_VISITE_GRILLE_FINI, .nouveau_tour                                  ; la liste est faite : une mission reportee reste a jouer
     sinon DR_AIDER_FINI, .nouveau_tour

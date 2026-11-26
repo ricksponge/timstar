@@ -105,7 +105,16 @@ def retirer_les_offres(boites):
     for nom in list(OFFRES) + list(CHANGER):
         q, rep = boites_du_texte(nom), {**OFFRES, **CHANGER}[nom]
         voulus.append((q, [">" + rep[0]] + rep[1:]))
+    echos = [boites_du_texte(n) for n in ("offre_louane_oui", "offre_malo_oui")]   # TEXTES : Timothee redit « Oui » apres l'offre
     while i < len(boites):
+        for e in echos:
+            if boites[i:i + len(e)] == e:
+                i += len(e)
+                break
+        else:
+            e = None
+        if e:
+            continue
         for q, reps in voulus:
             if boites[i:i + len(q)] == q:                                   # la question, puis une boite des reponses a part
                 if boites[i + len(q):i + len(q) + 1] == [reps]:

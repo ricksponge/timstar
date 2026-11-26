@@ -327,6 +327,24 @@ INCLUDE "script_eleve.inc"
 ;                       (pour une mission dont le script pose lui-meme la question, comme « Karate » : il leve DR_PLUS_TARD en disant non).
 ;    A la fin de la liste, si une mission n'est pas finie, le personnage recommence le tour (voir perso_karim.asm : `oter` des
 ;    drapeaux « plus tard », puis `aller` a son propre aiguillage). Une mission n'est donc jamais cachee derriere une autre.
+; TEXTES (26 nov. 2026) : comme proposer_offre, avec un 7e parametre : la boite de Timothee qui redit « Oui » avant la suite.
+; Meme logique, memes drapeaux, meme ordre : un seul `dire` de plus, apres « Oui ».
+MACRO proposer_offre_echo
+    si \2, .suivant\@
+    si \1, .suivant\@
+    si \3, .suivant\@
+    choix \5
+    selon .oui\@, .non\@
+.oui\@
+    dire \7
+    aller \4
+.non\@
+    poser \3
+    dire \6
+    fin
+.suivant\@
+ENDM
+
 MACRO proposer_offre
     si \2, .suivant\@
     si \1, .suivant\@

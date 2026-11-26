@@ -3,7 +3,7 @@
 ; src/script.inc ; aiguillages donnees/scripts/perso_karim.asm, perso_samia.asm, perso_louane.asm). Francais simple, ton calme.
 ; LES TROIS VOIX : le personnage dit « tu » ; Timothee dit « je » : apres « Plus tard », une boite de Timothee redit sa reponse,
 ; puis le personnage repond. La narration (« @ » seul) n'a jamais de « tu » ; ses questions sont « Que faire ? ».
-; (« Oui » ne passe par aucun texte d'ici : le script enchaine directement sur la suite, il n'y a donc pas de boite de Timothee pour « Oui ».)
+; (« Oui » : Louane et Malo ont une boite de Timothee `offre_louane_oui`, `offre_malo_oui` (TEXTES, un `dire` apres le `selon`). Karim et Samia ne posent plus de question depuis SIMPL-B : `offre_karim` et `offre_samia` ne servent plus.)
 
 [offre_karim] Karim
 Dis, tu as un
@@ -44,6 +44,10 @@ Tu as un moment ?
 > Oui, bien sûr
 > Plus tard
 
+[offre_louane_oui] Timothée
+Oui, je veux
+bien !
+
 [offre_louane_non] Timothée
 Plus tard, merci.
 ---
@@ -69,6 +73,9 @@ lieux utiles ?
 {choix}
 > Oui, allons-y
 > Plus tard
+
+[offre_malo_oui] Timothée
+Oui, allons-y !
 
 [offre_malo_non] Timothée
 Plus tard, merci.

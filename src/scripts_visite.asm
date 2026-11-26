@@ -189,6 +189,7 @@ Script_VisiteMalo:
     dire TEXTE_OFFRE_MALO_NON       ; « Plus tard » : rien n'est commence, Malo redemandera
     fin
 .ouiLieux
+    dire TEXTE_OFFRE_MALO_OUI       ; TEXTES : Timothee redit « Oui » avant la suite
     mission M_CINQ_LIEUX
     poser DR_VISITE_LIEUX_PRIS
     dire TEXTE_VISITE_MALO_LIEUX
