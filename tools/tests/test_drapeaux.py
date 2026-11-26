@@ -575,7 +575,7 @@ def aller_sur_la_place(jeu):
 
 def test_lea_change_de_replique_apres_la_premiere_conversation(v):
     """T17, repris par T22, puis par le doudou de Timothee (25 nov. 2026) : Lea propose la mission « Le doudou perdu » a la 1re
-    conversation (texte lea_offre ; finir_script accepte l'offre), puis redit qui aller voir (lea_rappel). Le drapeau « Lea vue » de T17
+    conversation (texte lea_debut ; SIMPL-D : plus de question, Lea lance la mission en parlant), puis redit qui aller voir (lea_rappel). Le drapeau « Lea vue » de T17
     n'est plus leve par personne (la mission a ses drapeaux propres, lea_...) : on regarde que la mission est commencee.
     Le boulanger de la PLACE n'arrive plus tout seul : on leve son drapeau a la main (test suivant)."""
     jeu = Jeu()
@@ -589,9 +589,9 @@ def test_lea_change_de_replique_apres_la_premiere_conversation(v):
     jeu.photo("T17-place-avant")
     shutil.copy(os.path.join(RACINE, "build", "tests", "T17-place-avant.png"), os.path.join(CAPTURES, "T17-place-avant.png"))
     premiere = parler(jeu)
-    v.verifier("1re conversation : le texte de Léa (l'offre de la mission)", premiere, texte("lea_offre"))
+    v.verifier("1re conversation : le texte de Léa (la mission commence)", premiere, texte("lea_debut"))
     ts.finir_script(jeu)
-    v.verifier("la mission du doudou est commencee (offre acceptee) ; le boulanger de la place reste absent",
+    v.verifier("la mission du doudou est commencee (Lea l'a lancee) ; le boulanger de la place reste absent",
                (jeu.lire("wMissionEnCours") != 0xFF, leve(jeu, girard)), (True, False))
     v.verifier("toujours deux présents", jeu.lire("wNbPresents"), 2)
     v.verifier("Léa a repris son regard (droite)", ts.regards(jeu, 2)[0], DIR_DROITE)

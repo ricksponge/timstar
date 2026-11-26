@@ -7,10 +7,11 @@
 ;  BANQUE : les scripts de Sophie et de Rene (« Le doudou perdu ») sont en banque 9 : un `aller` ne change pas de banque, donc celui-ci y est aussi.
 ;
 ;  DEROULE (une etape = une personne et un endroit) :
-;    1. Sophie, sur la place (BOURG-04) : « Tu as un moment ? J'aimerais un pain de chez Rene. » (Oui / Plus tard, par son AIGUILLAGE perso_sophie.asm).
+;    1. Sophie, sur la place (BOURG-04) : PARLER lance la mission : « J'aimerais un pain de chez Rene. » (son AIGUILLAGE perso_sophie.asm ; SIMPL-D : plus de question Oui / Plus tard).
 ;    2. Rene, dans la rue (BOURG-02, au sud de la place) : « Tu commences ta phrase comment ? » Trois facons, toutes bonnes. Il donne le pain.   etape 3
 ;    3. Sophie : elle remercie, donne l'autocollant « la boulangerie » (objet existant), fin de mission.
-;  Aucune somme d'argent. UNE SEULE MISSION A LA FOIS : Sophie ne propose rien si une autre mission est en cours.
+;  Aucune somme d'argent. RELANCE : si on parle 3 fois de suite a Sophie sans avancer, elle dit OU aller (pain_indice), puis redit son rappel.
+;  UNE SEULE MISSION A LA FOIS : Sophie ne propose rien si une autre mission est en cours.
 ;  ON NE PEUT PAS PERDRE NI SE BLOQUER : 4 points donnes en avancant (seuils 1 1) ; Rene ne s'en mele qu'une fois la mission commencee (avant, il redit son texte d'avant).
 ;  Hors mission, Sophie et Rene redisent leurs textes d'avant (« Le doudou perdu ») : leurs aiguillages (perso_sophie.asm, perso_girard.asm) y renvoient.
 ;
@@ -33,8 +34,13 @@ Script_PainSophie:
     fin
 .suite
     si DR_PAIN_PAIN, .fin
+    relance .indice                     ; RELANCE : au 3e passage sans avancer, un indice AVANT le rappel
+.question
     dire TEXTE_PAIN_RAPPEL
     fin
+.indice                                 ; l'indice dit OU aller, puis le rappel comme d'habitude
+    dire TEXTE_PAIN_INDICE
+    aller .question
 .fin                                    ; le pain est la : elle remercie
     dire TEXTE_PAIN_FIN
     note 4

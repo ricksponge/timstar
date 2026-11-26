@@ -9,37 +9,28 @@
 ; ============================================================
 ;  BOURG-04 : Lea (la mission commence)
 ; ============================================================
-[lea_offre] Léa
-Timothée ! J'ai
-perdu Pompon, mon
-doudou. Aide-moi ?
-{choix}
-> Oui, je t'aide
-> Plus tard
-
-[lea_offre_non] Léa
-D'accord... Mais
-reviens vite. Je
-cherche Pompon.
-
 [lea_debut] Léa
-Merci ! Pompon est
-un petit ours tout
-rouge, bien usé.
+Aide-moi, Timothée
+Pompon, mon ours
+tout rouge a filé.
 ---
-Demande à Sophie
-et au boulanger,
-René. Je reste là.
+Il est tombé dans
+l'herbe, à l'ouest
+Je reste là !
 
 [lea_rappel] Léa
 Pompon est petit
-et rouge. Va voir
-Sophie, puis René.
+et rouge. Cherche
+à l'ouest !
 
-[lea_cherche] Léa
-Cherche bien dans
-l'herbe à l'ouest,
-près du sentier.
+[lea_indice] Léa
+Sors de la place
+par le sud, puis
+va tout à gauche.
+---
+Pompon est dans
+l'herbe, près du
+sentier. Cherche !
 
 [lea_retrouve] Léa
 Pompon ! Pompon !
@@ -68,10 +59,6 @@ Léa et son ours ?
 Vus ce matin, vers
 la boulangerie.
 
-[lea_sophie_deja] Sophie Garnier
-Elle allait chez
-René. Va le voir.
-
 ; ============================================================
 ;  BOURG-02 : Rene Girard, le boulanger
 ; ============================================================
@@ -83,11 +70,6 @@ ours rouge.
 Puis elle a couru
 vers l'ouest. Va
 voir dans l'herbe.
-
-[lea_girard_deja] René Girard
-Elle a couru vers
-l'ouest. Regarde
-dans l'herbe !
 
 ; ============================================================
 ;  BOURG-01 : le doudou, dans l'herbe a gauche du sentier
