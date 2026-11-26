@@ -429,8 +429,10 @@ def parcourir_jusqu_au_choix(jeu):
 
 
 def test_le_vrai_dialogue_du_client(v):
-    # TEXTES-K : la reponse commence par une boite de Timothee (« On le porte a la / mairie. » ou « brigade. ») : on lit la 2e ligne.
-    textes_attendus = {0: ("mairie.", 0), 1: ("brigade.", 1)}
+    # La reponse commence par une boite de Timothee (« Je dis : a la / mairie ! » ou « brigade ! ») : on lit la 2e ligne, dans le texte
+    # du jeu (jamais recopiee : la relecture litteraire l'a deja changee une fois).
+    textes_attendus = {i: (textes.charger_textes(DONNEES).par_nom[n].boites[0].lignes[1].strip(), i)
+                       for i, n in enumerate(("bourg02_pf_mairie", "bourg02_pf_brigade"))}
     for i, (ligne, pts) in textes_attendus.items():
         jeu = demarrer()
         vers_le_client(jeu)
