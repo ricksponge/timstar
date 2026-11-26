@@ -7,7 +7,7 @@
 ;    2. « Derriere la grille » ou « Cinq lieux » (la visite) est EN COURS         -> Script_VisiteLouane (scripts_visite.asm)
 ;      (et « A son rythme » en cours                                              -> Script_RythmeLouane, a_son_rythme.asm)
 ;    3. une AUTRE mission est en cours (`autres_missions`)                         -> la Louane ordinaire (une seule mission a la fois)
-;    4. sinon elle PROPOSE, dans l'ordre : la visite (si elle n'est pas commencee), « Aider Louane », puis « A son rythme » (A17). Elle demande d'abord
+;    4. sinon elle LANCE la visite si elle n'est pas commencee (SIMPL-A : sans question), puis elle PROPOSE « Aider Louane », puis « A son rythme » (A17). Elle demande d'abord
 ;       « Tu as un moment ? » ; « Plus tard » passe a la suivante.
 ;    5. la liste est finie : s'il reste une mission pas finie, on baisse les « plus tard » et on recommence le tour ; sinon
 ;       -> Script_CollegeLouane (scripts_college.asm)
@@ -24,7 +24,7 @@ Script_LouaneAiguillage:
     aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_VisiteLouane ; la visite, mission 1, en cours
     aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_VisiteLouane   ; la visite, mission 2, en cours
     autres_missions .ordinaire                                                  ; une autre mission est en cours : Louane n'en propose pas
-    proposer_offre DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, DR_VISITE_GRILLE_PLUS_TARD, Script_VisiteLouane, TEXTE_OFFRE_LOUANE, TEXTE_OFFRE_LOUANE_NON
+    proposer DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_VisiteLouane  ; SIMPL-A : la visite se LANCE en parlant a Louane (plus de question)
     proposer_offre DR_AIDER_PRIS, DR_AIDER_FINI, DR_AIDER_PLUS_TARD, Script_AiderLouane, TEXTE_OFFRE_LOUANE, TEXTE_OFFRE_LOUANE_NON
     proposer_offre DR_RYTHME_PRIS, DR_RYTHME_FINI, DR_RYTHME_PLUS_TARD, Script_RythmeLouane, TEXTE_RYTHME_OFFRE, TEXTE_RYTHME_OFFRE_NON   ; « A son rythme » (A17) : en dernier
     sinon DR_VISITE_GRILLE_FINI, .nouveau_tour                                  ; la liste est faite : une mission reportee reste a jouer
@@ -33,7 +33,6 @@ Script_LouaneAiguillage:
 .ordinaire
     aller Script_CollegeLouane                                                  ; la Louane ordinaire
 .nouveau_tour
-    oter DR_VISITE_GRILLE_PLUS_TARD
     oter DR_AIDER_PLUS_TARD
     oter DR_RYTHME_PLUS_TARD
     aller Script_LouaneAiguillage                                               ; on recommence : la premiere mission pas finie est reproposee

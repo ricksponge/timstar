@@ -26,8 +26,8 @@ Script_SamiaAiguillage:
     aiguiller DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_VisiteSamia  ; la visite, mission 1, en cours
     aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_VisiteSamia    ; la visite, mission 2, en cours
     autres_missions .ordinaire                                                  ; une autre mission est en cours : Samia n'en propose pas
-    proposer_reporte DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, DR_VISITE_GRILLE_PLUS_TARD, Script_VisiteSamia   ; SIMPL-B : plus de question « Tu as une minute ? » : parler lance la mission
-    proposer_reporte DR_QUATRE_PRIS, DR_QUATRE_FINI, DR_QUATRE_PLUS_TARD, Script_QuatreSamia
+    proposer DR_VISITE_GRILLE_PRIS, DR_VISITE_GRILLE_FINI, Script_VisiteSamia   ; SIMPL-A : la visite se LANCE en parlant a Samia (plus de question, pas de report)
+    proposer_reporte DR_QUATRE_PRIS, DR_QUATRE_FINI, DR_QUATRE_PLUS_TARD, Script_QuatreSamia   ; SIMPL-B : plus de question « Tu as une minute ? » : parler lance la mission
     proposer_reporte DR_RETARD_PRIS, DR_RETARD_FINI, DR_RETARD_PLUS_TARD, Script_RetardSamia
     sinon DR_VISITE_GRILLE_FINI, .nouveau_tour                                  ; la liste est faite : une mission reportee reste a jouer
     sinon DR_QUATRE_FINI, .nouveau_tour
@@ -35,7 +35,6 @@ Script_SamiaAiguillage:
 .ordinaire
     aller Script_CollegeSamia                                                   ; la Samia ordinaire
 .nouveau_tour
-    oter DR_VISITE_GRILLE_PLUS_TARD
     oter DR_QUATRE_PLUS_TARD
     oter DR_RETARD_PLUS_TARD
     aller Script_SamiaAiguillage                                                ; on recommence : la premiere mission pas finie est reproposee

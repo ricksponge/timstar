@@ -5,8 +5,9 @@
   2. Un personnage qui a plusieurs missions a proposer (Karim : Oser demander, A qui parler ?, Karate, Le plan du hall ; Samia : la visite,
      Quatre adultes, Le mot de retard ; Louane : la visite, Aider Louane) en propose une a la fois. SIMPL-B (26 nov. 2026) : Karim et Samia ne
      DEMANDENT plus « Tu as un moment ? » : parler lance la premiere mission pas finie (`proposer_reporte` : un drapeau « plus tard » LEVE passe
-     son tour, ce que ces tests posent a la main ; seul « Karate » pose encore sa propre question, dans karate.asm). Louane demande encore
-     (autre ticket). Aucune mission n'est cachee derriere une autre, et quand toutes sont reportees le tour recommence.
+     son tour, ce que ces tests posent a la main ; seul « Karate » pose encore sa propre question, dans karate.asm). SIMPL-A : la VISITE se lance
+     aussi en parlant (Samia, Louane, Malo : `proposer`, sans report possible). Louane demande encore pour « Aider Louane » (autre ticket).
+     Aucune mission n'est cachee derriere une autre, et quand toutes sont reportees le tour recommence.
   3. Quand une mission est en cours, personne n'en propose une autre. La liste de TOUTES les missions de l'eleve est a un seul endroit
      (`autres_missions`, src/script_eleve.inc) et ce test la compare aux donnees.
 
@@ -100,8 +101,10 @@ def test_plus_aucune_garde_visite_finie_dans_les_scripts_ni_les_ecrans(v):
     autre mission, et aucun ecran ne rend un personnage visible par un drapeau de la visite."""
     for chemin in sorted(glob.glob(os.path.join(DONNEES, "scripts", "*.asm"))):
         code = [(i + 1, l.split(";")[0]) for i, l in enumerate(lire(chemin).split("\n"))]
-        # (les lignes `sinon DR_..._FINI, .nouveau_tour` des aiguillages ne sont pas des gardes : elles disent « une mission reste a proposer »)
-        bloquantes = [i for i, l in code if re.match(r"\s*(si|sinon)\s+DR_VISITE_(GRILLE|LIEUX)_FINI\b", l) and ".nouveau_tour" not in l]
+        # (les lignes `sinon DR_..._FINI, .nouveau_tour` des aiguillages ne sont pas des gardes : elles disent « une mission reste a proposer » ;
+        #  SIMPL-A : la ligne `sinon DR_VISITE_GRILLE_FINI, .hors_visite` de Malo non plus : c'est une PRIORITE (les cinq lieux d'abord), qui ne
+        #  ferme rien : « Plus tard » ou une mission en cours la laisse passer)
+        bloquantes = [i for i, l in code if re.match(r"\s*(si|sinon)\s+DR_VISITE_(GRILLE|LIEUX)_FINI\b", l) and ".nouveau_tour" not in l and ".hors_visite" not in l]
         v.verifier(f"{os.path.basename(chemin)} : aucune ligne « si / sinon visite finie »", bloquantes, [])
     for chemin in sorted(glob.glob(os.path.join(DONNEES, "ecrans", "*.txt"))):
         presences = [l for l in lire(chemin).split("\n") if re.search(r"presence=visite_", l) and not l.lstrip().startswith(";")]
@@ -125,21 +128,20 @@ def test_une_mission_du_college_se_joue_sans_avoir_fait_la_visite(v):
     jeu.fin()
 
 
-def test_le_mot_de_retard_se_joue_sans_quatre_adultes_ni_la_visite(v):
-    """Samia lance la visite, « Quatre adultes », « Le mot de retard » dans cet ordre, sans question : si les deux premieres sont reportees
-    (drapeaux « plus tard » leves), la derniere commence, sans avoir fini (ni commence) les deux autres."""
+def test_le_mot_de_retard_se_joue_sans_quatre_adultes(v):
+    """Samia lance la visite (sans question, sans report), puis « Quatre adultes », puis « Le mot de retard » : la visite faite, si « Quatre adultes »
+    est reportee (drapeau « plus tard » leve), la derniere commence, sans avoir fini (ni commence) la premiere."""
     jeu = pa.debut("MOU_06", 9, 15)
     j = tv.parler_a(jeu, SAMIA)
     v.verifier("sans report, Samia lance la premiere (la visite) sans aucune question", (j.offres, tv.propre(jeu, "visite_grille_pris")), (0, True))
     jeu.fin()
-    jeu = pa.debut("MOU_06", 9, 15)
-    reporter(jeu, ("visite_grille_pris", "quatre_pris", "retard_pris"), 2)
+    jeu = qc.debut("MOU_06", 9, 15)
+    reporter(jeu, ("quatre_pris", "retard_pris"), 1)
     tv.parler_a(jeu, SAMIA)
-    v.verifier("deux reports, puis « Le mot de retard » commence", (tv.propre(jeu, "retard_pris"), tv.etat_mission(jeu, tm.numero_mission("mot_de_retard"))), (True, 2))
-    v.verifier("... la visite et « Quatre adultes » n'ont pas commence, leur « plus tard » est leve (pose a la main)",
-               (tv.propre(jeu, "visite_grille_pris"), tv.propre(jeu, "quatre_pris"), tv.propre(jeu, "visite_grille_plus_tard"), tv.propre(jeu, "quatre_plus_tard")),
-               (False, False, True, True))
-    v.verifier("... et rien d'autre n'a commence", en_cours(jeu, "mot_de_retard"), [])
+    v.verifier("un report, puis « Le mot de retard » commence", (tv.propre(jeu, "retard_pris"), tv.etat_mission(jeu, tm.numero_mission("mot_de_retard"))), (True, 2))
+    v.verifier("... « Quatre adultes » n'a pas commence, son « plus tard » est leve (pose a la main)",
+               (tv.propre(jeu, "quatre_pris"), tv.propre(jeu, "quatre_plus_tard")), (False, True))
+    v.verifier("... et rien d'autre n'a commence (la visite est la, posee finie)", en_cours(jeu, "mot_de_retard"), ["derriere_la_grille", "cinq_lieux"])
     jeu.fin()
 
 
@@ -164,11 +166,11 @@ def test_karim_propose_karate_sans_avoir_fait_oser_demander(v):
 def test_chaque_mission_d_un_personnage_a_plusieurs_missions_peut_commencer_la_premiere(v):
     """Pour chaque personnage a plusieurs missions : en disant « Plus tard » k fois, on commence la k+1-eme, sans en avoir fini aucune."""
     cas = [("MOU_08", (9, 15), KARIM, ("oser_pris", "parler_pris", "karate_pris")),
-           ("MOU_06", (9, 15), SAMIA, ("visite_grille_pris", "quatre_pris", "retard_pris")),
-           ("MOU_05", (9, 13), LOUANE, ("visite_grille_pris", "aider_pris"))]
+           ("MOU_06", (9, 15), SAMIA, ("quatre_pris", "retard_pris")),         # SIMPL-A : la visite n'est plus proposee (elle se lance en parlant), posee finie ici
+           ("MOU_05", (9, 13), LOUANE, ("aider_pris",))]
     for ident, (c, l), perso, ordre in cas:
         for k, voulu in enumerate(ordre):
-            jeu = pa.debut(ident, c, l)
+            jeu = pa.debut(ident, c, l) if perso == KARIM else qc.debut(ident, c, l)
             if perso in (KARIM, SAMIA):
                 reporter(jeu, ordre, k)                      # SIMPL-B : ni Karim ni Samia ne demandent plus ; on pose le report
             else:

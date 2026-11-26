@@ -7,13 +7,12 @@
 ;       « Le vestiaire » -> Script_VestCour (le_vestiaire.asm : il redit la porte ; le Malo du VESTIAIRE, MOU-15, a son propre script) ;
 ;       la visite (« Derriere la grille », « Cinq lieux ») -> Script_VisiteMalo (scripts_visite.asm)
 ;    1. une AUTRE mission est en cours (`autres_missions`, src/script.inc)  -> comme avant (une seule mission a la fois)
-;    2. sinon il PROPOSE, dans cet ordre : d'abord « Tir au but » (le script de la mission pose sa propre question et leve foot_plus_tard en disant non),
-;       puis « Le vestiaire » (la question est posee ici, par `proposer_offre` ; « Plus tard » leve vest_plus_tard). Une offre par conversation.
-;    3. « Plus tard » : l'offre reportee est sautee, Malo passe a la suivante ; quand il n'y en a plus que de reportees (ou de finies), il est comme
-;       avant (il ouvre la visite, ou il est le Malo ordinaire) et baisse les deux drapeaux « plus tard » : la fois d'apres il repropose.
-;       Ni le tir au but, ni le vestiaire, ni la visite ne sont caches derriere une autre : le tour tourne.
-;       Exemple, rien de fini : 1re conversation = foot ; (plus tard) 2e = vestiaire ; (plus tard) 3e = la visite ; 4e = foot de nouveau.
-;       Foot fini : 1re = vestiaire ; (plus tard) 2e = la visite ; 3e = vestiaire. Les deux finis : toujours la visite / le Malo ordinaire.
+;    2. sinon (SIMPL-A) : la visite d'abord (mission 1 finie, cinq lieux pas commences : Malo les propose), puis « Tir au but » (le script de la
+;       mission pose sa propre question et leve foot_plus_tard en disant non), puis « Le vestiaire » : il se LANCE en parlant a Malo, sans question.
+;    3. « Plus tard » (tir au but, ou cinq lieux) : l'offre reportee est sautee, Malo passe a la suivante ; quand il n'y en a plus que de reportees
+;       (ou de finies), il est comme avant (il ouvre la visite, ou il est le Malo ordinaire) et baisse les drapeaux « plus tard » : la fois d'apres il repropose.
+;       Exemple, rien de fini : 1re conversation = foot ; (plus tard) 2e = vestiaire, lance tout de suite. Foot fini : 1re = vestiaire.
+;       Visite finie (les deux missions) + foot + vestiaire finis : toujours le Malo ordinaire.
 ;  « La recreation » ne commence que apres la visite (Karim, dans la cour, ne la propose qu'alors) : jamais en meme temps.
 ;  Une mission de plus pour Malo : une ligne `aiguiller` en haut, une ligne de proposition. Une mission de plus pour le JEU : `autres_missions`.
 ;
@@ -29,13 +28,19 @@ Script_MaloAiguillage:
     aiguiller DR_VISITE_LIEUX_PRIS, DR_VISITE_LIEUX_FINI, Script_VisiteMalo     ; la visite, mission 2, en cours
     aiguiller DR_VEST_PRIS, DR_VEST_FINI, Script_VestCour                       ; « Le vestiaire » en cours
     autres_missions Script_CollegeMalo                                          ; une autre mission est en cours : on demande « On change de mission ? » ; Non = le Malo d'avant (CINQ-LIEUX)
+    ; SIMPL-A : la visite d'abord. La mission 1 est finie et les cinq lieux ne sont pas commences : Malo (le guide) les propose avant le tir au but et
+    ; le vestiaire. « Plus tard » leve DR_VISITE_GRILLE_PLUS_TARD (drapeau libere : la grille ne se propose plus, il est reutilise ici) et laisse passer la suite.
+    sinon DR_VISITE_GRILLE_FINI, .hors_visite
+    si DR_VISITE_LIEUX_PRIS, .hors_visite
+    si DR_VISITE_GRILLE_PLUS_TARD, .hors_visite
+    aller Script_VisiteMalo                                                     ; .debut2 : « Je te montre cinq lieux utiles ? »
+.hors_visite
     proposer_reporte DR_FOOT_PRIS, DR_FOOT_FINI, DR_FOOT_PLUS_TARD, Script_FootMalo   ; « Tir au but » pose sa propre question
-    proposer_offre DR_VEST_PRIS, DR_VEST_FINI, DR_VEST_PLUS_TARD, Script_VestCour, TEXTE_VEST_OFFRE, TEXTE_VEST_OFFRE_NON   ; « Le vestiaire »
-    sinon DR_FOOT_FINI, .nouveau_tour                                           ; une offre reportee : un tour comme avant, puis il repropose
-    sinon DR_VEST_FINI, .nouveau_tour
+    proposer DR_VEST_PRIS, DR_VEST_FINI, Script_VestCour                        ; SIMPL-A : « Le vestiaire » se LANCE en parlant a Malo (plus de question)
+    sinon DR_FOOT_FINI, .nouveau_tour                                           ; le foot reporte : un tour comme avant, puis il repropose
 .ordinaire
     aller Script_VisiteMalo                                                     ; la visite, ou le Malo d'avant
 .nouveau_tour
     oter DR_FOOT_PLUS_TARD
-    oter DR_VEST_PLUS_TARD
+    oter DR_VISITE_GRILLE_PLUS_TARD                                             ; les cinq lieux (si pas faits) sont reproposes aussi
     aller Script_VisiteMalo

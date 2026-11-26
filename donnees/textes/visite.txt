@@ -16,18 +16,8 @@ Toute la classe
 vient. C'est ma
 première fois.
 ---
-Appuie sur Start :
-ton agenda dit
-quoi faire.
----
-Louane, au panneau
-On lit ensemble.
-Appuie sur A.
-
-[visite_louane_panneau] Louane
-Louane, au panneau
-On lit ensemble.
-Appuie sur A.
+Va voir Samia,
+à la grille.
 
 [visite_louane_grille] Louane
 Je reste près de
@@ -36,6 +26,17 @@ monde découvre.
 ---
 Va voir Samia,
 à la grille.
+
+[visite_louane_malo] Louane
+Tu as vu Samia.
+Va voir Malo,
+dans la cour.
+
+; SIMPL-A : l'indice (3e fois de suite sans avancer) dit OU aller.
+[visite_indice_samia] Louane
+Samia est à la
+grille. Marche
+vers le haut.
 
 [visite_louane_apres] Louane
 Ton agenda dit où
@@ -50,21 +51,6 @@ l'école !
 Personne ici ne
 l'a vu de près.
 C'est une visite.
-
-; T95 : c'est Louane qui lit le panneau AVEC l'eleve (avant, le panneau seul faisait avancer l'agenda).
-[visite_panneau_louane] Louane
-On l'a lu
-ensemble !
----
-Va voir Samia,
-à la grille.
-
-[visite_panneau_louane_malo] Louane
-On l'a lu
-ensemble !
----
-Va voir Malo,
-dans la cour.
 
 [visite_panneau]
 @
@@ -89,14 +75,15 @@ Moi, c'est Samia.
 Je suis à la vie
 scolaire.
 
-; T95 : la derniere boite de Samia dit ou aller, selon ce qui est deja fait (ordre libre).
+; SIMPL-A : la derniere boite de Samia dit ou aller. Plus de panneau a lire : Samia envoie vers Malo.
 [visite_samia_malo] Samia
 Va voir Malo,
 dans la cour.
 
-[visite_samia_louane] Samia
-Va voir Louane,
-au panneau.
+[visite_indice_malo] Samia
+Malo est dans la
+cour. Passe la
+grille, en haut.
 
 [visite_samia_apres] Samia
 Bonne visite !
@@ -106,15 +93,6 @@ grille.
 ; ============================================================
 ;  MOU-07 : la cour. Malo guide la visite : une question, puis les cinq lieux.
 ; ============================================================
-[visite_malo_manque_panneau] Malo
-Salut ! Moi, c'est
-Malo, en 4e. Je
-guide la visite.
----
-D'abord, va voir
-Louane, au
-panneau.
-
 [visite_malo_manque_samia] Malo
 Salut ! Moi, c'est
 Malo, en 4e. Je
@@ -123,6 +101,11 @@ guide la visite.
 D'abord, va voir
 Samia, à la
 grille.
+
+[visite_indice_samia_malo] Malo
+Samia est en bas :
+sors de la cour
+par le bas.
 
 [visite_malo_cour] Malo
 Salut ! Moi, c'est

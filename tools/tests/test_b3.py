@@ -184,7 +184,7 @@ def test_aider_louane_libre_la_visite_commencee_suffit_et_la_visite_a_sa_place(v
     v.verifier("visite jamais commencee : Louane ouvre la visite", tv.commence_par(j, "visite_louane_debut"), [])
     v.verifier("... et « Aider Louane » n'est pas commencee", (pa.etat(jeu, M), pa.flags(jeu, FLAGS_AIDER)), (0, (False, False)))
     j = tv.parler_a(jeu, LOUANE)
-    v.verifier("visite en cours : Louane parle de la visite", tv.commence_par(j, "visite_louane_panneau"), [])
+    v.verifier("visite en cours : Louane parle de la visite (et dit d'aller voir Samia)", tv.commence_par(j, "visite_louane_grille"), [])
     v.verifier("... toujours pas « Aider Louane »", pa.flags(jeu, FLAGS_AIDER), (False, False))
     jeu.fin()
     # visite commencee, premiere mission finie, seconde pas commencee : aucune mission en cours, Louane propose (la fin de la visite n'est pas requise)
@@ -209,7 +209,7 @@ def test_aider_louane_une_seule_mission_a_la_fois_et_on_ne_reste_jamais_bloque(v
                 tc.fixer(jeu, "visite_grille_pris")
                 tc.fixer(jeu, "visite_grille_fini")
             j = tv.parler_a(jeu, LOUANE)
-            v.verifier(f"{autre} en cours : Louane parle de la visite", tv.commence_par(j, "visite_louane_panneau" if autre == "visite_grille" else "visite_louane_apres"), [])
+            v.verifier(f"{autre} en cours : Louane parle de la visite", tv.commence_par(j, "visite_louane_grille" if autre == "visite_grille" else "visite_louane_apres"), [])
         else:
             j = tv.parler_a(jeu, LOUANE, reponses=[0])           # une autre mission est en cours : la Louane d'avant, la visite n'est pas ouverte non plus
             v.verifier(f"{autre} en cours : Louane ne commence rien, c'est la Louane d'avant", tv.commence_par(j, "college_louane_parvis", "college_louane_moi_aussi"), [])

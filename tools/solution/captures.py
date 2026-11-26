@@ -335,7 +335,7 @@ def objets_de(mission):
 PLANS = {
     # ----- episode 1 : la visite (les deux missions s'enchainent dans la meme partie : la seconde est donnee par Malo a la fin de la premiere)
     "derriere_la_grille": dict(reponses=[1], apres="cinq_lieux", pas=[
-        ("MOU_05", "p", "LouaneAiguillage"), ("MOU_05", "z", "VisitePanneau"), ("MOU_06", "p", "SamiaAiguillage"), ("MOU_07", "p", "MaloAiguillage")]),
+        ("MOU_05", "p", "LouaneAiguillage"), ("MOU_06", "p", "SamiaAiguillage"), ("MOU_07", "p", "MaloAiguillage")]),     # SIMPL-A : trois etapes (plus de panneau)
     "cinq_lieux": dict(avant=["foot_plus_tard", "vest_plus_tard"], reponses=[0] * 40, pas=[
         ("MOU_07", "p", "MaloAiguillage"), ("MOU_08", "p", "KarimAiguillage"), ("MOU_08", "z", "VisitePlan"), ("MOU_11", "p", "LilaAiguillage")]),     # CINQ-LIEUX : la mission finit au self (plus de retour chez Malo)
     # ----- episode 2 : la veille
@@ -366,7 +366,7 @@ PLANS = {
     "le_cdi": dict(pas=[("MOU_13", "p", "CdiLise"), ("MOU_13", "z", "CdiEtagere"), ("MOU_13", "p", "CdiLise")]),
     "ma_permanence": dict(pas=[("MOU_14", "p", "PermKarim"), ("MOU_14", "z", "PermTable"), ("MOU_14", "p", "PermKarim")]),
     "un_livre_court": dict(pas=[("INT_14", "p", "LivreMyriam"), ("INT_14", "z", "LivreRayon"), ("INT_14", "p", "LivreMyriam")]),
-    "le_vestiaire": dict(avant=["foot_plus_tard"], pas=[("MOU_07", "p", "MaloAiguillage"), ("MOU_15", "p", "VestMalo"), ("MOU_15", "z", "VestBanc"), ("MOU_15", "p", "VestMalo")]),
+    "le_vestiaire": dict(avant=["foot_plus_tard"], pas=[("MOU_07", "p", "MaloAiguillage"), ("MOU_15", "p", "VestMalo"), ("MOU_15", "z", "VestBanc")]),     # SIMPL-A : trois etapes, la mission finit au banc
     # ----- episode 8 : au grand air
     "a_l_etang": dict(pas=[("BOURG_14", "p", "EtangPierre"), ("BOURG_14", "z", "EtangCanards"), ("BOURG_14", "p", "EtangPierre")]),
     "aux_jardins": dict(pas=[("BOURG_16", "p", "JardinsJacques"), ("BOURG_16", "z", "JardinsPousses"), ("BOURG_16", "p", "JardinsJacques")]),
