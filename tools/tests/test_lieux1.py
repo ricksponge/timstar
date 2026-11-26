@@ -9,6 +9,7 @@ Controle « on retire la ligne cle, le test echoue » : voir tools/orchestration
 Captures : docs/archive/captures-lieux1/ (a regarder).
 """
 import os
+import re
 import shutil
 
 from outils import RACINE
@@ -93,9 +94,9 @@ def test_le_cdi_parcours_exemplaire_aux_vraies_touches(v):
     j = tv.lire_a(jeu, ETAGERE_CDI, HAUT)
     v.verifier("etagere avant la mission : des livres rangés", tv.commence_par(j, "cdi_etagere_simple"), [])
     v.verifier("... rien n'a commence", pa.etat(jeu, M), 0)
-    # Lise : l'offre (Oui), le sujet (L'espace)
-    j = tv.parler_a(jeu, LISE_CDI, reponses=[0, 1], photos={"boite": 1, "nom_boite": "lieux1-cdi-lise"})
-    v.verifier("Lise : l'offre, le sujet, sa reponse", tv.commence_par(j, "cdi_offre", "cdi_debut", "cdi_sujet_b"), [])
+    # Lise : parler lance la mission (SIMPL-C : ni offre, ni sujet)
+    j = tv.parler_a(jeu, LISE_CDI, photos={"boite": 1, "nom_boite": "lieux1-cdi-lise"})
+    v.verifier("Lise : bienvenue, va sur une etagere (aucune question)", (tv.commence_par(j, "cdi_debut"), j.offres), ([], 0))
     v.verifier("mission commencee, etape 2 (l'etagere), un point", (pa.etat(jeu, M), jeu.lire("wMissionEnCours"), jeu.lire("wPointsMission")), (2, M, 1))
     v.verifier("drapeaux : pris", pa.flags(jeu, FLAGS_CDI), (True, False, False, False))
     pa.agenda(jeu, "lieux1-cdi-agenda")
@@ -119,17 +120,45 @@ def test_le_cdi_parcours_exemplaire_aux_vraies_touches(v):
     jeu.fin()
 
 
-def test_le_cdi_plus_tard_puis_oui_et_une_seule_mission_a_la_fois(v):
+def test_le_cdi_parcours_en_trois_etapes_au_plus(v):
+    """SIMPL-C : Lise (parler), une etagere (A), Lise (parler) : trois etapes au plus, chacune de 18 caracteres au plus dans le carnet."""
+    M = pa.mission("le_cdi")
+    with open(os.path.join(RACINE, "donnees", "missions", "le_cdi.txt"), encoding="utf-8") as f:
+        etapes = re.findall(r"^etape (\d+) (.*)$", f.read(), re.M)
+    v.verifier("le carnet : 3 etapes au plus, 18 caracteres au plus chacune", (0 < len(etapes) <= 3, all(len(t) <= 18 for _, t in etapes)), (True, True))
+    jeu = tv.eleve_chez_maman()
+    au_cdi(jeu)
+    tv.parler_a(jeu, LISE_CDI)                                    # etape 1 : Lise
+    v.verifier("apres Lise : la mission est commencee (etape 2)", pa.etat(jeu, M), 2)
+    tv.lire_a(jeu, ETAGERE_CDI, HAUT, reponses=[0])               # etape 2 : une etagere
+    v.verifier("apres l'etagere : etape 3 (retour a Lise)", pa.etat(jeu, M), 3)
+    tv.parler_a(jeu, LISE_CDI)                                    # etape 3 : Lise
+    v.verifier("apres Lise : mission finie en trois temps, rien d'autre a faire", pa.etat(jeu, M), FINIE)
+    jeu.fin()
+
+
+def test_le_cdi_a_la_3e_relance_un_indice_qui_dit_ou_aller(v):
+    """Lise, mission commencee : on revient lui parler 3 fois sans prendre de livre. Les retours 1 et 2 : le rappel seul ; le 3e : l'indice
+    (les etageres), puis le rappel ; et on peut encore prendre un livre ensuite (jamais de blocage)."""
     M = pa.mission("le_cdi")
     jeu = tv.eleve_chez_maman()
     au_cdi(jeu)
-    j = tv.parler_a(jeu, LISE_CDI, reponses=[1])
-    v.verifier("« Plus tard » : l'offre, la reponse, rien n'est commence", (tv.commence_par(j, "cdi_offre", "cdi_offre_non"), pa.etat(jeu, M), pa.flags(jeu, FLAGS_CDI)),
-               ([], 0, (False, True, False, False)))
-    j = tv.parler_a(jeu, LISE_CDI, reponses=[0, 0])
-    v.verifier("la conversation d'apres : elle redemande, on accepte", tv.commence_par(j, "cdi_offre", "cdi_debut", "cdi_sujet_a"), [])
-    v.verifier("... la mission est commencee", pa.etat(jeu, M), 2)
+    tv.parler_a(jeu, LISE_CDI)                                    # la mission commence (le compteur est remis a zero)
+    v.verifier("la mission vient de commencer : compteur a zero", jeu.lire("wRelance"), 0)
+    j = tv.parler_a(jeu, LISE_CDI)
+    v.verifier("1er retour : le rappel, pas d'indice", tv.commence_par(j, "cdi_rappel"), [])
+    j = tv.parler_a(jeu, LISE_CDI)
+    v.verifier("2e retour : le rappel, pas d'indice", tv.commence_par(j, "cdi_rappel"), [])
+    j = tv.parler_a(jeu, LISE_CDI, photos={"boite": 1, "nom_boite": "simplc-cdi-indice"})
+    v.verifier("3e retour : l'indice (ou aller), PUIS le rappel", tv.commence_par(j, "cdi_indice", "cdi_rappel"), [])
+    j = tv.parler_a(jeu, LISE_CDI)
+    v.verifier("4e retour : l'indice reste donne", tv.commence_par(j, "cdi_indice", "cdi_rappel"), [])
+    v.verifier("rien n'a avance : toujours l'etape 2, un seul point", (pa.etat(jeu, M), jeu.lire("wPointsMission")), (2, 1))
+    tv.lire_a(jeu, ETAGERE_CDI, HAUT, reponses=[1])
+    v.verifier("apres l'indice, on prend un livre : etape 3, et le compteur est remis a zero", (pa.etat(jeu, M), jeu.lire("wRelance")), (3, 0))
     jeu.fin()
+
+
     # une AUTRE mission en cours : Lise ne propose rien
     for pris, _ in PRIS_ET_FINI:
         jeu = tv.eleve_chez_maman()
@@ -142,7 +171,7 @@ def test_le_cdi_plus_tard_puis_oui_et_une_seule_mission_a_la_fois(v):
 
 
 def test_le_cdi_les_textes_et_la_plage(v):
-    pa.verifier_textes(v, "cdi_", 13)
+    pa.verifier_textes(v, "cdi_", 9)
     with open(os.path.join(RACINE, "donnees", "missions", "le_cdi.txt"), encoding="utf-8") as f:
         ligne = [l for l in f if l.startswith("drapeaux ")][0].split()
     v.verifier("la plage va de cdi_pris a cdi_fini", ligne[1:], ["cdi_pris", "cdi_fini"])

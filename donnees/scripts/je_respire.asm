@@ -25,36 +25,31 @@ INCLUDE "minijeux.inc"             ; MJ_RESPIRE (le fichier se garde lui-meme : 
 SECTION "ScriptsJeRespire", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 
 Script_RespireLise:
-    sinon DR_COLLEGE_LISE_BUREAU_VU, .avant   ; pas encore deux visites : Lise comme avant
     si DR_RESPIRE_FINI, .encore
-    si DR_RESPIRE_BIS, .offre
-    poser DR_RESPIRE_BIS                      ; la troisieme visite : « Re-bonjour » comme avant (test_college), puis la proposition vient
-    aller Script_CollegeLiseBureau
-.offre
-    autres_missions Script_CollegeLiseBureau  ; une autre mission est en cours : la Lise d'avant (une seule mission a la fois)
-    choix TEXTE_RESPIRE_LISE_OFFRE
-    selon .oui, .non
-.oui
-    mission M_JE_RESPIRE                       ; etape 1, zero point
+    si DR_RESPIRE_PRIS, .reprise              ; commencee, pas finie (partie quittee en route)
+    autres_missions Script_CollegeLiseBureau  ; une autre mission est en cours : on demande « On change de mission ? » (Non = la Lise d'avant)
+    mission M_JE_RESPIRE                       ; parler a Lise lance la mission : etape 1, zero point
     poser DR_RESPIRE_PRIS
     dire TEXTE_RESPIRE_LISE_DEBUT
     points 2
     etape 2
+    aller .jouer
+.reprise
+    relance .indice                            ; RELANCE : au 3e retour sans avancer, un indice court AVANT la reprise
+.question
+    dire TEXTE_RESPIRE_LISE_REPRISE
+.jouer
     minijeu_ouvre MJ_RESPIRE                   ; le script reprend ici quand l'enfant sort (B)
     points 2
     dire TEXTE_RESPIRE_LISE_FIN
     poser DR_RESPIRE_FINI
     fin_mission
     fin
-.non
-    dire TEXTE_RESPIRE_LISE_NON
-    fin
-.avant
-    aller Script_CollegeLiseBureau
+.indice                                        ; l'indice dit OU aller, puis on va a la reprise (jamais de blocage)
+    dire TEXTE_RESPIRE_LISE_INDICE
+    aller .question
 .encore
-    choix TEXTE_RESPIRE_LISE_ENCORE
-    selon .rejoue, .non
-.rejoue
+    dire TEXTE_RESPIRE_LISE_ENCORE
     minijeu_ouvre MJ_RESPIRE
     dire TEXTE_RESPIRE_LISE_MERCI
     fin

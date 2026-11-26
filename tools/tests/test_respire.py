@@ -1,7 +1,9 @@
 """C2 : le mini-jeu « Je respire » (src/respire.asm) et la mission « Je respire » (donnees/scripts/je_respire.asm), JOUES aux vraies touches.
 
 Ce qu'on verifie :
-  - la mission se joue de bout en bout, comme un enfant : on marche jusqu'a Lise (MOU-12), elle propose de respirer, on repond oui,
+  - SIMPL-C : parler a Lise lance la mission (plus de visites a compter, plus de question) ; la mission tient en 3 etapes au plus ;
+    a la 3e relance (mission commencee, pas finie), un indice ;
+  - la mission se joue de bout en bout, comme un enfant : on marche jusqu'a Lise (MOU-12), elle parle, la mission commence,
     le mini-jeu se lance (la commande de script `minijeu_ouvre`), on tape A quand le cercle est grand, quatre fois, puis B ; Lise parle,
     l'ecran de fin de mission, le coffre, et on revient a l'exploration. Si la ligne `minijeu_ouvre` du script disparait, ce test echoue
     (il attend l'etat « mini-jeu » lance pour le bon numero) ;
@@ -9,8 +11,8 @@ Ce qu'on verifie :
   - AUCUN echec, aucun chrono : A trop tot ne compte pas, et le cercle grand attend A aussi longtemps qu'on veut ;
   - B sort a tout moment, sans aucune respiration : Lise dit la meme chose, la mission finit quand meme (on ne reste jamais bloque) ;
   - une memoire pas a zero au demarrage (une vraie console) ne change rien : le mini-jeu met ses variables a zero a l'arrivee ;
-  - « Non, pas maintenant » ne commence rien ; apres la mission, Lise propose de respirer encore, sans mission ;
-  - les trois premieres visites chez Lise sont celles d'avant ; aucun mot medical dans les textes ; la tuile du cercle est celle de la police.
+  - apres la mission, Lise propose de respirer encore, sans mission ni question ; si une autre mission est en cours, la Lise d'avant ;
+  - aucun mot medical dans les textes ; la tuile du cercle est celle de la police.
 Aucun numero du jeu n'est recopie : etats, phases, etapes, places, tuiles, missions sont lus a la source.
 """
 import os
@@ -96,15 +98,9 @@ def respirer(jeu, fois, photos=None):
             jeu.photo(photos[("s", k)])
 
 
-def au_bureau(visites=3):
-    """Timothee dans le bureau de Lise, a la porte. `visites` : 0 a 3 visites deja faites (les drapeaux de Lise, puis respire_bis)."""
+def au_bureau():
+    """Timothee dans le bureau de Lise, a la porte, une partie neuve (aucune visite a faire : parler lance la mission)."""
     jeu = tv.eleve_chez_maman()
-    if visites >= 1:
-        tc.fixer(jeu, "college_lise_vue")
-    if visites >= 2:
-        tc.fixer(jeu, "college_lise_bureau_vu")
-    if visites >= 3:
-        tc.fixer(jeu, "respire_bis")
     tc.aller_dans(jeu, "MOU_12", 9, 15)
     return jeu
 
@@ -219,7 +215,7 @@ def jeu_table(jeu, n):
 
 def test_les_textes_de_lise_sont_simples_et_sans_mot_medical(v):
     noms = [n for n in TEXTES.par_nom if n.startswith("respire_")]
-    v.verifier("six textes de Lise", len(noms), 6)
+    v.verifier("six textes de Lise (debut, reprise, indice, fin, encore, merci)", len(noms), 6)
     for n in noms:
         t = TEXTES.par_nom[n]
         corps = " ".join(l for b in t.boites for l in b.lignes)
@@ -305,15 +301,16 @@ def test_b_sort_sans_une_seule_respiration_et_le_cercle_se_relance(v):
 
 # ------------------------------------------------------------------ la mission, aux vraies touches
 def test_la_mission_se_joue_chez_lise_aux_vraies_touches(v):
-    jeu = au_bureau(visites=3)
+    jeu = au_bureau()
     v.verifier("on est dans le bureau de Lise", jeu.lire("wEcranNum"), tc.E["MOU_12"])
     avant = (tc.drapeau(jeu, "respire_pris"), tc.drapeau(jeu, "respire_fini"), tmj.est_ouvert(jeu, RESPIRE))
     v.verifier("avant : ni mission, ni mini-jeu ouvert", avant, (False, False, False))
     lise_parle(jeu)
-    vu = pilote(jeu, reponses=(0,))             # « Oui, d'accord » ; le pilote joue ensuite quatre respirations puis B
-    attendues = [vues("respire_lise_offre"), vues("respire_lise_debut"), vues("respire_lise_fin")]
-    v.verifier("Lise a dit son offre, puis comment faire, puis son mot de la fin (les boites lues a l'ecran)",
+    vu = pilote(jeu)                            # aucune reponse a donner : le pilote joue quatre respirations puis B
+    attendues = [vues("respire_lise_debut"), vues("respire_lise_fin")]
+    v.verifier("des la 1re visite : Lise parle (comment faire), puis son mot de la fin, SANS question (les boites lues a l'ecran)",
                vu["boites"], [b for t in attendues for b in t])
+    v.verifier("... aucune offre, aucun choix", (vu["offres"], vu["choix"]), (0, 0))
     v.verifier("le mini-jeu s'est lance une fois", vu["minijeux"], 1)
     v.verifier("l'ecran de fin de mission est venu, puis le coffre", (vu["fin_mission"] >= 1, vu["coffres"] >= 1), (True, True))
     v.verifier("apres : mission commencee et finie, mini-jeu ouvert, record 4",
@@ -323,19 +320,19 @@ def test_la_mission_se_joue_chez_lise_aux_vraies_touches(v):
     v.verifier("le jeu est revenu en exploration, dans le bureau de Lise", (jeu.lire("hEtat"), jeu.lire("wEcranNum"), jeu.lire("wMjActif")),
                (ETAT_EXPLORATION, tc.E["MOU_12"], 0))
     jeu.photo("C2-respire-retour")
-    # apres la mission : Lise propose d'en refaire, sans mission
+    # apres la mission : Lise propose d'en refaire, sans mission et sans question
     lise_parle(jeu)
-    vu = pilote(jeu, reponses=(0,))
-    v.verifier("Lise propose de respirer encore (« Oui, encore »), le mini-jeu se relance, puis elle remercie",
-               (vu["boites"], vu["minijeux"], vu["fin_mission"]),
-               ([b for t in (vues("respire_lise_encore"), vues("respire_lise_merci")) for b in t], 1, 0))
+    vu = pilote(jeu)
+    v.verifier("Lise propose de respirer encore, le mini-jeu se relance, puis elle remercie (sans question)",
+               (vu["boites"], vu["minijeux"], vu["fin_mission"], vu["choix"] + vu["offres"]),
+               ([b for t in (vues("respire_lise_encore"), vues("respire_lise_merci")) for b in t], 1, 0, 0))
     jeu.fin()
 
 
 def test_on_ne_perd_pas_et_on_ne_reste_pas_bloque_en_sortant_tout_de_suite(v):
-    jeu = au_bureau(visites=3)
+    jeu = au_bureau()
     lise_parle(jeu)
-    vu = pilote(jeu, reponses=(0,), minijeu=lambda j: j.tenir("b", 2))     # B des l'arrivee : aucune respiration
+    vu = pilote(jeu, minijeu=lambda j: j.tenir("b", 2))     # B des l'arrivee : aucune respiration
     v.verifier("sans une respiration, Lise dit la meme chose et la mission finit quand meme",
                (tc.drapeau(jeu, "respire_fini"), tm.lire_tab(jeu, "wMissionEtapes", M_RESPIRE), tmj.record(jeu, RESPIRE)),
                (True, tm.FINIE, 0))
@@ -343,34 +340,46 @@ def test_on_ne_perd_pas_et_on_ne_reste_pas_bloque_en_sortant_tout_de_suite(v):
     jeu.fin()
 
 
-def test_non_merci_ne_commence_rien_et_la_porte_reste_ouverte(v):
-    jeu = au_bureau(visites=3)
-    lise_parle(jeu)
-    vu = pilote(jeu, reponses=(1,))             # « Pas maintenant »
-    v.verifier("Lise dit « ma porte est ouverte » ; aucun mini-jeu, aucune mission",
-               (vu["boites"][-1], vu["minijeux"], tc.drapeau(jeu, "respire_pris"), tmj.est_ouvert(jeu, RESPIRE)),
-               (vues("respire_lise_non")[-1], 0, False, False))
-    lise_parle(jeu)
-    vu = pilote(jeu, reponses=(0,))
-    v.verifier("elle redemande la fois suivante : on peut dire oui ensuite", (vu["minijeux"], tc.drapeau(jeu, "respire_fini")), (1, True))
+def test_parcours_en_trois_etapes_au_plus_et_une_seule_conversation(v):
+    """SIMPL-C : une conversation avec Lise suffit (mission gagnee), le carnet nomme au plus 3 etapes de 18 caracteres."""
+    texte = open(os.path.join(DONNEES, "missions", "respire.txt"), encoding="utf-8").read()
+    etapes = re.findall(r"^etape (\d+) (.*)$", texte, re.M)
+    v.verifier("le carnet : 3 etapes au plus, 18 caracteres au plus chacune", (0 < len(etapes) <= 3, all(len(t) <= 18 for _, t in etapes)), (True, True))
+    jeu = au_bureau()
+    lise_parle(jeu)                              # UNE conversation
+    pilote(jeu)
+    v.verifier("une seule conversation : la mission est finie", tm.lire_tab(jeu, "wMissionEtapes", M_RESPIRE), tm.FINIE)
     jeu.fin()
 
 
-def test_les_trois_premieres_visites_chez_lise_sont_celles_d_avant(v):
-    jeu = au_bureau(visites=0)
+def test_a_la_3e_relance_lise_donne_un_indice(v):
+    """Mission commencee et pas finie (partie quittee en route : `respire_pris` leve, `respire_fini` baisse) : Lise reprend ; au 3e retour
+    sans avancer, l'indice vient AVANT la reprise, puis elle reprend quand meme (jamais de blocage). Dans une partie normale, un retour
+    finit la mission : l'etat « commencee » est donc pose a la main (drapeau) et le compteur du moteur (wRelance) est regle a k
+    (les k retours sans avancer deja faits), comme le fait test_relance pour le compteur."""
+    seuil = lire_constantes(os.path.join(SRC, "relance.asm"), r"RELANCE_SEUIL")["RELANCE_SEUIL"]
+    vus = []
+    for k in range(seuil):                       # k = 0, 1, 2 : les retours 1, 2 et 3
+        jeu = au_bureau()
+        tc.fixer(jeu, "respire_pris")
+        jeu.pb.memory[jeu.adresse("wRelance")] = k
+        lise_parle(jeu)
+        vu = pilote(jeu)
+        vus.append(vu["boites"])
+        v.verifier(f"retour {k + 1} : le mini-jeu se lance et Lise finit (on ne bloque jamais)", (vu["minijeux"], tc.drapeau(jeu, "respire_fini")), (1, True))
+        jeu.fin()
+    reprise, indice = vues("respire_lise_reprise"), vues("respire_lise_indice")
+    v.verifier("retours 1 et 2 : la reprise, pas d'indice", [vus[0][:len(reprise)], vus[1][:len(reprise)]], [reprise, reprise])
+    v.verifier("3e retour : l'indice (il dit quoi faire), PUIS la reprise", vus[2][:len(indice) + len(reprise)], indice + reprise)
+
+
+def test_si_une_autre_mission_est_en_cours_la_lise_d_avant_reste_la(v):
+    """La garde « On change de mission ? » : Non = la Lise d'avant (ses visites, et le compteur DR_COLLEGE_LISE_BUREAU_VU, gardes)."""
+    jeu = au_bureau()
+    tc.fixer(jeu, "portes_pris")                 # une autre mission est en cours
     lise_parle(jeu)
-    vu = pilote(jeu)
-    v.verifier("1re visite : elle se presente (le texte d'avant), aucune proposition", (vu["boites"], vu["minijeux"]),
-               (vues("college_lise_visite"), 0))
-    lise_parle(jeu)
-    vu = pilote(jeu, reponses=(0,))             # « Je suis perdu »
-    v.verifier("2e visite : « Tu veux me dire quelque chose ? » comme avant", vu["boites"][0], vues("college_lise_bureau")[0])
-    v.verifier("... et toujours aucun mini-jeu ni mission", (vu["minijeux"], tc.drapeau(jeu, "respire_pris")), (0, False))
-    lise_parle(jeu)
-    vu = pilote(jeu)
-    v.verifier("3e visite : « Re-bonjour » comme avant (test_college), toujours rien de nouveau",
-               (vu["boites"], vu["minijeux"], tc.drapeau(jeu, "respire_bis")), (vues("college_lise_bis"), 0, True))
-    lise_parle(jeu)
-    vu = pilote(jeu, reponses=(1,))
-    v.verifier("4e visite : la proposition de respirer (et on dit non)", vu["boites"][0], vues("respire_lise_offre")[0])
+    vu = pilote(jeu, reponses=(1,))              # « Non » a « On change de mission ? »
+    v.verifier("la garde demande, Non : Lise dit sa visite d'avant, aucune mission ni mini-jeu",
+               (vues("changer_mission")[0] in vu["boites"], vu["minijeux"], tc.drapeau(jeu, "respire_pris")), (True, 0, False))
+    v.verifier("le compteur de visite de Lise (utilise par d'autres tests) est la : 1re visite posee", tc.drapeau(jeu, "college_lise_vue"), True)
     jeu.fin()

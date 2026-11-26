@@ -195,6 +195,7 @@ def test_un_coin_calme_parcours_exemplaire_et_trois_reponses(v):
         v.verifier("l'ecran de fin, puis le coffre", j.evenements[:2], ["fin_mission", "coffre"])
         v.verifier("T100 : l'autocollant « le coin calme » est dans la collection", tdo.a_l_objet(jeu, tdo.COIN_CALME), True)
         # apres : Octave redevient l'Octave de la salle, Lise la Lise d'avant
+        tc.fixer(jeu, "portes_pris")            # SIMPL-C : sans mission en cours, Lise lance « Je respire » (test_respire.py) ; avec une autre en cours (et « Non »), c'est la Lise d'avant
         j = tv.parler_a(jeu, LISE)
         v.verifier("apres la mission : la Lise d'avant (aiguillage), plus « Quatre adultes » ni « Un coin calme »", tv.commence_par(j, "college_lise_visite"), [])
         jeu.fin()

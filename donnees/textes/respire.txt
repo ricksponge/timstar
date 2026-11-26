@@ -1,18 +1,11 @@
 ; Textes de la mission « Je respire » (C2) et du mini-jeu du meme nom. Lise, MOU-12. Francais simple, aucun mot medical :
 ; respirer est un geste de calme, pas un soin. Script : donnees/scripts/je_respire.asm.
 
-[respire_lise_offre] Lise
-Le collège est
-bien bruyant
-aujourd'hui.
----
-Veux-tu respirer
-avec moi, ici ?
-{choix}
-> Oui, d'accord
-> Pas maintenant
-
 [respire_lise_debut] Lise
+Bonjour Timothée.
+Je m'appelle Lise.
+Respirons un peu.
+---
 Regarde le cercle.
 Quand il est grand
 appuie sur <BOUTON_A>.
@@ -20,6 +13,16 @@ appuie sur <BOUTON_A>.
 Il rapetisse :
 souffle doucement
 comme une bougie.
+
+[respire_lise_reprise] Lise
+On reprend ?
+Respirons un peu
+ensemble.
+
+[respire_lise_indice] Lise
+Le cercle attend.
+Quand il est grand
+appuie sur <BOUTON_A>.
 
 [respire_lise_fin] Lise
 Voilà un geste
@@ -30,17 +33,9 @@ Tu peux le faire
 partout, quand tu
 veux.
 
-[respire_lise_non] Lise
-Pas de souci.
-Ma porte est
-ouverte.
-
 [respire_lise_encore] Lise
 On respire encore
-un peu ?
-{choix}
-> Oui, encore
-> Plus tard
+un peu ? Viens.
 
 [respire_lise_merci] Lise
 Merci d'avoir
