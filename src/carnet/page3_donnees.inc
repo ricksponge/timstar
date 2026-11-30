@@ -96,8 +96,11 @@ CarteTableDedans:
     CARTE_DEDANS E_INT_06, E_BOURG_06
     ; Le quartier de Timothee : dedans, c'est le lieu de la porte qui clignote (chez maman, chez papa, et tout le college : le hall, la cour,
     ; les salles et le CDI ont tous leur porte vers le parvis, MOU-05). La rue (MOU-03) n'a pas de lieu : rien ne clignote.
+    CARTE_DEDANS E_INT_07, E_MOU_01
+    CARTE_DEDANS E_INT_09, E_MOU_02
     CARTE_DEDANS E_INT_10, E_MOU_02
     CARTE_DEDANS E_INT_11, E_MOU_01
+    CARTE_DEDANS E_INT_14, E_BOURG_04
     CARTE_DEDANS E_MOU_06, E_MOU_05
     CARTE_DEDANS E_MOU_07, E_MOU_05
     CARTE_DEDANS E_MOU_08, E_MOU_05
@@ -108,6 +111,7 @@ CarteTableDedans:
     CARTE_DEDANS E_MOU_13, E_MOU_05
     CARTE_DEDANS E_MOU_14, E_MOU_05
     CARTE_DEDANS E_MOU_15, E_MOU_05
+    CARTE_DEDANS E_MOU_16, E_MOU_05
     db CARTE_FIN
 
 ; --- le « ! » : ou lancer l'episode suivant ---------------------------------------------------------------------------
@@ -121,7 +125,7 @@ CarteTableLancements:
 CarteNomEcole:    db "École", 0
 CarteNomMairie:   db "Mairie", 0
 CarteNomBrigade:  db "Brigade", 0
-CarteNomRue:      db "La rue", 0
+CarteNomRue:      db "Garage", 0
 CarteNomCollege:  db "Collège", 0
 CarteNomPapa:     db "Papa", 0
 CarteNomMaman:    db "Maman", 0

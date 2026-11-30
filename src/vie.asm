@@ -302,6 +302,7 @@ VieInit_corps:
     ld [wVieBulleActif], a
     ld [wVieSkate], a
     ld [wVieBalActif], a
+    ld [wTrPorteGarde], a
     call VieResetPersos
     ret
 

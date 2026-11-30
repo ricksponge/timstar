@@ -1,3 +1,4 @@
+; AVENTURE: eleve
 ; ============================================================
 ;  Carnet, page 1 sur 4 : PROGRESSION (ticket T102, decision de l'auteur du 26 novembre 2026).
 ;  Le fichier garde son nom (decouvertes.asm : main.asm est gele) ; c'est l'ancienne page Decouvertes (CARNET3) SANS la liste de phrases :
@@ -32,41 +33,141 @@ CarnetDecouvertes:
 ; ============================================================
 SECTION "CarnetPage1_corps", ROMX, BANK[BANQUE_CARNET]
 
-DecTxtTitre:   db " Progression ", 0
-DecTxtBonus:   db "Coups de main :", 0
-DecTxtCle:     db "Cle de 12", 0
-DecTxtNougat:  db "Nougats", 0
-DecTxtTarot:   db "Tarot de Papi", 0
-DecTxtFait:    db SYMBOLE_PICT_ETOILE, 0
-DecTxtAFaire:  db SYMBOLE_PICT_CASE, 0
+DecTxtTitre:    db " Progression ", 0
+DecTxtMaisons:  db "Maisons", 0
+DecTxtCollege:  db "Collège", 0
+DecTxtVillage:  db "Village", 0
+DecTxtBonus:    db "Coups de main :", 0
+DecTxtCle:      db "Clé12  Garage", 0
+DecTxtNougat:   db "Nougat Myriam", 0
+DecTxtTarot:    db "Tarot  Papi", 0
+DecTxtBrigade:  db "Affiche Brig.", 0
+DecTxtFait:     db SYMBOLE_PICT_ETOILE, 0
+DecTxtEnCours:  db SYMBOLE_CHOIX, 0
+DecTxtAFaire:   db SYMBOLE_PICT_CASE, 0
 
 ; DecComposer : toute la page dans wCarnetImage. Modifie tout.
 DecComposer:
     call BarreVersTresor            ; le compte des points lus, la barre, le repere (rangees 1 a 4)
     CTEXTE DecTxtTitre, 1, 0
-    ; Tampons des 3 quetes bonus facultatives (rangees 7 a 11)
-    CTEXTE DecTxtBonus, 2, 7
+
+    ; --- Radar par quartier (rangees 6 a 8) : pour aiguiller Timothee vers les indices restants ---
+    ; Maisons : A01..A10 (10)
+    CTEXTE DecTxtMaisons, 2, 6
+    ld d, 0
+    ld c, DR_LU_A01
+    ld e, 10
+    call DecCompterPlage
+    ld a, d
+    ld e, 10
+    ld c, 6
+    call DecEcrireRatio
+
+    ; College : B01..B13 (13) + D01..D13 (13) = 26
+    CTEXTE DecTxtCollege, 2, 7
+    ld d, 0
+    ld c, DR_LU_B01
+    ld e, 13
+    call DecCompterPlage
+    ld c, DR_LU_D01
+    ld e, 13
+    call DecCompterPlage
+    ld a, d
+    ld e, 26
+    ld c, 7
+    call DecEcrireRatio
+
+    ; Village & famille : C01..C12 (12) + C13..C15 (3) = 15
+    CTEXTE DecTxtVillage, 2, 8
+    ld d, 0
+    ld c, DR_LU_C01
+    ld e, 12
+    call DecCompterPlage
+    ld c, DR_LU_C13
+    ld e, 3
+    call DecCompterPlage
+    ld a, d
+    ld e, 15
+    ld c, 8
+    call DecEcrireRatio
+
+    ; --- 4 Coups de main bonus (rangees 10 a 14) : case = a faire, fleche = en cours, etoile = fait ! ---
+    CTEXTE DecTxtBonus, 2, 10
+
     ld a, DR_BONUS_QUETES_DETAIL0
-    ld c, 9
-    call DecAfficherTampon
-    CTEXTE DecTxtCle, 4, 9
-    ld a, DR_BONUS_QUETES_DETAIL2
-    ld c, 10
-    call DecAfficherTampon
-    CTEXTE DecTxtNougat, 4, 10
-    ld a, DR_BONUS_CARTE_RENDUE
+    ld b, DR_BONUS_QUETES_VU_ELEVE
     ld c, 11
-    call DecAfficherTampon
-    CTEXTE DecTxtTarot, 4, 11
+    call DecAfficherQuete
+    CTEXTE DecTxtCle, 4, 11
+
+    ld a, DR_BONUS_QUETES_DETAIL2
+    ld b, DR_BONUS_QUETES_DETAIL1
+    ld c, 12
+    call DecAfficherQuete
+    CTEXTE DecTxtNougat, 4, 12
+
+    ld a, DR_BONUS_CARTE_RENDUE
+    ld b, DR_BONUS_QUETES_DETAIL3
+    ld c, 13
+    call DecAfficherQuete
+    CTEXTE DecTxtTarot, 4, 13
+
+    ld a, DR_PANNEAU_RENDU
+    ld b, DR_PANNEAU_PRIS
+    ld c, 14
+    call DecAfficherQuete
+    CTEXTE DecTxtBrigade, 4, 14
     ret
 
-; A = drapeau bonus, C = rangee -> dessine etoile (fait) ou case vide en colonne 2.
-DecAfficherTampon:
+; DecCompterPlage : C = 1er drapeau, E = nombre -> ajoute dans D les drapeaux leves.
+DecCompterPlage:
+    ld a, c
     push bc
+    call TesterOctet
+    pop bc
+    jr z, .non
+    inc d
+.non
+    inc c
+    dec e
+    jr nz, DecCompterPlage
+    ret
+
+; DecEcrireRatio : A = fait, E = total, C = rangee -> ecrit "nn/tt" en colonne 12.
+DecEcrireRatio:
+    push de
+    push bc
+    ld hl, wBarreTexte
+    call BarreNombre                ; ecrit A dans (HL++)
+    ld a, CHARVAL("/")
+    ld [hli], a
+    pop bc
+    pop de
+    push bc
+    ld a, e
+    call BarreNombre                ; ecrit E dans (HL++)
+    xor a
+    ld [hl], a
+    pop bc
+    ld hl, wBarreTexte
+    ld b, 12
+    jp CarnetTexte
+
+; DecAfficherQuete : A = drapeau fait, B = drapeau en cours, C = rangee -> ecrit icone en col 2.
+DecAfficherQuete:
+    push bc
+    call TesterOctet
+    pop bc
+    jr nz, .estFait
+    push bc
+    ld a, b
     call TesterOctet
     pop bc
     ld hl, DecTxtAFaire
     jr z, .ecrire
+    ld hl, DecTxtEnCours
+    jr .ecrire
+.estFait
     ld hl, DecTxtFait
 .ecrire
     ld b, 2

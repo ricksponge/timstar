@@ -50,22 +50,22 @@ Chez papa, c'est
 différent. C'est
 normal.
 
-; A04 : INT-10 (le bureau sous la fenêtre)
+; A04 : INT-10 (le bureau sous la fenêtre : petit guide de départ)
 [point_a04]
 @
-Le bureau est
-rangé. Le sac
-attend à côté.
+Un mot sur ton
+bureau : « Bon
+départ Timothée !
 ---
 @
-Le soir, on met
-dans le sac les
-cahiers, trousse.
+A : parler / lire
+B : courir vite
+SELECT : skate !
 ---
 @
-Le matin, il n'y a
-plus qu'à partir,
-sans courir.
+START : ton carnet
+suit tes indices
+et 4 coups de main
 
 ; A05 : INT-11 (le sac de sport par terre)
 [point_a05]
@@ -557,7 +557,7 @@ adulte sûr.
 ---
 Un gendarme, une
 factrice, un
-boulanger : ça va.
+garagiste : ça va.
 
 ; C02 : BOURG-01 (la voiture de la brigade)
 [point_c02]
@@ -676,26 +676,26 @@ vers les bois !
 ; C10 : BOURG-10 (Papi Pierre, vendeur de nougats au marché)
 [point_c10] Papi Pierre
 Viens, Timothée !
-Un bon nougat au
-miel du marché ?
+Prends ce nougat
+pour Mamie Myriam.
 ---
-C'est le secret
-pour avoir plein
-d'énergie en 6e !
+Sa maison est
+juste là, au nord
+de la place !
 ---
-Ce matin, tout le
-marché parle d'une
+Tout le marché
+parle aussi d'une
 étoile tombée !
 
 ; C11 : BOURG-16 (Papi Jacques, qui joue au tarot)
 [point_c11] Papi Jacques
 Salut mon grand !
-Je prépare mes
-cartes de tarot !
+J'ai perdu ma
+carte l'Excuse !
 ---
-Le Petit, l'Excuse
-et un bon jeu :
-comme ta rentrée !
+Elle a dû voler
+à l'est, près de
+chez Stéphane !
 ---
 Chut... une pierre
 du ciel est tombée

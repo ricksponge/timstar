@@ -3,21 +3,21 @@
 
 [but_du_jeu]
 @
-Tu entres au
-collège. Cherche
-l'étoile.
+Une étoile est
+tombée au Plessis.
+Trouve 36 indices.
 ---
 @
-Promène-toi, parle
-aux gens, lis ce
-que tu trouves.
+A : parler / lire
+B : courir vite
+SELECT : skate !
 ---
 @
-Chaque chose lue
-fait monter la
-barre.
+START : le carnet
+suit tes indices
+et 4 coups de main
 ---
 @
-Presque pleine, tu
-sais la vérité, et
-une surprise.
+À 36 indices, le
+secret de l'étoile
+se révèle enfin !

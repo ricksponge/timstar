@@ -45,4 +45,4 @@ perso habitant 13 15 regard=gauche script=ViePassant2
 declencheur 6 13 2 1 mode=a script=BourgBanc
 declencheur 11 13 2 1 mode=a script=BourgBanc
 declencheur 6 9 1 1 mode=a script=BourgPorteFermee
-declencheur 16 9 2 1 mode=a script=PorteBoulangerie
+declencheur 16 9 2 1 mode=a script=BourgPorteFermee

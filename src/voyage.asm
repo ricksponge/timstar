@@ -661,12 +661,13 @@ TablePointsVoyage:
     VOYAGE_POINT HEROS_ELEVE, E_MOU_01, 4, 8, VoyNomPapa                  ; la rue devant chez papa (la porte est en 4-5, ligne 7)
     VOYAGE_POINT HEROS_ELEVE, E_MOU_02, 5, 9, VoyNomMaman                 ; le square devant chez maman (la porte est en 5-6, ligne 8)
     VOYAGE_POINT HEROS_ELEVE, E_MOU_05, 9, 10, VoyNomCollege              ; le parvis du college, au pied de l'allee
+    VOYAGE_POINT HEROS_ELEVE, E_BOURG_13, 9, 8, VoyNomParc                ; le parc du Plessis
     VOYAGE_POINT HEROS_ROUXY, E_MOU_02, 5, 9, VoyNomMaman                 ; chez maman : le panier de Rouxy
     VOYAGE_POINT HEROS_ROUXY, E_BOURG_13, 9, 8, VoyNomParc                ; le parc
     db VP_FIN
 
 VoyNomBrigade: db "La brigade", 0
-VoyNomRue:     db "Rue principale", 0
+VoyNomRue:     db "Le garage", 0
 VoyNomPapa:    db "Chez papa", 0
 VoyNomMaman:   db "Chez maman", 0
 VoyNomCollege: db "Le collège", 0

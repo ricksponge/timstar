@@ -7,14 +7,14 @@
 ; episodes (le dernier qui a des missions la dit) : ne jamais y citer un lieu ou une personne de la classe.
 [fin_douce]
 @
-Tu as bien
-progressé ! Tu as
-appris des choses.
+Bravo Timothée !
+Tu as réuni tous
+les indices !
 ---
 @
-Tu peux savoir
-la vérité sur
-l'étoile.
+Le secret de
+l'étoile se révèle
+enfin à toi !
 ---
 @
 La journée est

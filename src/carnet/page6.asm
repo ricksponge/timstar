@@ -427,28 +427,16 @@ P6CorpsJouer:
 P6CorpsConf1:
     CTEXTE P6TxtEffacerCe, 2, 2
     CTEXTE P6TxtPersonnage, 2, 3
-    ld a, [wP6Cible]
-    call P6Nom
-    ld b, 3
-    ld c, 5
-    call CarnetTexte
     CTEXTE P6TxtNon, 3, 8
     CTEXTE P6TxtOui, 3, 10
-    CTEXTE P6TxtCollection, 2, 13
     ret
 
 P6CorpsConf2:
     CTEXTE P6TxtDefinitif, 2, 2
     CTEXTE P6TxtPerdre, 2, 4
-    ld a, [wP6Cible]
-    call P6Nom
-    ld b, 3
-    ld c, 5
-    call CarnetTexte
     CTEXTE P6TxtVraiment, 2, 7
     CTEXTE P6TxtNon, 3, 9
     CTEXTE P6TxtOui, 3, 11
-    CTEXTE P6TxtCollection, 2, 13
     ret
 
 ; P6Nom : A = HEROS_... -> HL = son prenom (texte fini par 0). Modifie AF, DE, HL.
@@ -548,14 +536,12 @@ P6MenuA:
     jr z, .options
     dec a
     jr nz, .tresor              ; T76 : la 5e ligne, seulement quand elle est affichee
-    ; --- Effacer : on demande lequel ; le curseur part sur le personnage joue
-    ld a, P6_CHOIX
-    ld [wP6Mode], a
+    ; --- Effacer (1 seul heros : Timothee) : va directement a la confirmation, curseur sur Non ---
     ld a, [wHerosJoue]
-    cp HEROS_NB
-    jr c, .curseur
+    ld [wP6Cible], a
+    ld a, P6_CONF1
+    ld [wP6Mode], a
     xor a
-.curseur
     ld [wP6Cur], a
     jr P6Change
 .options
@@ -790,15 +776,19 @@ P6Effacer:
     ld [wSauveNum], a
     ret
 .joue
+    ; Remise a zero COMPLETE (1 heros : Timothee) : efface la pile + drapeaux communs + bonus + carte !
+    call EffacerSauvegarde
     ld hl, wSauvePerso
     ld b, SVP_TAILLE
     call ViderBloc
-    ; T71 : on ne touche PAS a wDrapeaux (la moitie commune : jalon 1, moteur, evenements, coffres, vus par les quatre).
-    ; Les drapeaux propres du personnage sont dans wSauvePerso + SVP_DRAPEAUX : ViderBloc vient de les mettre a zero.
+    ld hl, wSauveCommun
+    ld b, SVC_TAILLE
+    call ViderBloc
+    call InitDrapeaux
     call InitPoints
     call InitMissions
     call RecalculerCollision    ; la liste des presents d'apres les drapeaux (aucun ecran video touche)
-    jp SauverPartie
+    ret
 .zero
     ld bc, SVP_TAILLE
 .octet
@@ -831,10 +821,10 @@ P6TxtRetour:      db "Retour", 0
 P6TxtAideA:       db SYMBOLE_BOUTON_A, " change", 0
 P6TxtAideB:       db SYMBOLE_BOUTON_B, " retour", 0
 P6TxtEffacerLequel: db "Effacer lequel ?", 0
-P6TxtEffacerCe:   db "Effacer ce", 0
-P6TxtPersonnage:  db "personnage :", 0
+P6TxtEffacerCe:   db "Effacer ta partie", 0
+P6TxtPersonnage:  db "et recommencer ?", 0
 P6TxtDefinitif:   db "C'est définitif !", 0
-P6TxtPerdre:      db "Perdre l'aventure", 0
+P6TxtPerdre:      db "Tout repart à 0.", 0
 P6TxtVraiment:    db "Vraiment ?", 0
 P6TxtNon:         db "Non", 0
 P6TxtOui:         db "Oui", 0

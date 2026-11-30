@@ -65,6 +65,10 @@ wPalSauve:   ds 128 ; palettes d'origine de l'ecran (decor puis personnages) pen
 ASSERT wPalPersos == wPalDecor + 64    ; les deux copies de travail se suivent : 128 octets d'un tenant
 EXPORT wTrPhase, wTrNiveau, wTrDest, wTrCote, wPalSauve, wTrArrCol, wTrArrLigne
 
+SECTION "VariablesTransitionX", WRAMX
+wTrPorteGarde: ds 1 ; 1 = vient d'arriver par une porte/tram : attend qu'on relache la croix avant une autre porte
+EXPORT wTrPorteGarde
+
 ; T62 : le corps de ce fichier vit en banque BANQUE_HEROS (entree_lointaine, materiel.inc : memes noms, memes registres, le
 ; corps s'appelle Nom_corps). La banque 0 garde les entrees et ChercherPorte (qui change de banque pour lire les portes d'un ecran).
 SECTION "Transition", ROM0
@@ -418,6 +422,8 @@ PlacerHeros_corps:
     ld a, Y_MAX
 .yBorne
     ldh [hJoueurY], a
+    ld a, 1
+    ld [wTrPorteGarde], a   ; empeche de reprendre aussitot le tram / la porte si on tient encore la croix !
     ld a, DIR_BAS
     ldh [hDirection], a
     xor a
@@ -617,6 +623,15 @@ DetecterPorte_corps:
     ldh a, [hBoite]
     and a
     jr nz, .non
+    ld a, [wTrPorteGarde]
+    and a
+    jr z, .porteLibre
+    ldh a, [hTouches]
+    and (1 << TOUCHE_DROITE) | (1 << TOUCHE_GAUCHE) | (1 << TOUCHE_HAUT) | (1 << TOUCHE_BAS)
+    jr nz, .non             ; croix encore tenue apres passage de porte : on attend qu'elle soit relachee !
+    xor a
+    ld [wTrPorteGarde], a
+.porteLibre
     ldh a, [hTouches]
     ld [wTrTouches], a
     ld hl, .sondes

@@ -40,5 +40,4 @@ porte 10 7 vers INT-06 10 15
 ; C06 : Nadia Morel, la directrice de l'école
 perso nadia 12 11 regard=gauche script=Point_C06
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
-declencheur 9 7 2 1 mode=a script=PorteEcole
 declencheur 17 7 2 1 mode=a script=BourgBanc
