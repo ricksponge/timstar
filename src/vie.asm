@@ -239,35 +239,6 @@ VieDessiner:
     ld a, [wVieBulleAttr]
     ld [hl], a
 .apresBulle
-
-    ; --- 4. Particules d'ambiance (exterieur, apres le delai initial) ---
-    ld a, [wEcranZone]
-    cp ZONE_BOURG
-    ret nz
-    ld a, [wVieDelaiEcran]
-    and a
-    ret nz
-    call VieTrouverOAM
-    ret c
-    ld a, [wVieAmb1Y]
-    ld [hli], a
-    ld a, [wVieAmb1X]
-    ld [hli], a
-    ld a, VIE_TUILE_AMB1
-    ld [hli], a
-    ld a, VIE_ATTR_JAUNE
-    ld [hl], a
-
-    call VieTrouverOAM
-    ret c
-    ld a, [wVieAmb2Y]
-    ld [hli], a
-    ld a, [wVieAmb2X]
-    ld [hli], a
-    ld a, VIE_TUILE_AMB2
-    ld [hli], a
-    ld a, VIE_ATTR_BLANC
-    ld [hl], a
     ret
 
 ; ------------------------------------------------------------
@@ -521,14 +492,7 @@ VieTour_corps:
     ret
 
 .vieActive
-    ; --- 4. Particules d'ambiance en exterieur ---
-    ld a, [wEcranZone]
-    cp ZONE_BOURG
-    jr nz, .apresAmb
-    call VieMajAmbiance
-.apresAmb
-
-    ; --- 5. Habitants vivants (regards + petite promenade en exterieur) ---
+    ; --- 4. Habitants vivants (regards + petite promenade en exterieur) ---
     jp VieMajPersos
 
 ; Met a jour la bulle « ! » si Timothee est proche (< 32 px) d'un habitant avec script non servi.
