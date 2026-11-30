@@ -38,6 +38,7 @@ Script_Point_A05:
 .sacJouer5
     dire TEXTE_MJ_SAC_REGLES
     minijeu_ouvre MJ_SAC
+    dire TEXTE_MJ_SAC_BRAVO
 .sacNon5
     fin
 
@@ -52,6 +53,7 @@ Script_Point_A06:
 .sacJouer6
     dire TEXTE_MJ_SAC_REGLES
     minijeu_ouvre MJ_SAC
+    dire TEXTE_MJ_SAC_BRAVO
 .sacNon6
     fin
 
@@ -110,6 +112,7 @@ Script_Point_B06:
 .footJouer
     dire TEXTE_MJ_FOOT_REGLES
     minijeu_ouvre MJ_FOOT
+    dire TEXTE_MJ_FOOT_BRAVO
 .footNon
     fin
 
@@ -133,6 +136,7 @@ Script_Point_B09:
 .karateJouer
     dire TEXTE_MJ_KARATE_REGLES
     minijeu_ouvre MJ_KARATE
+    dire TEXTE_MJ_KARATE_BRAVO
 .karateNon
     fin
 

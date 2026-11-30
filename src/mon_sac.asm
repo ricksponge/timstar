@@ -37,6 +37,7 @@ DEF SA_TSALE   EQU 10           ; 1 = le texte (en-tete et messages) est a redes
 DEF SA_TCURS   EQU 11           ; la prochaine case de texte (0 a SA_TEXTE_NB)
 DEF SA_MSG1    EQU 12           ; SM_xxx : la ligne de la rangee SA_RANGEE_MSG1
 DEF SA_MSG2    EQU 13           ; SM_xxx : la ligne de la rangee SA_RANGEE_MSG2
+DEF SA_FIN_TIM EQU 14           ; > 0 : sortie auto apres sac complet (~1,8 s)
 
 DEF SE_CHOISIR EQU 0
 DEF SE_FERME   EQU 1
@@ -343,6 +344,8 @@ SacLogique:
     ld [wMjLocal + SA_CURSEUR], a
     jp SacSaleItem
 .coche
+    ld a, BRUIT_VALIDER
+    call DemanderBruitage
     ld a, [wMjLocal + SA_CURSEUR]
     call SacMasque
     ld hl, wMjLocal + SA_COCHES
@@ -355,8 +358,22 @@ SacLogique:
     ld a, [wMjLocal + SA_CURSEUR]
     jp SacSaleItem
 .ferme
+    ; Si le sac est complet (SA_FIN_TIM > 0) : sortie auto apres ~1,8 s (ou appui sur A) !
+    ld a, [wMjLocal + SA_FIN_TIM]
+    and a
+    jr z, .fermeManque
+    bit TOUCHE_A, b
+    jr nz, .sacSortirAuto
+    dec a
+    ld [wMjLocal + SA_FIN_TIM], a
+    ret nz
+.sacSortirAuto
+    ld a, 1
+    ld [wMjSortir], a
+    ret
+.fermeManque
     ld a, b
-    and (1 << TOUCHE_A) | (1 << TOUCHE_SELECT)
+    and (1 << TOUCHE_A) | (1 << TOUCHE_SELECT) | (1 << TOUCHE_START)
     ret z
     call SacManqueAuMoins               ; un sac complet : le jour suivant ; sinon le meme jour, a refaire
     jr c, .meme
@@ -392,8 +409,10 @@ SacFermer:
     inc a
     ld [wMjLocal + SA_TOURS], a
 .plein
-    ld a, BRUIT_MJBON                  ; BRUITAGES : un sac complet
+    ld a, BRUIT_COFFRE                  ; BRUITAGES : fanfare de victoire sac complet !
     call DemanderBruitage
+    ld a, 110                           ; ~1,8 s pour lire "Ton sac est pret !" puis sortie auto
+    ld [wMjLocal + SA_FIN_TIM], a
     ld a, DR_SAC_FAIT                   ; la mission le lit (PoserOctet : ROM0, drapeaux.asm)
     call PoserOctet
     ld a, SM_PRET

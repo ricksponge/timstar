@@ -522,3 +522,23 @@ Plessis-Robinson !
 Des coupes qui
 brillent comme des
 étoiles !
+
+; --- Felicitation automatique apres chaque mini-jeu ---
+[mj_foot_bravo] Malo
+Super séance de
+tirs au but !
+Reviens quand tu
+---
+veux pour battre
+ton record !
+
+[mj_karate_bravo] Sensei
+Bravo Timothée !
+Quel beau travail
+sur le tatami !
+
+[mj_sac_bravo]
+@
+Bravo ! Ton sac
+est prêt pour
+le collège !

@@ -218,6 +218,7 @@ Script_DojoSensei:
 .dojoJouer
     dire TEXTE_MJ_KARATE_REGLES
     minijeu_ouvre MJ_KARATE
+    dire TEXTE_MJ_KARATE_BRAVO
 .dojoNon
     fin
 

@@ -185,20 +185,20 @@ KaLogique:
     ld a, [wMjLocal + KA_ETAT]
     cp KE_FINI
     jr nz, .pasFini
-    ; Rejouer instantanement sur A !
+    ; Sortie automatique apres ~1,8 s de celebration (ou appui sur A)
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_A, a
-    ret z
-    xor a
-    ld [wMjLocal + KA_ETAT], a
-    ld [wMjLocal + KA_COUPS], a
-    ld [wMjLocal + KA_POS], a
-    ld [wMjLocal + KA_SENS], a
-    ld [wMjLocal + KA_VEUT], a
-    ld a, KA_PAS
-    ld [wMjLocal + KA_DELAI], a
-    ld a, KM_VISE
-    jp KaMessage
+    jr nz, .sortirAuto
+    ld hl, wMjLocal + KA_DELAI
+    ld a, [hl]
+    and a
+    jr z, .sortirAuto
+    dec [hl]
+    ret
+.sortirAuto
+    ld a, 1
+    ld [wMjSortir], a
+    ret
 .pasFini
     cp KE_PAUSE
     jp z, .pause
@@ -271,6 +271,8 @@ KaLogique:
     call DemanderBruitage
     ld a, KE_FINI
     ld [wMjLocal + KA_ETAT], a
+    ld a, 110                           ; ~1,8 s pour lire "Ceinture jaune !" puis sortie auto
+    ld [wMjLocal + KA_DELAI], a
     ld a, KM_FINI
     jr KaMessage
 .pause

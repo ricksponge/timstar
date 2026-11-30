@@ -287,7 +287,22 @@ FootTour:
 FoLogique:
     ld a, [wMjLocal + FO_ETAT]
     cp FE_FINI
-    ret z
+    jr nz, .pasFini
+    ; Sortie automatique apres ~1,8 s de celebration (ou appui sur A)
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_A, a
+    jr nz, .sortirAuto
+    ld hl, wMjLocal + FO_DELAI
+    ld a, [hl]
+    and a
+    jr z, .sortirAuto
+    dec [hl]
+    ret
+.sortirAuto
+    ld a, 1
+    ld [wMjSortir], a
+    ret
+.pasFini
     cp FE_PAUSE
     jp z, .pause
     ldh a, [hTouchesNouvelles]
@@ -403,8 +418,12 @@ FoLogique:
     xor a                               ; FM_VISE
     jr FoMessage
 .fini
+    ld a, BRUIT_COFFRE
+    call DemanderBruitage
     ld a, FE_FINI
     ld [wMjLocal + FO_ETAT], a
+    ld a, 110                           ; ~1,8 s pour savourer le score puis sortie auto
+    ld [wMjLocal + FO_DELAI], a
     ld a, [wMjLocal + FO_BUTS]
     ld b, FM_FINI                       ; 0-1 buts, 2-3, 4-5 : trois mots doux
     cp 2
