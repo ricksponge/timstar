@@ -7,4 +7,4 @@ jeu ville
 
 grille
 tete_claire tete_claire
-habit_blanc_gris habit_blanc_gris
+habit_rouge habit_rouge

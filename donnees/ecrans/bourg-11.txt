@@ -34,6 +34,8 @@ iMMφφφφφφφφφφφφφφMMo
 fin
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; Un promeneur devant la fresque qui te defie de trouver le chat peint !
+perso habitant 10 12 regard=haut script=FresqueChat
 ; C13 : la fresque en trompe-l'oeil
 declencheur 1 8 18 1 mode=a script=Point_C13
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.

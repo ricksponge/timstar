@@ -586,8 +586,9 @@ InTexteEcran3:
     db "Une étoile est", TXT_LIGNE
     db "tombée du ciel.", 0
 InTexteEcran4:
-    db "Elle attend celui", TXT_LIGNE
-    db "qui la méritera.", 0
+    db "Elle attend un", TXT_LIGNE
+    db "vrai explorateur", TXT_LIGNE
+    db "pour la trouver.", 0
 InTexteEcran5:
     db "Timothée,", TXT_LIGNE
     db "c'est toi.", TXT_LIGNE

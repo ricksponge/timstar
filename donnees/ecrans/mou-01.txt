@@ -39,6 +39,9 @@ porte 5 7 vers INT-07 10 15
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; Un voisin dans la rue Paul Rivet + une voiture garee !
+perso habitant 13 8 regard=gauche script=ViePassant1
+perso voiture 12 14
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 12 5 8 3 mode=a script=PlaqueRuePaulRivet
 declencheur 16 10 2 1 mode=a script=BourgBanc

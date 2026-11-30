@@ -229,7 +229,7 @@ DessinerPersonnagesEcran:
     ld [wDessinEntree + 1], a
     ld a, [wNbPresents]
     and a
-    jr z, .vider
+    jp z, .vider
     ld [wDessinReste], a
 .perso
     push hl                     ; la place dans la table fantome
@@ -297,14 +297,50 @@ DessinerPersonnagesEcran:
     pop hl
     ld a, [wDessinCode]
     call DessinerPerso
-    jr nc, .suivant
+    jr nc, .varierTenue
     ld a, [wDessinCode]         ; pas de poses : ses morceaux fixes
     call DessinerMorceaux
+    jr .suivant
+.varierTenue
+    ; Varie automatiquement la tenue des passants/eleves (P_HABITANT) : 4 couleurs differentes !
+    ld a, [wDessinCode]
+    cp P_HABITANT
+    jr nz, .suivant
+    ld a, [wEcranNum]
+    ld c, a
+    ld a, [wDessinReste]
+    add c
+    and 3
+    ld e, a
+    ld d, 0
+    push hl
+    ld hl, .palettesPassants
+    add hl, de
+    ld b, [hl]                  ; B = nouvelle palette de tenue (4=rouge, 5=vert/jaune, 1=bleu, 6=blanc/gris)
+    pop hl
+    push hl
+    ; Morceau bas-gauche (HL - 8 + 3) et bas-droit (HL - 4 + 3)
+    ld de, -5
+    add hl, de
+    ld a, [hl]
+    and %11111000
+    or b
+    ld [hl], a
+    ld de, 4
+    add hl, de
+    ld a, [hl]
+    and %11111000
+    or b
+    ld [hl], a
+    pop hl
+    jr .suivant
+.palettesPassants
+    db 4, 5, 1, 6
 .suivant
     ld a, [wDessinReste]
     dec a
     ld [wDessinReste], a
-    jr nz, .perso
+    jp nz, .perso
 .vider                          ; le reste de la table : objets caches (Y = 0)
     ld a, l
     cp LOW(wOAMFin)             ; wOAM est pose sur une page : la fin tient dans le meme octet bas

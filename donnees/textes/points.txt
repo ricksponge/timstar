@@ -648,16 +648,16 @@ tout le quartier !
 ; C08 : INT-14 (Mamie Myriam, qui regarde la télé dans sa maison)
 [point_c08] Mamie Myriam
 Entre, mon grand !
-Chut, c'est mon
-jeu à la télé !
+La comète a fait
+sauter ma télé !
 ---
-Assieds-toi donc !
-Tu vas assurer en
-6e, c'est sûr.
+En plein milieu de
+mon jeu ! Mais tu
+vas assurer en 6e.
 ---
-Hier soir, un gros
-éclair brillant a
-traversé le ciel !
+Chut, je cache les
+nougats de Pierre
+sous mon coussin !
 
 ; C09 : BOURG-12 (Tonton Jean-Claude, agriculteur, avec Céline)
 [point_c09] Tonton J-Claude
@@ -703,17 +703,17 @@ près d'un arbre...
 
 ; C12 : BOURG-15 (Tonton Stéphane, dans sa piscine)
 [point_c12] Tonton Stéphane
-Plouf ! Salut
-Timothée ! L'eau
-est trop bonne !
+Plouf ! Salut !
+J'ai cru qu'un
+géant plongeait !
 ---
-La 6e, c'est comme
-la piscine : faut
-oser plonger !
+C'était la comète
+qui filait droit
+chez Papi !
 ---
-Depuis l'eau, hier
-j'ai vu une comète
-filer chez Papi !
+Mathieu a encore
+perdu sa clé de 12
+au garage, parie ?
 
 ; C13 : BOURG-11 (la fresque en trompe-l'oeil)
 [point_c13]
@@ -772,27 +772,27 @@ Coucou Timothée !
 Viens jouer à chat
 dans le parc !
 ---
-J'ai vu une grosse
-étoile briller
-dans le ciel !
+C'est sûr, la
+comète c'était un
+dragon géant !
 
 [famille_louane] Louane
 Regarde Timothée !
 Je fais la course
 avec les soeurs !
 ---
-Quelle chance
-d'aller au grand
-collège !
+Non Léa ! C'était
+un gros ballon de
+foot en feu !
 
 [famille_agathe] Agathe
 Timothée ! Mamie
 Claudine a fait un
 super goûter !
 ---
-Si tu trouves
-l'étoile tombée,
-tu la montres ?
+Moi je dis que
+c'est une fusée de
+licorne tombée !
 
 [famille_celine] Céline
 Coucou Timothée !

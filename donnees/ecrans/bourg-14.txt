@@ -19,7 +19,7 @@ grille
 4.b.ÓÃÐÃÃÞßÐÛÝÐÔá.b5
 5:::ÓÃÛÃÐÞßÃÃÃÃÔá.a4
 4::.ÓÃÃÛÃÞßÃÃÐÃÔ..a5
-5'Ö"ÓÃÃÐÃÞßÃÃÛÃÔ.O.4
+5:::ÓÃÃÐÃÞßÃÃÛÃÔ.O.4
 ..caÓÃÃÃÃÞßÃÃÐÐÔO.O5
 .ac.ÓÃÃÃÃÞßÃÐÃÐÔá.b4
 :::::::::ÞßÒÒÒÒÚ.bb5
@@ -34,7 +34,7 @@ grille
 fin
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; Papi Pierre est maintenant au marche (BOURG-10) : zero doublon.
-; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
-declencheur 1 6 3 1 mode=a script=BourgBanc
+; Un promeneur a l'etang Colbert + cachette secrete nord-ouest rouverte !
+perso habitant 14 12 regard=gauche script=EtangPromeneur
+declencheur 1 3 3 2 mode=a script=EtangSecret
 declencheur 7 12 2 1 mode=a script=BourgBanc

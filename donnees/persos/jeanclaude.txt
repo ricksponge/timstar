@@ -6,5 +6,5 @@ planche jeanclaude.png
 jeu ville
 
 grille
-tete_kepi tete_kepi
+tete_brune tete_brune
 habit_vert_jaune habit_vert_jaune

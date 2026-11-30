@@ -220,3 +220,63 @@ Maman et Collège.
 NORD : Étang
 OUEST : Jardin de
 Papi Jacques.
+
+; --- Brigade de Papa (INT-02), Fresque & 2 cachettes secretes ---
+[brigade_collin] Adjudant Collin
+Salut Timothée !
+Ton papa parle
+souvent de toi !
+---
+Il est super fier
+de ta rentrée en
+6e, tu sais !
+
+[brigade_tableau]
+@
+TABLEAU D'ENQUÊTE
+« Objet brillant
+tombé au sud ! »
+---
+@
+On dirait que Papa
+enquête aussi sur
+la comète !
+
+[fresque_chat] Promeneur
+Hé ! Regarde bien
+la fresque peinte
+sur le mur !
+---
+Ce petit chat à la
+fenêtre ne cligne
+jamais des yeux !
+
+[etang_promeneur] Promeneur
+L'Étang Colbert
+est si calme !
+---
+Pssst : il y a une
+petite anse cachée
+en haut à gauche !
+
+[etang_secret]
+@
+CACHETTE SECRÈTE !
+D'ici, on voit les
+canards de près !
+---
+@
+Le ciel se reflète
+comme un miroir
+plein d'étoiles.
+
+[clairiere_secrete]
+@
+CLAIRIÈRE CACHÉE !
+Un coin de bois
+rien qu'à toi !
+---
+@
+D'ici, on entend
+Papi Jacques qui
+bat ses cartes !

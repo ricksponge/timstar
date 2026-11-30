@@ -120,3 +120,28 @@ Script_PanneauParc:
 Script_PanneauPiscine:
     dire TEXTE_PANNEAU_PISCINE
     fin
+
+; --- Brigade de Papa (INT-02), Fresque (BOURG-11) & 2 cachettes secretes ---
+Script_BrigadeCollin:
+    dire TEXTE_BRIGADE_COLLIN
+    fin
+
+Script_BrigadeTableau:
+    dire TEXTE_BRIGADE_TABLEAU
+    fin
+
+Script_FresqueChat:
+    dire TEXTE_FRESQUE_CHAT
+    fin
+
+Script_EtangPromeneur:
+    dire TEXTE_ETANG_PROMENEUR
+    fin
+
+Script_EtangSecret:
+    dire TEXTE_ETANG_SECRET
+    fin
+
+Script_ClairiereSecrete:
+    dire TEXTE_CLAIRIERE_SECRETE
+    fin

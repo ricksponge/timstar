@@ -18,8 +18,8 @@ grille
 ΔΕΔΕΔΕΔΕB::ΔΕΔΕΔΕΔΕB
 ΒΓΒΓΒΓΒΓB::χ5454545B
 ΔΕΔΕΔΕΔΕχ::χ5ψψχψΑ4B
-ΒΓΒΓΒΓΒΓχ::χÏχχχψψ5B
-ΔΕΔΕΔΕΔΕχ::ψ5ωψχωχ4B
+ΒΓΒΓΒΓΒΓχ::χχχχχψψ5B
+ΔΕΔΕΔΕΔΕχ::χχχψχωχ4B
 Bψψχχψχψχ::χ7777777B
 Bχχψχχψχχ::χψχχχψχχB
 ][[[[[[]χ:::::::::::
@@ -39,6 +39,7 @@ fin
 perso jacques 2 10 regard=bas script=Point_C11
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 6 16 1 1 mode=a script=BourgSouche
+declencheur 15 4 2 2 mode=a script=ClairiereSecrete
 ; T103 : l'etoile, sur le chemin a droite de la parcelle de papi Jacques (colonne 8, ligne 11). Elle n'est la qu'apres la fin du jeu. Le jeu y amene Timothee
 ; sur la case juste AU-DESSUS (colonne 8, ligne 10 : ETOILE_ARR_COL / ETOILE_ARR_LIGNE, src/carnet/page6.asm), regard vers le bas.
 perso etoile 8 11 presence=eleve_aventure_finie script=EtoileRejouer

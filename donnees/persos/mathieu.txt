@@ -5,5 +5,5 @@ planche mathieu.png
 jeu garage
 
 grille
-tete_brune tete_brune
+tete_kepi tete_kepi
 uniforme uniforme
