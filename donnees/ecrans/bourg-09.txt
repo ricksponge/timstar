@@ -12,7 +12,7 @@ accent marche
 
 nord BOURG-11
 est BOURG-10
-sud aucun
+sud BOURG-08
 ouest BOURG-12
 
 grille
@@ -33,7 +33,7 @@ grille
 5pqr9898888988##pqr4
 488#8#9###9988998885
 58889898888989889994
-77777777777777777777
+77777777788777777777
 fin
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).

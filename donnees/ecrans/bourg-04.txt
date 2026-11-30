@@ -6,7 +6,7 @@ ecran BOURG-04
 zone bourg
 
 nord aucun
-est BOURG-11
+est BOURG-08
 sud BOURG-02
 ouest BOURG-06
 

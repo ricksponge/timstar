@@ -10,7 +10,7 @@ accent fresque
 nord aucun
 est aucun
 sud BOURG-09
-ouest BOURG-04
+ouest aucun
 
 grille
 TT/TTTTTTTTTTTTTT/TT
@@ -23,8 +23,8 @@ iMMσρσρννοοννρσςσMMo
 iMMφφφφφφφφφφφφφφMMo
 &&&&&&&&&&&&&&&&&&&&
 4988#8898988##8#8985
-88998899988#89888#84
-8eAf88_!88#8_!98eAf5
+58998899988#89888#84
+4eAf88_!88#8_!98eAf5
 5gAh8988#998##98gAh4
 4pqr98##89889999pqr5
 59988#9899##898#9884

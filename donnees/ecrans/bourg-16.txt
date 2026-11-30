@@ -11,7 +11,7 @@ accent sous_bois
 nord BOURG-13
 est BOURG-15
 sud aucun
-ouest BOURG-02
+ouest BOURG-05
 
 grille
 ΒΓΒΓΒΓΒΓB::ΒΓΒΓΒΓΒΓB

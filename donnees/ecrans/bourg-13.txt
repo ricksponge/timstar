@@ -9,7 +9,7 @@ accent etang
 nord BOURG-10
 est BOURG-14
 sud BOURG-16
-ouest MOU-02
+ouest BOURG-08
 
 grille
 666666666::666666666

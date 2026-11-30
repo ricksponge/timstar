@@ -1,0 +1,37 @@
+; BOURG-05 : le Chemin des Jardins (relie le Garage, le Mail du Plessis et le Jardin de Papi Jacques)
+; Voisins : Mail du Plessis (BOURG-08) au nord (colonnes 9-10), Jardin de Papi (BOURG-16) a l'est (lignes 14-15),
+; Garage de Tonton Mathieu (BOURG-02) a l'ouest (lignes 14-15).
+
+ecran BOURG-05
+zone bourg
+
+nord BOURG-08
+est BOURG-16
+sud aucun
+ouest BOURG-02
+
+grille
+666666666::666666666
+454545454::545454545
+5eAf.....::.....eAf4
+4gAh..a..::..b..gAh5
+5pqr.....::.....pqr4
+4..b..c..::..a..c..5
+5..._!...::..._!...4
+4..a.....::.....b..5
+5eAf.....::.....eAf4
+4gAh..b..::..c..gAh5
+5pqr.....::.....pqr4
+4..c.....::.....a..5
+5.......¶::........4
+4........::........5
+::::::::::::::::::::
+::::::::::::::::::::
+5.a.b..........b.a.4
+77777777777777777777
+fin
+; Un voisin en balade et un panneau vers le garage et le jardin
+perso habitant 13 12 regard=gauche script=ViePassant2
+declencheur 8 12 1 1 mode=a script=PanneauGarage
+declencheur 4 6 2 1 mode=a script=BourgBanc
+declencheur 14 6 2 1 mode=a script=BourgBanc

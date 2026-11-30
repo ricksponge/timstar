@@ -7,14 +7,14 @@ ecran BOURG-14
 zone bourg
 accent etang
 
-nord aucun
+nord BOURG-07
 est aucun
 sud BOURG-15
 ouest BOURG-13
 
 grille
-66666666666666666666
-4444ÕÑÑÑÑÑÑÑÑÑÑØ4545
+6666666666666666::66
+4444ÕÑÑÑÑÑÑÑÑÑÑØ::45
 5ááaÓÃÃÃÐÞßÃÃÃÐÔNc.4
 4.b.ÓÃÐÃÃÞßÐÛÝÐÔá.b5
 5:::ÓÃÛÃÐÞßÃÃÃÃÔá.a4

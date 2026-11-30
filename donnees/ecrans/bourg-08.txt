@@ -1,0 +1,38 @@
+; BOURG-08 : le Mail du Plessis (carrefour vert reliant Mairie, Grande Rue, Parc et Jardins)
+; Voisins : Grande Rue (BOURG-09) au nord (colonnes 9-10), Parc (BOURG-13) a l'est (lignes 9-10),
+; Chemin des Jardins (BOURG-05) au sud (colonnes 9-10), Mairie (BOURG-04) a l'ouest (lignes 10-11).
+
+ecran BOURG-08
+zone bourg
+
+nord BOURG-09
+est BOURG-13
+sud BOURG-05
+ouest BOURG-04
+
+grille
+66666666688666666666
+45454545488545454545
+5eAf.....::.....eAf4
+4gAh..b..::..a..gAh5
+5pqr.....::.....pqr4
+4..a.....::.....c..5
+5..._!...::..._!...4
+4....a...::...b....5
+5.......::::.......4
+4......:::::::::::::
+::::::::::::::::::::
+::::::::::::.......5
+5eAf.b...::...a.eAf4
+4gAh.....::.....gAh5
+5pqr..c..::¶....pqr4
+4........::........5
+5........::........4
+777777777::777777777
+fin
+; Deux promeneurs et un panneau de direction au centre du Mail
+perso habitant 6 8 regard=bas script=ViePassant1
+perso habitant 12 11 regard=gauche script=ViePassant2
+declencheur 11 14 1 1 mode=a script=PanneauCarrefour
+declencheur 4 6 2 1 mode=a script=BourgBanc
+declencheur 14 6 2 1 mode=a script=BourgBanc

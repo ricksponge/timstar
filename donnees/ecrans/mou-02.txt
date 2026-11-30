@@ -10,7 +10,7 @@ ecran MOU-02
 zone interieur
 
 nord aucun
-est BOURG-13
+est BOURG-12
 sud aucun
 ouest MOU-03
 

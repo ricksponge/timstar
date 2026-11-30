@@ -1,0 +1,36 @@
+; BOURG-07 : le Belvedere de l'Etang (relie la Grand'Place du Marche a l'Etang Colbert)
+; Voisins : Grand'Place (BOURG-10) a l'ouest (lignes 9-12), Etang (BOURG-14) au sud (colonnes 16-17).
+
+ecran BOURG-07
+zone bourg
+
+nord aucun
+est aucun
+sud BOURG-14
+ouest BOURG-10
+
+grille
+66666666666666666666
+45454545454545454545
+5eAf....eAf.....eAf4
+4gAh.a..gAh..b..gAh5
+5pqr....pqr.....pqr4
+4..a..b......c.....5
+5.............a....4
+4......._!.........5
+5..................4
+888::::::::::::::::5
+888::::::::::::::::4
+888:::::::::::::::.5
+888:::::::::¶...::.4
+4..a....b....c..::.5
+5eAf....._!.....::.4
+4gAh............::.5
+5pqr..a......b..::.4
+7777777777777777::77
+fin
+; Un promeneur et un panneau vers le marche et l'etang
+perso habitant 12 8 regard=bas script=ViePassant1
+declencheur 12 12 1 1 mode=a script=PanneauMarche
+declencheur 8 7 2 1 mode=a script=BourgBanc
+declencheur 9 14 2 1 mode=a script=BourgBanc

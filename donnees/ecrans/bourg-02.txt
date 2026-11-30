@@ -7,7 +7,7 @@ ecran BOURG-02
 zone bourg
 
 nord BOURG-04
-est BOURG-16
+est BOURG-05
 sud aucun
 ouest BOURG-01
 
