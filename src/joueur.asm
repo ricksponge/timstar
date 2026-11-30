@@ -51,6 +51,13 @@ DeplacerJoueur_corps:
     ldh [hAnim], a
     ret
 .aBouge
+    ld a, c
+    cp 2
+    jr nz, .pasCourse
+    push bc
+    call ViePoussiere_corps     ; vie.asm : petite poussiere sous les pieds quand on court (B tenu)
+    pop bc
+.pasCourse
     ldh a, [hAnim]
     add c                       ; 8 pixels parcourus = on change de jambe
     and 15

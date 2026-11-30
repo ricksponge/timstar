@@ -37,6 +37,8 @@ porte 10 16 vers MOU-09 4 4
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; Un eleve qui lit au CDI
+perso habitant 9 6 regard=bas script=VieCdi
 ; D09 : l'étagère du CDI
 declencheur 4 4 2 2 mode=a script=Point_D09
 ; D09 : l'étagère du CDI

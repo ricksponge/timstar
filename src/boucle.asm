@@ -79,4 +79,5 @@ EtatExploration:
     ret c
     call DetecterPorte      ; T10 : la croix poussee contre une porte lance la transition (retenue a 1)
     ret c
+    call VieTour            ; vie.asm : habitants vivants/mobiles, eau qui scintille, ambiance, bulle « ! »
     jp DeplacerJoueur

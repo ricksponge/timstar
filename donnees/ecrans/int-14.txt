@@ -36,7 +36,8 @@ porte 10 16 vers BOURG-10 13 7
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; D13 : l'étagère de la médiathèque
+; C08 : Mamie Myriam, qui regarde la tele dans sa maison !
+perso myriam 9 6 regard=bas script=Point_C08
+; D13 : la tele et les etageres de la maison de Mamie Myriam
 declencheur 2 4 4 2 mode=a script=Point_D13
-; D13 : l'étagère de la médiathèque
 declencheur 14 4 4 2 mode=a script=Point_D13

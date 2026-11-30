@@ -36,8 +36,9 @@ porte 10 16 vers MOU-07 15 5
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; D03 : Lila, élève de 6e 2
+; D03 : Lila, élève de 6e 2 + un camarade au self
 perso lila 12 6 regard=bas script=Point_D03
+perso habitant 5 11 regard=droite script=VieEleve2
 ; D07 : le menu du self
 declencheur 8 2 5 2 mode=a script=Point_D07
 ; D08 : le comptoir et les plateaux

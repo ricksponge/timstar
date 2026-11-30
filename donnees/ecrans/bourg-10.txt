@@ -37,8 +37,10 @@ porte 13 6 vers INT-14 10 15
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; C08 : tante Myriam, devant la médiathèque
-perso myriam 14 7 regard=bas script=Point_C08
+; C10 : Papi Pierre, vendeur de nougats au marche + des clients sur la place
+perso pierre 4 11 regard=bas script=Point_C10
+perso habitant 10 13 regard=haut script=ViePassant2
+perso habitant 15 13 regard=gauche script=ViePassant1
 ; C15 : la fontaine de la Grand'Place
 declencheur 9 9 2 2 mode=a script=Point_C15
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.

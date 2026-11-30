@@ -19,22 +19,19 @@ Un coup d'oeil le
 soir, et le sac se
 prépare vite.
 
-; A02 : INT-09 (Rouxy, le chien (son panier))
-[point_a02]
-@
-Rouxy dort dans
-son panier. Il
-bouge une oreille.
+; A02 : INT-09 (Rouxy, le cocker, dans son panier chez maman)
+[point_a02] Rouxy
+Wouf ! Rouxy remue
+la queue dès qu'il
+te voit !
 ---
-@
-Un souci dans la
-tête ? On peut le
-dire tout haut.
+Il gratte son
+panier comme pour
+dire : en route !
 ---
-@
-À la maison, un
-adulte peut
-écouter.
+Avec un copain
+comme lui, la 6e
+fait moins peur !
 
 ; A03 : INT-09 (le cahier sur la table)
 [point_a03]
@@ -104,19 +101,19 @@ Un livre du ciel
 raconte qu'une
 étoile est tombée.
 
-; A07 : MOU-03 (Papa, en civil, sur la pelouse)
+; A07 : MOU-03 (Papa, le gendarme)
 [point_a07] Papa
-Je t'ai attendu
-ici, sur la
-pelouse.
+Salut champion !
+Prêt à explorer
+ce nouveau monde ?
 ---
-Je pars toujours
-un peu en avance.
-On ne court pas.
+À la brigade, on
+découvre aussi de
+nouvelles choses.
 ---
-On arrive calme,
-et on a le temps
-de dire bonjour.
+Garde les yeux
+ouverts : une
+étoile t'attend...
 
 ; A08 : MOU-03 (le passage piéton)
 [point_a08]
@@ -152,19 +149,19 @@ Un voisin a vu
 une lumière filer
 dans la nuit.
 
-; A10 : MOU-02 (Maman, devant chez elle)
+; A10 : MOU-02 (Maman, l'éducatrice)
 [point_a10] Maman
-Coucou, Timothée !
-Je pars au travail
-dans un instant.
+Coucou Timothée !
+Je file aider des
+jeunes au boulot.
 ---
-Pense au carnet de
-liaison. Ce soir,
-je le signe.
+Le collège, c'est
+une grande étape,
+mais tu gères !
 ---
-Bonne journée !
-Je t'embrasse.
-À ce soir !
+Si tu croises
+toute la famille,
+dis-leur bonjour !
 
 ; B01 : MOU-05 (Le panneau du college)
 [point_b01]
@@ -185,29 +182,31 @@ au bon endroit.
 
 ; B02 : MOU-05 (Ryan, un élève de 6e)
 [point_b02] Ryan
-Salut ! Moi, c'est
-Ryan, en 6e.
+Salut ! Moi c'est
+Ryan, en 6e !
+C'est grand, non ?
 ---
-Je lis le panneau.
-Tout le monde est
-un peu perdu ici.
+On dirait un vrai
+labyrinthe, mais
+on va vite gérer.
 ---
-Moi, je demande
-quand je ne sais
-pas. Ça marche.
+On se retrouve à
+la récré dans la
+cour ?
 
-; B03 : MOU-05 (Louane, une élève de 6e)
-[point_b03] Louane
-Coucou Timothée !
-J'ai un peu peur.
-C'est normal.
+; B03 : MOU-05 (Noa, un élève de 6e)
+[point_b03] Noa
+Salut ! C'est ma
+rentrée en 6e moi
+aussi !
 ---
-Je respire fort,
-puis j'avance.
+J'avais le trac ce
+matin, mais en
+fait c'est cool.
 ---
-Si ça ne va pas,
-on le dit à la
-vie scolaire.
+Hier soir, j'ai vu
+une comète filer
+au-dessus d'ici !
 
 ; B04 : MOU-06 (Samia, à la loge)
 [point_b04] Samia
@@ -248,19 +247,19 @@ Chez les grands,
 on dit qu'une
 étoile est tombée.
 
-; B07 : MOU-07 (Agathe, une élève de 5e)
-[point_b07] Agathe
-Timothée ! Je suis
-en 5e. Ici depuis
-un an déjà.
+; B07 : MOU-07 (Chloé, une élève de 5e)
+[point_b07] Chloé
+Salut ! Moi c'est
+Chloé, je suis en
+5e ici.
 ---
-Mon conseil : lis
-les panneaux. Ils
-aident vraiment.
+En deux semaines,
+tu vas tout
+connaître ici !
 ---
-Mon cousin dit :
-une étoile, tombée
-près d'un arbre.
+Et on dit qu'une
+comète est tombée
+près d'un arbre...
 
 ; B08 : MOU-07 (Le banc de la cour)
 [point_b08]
@@ -529,22 +528,22 @@ Un prénom sur le
 sac, et on le
 retrouve ensuite.
 
-; D13 : INT-14 (l'étagère de la médiathèque)
+; D13 : INT-14 (chez Mamie Myriam : la télé et les souvenirs)
 [point_d13]
 @
-À la médiathèque,
-les livres fins
-se lisent vite.
+La télé de Mamie
+Myriam diffuse un
+jeu bien animé !
 ---
 @
-On en prend un, on
-l'ouvre, on lit la
-première page.
+Sur l'étagère, un
+livre sur l'espace
+parle de comètes !
 ---
 @
-Un livre de ciel :
-une lumière tombe
-près d'un arbre.
+« Une vraie pierre
+du ciel, c'est une
+météorite ! »
 
 ; C01 : BOURG-01 (l'habitant devant la brigade)
 [point_c01] Habitant
@@ -577,32 +576,33 @@ Gauche, droite,
 puis on traverse
 sans courir.
 
-; C03 : BOURG-02 (René Girard, le boulanger)
-[point_c03] René Girard
-Bonjour ! Le pain
-sort du four.
+; C03 : BOURG-02 (Tonton Mathieu, le garagiste)
+[point_c03] Tonton Mathieu
+Salut Timothée !
+J'ai les mains
+dans le cambouis !
 ---
-J'aime qu'on dise
-bonjour, en
-entrant. Et merci.
+La 6e, c'est comme
+un gros moteur :
+passe la 1re !
 ---
-Je me lève tôt.
-Cette nuit, une
-lumière a filé.
+Cette nuit, j'ai
+vu une comète
+filer plein est !
 
-; C04 : BOURG-04 (Léa et son ours Pompon)
-[point_c04] Léa
-Salut ! Moi, c'est
-Léa. Et voici mon
-ours Pompon.
+; C04 : BOURG-13 (Mamie Claudine et les petites cousines Léa, Louane, Agathe)
+[point_c04] Mamie Claudine
+Coucou Timothée !
+Je garde Léa,
+Louane et Agathe !
 ---
-Pour se faire des
-amis, je dis mon
-prénom d'abord.
+Les trois cousines
+courent partout
+dans le parc !
 ---
-On dit qu'une
-étoile est tombée
-du ciel. Chut !
+Elles jurent avoir
+vu une étoile
+tomber du ciel !
 
 ; C05 : BOURG-04 (Sophie Garnier, la factrice)
 [point_c05] Sophie Garnier
@@ -631,90 +631,89 @@ C'est normal. On
 en parle à un
 adulte : ça aide.
 
-; C07 : BOURG-09 (tata Virginie, la boulangère)
-[point_c07] tata Virginie
+; C07 : BOURG-09 (Tata Virginie, l'infirmière)
+[point_c07] Tata Virginie
 Coucou Timothée !
-Je suis ta tata
-Virginie.
+Je suis infirmière
+et toujours là !
 ---
-Le soir, je pétris
-le pain du matin.
+Un petit bobo ou
+le trac de la 6e ?
+Tata est là !
 ---
-Toi, prépare ton
-sac la veille. Le
-matin est calme.
+Prends soin de toi
+et file explorer
+tout le quartier !
 
-; C08 : BOURG-10 (tante Myriam, devant la médiathèque)
-[point_c08] tante Myriam
-Bonjour mon grand.
-Ici, on parle bas.
+; C08 : INT-14 (Mamie Myriam, qui regarde la télé dans sa maison)
+[point_c08] Mamie Myriam
+Entre, mon grand !
+Chut, c'est mon
+jeu à la télé !
 ---
-Si on cherche un
-livre, on demande.
-J'aide à choisir.
+Assieds-toi donc !
+Tu vas assurer en
+6e, c'est sûr.
 ---
-Au CDI du collège,
-on t'aide aussi.
-C'est son travail.
+Hier soir, un gros
+éclair brillant a
+traversé le ciel !
 
-; C09 : BOURG-12 (tonton Jean-Claude, conducteur du T10)
-[point_c09] tonton J-Claude
-Bonjour Timothée !
-Je conduis la rame
-du T10.
+; C09 : BOURG-12 (Tonton Jean-Claude, agriculteur, avec Céline)
+[point_c09] Tonton J-Claude
+Salut Timothée !
+Avec Céline, on
+sème les champs !
 ---
-Au tram, on laisse
-sortir les gens,
-puis on monte.
+À la ferme, on
+se lève tôt mais
+quel grand air !
 ---
-Le T10 va au
-collège. Un arrêt,
-puis le parvis.
+Céline a vu une
+étoile filante
+vers les bois !
 
-; C10 : BOURG-14 (papy Pierre, au bout du ponton)
-[point_c10] papy Pierre
-Chut, tout doux.
-Les canards fuient
-quand on crie.
+; C10 : BOURG-10 (Papi Pierre, vendeur de nougats au marché)
+[point_c10] Papi Pierre
+Viens, Timothée !
+Un bon nougat au
+miel du marché ?
 ---
-Quand ça va trop
-vite, je viens ici
-et je respire.
+C'est le secret
+pour avoir plein
+d'énergie en 6e !
 ---
-Hier soir, j'ai vu
-une lumière filer
-sur l'eau.
+Ce matin, tout le
+marché parle d'une
+étoile tombée !
 
-; C11 : BOURG-16 (papi Jacques, sur sa parcelle)
-[point_c11] papi Jacques
-Salut, mon grand !
-Voici ma parcelle.
-On la partage.
+; C11 : BOURG-16 (Papi Jacques, qui joue au tarot)
+[point_c11] Papi Jacques
+Salut mon grand !
+Je prépare mes
+cartes de tarot !
 ---
-Une pousse va
-doucement. Au
-collège aussi.
+Le Petit, l'Excuse
+et un bon jeu :
+comme ta rentrée !
 ---
-On dit qu'une
-étoile est tombée
-près d'un arbre.
+Chut... une pierre
+du ciel est tombée
+près d'un arbre...
 
-; C12 : BOURG-15 (la guinguette dans l'arbre et son panneau)
-[point_c12]
-@
-Un petit panneau
-raconte l'histoire
-de la ville.
+; C12 : BOURG-15 (Tonton Stéphane, dans sa piscine)
+[point_c12] Tonton Stéphane
+Plouf ! Salut
+Timothée ! L'eau
+est trop bonne !
 ---
-@
-Autrefois, on
-mangeait là-haut,
-dans les arbres.
+La 6e, c'est comme
+la piscine : faut
+oser plonger !
 ---
-@
-On dit qu'une
-lumière est tombée
-près d'un arbre.
+Depuis l'eau, hier
+j'ai vu une comète
+filer chez Papi !
 
 ; C13 : BOURG-11 (la fresque en trompe-l'oeil)
 [point_c13]
@@ -766,3 +765,74 @@ près de l'eau.
 Au collège, on
 peut choisir un
 repère entre amis.
+
+; --- Dialogues uniques : petites cousines, Celine et vie du village / college ---
+[famille_lea] Léa
+Coucou Timothée !
+Viens jouer à chat
+dans le parc !
+---
+J'ai vu une grosse
+étoile briller
+dans le ciel !
+
+[famille_louane] Louane
+Regarde Timothée !
+Je fais la course
+avec les soeurs !
+---
+Quelle chance
+d'aller au grand
+collège !
+
+[famille_agathe] Agathe
+Timothée ! Mamie
+Claudine a fait un
+super goûter !
+---
+Si tu trouves
+l'étoile tombée,
+tu la montres ?
+
+[famille_celine] Céline
+Coucou Timothée !
+À la ferme, il y a
+toujours à faire !
+---
+Hier soir, j'ai vu
+une traînée d'or
+vers chez Papi !
+
+[vie_passant1] Voisin
+Belle journée au
+village ! Tout le
+monde est dehors.
+---
+Bonne rentrée en
+6e, Timothée !
+
+[vie_passant2] Voisine
+Les nougats de
+Papi Pierre sont
+les meilleurs !
+---
+Et on parle d'une
+étoile tombée par
+ici cette nuit !
+
+[vie_eleve1] Élève
+Salut ! C'est la
+rentrée, la cour
+est pleine !
+---
+On se fait un foot
+ou on explore le
+collège ?
+
+[vie_eleve2] Élève
+Pssst ! Paraît que
+la cantine sert
+des frites jeudi !
+---
+Bienvenue en 6e,
+ça va être top !

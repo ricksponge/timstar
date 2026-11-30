@@ -34,6 +34,8 @@ porte 10 16 vers MOU-13 10 4
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
+; Un eleve qui dessine en permanence
+perso habitant 12 10 regard=gauche script=ViePerm
 ; D11 : la table de permanence
 declencheur 4 6 2 1 mode=a script=Point_D11
 ; D11 : la table de permanence

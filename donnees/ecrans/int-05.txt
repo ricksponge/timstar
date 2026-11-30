@@ -1,0 +1,37 @@
+; INT-05 : l'Atelier du Garage de Tonton Mathieu !
+; On y entre depuis la rue principale (BOURG-02, colonnes 16-17, ligne 9).
+; Plus de doublon de boulangerie : ici c'est le vrai atelier mecanique de Tonton Mathieu !
+
+ecran INT-05
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhwWhhhhhhd_
+_lmxXmcmkmxXmAmmmmr_
+_LppppppppppppppppR_
+_[NNZZooBJooooZZZZ]_
+_[nnzz,,KM,,,,zzzz]_
+_[......S.........]_
+_[................]_
+_[................]_
+_[....ВГВГ........]_
+_[....S,,S........]_
+_[................]_
+_[..yY........yY..]_
+_[P..............P]_
+_[V..............V]_
+_[................]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+porte 9 16 vers BOURG-02 16 10
+porte 10 16 vers BOURG-02 17 10
+
+perso mathieu 11 6 regard=bas script=QueteCleMathieu
+declencheur 4 8 4 1 mode=a script=AtelierOutils

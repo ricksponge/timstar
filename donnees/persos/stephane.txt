@@ -1,0 +1,9 @@
+; Tonton Stephane : dans sa piscine !
+perso stephane
+code STEP
+planche stephane.png
+jeu piscine
+
+grille
+tete_brune tete_brune
+uniforme uniforme

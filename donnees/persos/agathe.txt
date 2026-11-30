@@ -3,7 +3,7 @@
 perso agathe
 code AGAT
 planche agathe.png
-jeu college
+jeu famille_parc
 
 grille
 tete_brune tete_brune

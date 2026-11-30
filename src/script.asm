@@ -436,6 +436,7 @@ EssayerParler_corps:
     call DemanderBruitage
     ld a, [wScriptIdx]
     call SignalServi            ; T89 : cette personne a servi (signal.asm ; ne change aucun registre)
+    call VieInteractionPerso    ; vie.asm : petit coeur ou etoile qui monte au-dessus de l'habitant (conserve A)
     ld [wScriptParleur], a
     call AdresseEntree
     push hl

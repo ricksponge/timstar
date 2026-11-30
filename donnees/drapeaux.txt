@@ -453,3 +453,5 @@ lu_c13   Point C13 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans d
 lu_c14   Point C14 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
 lu_c15   Point C15 lu au moins une fois (nouveau jeu, ticket T102 ; texte dans docs/archive/maquettes/t101).
 @commun
+bonus_carte_rendue        Quete bonus 3 : Timothee a rendu l'Excuse de tarot a Papi Jacques.
+@evenement bonus_quetes   Les 3 petites quetes bonus facultatives (cle de 12, nougats, Excuse de tarot).

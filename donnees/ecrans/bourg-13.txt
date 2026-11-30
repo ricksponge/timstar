@@ -9,7 +9,7 @@ accent etang
 nord BOURG-10
 est BOURG-14
 sud BOURG-16
-ouest aucun
+ouest MOU-02
 
 grille
 666666666::666666666
@@ -21,8 +21,8 @@ grille
 5.c...'".::.'"NO..c4
 4c.B2..aa::.c....Na.
 5.b03....::bbN.N.c..
-4.a....O.::::::::::.
-5.cacNaO.::::::::::.
+::::::::.::::::::::.
+::::::::.::::::::::.
 4.acN....::O..b.NbO.
 5eAfNba..::.abeAfNO.
 4gAhbb'".::N.cgAh..5
@@ -33,6 +33,11 @@ grille
 fin
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
-declencheur 12 6 2 1 mode=a script=ParcBancSimple
+; C04 : Mamie Claudine qui garde les petites cousines Lea, Louane et Agathe au parc (chacune son dialogue !)
+perso claudine 5 4 regard=bas script=Point_C04
+perso lea 5 7 regard=droite script=Famille_Lea
+perso louane 12 4 regard=gauche script=Famille_Louane
+perso agathe 12 11 regard=haut script=Famille_Agathe
+; Panneau de direction du Parc Henri Sellier (Plessis-Robinson)
+declencheur 12 6 2 1 mode=a script=PanneauParc
 declencheur 6 13 2 1 mode=a script=ParcBancSimple

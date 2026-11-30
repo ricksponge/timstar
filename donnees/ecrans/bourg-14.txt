@@ -34,8 +34,7 @@ grille
 fin
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; C10 : papy Pierre, au bout du ponton
-perso pierre 9 3 regard=bas script=Point_C10
+; Papi Pierre est maintenant au marche (BOURG-10) : zero doublon.
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 1 6 3 1 mode=a script=BourgBanc
 declencheur 7 12 2 1 mode=a script=BourgBanc

@@ -38,8 +38,9 @@ porte 9 6 vers MOU-05 2 12
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; C09 : tonton Jean-Claude, conducteur du T10
+; C09 : Tonton Jean-Claude (agriculteur) et Celine (chacun son dialogue !)
 perso jeanclaude 7 9 regard=bas script=Point_C09
+perso celine 10 9 regard=bas script=Famille_Celine
 ; C14 : le panneau T10 de la station
 declencheur 3 9 3 1 mode=a script=Point_C14
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.

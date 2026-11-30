@@ -33,9 +33,9 @@ Tu vas au collège.
 fin
 
 ecran6
-Parle aux gens.
-Découvre des
-choses utiles.
+Parle à ta famille,
+explore le collège
+et trouve l'étoile !
 fin
 
 ; le dernier : A lance la partie, dans la chambre
@@ -45,7 +45,7 @@ fin
 
 ; la ligne d'aide, tout en bas : pour les ecrans 1 a 6, puis pour le dernier
 aide
-A suite  B passer
+A suite  Start fin
 fin
 
 aide_fin

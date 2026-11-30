@@ -178,7 +178,7 @@ SignalInit_corps:
     ld [hli], a
     dec b
     jr nz, .decl
-    ret
+    jp VieInit_corps
 
 ; SignalChoisir_corps : la chose jouable la plus proche du heros, qui n'a pas deja servi. Entree : wLireListe = la liste des
 ; declencheurs de l'ecran (LireCopierListe). Sortie : wSignalActif = 1, wSignalX et wSignalY posees, s'il y a une chose ;
@@ -439,3 +439,5 @@ SignalServi_corps:
     pop bc
     pop af
     ret
+
+INCLUDE "vie.asm"

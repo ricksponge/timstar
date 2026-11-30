@@ -3,7 +3,7 @@
 perso louane
 code LOUA
 planche louane.png
-jeu college
+jeu famille_parc
 
 grille
 tete_brune tete_brune

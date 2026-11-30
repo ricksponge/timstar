@@ -1,0 +1,36 @@
+; INT-06 : l'ancienne Ecole primaire des Tilleuls (souvenir du CM2 avant la 6e) !
+; On y entre par la porte de l'ecole (BOURG-06, colonnes 9-10, ligne 7).
+
+ecran INT-06
+zone interieur
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhwWhhhhhhd_
+_lmxXmAmkmxXmmcmkmr_
+_LppppppppppppppppR_
+_[ZZZZooooBJooZZZZ]_
+_[zzzz,,,,KM,,zzzz]_
+_[........S.......]_
+_[................]_
+_[..ВГВГ....ВГВГ..]_
+_[................]_
+_[................]_
+_[..ВГВГ....ВГВГ..]_
+_[................]_
+_[P..............P]_
+_[V..............V]_
+_[................]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+porte 9 16 vers BOURG-06 9 8
+porte 10 16 vers BOURG-06 10 8
+
+perso habitant 11 6 regard=bas script=EcoleSouvenir
+declencheur 6 2 4 2 mode=a script=EcoleTableau

@@ -1,0 +1,122 @@
+; AVENTURE: eleve
+; ============================================================
+;  Nouveaux lieux (Mairie du Plessis-Robinson, Garage de Tonton Mathieu,
+;  Ancienne Ecole, Infirmerie du college), panneaux de direction,
+;  eleves du college et 3 petites quetes bonus facultatives !
+; ============================================================
+
+SECTION "ScriptsBonusMonde", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
+
+; --- Mairie du Plessis-Robinson (INT-04) ---
+Script_MairiePlessis:
+    dire TEXTE_MAIRIE_PLESSIS
+    fin
+
+Script_CartePlessis:
+    dire TEXTE_CARTE_PLESSIS
+    fin
+
+Script_HistoirePlessis:
+    dire TEXTE_HISTOIRE_PLESSIS
+    fin
+
+; --- Garage de Tonton Mathieu (INT-05) + Quete bonus 1 : cle de 12 ---
+Script_QueteCleMathieu:
+    si DR_BONUS_QUETES_DETAIL0, .deja      ; SUITE: .fin
+    si DR_BONUS_QUETES_VU_ELEVE, .rendue   ; SUITE: .fin
+    dire TEXTE_GARAGE_MATHIEU
+    aller .fin
+.rendue
+    dire TEXTE_BONUS_CLE_MERCI
+    poser DR_BONUS_QUETES_DETAIL0
+    aller .fin
+.deja
+    dire TEXTE_BONUS_CLE_APRES
+.fin
+    poser DR_LU_C03
+    fin
+
+Script_AtelierOutils:
+    dire TEXTE_ATELIER_OUTILS
+    fin
+
+Script_TrouverCleMathieu:
+    si DR_BONUS_QUETES_DETAIL0, .rien      ; SUITE: .fin
+    si DR_BONUS_QUETES_VU_ELEVE, .dejaPrise ; SUITE: .fin
+    dire TEXTE_BONUS_CLE_TROUVEE
+    poser DR_BONUS_QUETES_VU_ELEVE
+    aller .fin
+.dejaPrise
+    dire TEXTE_BONUS_CLE_POCHE
+    aller .fin
+.rien
+    dire TEXTE_GARAGE_VOITURE
+.fin
+    fin
+
+; --- Quete bonus 3 : l'Excuse de tarot de Papi Jacques (BOURG-15) ---
+Script_TrouverCarteJacques:
+    si DR_BONUS_CARTE_RENDUE, .banc
+    si DR_BONUS_QUETES_DETAIL3, .dejaPrise ; SUITE: .fin
+    dire TEXTE_BONUS_CARTE_TROUVEE
+    poser DR_BONUS_QUETES_DETAIL3
+    aller .fin
+.dejaPrise
+    dire TEXTE_BONUS_CARTE_POCHE
+    aller .fin
+.banc
+    dire TEXTE_BANC_PISCINE
+.fin
+    fin
+
+; --- Ancienne Ecole des Tilleuls (INT-06) ---
+Script_EcoleSouvenir:
+    dire TEXTE_ECOLE_SOUVENIR
+    fin
+
+Script_EcoleTableau:
+    dire TEXTE_ECOLE_TABLEAU
+    fin
+
+; --- Infirmerie du college (MOU-16) et plaque A13 ---
+Script_InfirmerieCollege:
+    dire TEXTE_INFIRMERIE_COLLEGE
+    fin
+
+Script_InfirmerieLit:
+    dire TEXTE_INFIRMERIE_LIT
+    fin
+
+Script_PlaqueInfirmerie:
+    dire TEXTE_PLAQUE_INFIRMERIE
+    fin
+
+; --- Eleves vivants du college (CDI, Permanence, Vestiaire EPS) ---
+Script_VieCdi:
+    dire TEXTE_VIE_CDI
+    fin
+
+Script_ViePerm:
+    dire TEXTE_VIE_PERM
+    fin
+
+Script_VieSport:
+    dire TEXTE_VIE_SPORT
+    fin
+
+; --- Panneaux de direction clairs pour ne jamais se perdre ---
+Script_PanneauCarrefour:
+    dire TEXTE_PANNEAU_CARREFOUR
+    fin
+
+Script_PanneauGarage:
+    dire TEXTE_PANNEAU_GARAGE
+    fin
+
+Script_PanneauParc:
+    dire TEXTE_PANNEAU_PARC
+    fin
+
+Script_PanneauPiscine:
+    dire TEXTE_PANNEAU_PISCINE
+    fin

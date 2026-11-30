@@ -47,7 +47,7 @@ DEF IN_NB_RANGEES    EQU 4      ; les trois lignes et l'aide : ce qui s'ecrit a 
 DEF IN_PAS_ANIM      EQU 8      ; pas de l'etoile filante : de la case (15, 0) a la case (8, 7), une case a gauche et une en bas par pas
 DEF IN_DUREE_PAS     EQU 4      ; images d'attente entre deux pas (un pas dure donc 5 images)
 DEF IN_SCINTILLE     EQU 24     ; images entre deux changements des etoiles du ciel
-DEF IN_GARDE         EQU 10     ; images pendant lesquelles A, B et Start sont ignores apres un ecran ou le fondu
+DEF IN_GARDE         EQU 20     ; images pendant lesquelles les touches sont ignorees apres un ecran ou le fondu
 
 ; les palettes de decor (4 couleurs chacune) : la couleur 0 est la nuit de l'ecran titre
 DEF IN_PAL_CIEL    EQU 0
@@ -143,12 +143,10 @@ IntroTour:
     ret
 .touches
     ldh a, [hTouchesNouvelles]
-    bit TOUCHE_B, a
-    jr nz, InPasser
     bit TOUCHE_START, a
-    jr nz, InPasser
-    bit TOUCHE_A, a
-    ret z
+    jr nz, InPasser             ; seul Start passe toute l'intro
+    and (1 << TOUCHE_A) | (1 << TOUCHE_B)
+    ret z                       ; A ou B : carte suivante (jamais de coupure par accident !)
     ld a, [wInEcran]
     inc a
     cp IN_NB_ECRANS
@@ -595,13 +593,13 @@ InTexteEcran5:
     db "c'est toi.", TXT_LIGNE
     db "Tu vas au collège.", 0
 InTexteEcran6:
-    db "Parle aux gens.", TXT_LIGNE
-    db "Découvre des", TXT_LIGNE
-    db "choses utiles.", 0
+    db "Parle à ta famille,", TXT_LIGNE
+    db "explore le collège", TXT_LIGNE
+    db "et trouve l'étoile !", 0
 InTexteEcran7:
     db "Réveille-toi !", 0
 InTexteAide:
-    db "A suite  B passer", 0
+    db "A suite  Start fin", 0
 InTexteAideFin:
     db "A pour commencer", 0
 InTexteVide:

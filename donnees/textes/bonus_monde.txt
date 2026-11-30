@@ -1,0 +1,222 @@
+; Textes des nouveaux lieux, panneaux de direction, eleves vivants
+; et des 3 petites quetes bonus facultatives ! (<= 18 car/ligne)
+
+; --- Mairie du Plessis-Robinson (INT-04) ---
+[mairie_plessis] Accueil Mairie
+Bienvenue à la
+Mairie du
+Plessis-Robinson !
+---
+Parc Sellier,
+Étang Colbert,
+les guinguettes...
+---
+C'est une ville
+super vivante pour
+grandir !
+
+[carte_plessis]
+@
+CARTE DE LA VILLE
+Nord : Collège et
+Marché.
+---
+@
+Est : Parc, Étang
+et Piscine.
+Sud : Jardin Papi.
+
+[histoire_plessis]
+@
+Autrefois ici, on
+mangeait dans des
+cabanes d'arbres !
+---
+@
+C'est le fameux
+Plessis-Robinson !
+
+; --- Garage de Tonton Mathieu (INT-05) & Quete bonus 1 ---
+[garage_mathieu] Tonton Mathieu
+Bienvenue dans
+mon atelier !
+---
+Zut ! J'ai égaré
+ma clé de 12 près
+de la voiture...
+---
+Si tu la vois
+dehors, tu me la
+rapportes ?
+
+[bonus_cle_trouvee]
+@
+Oh ! Une clé de 12
+brille sous la
+voiture dehors !
+---
+@
+Tu la prends pour
+Tonton Mathieu !
+
+[bonus_cle_poche]
+@
+Tu as déjà la clé
+de 12 pour Tonton
+Mathieu !
+
+[bonus_cle_merci] Tonton Mathieu
+Génial ! Ma clé de
+12 ! Merci pour le
+coup de main !
+---
+BONUS RÉUSSI !
+Avec toi, la 6e va
+rouler à fond !
+
+[bonus_cle_apres] Tonton Mathieu
+Le moteur tourne
+comme une horloge
+grâce à toi !
+
+[atelier_outils]
+@
+Des clés, des
+pneus et l'odeur
+du vrai garage !
+
+[garage_voiture]
+@
+La voiture sort du
+garage de Tonton
+Mathieu !
+
+; --- Quete bonus 2 : Nougats de Papi Pierre pour Mamie Myriam ---
+[bonus_nougat_merci] Mamie Myriam
+Oh ! Les nougats
+au miel de Papi
+Pierre ! Merci !
+---
+BONUS RÉUSSI !
+Je vais me régaler
+devant la télé !
+
+; --- Quete bonus 3 : l'Excuse de tarot de Papi Jacques ---
+[bonus_carte_trouvee]
+@
+Tiens ! Une carte
+de tarot : c'est
+l'Excuse !
+---
+@
+Elle doit être à
+Papi Jacques dans
+son jardin !
+
+[bonus_carte_poche]
+@
+Tu as l'Excuse de
+tarot pour Papi
+Jacques !
+
+[bonus_carte_merci] Papi Jacques
+Mon Excuse ! Tu
+l'as retrouvée !
+Bravo mon grand !
+---
+BONUS RÉUSSI !
+Tu vas la trouver,
+cette étoile...
+
+[banc_piscine]
+@
+Un transat au bord
+de la piscine de
+Tonton Stéphane.
+
+; --- Ancienne Ecole des Tilleuls (INT-06) ---
+[ecole_souvenir] Maîtresse
+Coucou Timothée !
+Ça fait drôle de
+revoir le CM2 ?
+---
+Tu es grand
+maintenant : bon
+voyage en 6e !
+
+[ecole_tableau]
+@
+AU TABLEAU :
+« Bravo les CM2 !
+En route en 6e ! »
+
+; --- Infirmerie du college (MOU-16) ---
+[infirmerie_college] Infirmière
+Bienvenue à
+l'infirmerie du
+collège !
+---
+Un bobo, un coup
+de fatigue ? On
+souffle ici !
+---
+Tu connais Tata
+Virginie ? On fait
+le même métier !
+
+[infirmerie_lit]
+@
+Un lit bien doux
+pour se reposer
+cinq minutes.
+
+[plaque_infirmerie]
+@
+PORTE A13
+INFIRMERIE
+du collège.
+
+; --- Eleves vivants au college ---
+[vie_cdi] Élève CDI
+Chut ! Ici au CDI
+il y a plein de
+BD géniales !
+
+[vie_perm] Élève Perm
+En permanence, je
+dessine des fusées
+et des étoiles !
+
+[vie_sport] Élève EPS
+Vivement le cours
+de sport ! J'ai
+mes baskets !
+
+; --- Panneaux de direction ---
+[panneau_carrefour]
+@
+NORD : Collège
+EST : Maman / Parc
+SUD : Chez Papa
+
+[panneau_garage]
+@
+NORD : Mairie
+EST : Papi Jacques
+OUEST : Brigade
+
+[panneau_parc]
+@
+NORD : Marché
+EST : Étang
+SUD : Papi Jacques
+---
+@
+OUEST : Square de
+Maman et Collège.
+
+[panneau_piscine]
+@
+NORD : Étang
+OUEST : Jardin de
+Papi Jacques.

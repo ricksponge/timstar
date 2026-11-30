@@ -44,8 +44,10 @@ porte 11 4 vers MOU-15 10 15
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
 ; B06 : Malo, un élève de 4e
 perso malo 6 6 regard=bas script=Point_B06
-; B07 : Agathe, une élève de 5e
-perso agathe 11 7 regard=gauche script=Point_B07
+; B07 : Chloé, une élève de 5e + d'autres eleves qui bougent dans la cour !
+perso habitant 11 7 regard=gauche script=Point_B07
+perso habitant 2 10 regard=droite script=VieEleve1
+perso habitant 12 5 regard=gauche script=VieEleve2
 ; B08 : Le banc de la cour
 declencheur 2 7 2 1 mode=a script=Point_B08
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.

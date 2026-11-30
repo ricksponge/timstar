@@ -223,7 +223,17 @@ Script_Point_C07:
     fin
 
 Script_Point_C08:
+    si DR_BONUS_QUETES_DETAIL2, .nougatDeja   ; SUITE: .fin
+    si DR_BONUS_QUETES_DETAIL1, .nougatOffert ; SUITE: .fin
     dire TEXTE_POINT_C08
+    aller .fin
+.nougatOffert
+    dire TEXTE_BONUS_NOUGAT_MERCI
+    poser DR_BONUS_QUETES_DETAIL2
+    aller .fin
+.nougatDeja
+    dire TEXTE_POINT_C08
+.fin
     poser DR_LU_C08
     fin
 
@@ -235,10 +245,21 @@ Script_Point_C09:
 Script_Point_C10:
     dire TEXTE_POINT_C10
     poser DR_LU_C10
+    poser DR_BONUS_QUETES_DETAIL1
     fin
 
 Script_Point_C11:
+    si DR_BONUS_CARTE_RENDUE, .carteDeja
+    si DR_BONUS_QUETES_DETAIL3, .carteRendue  ; SUITE: .fin
     dire TEXTE_POINT_C11
+    aller .fin
+.carteRendue
+    dire TEXTE_BONUS_CARTE_MERCI
+    poser DR_BONUS_CARTE_RENDUE
+    aller .fin
+.carteDeja
+    dire TEXTE_POINT_C11
+.fin
     poser DR_LU_C11
     fin
 
@@ -260,4 +281,41 @@ Script_Point_C14:
 Script_Point_C15:
     dire TEXTE_POINT_C15
     poser DR_LU_C15
+    fin
+
+; --- Dialogues uniques pour les petites cousines, Celine et les habitants vivants ---
+Script_Famille_Lea:
+    dire TEXTE_FAMILLE_LEA
+    poser DR_LU_C04
+    fin
+
+Script_Famille_Louane:
+    dire TEXTE_FAMILLE_LOUANE
+    poser DR_LU_C04
+    fin
+
+Script_Famille_Agathe:
+    dire TEXTE_FAMILLE_AGATHE
+    poser DR_LU_C04
+    fin
+
+Script_Famille_Celine:
+    dire TEXTE_FAMILLE_CELINE
+    poser DR_LU_C09
+    fin
+
+Script_ViePassant1:
+    dire TEXTE_VIE_PASSANT1
+    fin
+
+Script_ViePassant2:
+    dire TEXTE_VIE_PASSANT2
+    fin
+
+Script_VieEleve1:
+    dire TEXTE_VIE_ELEVE1
+    fin
+
+Script_VieEleve2:
+    dire TEXTE_VIE_ELEVE2
     fin

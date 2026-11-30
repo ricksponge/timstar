@@ -44,8 +44,10 @@ porte 2 11 vers BOURG-12 9 7
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
 ; B02 : Ryan, un élève de 6e
 perso ryan 6 10 regard=haut script=Point_B02
-; B03 : Louane, une élève de 6e
-perso louane 12 10 regard=haut script=Point_B03
+; B03 : Noa, un autre élève de 6e + un eleve et une voiture dans la rue
+perso habitant 12 10 regard=haut script=Point_B03
+perso habitant 15 9 regard=gauche script=VieEleve1
+perso voiture 14 14
 ; B01 : Le panneau du college
 declencheur 0 5 20 4 mode=a script=Point_B01
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.

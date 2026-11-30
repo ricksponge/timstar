@@ -38,7 +38,7 @@ fin
 perso croise_gendarme 6 8 regard=droite script=Point_A07
 ; A08 : le passage piéton
 declencheur 8 1 4 3 mode=a script=Point_A08
-; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
+; Ce que l'on touche encore avec A : panneau de direction du carrefour !
+declencheur 5 11 1 1 mode=a script=PanneauCarrefour
 declencheur 2 7 2 1 mode=a script=BourgBanc
 declencheur 14 7 2 1 mode=a script=BourgBanc
-declencheur 5 11 1 1 mode=a script=BourgLampe

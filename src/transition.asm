@@ -33,7 +33,7 @@ DEF PH_SORTIE   EQU 0
 DEF PH_CHARGER  EQU 1
 DEF PH_ENTREE   EQU 2
 DEF TR_NIVEAUX  EQU 4       ; nombre de pas d'un fondu (niveau 0 = couleurs vraies, 4 = tout blanc)
-DEF TR_PAUSE    EQU 1       ; images d'attente entre deux pas (un pas dure donc 2 images)
+DEF TR_PAUSE    EQU 0       ; images d'attente entre deux pas (0 = fondu vif, 1 image par pas)
 DEF TR_PROFONDEUR EQU 8     ; recherche de place : nombre de pas vers l'interieur de l'ecran
 DEF TR_PAS_PROF   EQU 4     ; ... de 4 pixels chacun
 DEF COTE_PORTE    EQU 4     ; T10 : « cote » de sortie special = on est passe par une porte (les DIR_ vont de 0 a 3)

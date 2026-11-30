@@ -37,8 +37,9 @@ porte 17 9 vers INT-05 10 15
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; C03 : René Girard, le boulanger
-perso girard 14 10 regard=bas script=Point_C03
-; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
-declencheur 16 9 2 1 mode=a script=PorteBoulangerie
-declencheur 3 16 2 1 mode=a script=BourgBanc
+; C03 : Tonton Mathieu est dans son atelier (porte juste derriere, INT-05), sa voiture et la cle de 12 dehors !
+perso voiture 4 12
+perso habitant 14 10 regard=bas script=Point_C03
+; Quete bonus 1 : la cle de 12 de Tonton Mathieu pres de la voiture + panneau de direction
+declencheur 4 12 4 2 mode=a script=TrouverCleMathieu
+declencheur 3 16 2 1 mode=a script=PanneauGarage

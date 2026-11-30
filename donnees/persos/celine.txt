@@ -1,0 +1,9 @@
+; Celine : a la ferme avec tonton Jean-Claude l'agriculteur.
+perso celine
+code CELI
+planche celine.png
+jeu ville
+
+grille
+tete_brune tete_brune
+habit_vert_jaune habit_vert_jaune

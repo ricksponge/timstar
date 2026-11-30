@@ -1,12 +1,9 @@
-; BOURG-15 : la guinguette dans l'arbre (l'histoire vraie de la ville)
-; Voisins : l'etang (BOURG-14) au nord (colonnes 14 a 16), les bois (BOURG-16) a l'ouest (lignes 8 a 11).
-; Au XIXe siecle on mangeait dans des cabanes construites dans les branches des grands arbres, et on hissait les plats a la corde :
-; c'est ce qui a donne son nom a la ville. Ici : une terrasse de bois dans un grand marronnier (tables nappees de rouge,
-; lampions), deux gros troncs, une echelle, et le panier qu'on hisse a la corde.
+; BOURG-15 : le jardin et la piscine de Tonton Stephane !
+; Voisins : l'etang (BOURG-14) au nord (colonnes 14 a 16), le jardin de Papi Jacques (BOURG-16) a l'ouest (lignes 8 a 11).
 
 ecran BOURG-15
 zone bourg
-accent guinguette
+accent eau
 
 nord BOURG-14
 est aucun
@@ -14,17 +11,17 @@ sud aucun
 ouest BOURG-16
 
 grille
-666eAãAãAãAf66:::666
-45eãAãAãAãAãf5:::545
-5eAãAãAãAãAãAf:::..4
-4gãíìíìíìíìíAh:::.N5
-5gAñòñòðòñòñãh:::NO4
-4gãðòðòðòðòðAh:::..5
-5pqóóóóóóóóóqr:::..4
-4..ììììììììì.:::eAf5
-.::õøú888åõø.::.gAh4
-.::õøú98#åõø.::Npqr5
-.::õøú#99æõøa::...c4
+66666666666666:::666
+45eAf454545454:::545
+54gAhÕÑÑÑÑÑÑØ.:::..4
+45pqrÓÃÃÃÃÃÃÔ.:::.N5
+5..N.ÓÃÃÃÃÃÃÔ.:::NO4
+4.a..ÓÃÃÃÃÃÃÔ.:::..5
+5..b.ÓÃÃÃÃÃÃÔ.:::..4
+4....ÓÃÃ..ÃÃÔ:::eAf5
+.::..888..888::.gAh4
+.::8888888888::Npqr5
+.::888898888a::...c4
 .::.N.#8#.aOb::....5
 59#888_!8888,::b..c4
 4988##98#98#`9aOO..5
@@ -33,10 +30,8 @@ grille
 5pqrNb.Na.NNcacOpqr4
 77777777777777777777
 fin
-; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
-; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
-; C12 : la guinguette dans l'arbre et son panneau
-declencheur 3 8 9 3 mode=a script=Point_C12
-; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
-declencheur 6 12 2 1 mode=a script=BourgBanc
-declencheur 12 12 1 2 mode=a script=BourgLampe
+; C12 : Tonton Stephane dans sa piscine !
+perso stephane 8 7 regard=bas script=Point_C12
+; Quete bonus 3 : l'Excuse de tarot de Papi Jacques sur le banc pres de la piscine + panneau
+declencheur 6 12 2 1 mode=a script=TrouverCarteJacques
+declencheur 12 12 1 2 mode=a script=PanneauPiscine

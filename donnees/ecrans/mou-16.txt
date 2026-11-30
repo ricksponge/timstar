@@ -1,0 +1,37 @@
+; MOU-16 : l'Infirmerie du college (porte A13 dans le couloir MOU-09) !
+; Un lieu calme et rassurant avec un lit, un bureau, et l'infirmiere scolaire.
+
+ecran MOU-16
+zone interieur
+accent college
+
+nord aucun
+est aucun
+sud aucun
+ouest aucun
+
+grille
+____________________
+_ghwWhhhhhwWhhhhhhd_
+_lmxXmcmkmxXmAmmmmr_
+_LppppppppppppppppR_
+_[НОooBJooooooZZZZ]_
+_[ПР,,KM,,,,,,zzzz]_
+_[....S...........]_
+_[................]_
+_[......uUUv......]_
+_[......tTTe......]_
+_[......fiij......]_
+_[................]_
+_[..yY........yY..]_
+_[P..............P]_
+_[V..............V]_
+_[................]_
+_(bbbbbbb=+bbbbbbb)_
+____________________
+fin
+porte 9 16 vers MOU-09 15 4
+porte 10 16 vers MOU-09 16 4
+
+perso habitant 10 6 regard=bas script=InfirmerieCollege
+declencheur 2 4 2 2 mode=a script=InfirmerieLit

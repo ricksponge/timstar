@@ -11,7 +11,8 @@ SECTION "Personnages", ROM0
 PreparerPersonnages:
     call DessinerJoueur
     call DessinerPersonnagesEcran
-    jp SignalImage              ; T89 : la fleche « touche ici », apres six secondes sans rien faire (signal.asm)
+    call SignalImage            ; T89 : la fleche « touche ici », apres six secondes sans rien faire (signal.asm)
+    jp VieDessiner              ; vie.asm : particules, bulle « ! », pop d'interaction (ROM0, sans changement de banque)
 
 EXPORT DessinerPerso, DessinerMorceaux, DessinerJoueur, DessinerPersonnagesEcran
 
@@ -258,7 +259,42 @@ DessinerPersonnagesEcran:
     inc [hl]
 .suiteEntree
     pop hl
-    ld e, 0                     ; les habitants restent immobiles : image 0
+    push hl                     ; applique les decalages de promenade / rebond (vie.asm)
+    ld a, [wNbPresents]
+    ld e, a
+    ld a, [wDessinReste]
+    ld l, a
+    ld a, e
+    sub l                       ; A = index dans wPresents (0..wNbPresents-1)
+    ld e, a
+    ld d, 0
+    push de
+    ld hl, wVieOffX
+    add hl, de
+    ld a, [hl]
+    add c
+    ld c, a                     ; X += wVieOffX[idx]
+    ld hl, wVieOffY
+    add hl, de
+    ld a, [hl]
+    add b
+    ld hl, wVieBob
+    add hl, de
+    sub [hl]                    ; Y += wVieOffY[idx] - wVieBob[idx] (petit rebond de marche)
+    ld b, a
+    ld e, [hl]                  ; image 0 ou 1 (les persos a 1 image gardent l'image 0 avec le rebond)
+    pop hl                      ; vide la pile (ancien DE)
+    pop hl                      ; restaure la place wOAM
+    ; restaure D = regard depuis wPresents (sauve dans wDessinEntree - PRESENT_TAILLE + 3)
+    push hl
+    ld a, [wDessinEntree]
+    sub PRESENT_TAILLE - 3
+    ld l, a
+    ld a, [wDessinEntree + 1]
+    sbc 0
+    ld h, a
+    ld d, [hl]
+    pop hl
     ld a, [wDessinCode]
     call DessinerPerso
     jr nc, .suivant
