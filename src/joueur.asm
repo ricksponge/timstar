@@ -141,9 +141,42 @@ DeplacerUnPixel:
     ldh a, [hJoueurY]
     ld c, a
     call EstLibre_corps
-    jr nz, .pasDroite
+    jr nz, .nudgeDroite
     ld a, b
     ldh [hJoueurX], a
+    jr .pasDroite
+.nudgeDroite
+    ; Corner nudging Zelda quand on court (B tenu) : glisse de 1 px autour d'un coin !
+    ldh a, [hTouches]
+    bit TOUCHE_B, a
+    jr z, .pasDroite
+    and (1 << TOUCHE_HAUT) | (1 << TOUCHE_BAS)
+    jr nz, .pasDroite
+    ld a, c
+    cp 4
+    jr c, .ndBas
+    sub 4
+    ld c, a
+    call EstLibre_corps
+    jr nz, .ndBasRest
+    ldh a, [hJoueurY]
+    dec a
+    ldh [hJoueurY], a
+    jr .pasDroite
+.ndBasRest
+    ldh a, [hJoueurY]
+    ld c, a
+.ndBas
+    ld a, c
+    cp Y_MAX - 3
+    jr nc, .pasDroite
+    add 4
+    ld c, a
+    call EstLibre_corps
+    jr nz, .pasDroite
+    ldh a, [hJoueurY]
+    inc a
+    ldh [hJoueurY], a
 .pasDroite
 
     ldh a, [hTouches]
@@ -173,9 +206,42 @@ DeplacerUnPixel:
     ldh a, [hJoueurX]
     ld b, a
     call EstLibre_corps
-    jr nz, .pasHaut
+    jr nz, .nudgeHaut
     ld a, c
     ldh [hJoueurY], a
+    jr .pasHaut
+.nudgeHaut
+    ; Corner nudging Zelda vers le haut quand on court (B tenu) : glisse de 1 px autour d'une porte !
+    ldh a, [hTouches]
+    bit TOUCHE_B, a
+    jr z, .pasHaut
+    and (1 << TOUCHE_GAUCHE) | (1 << TOUCHE_DROITE)
+    jr nz, .pasHaut
+    ld a, b
+    cp 4
+    jr c, .nhDroite
+    sub 4
+    ld b, a
+    call EstLibre_corps
+    jr nz, .nhDroiteRest
+    ldh a, [hJoueurX]
+    dec a
+    ldh [hJoueurX], a
+    jr .pasHaut
+.nhDroiteRest
+    ldh a, [hJoueurX]
+    ld b, a
+.nhDroite
+    ld a, b
+    cp X_MAX - 3
+    jr nc, .pasHaut
+    add 4
+    ld b, a
+    call EstLibre_corps
+    jr nz, .pasHaut
+    ldh a, [hJoueurX]
+    inc a
+    ldh [hJoueurX], a
 .pasHaut
 
     ldh a, [hTouches]

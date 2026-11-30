@@ -476,9 +476,9 @@ EXPORT TiTexteInvite, TiTexteMention
 TiTexteInvite:
     db "Appuie sur Start", 0
 TiTexteMention:
-    db "Version T104-1", TXT_LIGNE
-    db "26 nov. 19h12", TXT_LIGNE
-    db "la fin fiable", 0
+    db "Pour Timothée", TXT_LIGNE
+    db "Bonne rentrée 6e !", TXT_LIGNE
+    db "Plessis-Robinson", 0
 
 ; --- les palettes (4 couleurs de 2 octets : rouge + vert x 32 + bleu x 1024, chaque canal de 0 a 31) ---
 MACRO TI_RGB

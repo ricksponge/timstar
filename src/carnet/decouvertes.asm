@@ -32,13 +32,45 @@ CarnetDecouvertes:
 ; ============================================================
 SECTION "CarnetPage1_corps", ROMX, BANK[BANQUE_CARNET]
 
-DecTxtTitre: db " Progression ", 0
+DecTxtTitre:   db " Progression ", 0
+DecTxtBonus:   db "Coups de main :", 0
+DecTxtCle:     db "Cle de 12", 0
+DecTxtNougat:  db "Nougats", 0
+DecTxtTarot:   db "Tarot de Papi", 0
+DecTxtFait:    db SYMBOLE_PICT_ETOILE, 0
+DecTxtAFaire:  db SYMBOLE_PICT_CASE, 0
 
 ; DecComposer : toute la page dans wCarnetImage. Modifie tout.
 DecComposer:
     call BarreVersTresor            ; le compte des points lus, la barre, le repere (rangees 1 a 4)
     CTEXTE DecTxtTitre, 1, 0
+    ; Tampons des 3 quetes bonus facultatives (rangees 7 a 11)
+    CTEXTE DecTxtBonus, 2, 7
+    ld a, DR_BONUS_QUETES_DETAIL0
+    ld c, 9
+    call DecAfficherTampon
+    CTEXTE DecTxtCle, 4, 9
+    ld a, DR_BONUS_QUETES_DETAIL2
+    ld c, 10
+    call DecAfficherTampon
+    CTEXTE DecTxtNougat, 4, 10
+    ld a, DR_BONUS_CARTE_RENDUE
+    ld c, 11
+    call DecAfficherTampon
+    CTEXTE DecTxtTarot, 4, 11
     ret
+
+; A = drapeau bonus, C = rangee -> dessine etoile (fait) ou case vide en colonne 2.
+DecAfficherTampon:
+    push bc
+    call TesterOctet
+    pop bc
+    ld hl, DecTxtAFaire
+    jr z, .ecrire
+    ld hl, DecTxtFait
+.ecrire
+    ld b, 2
+    jp CarnetTexte
 
 INCLUDE "carnet/barre.asm"          ; la barre et le compteur (meme banque que la page)
 INCLUDE "carnet/but.asm"            ; la page « Le but du jeu »

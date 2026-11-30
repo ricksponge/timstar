@@ -322,8 +322,35 @@ CmdTourner:
 ; ------------------------------------------------------------
 
 ; poser : db numero de drapeau. Leve le drapeau ; la liste des presents sera refaite a `fin`.
+; Si c'est une 1re decouverte (DR_LU_*) ou un bonus reussi, declenche le pop etoile + tintement (vie.asm) !
 CmdPoser:
     call ScriptOctet
+    push af
+    call TesterOctet
+    jr nz, .dejaPose            ; deja leve : pas de double fanfare
+    pop af
+    push af
+    ; Verifie si c'est un point de decouverte (DR_LU_A01..C12 ou C13..C15) ou un bonus reussi
+    cp DR_LU_A01
+    jr c, .verifCommun
+    cp DR_LU_C12 + 1
+    jr c, .estDecouverte
+.verifCommun
+    cp DR_LU_C13
+    jr c, .verifBonus
+    cp DR_LU_C15 + 1
+    jr c, .estDecouverte
+.verifBonus
+    cp DR_BONUS_QUETES_DETAIL0
+    jr z, .estDecouverte
+    cp DR_BONUS_QUETES_DETAIL2
+    jr z, .estDecouverte
+    cp DR_BONUS_CARTE_RENDUE
+    jr nz, .dejaPose
+.estDecouverte
+    call VieDecouverte          ; pop etoile doree + tintement doux !
+.dejaPose
+    pop af
     call PoserOctet
     jr ScriptDrapeauChange
 

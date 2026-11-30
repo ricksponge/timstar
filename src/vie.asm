@@ -43,14 +43,17 @@ wViePas:          ds PRESENTS_MAX     ; pixels restant a marcher dans cette prom
 wVieTimer:        ds PRESENTS_MAX     ; images avant la prochaine petite action
 wVieBob:          ds PRESENTS_MAX     ; 0 ou 1 : petit rebond de marche
 
-; Eau qui scintille (palette 6, couleur 0)
-wVieEauActive:    ds 1                ; 1 = cet ecran a une palette d'eau
+; Eau qui scintille (palette 6, couleur 0) + Tele de Mamie Myriam (INT-14)
+wVieEauActive:    ds 1                ; 1 = eau/piscine, 2 = tele Mamie Myriam
 wVieEauPhase:     ds 1                ; 0 ou 1 : teinte normale ou reflet clair
+wVieEauOrigLo:    ds 1                ; couleur d'origine (bas)
+wVieEauOrigHi:    ds 1                ; couleur d'origine (haut)
 
-; Poussiere sous les pieds quand on court avec B
+; Poussiere sous les pieds quand on court avec B (ou etoiles dorees en recompense !)
 wViePoussTimer:   ds 1                ; images restantes (0 = inactive)
 wViePoussX:       ds 1                ; X OAM
 wViePoussY:       ds 1                ; Y OAM
+wViePoussEtoile:  ds 1                ; 1 = trainee d'etoiles dorees (recompense !)
 
 ; Micro-animation d'interaction (coeur ou etoile qui monte au-dessus d'un habitant)
 wViePopTimer:     ds 1                ; images restantes (0 = inactive)
@@ -83,12 +86,13 @@ wVieDistY:        ds 1
 ; ------------------------------------------------------------
 SECTION "Vie", ROM0
 
-EXPORT VieTour, VieDessiner, VieInit, ViePoussiere, VieInteractionPerso
+EXPORT VieTour, VieDessiner, VieInit, ViePoussiere, VieInteractionPerso, VieDecouverte
 EXPORT wVieOffX, wVieOffY, wVieBob
 
 entree_lointaine VieTour
 entree_lointaine VieInit
 entree_lointaine ViePoussiere
+entree_lointaine VieDecouverte
 
 ; Helper ROM0 : trouve la premiere place libre dans wOAM (a partir de wOAM + 16).
 ; Sortie : retenue 0 = HL pointe sur la place libre ; retenue 1 = table pleine.
@@ -147,7 +151,7 @@ VieDessiner:
     and a                       ; ETAT_EXPLORATION == 0
     ret nz
 
-    ; --- 2. Poussiere de course ---
+    ; --- 2. Poussiere de course (ou trainee d'etoiles dorees en recompense !) ---
     ld a, [wViePoussTimer]
     and a
     jr z, .apresPouss
@@ -159,9 +163,18 @@ VieDessiner:
     ld [hli], a
     ld a, [wViePoussX]
     ld [hli], a
+    ld a, [wViePoussEtoile]
+    and a
+    jr nz, .poussEtoile
     ld a, VIE_TUILE_POUSS
     ld [hli], a
     ld a, VIE_ATTR_BLANC
+    ld [hl], a
+    jr .apresPouss
+.poussEtoile
+    ld a, VIE_TUILE_ETOILE
+    ld [hli], a
+    ld a, VIE_ATTR_JAUNE
     ld [hl], a
 .apresPouss
 
@@ -304,16 +317,37 @@ VieResetEcran:
     ld [wVieEauPhase], a
     call VieResetPersos
 
-    ; Detecte si la palette 6 (accent) commence par le bleu d'eau (4898E0 = $7269)
+    ; Detecte eau/piscine (BOURG-14, BOURG-15 ou accent eau) ou tele de Mamie Myriam (INT-14)
     xor a
     ld [wVieEauActive], a
+    ld a, [wEcranNum]
+    cp E_INT_14
+    jr z, .modeTele
+    cp E_BOURG_14
+    jr z, .modeEau
+    cp E_BOURG_15
+    jr z, .modeEau
     ld a, [wPalDecor + 48]
     cp VIE_EAU_LO
     jr nz, .pasEau
     ld a, [wPalDecor + 49]
     cp VIE_EAU_HI
     jr nz, .pasEau
+.modeEau
+    ld a, [wPalDecor + 48]
+    ld [wVieEauOrigLo], a
+    ld a, [wPalDecor + 49]
+    ld [wVieEauOrigHi], a
     ld a, 1
+    ld [wVieEauActive], a
+    jr .pasEau
+.modeTele
+    ; Couleur 2 de la palette 3 (murs/vitre = ecran tele, wPalDecor + 28..29)
+    ld a, [wPalDecor + 28]
+    ld [wVieEauOrigLo], a
+    ld a, [wPalDecor + 29]
+    ld [wVieEauOrigHi], a
+    ld a, 2
     ld [wVieEauActive], a
 .pasEau
     ; Positions initiales des deux particules d'ambiance (papillons / feuilles)
@@ -342,10 +376,12 @@ VieTour_corps:
     ld hl, wVieTick
     inc [hl]
 
-    ; --- 1. Eau qui scintille (toutes les 24 images, couleur 0 de la palette 6) ---
+    ; --- 1. Eau/piscine qui scintille (toutes saisons) ou tele de Mamie Myriam ---
     ld a, [wVieEauActive]
     and a
     jr z, .apresEau
+    cp 2
+    jr z, .scintTele
     ld a, [wVieTick]
     and 31
     jr nz, .apresEau
@@ -353,17 +389,36 @@ VieTour_corps:
     xor 1
     ld [wVieEauPhase], a
     jr z, .eauNormale
-    ; Reflet legerement plus lumineux (58A8E8 = $76AB)
+    ; Eclaircit legerement la couleur 0 de la palette 6 (reflet multi-saisons)
     ld a, $AB
     ld [wPalDecor + 48], a
     ld a, $76
     ld [wPalDecor + 49], a
     jr .eauEnvoyer
 .eauNormale
-    ld a, VIE_EAU_LO
+    ld a, [wVieEauOrigLo]
     ld [wPalDecor + 48], a
-    ld a, VIE_EAU_HI
+    ld a, [wVieEauOrigHi]
     ld [wPalDecor + 49], a
+    jr .eauEnvoyer
+.scintTele
+    ld a, [wVieTick]
+    and 15
+    jr nz, .apresEau
+    ld a, [wVieEauPhase]
+    xor 1
+    ld [wVieEauPhase], a
+    jr z, .teleNormale
+    ld a, $FF                   ; petit flash lumineux d'ecran tele
+    ld [wPalDecor + 28], a
+    ld a, $7F
+    ld [wPalDecor + 29], a
+    jr .eauEnvoyer
+.teleNormale
+    ld a, [wVieEauOrigLo]
+    ld [wPalDecor + 28], a
+    ld a, [wVieEauOrigHi]
+    ld [wPalDecor + 29], a
 .eauEnvoyer
     call DemanderPalettes
 .apresEau
@@ -556,7 +611,22 @@ VieMajPersos:
     ; Verifie si ce personnage a des poses (ignore voiture, doudou, etoile)
     ld a, [wVieCode]
     cp P_STEPHANE
-    jp z, .suivant              ; Tonton Stephane reste tranquillement dans sa piscine !
+    jr nz, .pasStephane
+    ; Tonton Stephane flotte doucement sur l'eau de sa piscine !
+    ld a, [wVieTick]
+    and 32
+    ld c, 0
+    jr z, .stephBob
+    ld c, 1
+.stephBob
+    ld a, [wVieIdx]
+    ld e, a
+    ld d, 0
+    ld hl, wVieBob
+    add hl, de
+    ld [hl], c
+    jp .suivant
+.pasStephane
     add a
     add a
     ld e, a
@@ -824,7 +894,8 @@ VieCaseVoisineLibre:
 
 ; ------------------------------------------------------------
 ; ViePoussiere_corps : appelee depuis DeplacerJoueur_corps quand
-; Timothee court (B tenu) et avance. Pose un nuage derriere ses pieds.
+; Timothee court (B tenu) et avance. Pose un nuage derriere ses pieds
+; (ou une etoile doree s'il a fini le jeu ou les 3 coups de main bonus !).
 ; ------------------------------------------------------------
 ViePoussiere_corps:
     ld a, [wViePoussTimer]
@@ -836,8 +907,51 @@ ViePoussiere_corps:
     ldh a, [hJoueurY]
     add 24                      ; niveau des pieds OAM (hJoueurY + 16 + 8)
     ld [wViePoussY], a
+    xor a
+    ld [wViePoussEtoile], a
+    ld a, DR_ELEVE_AVENTURE_FINIE
+    call TesterOctet
+    jr nz, .enEtoile
+    ld a, DR_BONUS_QUETES_DETAIL0
+    call TesterOctet
+    jr z, .enPouss
+    ld a, DR_BONUS_QUETES_DETAIL2
+    call TesterOctet
+    jr z, .enPouss
+    ld a, DR_BONUS_CARTE_RENDUE
+    call TesterOctet
+    jr z, .enPouss
+.enEtoile
+    ld a, 1
+    ld [wViePoussEtoile], a
+.enPouss
     ld a, 12
     ld [wViePoussTimer], a
+    ret
+
+; ------------------------------------------------------------
+; VieDecouverte_corps : appelee quand un point de decouverte (ou un bonus)
+; est valide pour la 1re fois ! Pop d'etoile doree + tintement doux.
+; ------------------------------------------------------------
+VieDecouverte_corps:
+    ld a, BRUIT_OBJET
+    call DemanderBruitage
+    ldh a, [hJoueurX]
+    add 12
+    ld [wViePopX], a
+    ldh a, [hJoueurY]
+    add 8
+    cp 19
+    jr nc, .dyOk
+    ld a, 19
+.dyOk
+    ld [wViePopY], a
+    ld a, VIE_TUILE_ETOILE
+    ld [wViePopTuile], a
+    ld a, VIE_ATTR_JAUNE
+    ld [wViePopAttr], a
+    ld a, 28
+    ld [wViePopTimer], a
     ret
 
 ; ------------------------------------------------------------
