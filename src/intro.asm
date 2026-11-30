@@ -143,10 +143,8 @@ IntroTour:
     ret
 .touches
     ldh a, [hTouchesNouvelles]
-    bit TOUCHE_START, a
-    jr nz, InPasser             ; seul Start passe toute l'intro
-    and (1 << TOUCHE_A) | (1 << TOUCHE_B)
-    ret z                       ; A ou B : carte suivante (jamais de coupure par accident !)
+    and (1 << TOUCHE_A) | (1 << TOUCHE_B) | (1 << TOUCHE_START)
+    ret z                       ; 1re lecture obligatoire : A, B ou Start passe a la carte suivante (jamais de saut complet !)
     ld a, [wInEcran]
     inc a
     cp IN_NB_ECRANS
