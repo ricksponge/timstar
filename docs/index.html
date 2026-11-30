@@ -528,7 +528,7 @@
           </div>
         </div>
         <div class="tv-controls">
-          <button class="btn btn-coral" id="btn-pub-play">▶ Lancer la pub TV (avec musique 8-bit !)</button>
+          <button class="btn btn-coral" id="btn-pub-play">▶ Lancer la pub TV (avec voix-off années 90 !)</button>
           <div class="tv-dots" id="tv-dots"></div>
         </div>
       </div>
@@ -710,14 +710,14 @@
       box.innerHTML = '<iframe src="play.html" allow="fullscreen; gamepad; autoplay" allowfullscreen title="TIMSTAR Game Boy Color"></iframe>';
     });
 
-    // --- 4. FAUSSE PUB TV RÉTRO 1999 + SYNTHÉTISEUR CHIPTUNE WEBAUDIO ---
+    // --- 4. FAUSSE PUB TV RÉTRO 1999 + VOIX-OFF FRANÇAISE + JINGLE 8-BIT ---
     const SCENES = [
-      { img: 'images/ecran_titre.png', badge: '● ALERTE INFO', cap: 'UNE ÉTOILE EST TOMBÉE AU PLESSIS !', sub: 'Cette nuit, une comète a illuminé toute la ville…' },
-      { img: 'clips/clip_ville.gif',   badge: '● 41 LIEUX',    cap: 'EXPLORE TOUTE LA VILLE !',          sub: 'Du Collège Romain Rolland au Club de Karaté et au Garage !' },
-      { img: 'clips/clip_cour.gif',    badge: '● ACTION',      cap: 'TAPE DANS LE BALLON !',             sub: 'Retrouve tes copains, Rouxy et toute la famille !' },
-      { img: 'clips/clip_foot.gif',    badge: '● MINI-JEUX',   cap: 'FOOT ! KARATÉ ! MON SAC !',         sub: '3 mini-jeux en pixel-art 4 couleurs pour battre tes records !' },
-      { img: 'clips/clip_karate.gif',  badge: '● DOJO',        cap: 'DÉCROCHE TA CEINTURE !',            sub: 'Entre dans ton vrai Club de Karaté du Plessis-Robinson !' },
-      { img: 'images/jaquette_timstar.png', badge: '★ EXCLUSIVITÉ', cap: 'TIMSTAR — POUR TIMOTHÉE !',   sub: 'Disponible MAINTENANT sur ta Miyoo Mini ! Bonne rentrée en 6e !' }
+      { img: 'images/ecran_titre.png', audio: 'clips/pub_1.mp3', badge: '● ALERTE INFO', cap: 'UNE ÉTOILE EST TOMBÉE AU PLESSIS !', sub: 'Cette nuit, une comète a illuminé toute la ville…' },
+      { img: 'clips/clip_ville.gif',   audio: 'clips/pub_2.mp3', badge: '● 41 LIEUX',    cap: 'EXPLORE TOUTE LA VILLE !',          sub: 'Du Collège Romain Rolland au Garage et au Club de Karaté !' },
+      { img: 'clips/clip_cour.gif',    audio: 'clips/pub_3.mp3', badge: '● ACTION',      cap: 'TAPE DANS LE BALLON !',             sub: 'Retrouve Rouxy, tes copains et toute la famille !' },
+      { img: 'clips/clip_foot.gif',    audio: 'clips/pub_4.mp3', badge: '● MINI-JEUX',   cap: 'FOOT ! KARATÉ ! MON SAC !',         sub: '3 mini-jeux en pixel-art 4 couleurs pour battre tes records !' },
+      { img: 'clips/clip_karate.gif',  audio: 'clips/pub_5.mp3', badge: '● DOJO',        cap: 'DÉCROCHE TA CEINTURE !',            sub: 'Entre dans ton vrai Club de Karaté du Plessis-Robinson !' },
+      { img: 'images/jaquette_timstar.png', audio: 'clips/pub_6.mp3', badge: '★ EXCLUSIVITÉ', cap: 'TIMSTAR — POUR TIMOTHÉE !', sub: 'Disponible MAINTENANT sur ta Miyoo Mini ! Bonne rentrée en 6e !' }
     ];
 
     const tvDots = document.getElementById('tv-dots');
@@ -725,17 +725,23 @@
     const tvCap = document.getElementById('tv-caption');
     const tvSub = document.getElementById('tv-sub');
     const tvBadge = document.getElementById('tv-badge');
-    let tvTimer = null, tvIdx = 0;
+    const btnPub = document.getElementById('btn-pub-play');
+    let tvAudio = null, tvPlaying = false;
 
     SCENES.forEach((_, i) => {
       const b = document.createElement('button');
       b.className = 'tv-dot' + (i === 0 ? ' active' : '');
-      b.onclick = () => showScene(i);
+      b.onclick = () => { stopPub(); showScene(i, true); };
       tvDots.appendChild(b);
     });
 
-    function showScene(i) {
-      tvIdx = i;
+    function stopPub() {
+      tvPlaying = false;
+      if (tvAudio) { tvAudio.pause(); tvAudio.onended = null; tvAudio = null; }
+      btnPub.textContent = '▶ Lancer la pub TV (avec voix-off années 90 !)';
+    }
+
+    function showScene(i, singleOnly = false) {
       const s = SCENES[i];
       tvClip.style.display = 'block';
       tvClip.src = s.img;
@@ -744,22 +750,32 @@
       tvSub.textContent = s.sub;
       [...tvDots.children].forEach((d, k) => d.classList.toggle('active', k === i));
       if (i === SCENES.length - 1) launchConfetti();
+
+      if (tvAudio) { tvAudio.pause(); tvAudio.onended = null; }
+      tvAudio = new Audio(s.audio);
+      tvAudio.volume = 1.0;
+      tvAudio.onended = () => {
+        if (!singleOnly && tvPlaying && i + 1 < SCENES.length) {
+          showScene(i + 1, false);
+        } else {
+          stopPub();
+        }
+      };
+      tvAudio.play().catch(() => {});
     }
 
     function playChiptuneJingle() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const notes = [
-          [523, 0.00, 0.14], [659, 0.15, 0.14], [784, 0.30, 0.14], [1046, 0.45, 0.28],
-          [880, 0.80, 0.14], [784, 0.95, 0.14], [659, 1.10, 0.14], [784, 1.25, 0.30],
-          [523, 1.70, 0.14], [659, 1.85, 0.14], [784, 2.00, 0.14], [1046, 2.15, 0.35]
+          [523, 0.00, 0.12], [659, 0.13, 0.12], [784, 0.26, 0.12], [1046, 0.39, 0.28]
         ];
         notes.forEach(([freq, t, dur]) => {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = 'square';
           osc.frequency.setValueAtTime(freq, ctx.currentTime + t);
-          g.gain.setValueAtTime(0.06, ctx.currentTime + t);
+          g.gain.setValueAtTime(0.04, ctx.currentTime + t);
           g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + dur);
           osc.connect(g); g.connect(ctx.destination);
           osc.start(ctx.currentTime + t);
@@ -768,19 +784,12 @@
       } catch (e) {}
     }
 
-    document.getElementById('btn-pub-play').addEventListener('click', () => {
-      if (tvTimer) clearInterval(tvTimer);
+    btnPub.addEventListener('click', () => {
+      if (tvPlaying) { stopPub(); return; }
+      tvPlaying = true;
+      btnPub.textContent = '⏹ Arrêter la pub TV';
       playChiptuneJingle();
-      showScene(0);
-      let step = 1;
-      tvTimer = setInterval(() => {
-        if (step < SCENES.length) {
-          showScene(step++);
-        } else {
-          clearInterval(tvTimer);
-          tvTimer = null;
-        }
-      }, 2800);
+      showScene(0, false);
     });
 
     // --- 5. Checklist interactive (localStorage) ---
