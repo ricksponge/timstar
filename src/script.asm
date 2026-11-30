@@ -437,9 +437,9 @@ EssayerParler_corps:
     call HerosChoisirAction     ; T31 : ce que A ferait ici (wHerosAction) ; un humain : ACTION_AUCUNE, sans calcul
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_A, a
-    jr z, .rien
+    jp z, .rien
     call HerosAPeutParler       ; T31 : Rouxy ne parle pas (retenue 1) ; un humain : comme avant
-    jr c, .rien
+    jp c, .rien
     call TrouverParleur_corps   ; Passe 1 : habitant avec script devant le heros (portee genereuse)
     jr nc, .parlerDevant
     call EssayerLire            ; Passe 2 : panneau / objet devant le heros (6 px puis 12 px)
@@ -450,6 +450,7 @@ EssayerParler_corps:
     ret c
     jr .rien
 .parlerDevant
+    ld [wScriptIdx], a          ; sauve l'index du personnage trouve AVANT xor a !
     xor a
     ld [wScriptT3], a           ; 0 = trouve devant (le heros garde sa direction)
     jr .lancerParole
@@ -457,8 +458,9 @@ EssayerParler_corps:
     ld a, 1
     ld [wScriptT3], a           ; 1 = trouve a cote (le heros se tourne vers lui)
     ld a, [wScriptT1]           ; recupere l'index du plus proche
-.lancerParole
     ld [wScriptIdx], a
+.lancerParole
+    ld a, [wScriptIdx]
     call AdresseEntree
     ld de, 4
     add hl, de
