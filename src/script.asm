@@ -21,7 +21,7 @@
 ;     place dans wPresents, et ces places changent des qu'un personnage apparait ou disparait.
 ; ============================================================
 
-DEF SCRIPT_PORTEE   EQU 6    ; le point sonde est 6 pixels devant les pieds du gendarme : un ecart de 5 pixels au plus
+DEF SCRIPT_PORTEE   EQU 10   ; le point sonde est 10 pixels devant les pieds du heros (tolerance genereuse)
 DEF SCRIPT_CMD_MAX  EQU 32   ; commandes executees au plus par image
 DEF SCRIPT_RIEN     EQU $FF  ; wScriptParleur : pas de parleur
 
@@ -440,8 +440,24 @@ EssayerParler_corps:
     jr z, .rien
     call HerosAPeutParler       ; T31 : Rouxy ne parle pas (retenue 1) ; un humain : comme avant
     jr c, .rien
-    call TrouverParleur_corps         ; A = place du personnage
-    jr c, .lire                 ; T69 : personne devant : un panneau (declencheur mode=a) ? (lecture.asm)
+    call TrouverParleur_corps   ; Passe 1 : habitant avec script devant le heros (portee genereuse)
+    jr nc, .parlerDevant
+    call EssayerLire            ; Passe 2 : panneau / objet devant le heros (6 px puis 12 px)
+    ret c
+    call TrouverParleurProche_corps ; Passe 3 : habitant avec script juste a cote (360 degres)
+    jr nc, .parlerProche
+    call EssayerLireProche      ; Passe 4 : panneau / objet juste a cote (360 degres)
+    ret c
+    jr .rien
+.parlerDevant
+    xor a
+    ld [wScriptT3], a           ; 0 = trouve devant (le heros garde sa direction)
+    jr .lancerParole
+.parlerProche
+    ld a, 1
+    ld [wScriptT3], a           ; 1 = trouve a cote (le heros se tourne vers lui)
+    ld a, [wScriptT1]           ; recupere l'index du plus proche
+.lancerParole
     ld [wScriptIdx], a
     call AdresseEntree
     ld de, 4
@@ -451,7 +467,7 @@ EssayerParler_corps:
     ld l, a                     ; HL = son script
     ld a, h
     or l
-    jr z, .lire                 ; perso sans script (ex. voiture) : laisse la main au declencheur mode=a !
+    jr z, .rien                 ; garde-fou : sans script
     ; T65 : le bit 15 de l'adresse dit « script de la seconde banque » (SUITE_DRAPEAU, materiel.inc) ; on le retire
     bit 7, h
     ld a, BANQUE_SCRIPTS
@@ -474,21 +490,28 @@ EssayerParler_corps:
     ld a, [hl]
     ld [wScriptRegardOrigine], a
     pop hl
-    call RegardVersJoueur_corps       ; A = la direction qui regarde le gendarme
+    ld a, [wScriptT3]           ; sauve l'indicateur proche avant RegardVersJoueur_corps
+    push af
+    call RegardVersJoueur_corps ; A = la direction qui regarde le heros
     ld b, a
+    pop af
+    and a
+    jr z, .gardeRegardHeros
+    ld a, b
+    xor 1                       ; direction opposee : le heros se tourne face a l'habitant
+    ldh [hDirection], a
+.gardeRegardHeros
     ld a, [wScriptParleur]
     call FixerRegard
     scf                         ; un script a demarre
     ret
-.lire
-    call EssayerLire            ; retenue 1 = un script de panneau a demarre
-    ret c
 .rien
     jp EssayerSeReposer         ; T53 : personne a qui parler : A sur le point de retour = se reposer (retenue 1 si fait, sinon 0)
 
 ; ------------------------------------------------------------
-; TrouverParleur : qui est devant le gendarme ? On prend un point SCRIPT_PORTEE pixels devant ses
-; pieds, dans le sens de son regard, et on cherche le personnage dont le carre de 16 x 16 le contient.
+; TrouverParleur : qui est devant le heros ? On prend un point SCRIPT_PORTEE pixels devant ses
+; pieds, dans le sens de son regard, et on cherche un personnage (avec script) dans un carre
+; elargi de 24 x 24 autour de lui (marge de 4 pixels de chaque cote).
 ; Sortie : retenue 0 + A = sa place dans wPresents ; retenue 1 = personne. Modifie tout.
 ; ------------------------------------------------------------
 TrouverParleur_corps:
@@ -513,14 +536,22 @@ TrouverParleur_corps:
     add 8
     ld b, a
     ld a, c
-    add 8 - SCRIPT_PORTEE
+    add 8
+    sub SCRIPT_PORTEE
+    jr nc, .okHaut
+    xor a                       ; borne a 0 (bord haut)
+.okHaut
     ld c, a
     jr .sonde
 .pasHaut
     cp DIR_GAUCHE
     jr nz, .droite
     ld a, b
-    sub SCRIPT_PORTEE - 4
+    add 4
+    sub SCRIPT_PORTEE
+    jr nc, .okGauche
+    xor a                       ; borne a 0 (bord gauche)
+.okGauche
     ld b, a
     ld a, c
     add 12
@@ -541,25 +572,38 @@ TrouverParleur_corps:
     ld [wScriptIdx], a
 .entree
     ld a, [wScriptIdx]
-    call AdresseEntree          ; HL = l'entree : code, colonne, ligne...
+    call AdresseEntree          ; HL = l'entree : code, colonne, ligne, regard, scriptLo, scriptHi
+    push hl
+    ld de, 4
+    add hl, de
+    ld a, [hli]
+    or [hl]
+    pop hl
+    jr z, .suivant              ; ignore les personnages sans script (ex. voiture)
     inc hl
     ld a, [hli]                 ; colonne
     add a
     add a
     add a
+    add 8                       ; centre X du personnage
+    sub b
+    jr nc, .dxPos
     cpl
-    inc a                       ; - x du bord gauche
-    add b
-    cp 16
-    jr nc, .suivant             ; le point n'est pas dans ses 16 colonnes de pixels
+    inc a
+.dxPos
+    cp 13                       ; |B - centreX| <= 12 (zone 25 px de large)
+    jr nc, .suivant
     ld a, [hl]                  ; ligne
     add a
     add a
     add a
+    add 8                       ; centre Y du personnage
+    sub c
+    jr nc, .dyPos
     cpl
     inc a
-    add c
-    cp 16
+.dyPos
+    cp 13                       ; |C - centreY| <= 12 (zone 25 px de haut)
     jr nc, .suivant
     ld a, [wScriptIdx]          ; trouve
     and a                       ; retenue a 0
@@ -571,6 +615,85 @@ TrouverParleur_corps:
     ld hl, wNbPresents
     cp [hl]
     jr c, .entree
+.personne
+    scf
+    ret
+
+; ------------------------------------------------------------
+; TrouverParleurProche_corps : cherche le personnage (avec script) le plus proche autour du heros
+; (rayon de 22 pixels en X et en Y entre centres), quelle que soit la direction regardee.
+; Sortie : retenue 0 + A et wScriptT1 = sa place dans wPresents ; retenue 1 = personne. Modifie tout.
+; ------------------------------------------------------------
+TrouverParleurProche_corps:
+    ld a, [wNbPresents]
+    and a
+    jr z, .personne
+    ld a, $FF
+    ld [wScriptT1], a           ; meilleur index ($FF = aucun)
+    ld [wScriptT2], a           ; meilleure distance Manhattan
+    ldh a, [hJoueurX]
+    add 8
+    ld b, a                     ; B = centre X du heros
+    ldh a, [hJoueurY]
+    add 12
+    ld c, a                     ; C = centre Y des pieds du heros
+    xor a
+    ld [wScriptIdx], a
+.entree
+    ld a, [wScriptIdx]
+    call AdresseEntree
+    push hl
+    ld de, 4
+    add hl, de
+    ld a, [hli]
+    or [hl]
+    pop hl
+    jr z, .suivant              ; ignore les personnages sans script
+    inc hl
+    ld a, [hli]                 ; colonne
+    add a
+    add a
+    add a
+    add 8
+    sub b
+    jr nc, .dxPos
+    cpl
+    inc a
+.dxPos
+    cp 23                       ; |dx| <= 22 pixels
+    jr nc, .suivant
+    ld d, a                     ; D = |dx|
+    ld a, [hl]                  ; ligne
+    add a
+    add a
+    add a
+    add 8
+    sub c
+    jr nc, .dyPos
+    cpl
+    inc a
+.dyPos
+    cp 23                       ; |dy| <= 22 pixels
+    jr nc, .suivant
+    add d                       ; A = |dx| + |dy|
+    ld hl, wScriptT2
+    cp [hl]
+    jr nc, .suivant             ; pas plus proche que le meilleur actuel
+    ld [hl], a
+    ld a, [wScriptIdx]
+    ld [wScriptT1], a
+.suivant
+    ld a, [wScriptIdx]
+    inc a
+    ld [wScriptIdx], a
+    ld hl, wNbPresents
+    cp [hl]
+    jr c, .entree
+    ld a, [wScriptT1]
+    cp $FF
+    jr z, .personne
+    and a                       ; retenue 0
+    ret
 .personne
     scf
     ret

@@ -25,17 +25,25 @@ wLireListe: ds LIRE_MAX
 ; --- en banque 0 : seulement la copie de la liste (la banque 0 est comptee au plus juste) ---
 SECTION "Lecture", ROM0
 
-EXPORT EssayerLire, LireCopierListe
+EXPORT EssayerLire, EssayerLireProche, LireCopierListe
 
 EssayerLire:
+    xor a
+    jr EssayerLireCommun
+EssayerLireProche:
+    ld a, 1
+EssayerLireCommun:
+    push af
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_A, a
     jr nz, .essai
+    pop af
     and a                       ; retenue 0 : A n'est pas tape
     ret
 .essai
     call LireCopierListe
-    jp LireCorpsEntree          ; la suite vit en banque BANQUE_SCRIPTS_SUITE (retenue rendue telle quelle)
+    pop af
+    jp LireCorpsEntree          ; la suite vit en banque BANQUE_SCRIPTS_SUITE (A = 0 devant, 1 autour)
 
 ; LireCopierListe : copie les LIRE_MAX premiers octets de la liste des declencheurs de l'ecran dans wLireListe.
 ; (T89 : SignalImage, signal.asm, s'en sert aussi.) La banque visible est la meme avant et apres. Modifie A, BC, DE, HL.
@@ -60,7 +68,70 @@ entree_lointaine LireCorpsEntree
 SECTION "ScriptsLecture", ROMX, BANK[BANQUE_SCRIPTS_SUITE]
 
 LireCorpsEntree_corps:
-    ; B = x, C = y du point sonde, en pixels (comme TrouverParleur, script.asm)
+    and a
+    jr nz, .autour
+    ; --- Mode 0 : devant le heros (6 pixels puis 12 pixels) ---
+    ld a, 6
+    call .pointDevant
+    call .chercherCase
+    ret c
+    ld a, 12
+    call .pointDevant
+    jp .chercherCase
+
+.autour
+    ; --- Mode 1 : proximite 360 degres autour des pieds du heros ---
+    ; 1. sous les pieds
+    ldh a, [hJoueurX]
+    add 8
+    ld b, a
+    ldh a, [hJoueurY]
+    add 12
+    ld c, a
+    call .chercherCase
+    ret c
+    ; 2. juste dessous
+    ldh a, [hJoueurX]
+    add 8
+    ld b, a
+    ldh a, [hJoueurY]
+    add 22
+    ld c, a
+    call .chercherCase
+    ret c
+    ; 3. juste dessus
+    ldh a, [hJoueurX]
+    add 8
+    ld b, a
+    ldh a, [hJoueurY]
+    add 2
+    ld c, a
+    call .chercherCase
+    ret c
+    ; 4. juste a gauche
+    ldh a, [hJoueurX]
+    sub 2
+    jr nc, .gOk
+    xor a
+.gOk
+    ld b, a
+    ldh a, [hJoueurY]
+    add 12
+    ld c, a
+    call .chercherCase
+    ret c
+    ; 5. juste a droite
+    ldh a, [hJoueurX]
+    add 18
+    ld b, a
+    ldh a, [hJoueurY]
+    add 12
+    ld c, a
+    jr .chercherCase
+
+; .pointDevant : A = portee en pixels devant les pieds -> B = x, C = y.
+.pointDevant
+    ld d, a                     ; D = portee
     ldh a, [hJoueurX]
     ld b, a
     ldh a, [hJoueurY]
@@ -72,9 +143,10 @@ LireCorpsEntree_corps:
     add 8
     ld b, a
     ld a, c
-    add 15 + SCRIPT_PORTEE
+    add 15
+    add d
     ld c, a
-    jr .sonde
+    ret
 .pasBas
     cp DIR_HAUT
     jr nz, .pasHaut
@@ -82,27 +154,40 @@ LireCorpsEntree_corps:
     add 8
     ld b, a
     ld a, c
-    add 8 - SCRIPT_PORTEE
+    add 8
+    sub d
+    jr nc, .okH
+    xor a
+.okH
     ld c, a
-    jr .sonde
+    ret
 .pasHaut
     cp DIR_GAUCHE
     jr nz, .droite
     ld a, b
-    sub SCRIPT_PORTEE - 4
+    add 4
+    sub d
+    jr nc, .okG
+    xor a
+.okG
     ld b, a
     ld a, c
     add 12
     ld c, a
-    jr .sonde
+    ret
 .droite
     ld a, b
-    add 11 + SCRIPT_PORTEE
+    add 11
+    add d
     ld b, a
     ld a, c
     add 12
     ld c, a
-.sonde
+    ret
+
+; .chercherCase : B = x_px, C = y_px -> cherche un declencheur mode=a sur la case (B>>3, C>>3).
+; Sortie : retenue 1 = script lance ; retenue 0 = rien.
+.chercherCase
     ld a, b
     srl a
     srl a
