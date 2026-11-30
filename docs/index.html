@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TIMSTAR — Le jeu cadeau pour Timothée !</title>
-  <meta name="description" content="Un vrai jeu Game Boy Color créé spécialement pour Timothée et sa rentrée en 6e au Plessis-Robinson !" />
+  <meta name="description" content="Un vrai jeu Game Boy Color créé spécialement pour Timothée et sa rentrée en 6e au Plessis-Robinson ! Joue directement en ligne !" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -16,7 +16,7 @@
       --gold: #ffd447;
       --gold-dark: #f2a900;
       --mint: #4be39b;
-      --coral: #ff6b6b;
+      --coral: #ff5c77;
       --cyan: #5ce1e6;
       --card: rgba(255, 255, 255, 0.96);
       --ink: #16203d;
@@ -25,13 +25,12 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
       color: var(--ink);
-      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 35%, #eef5ff 35.1%, #eef5ff 100%);
+      background: #eef5ff;
       overflow-x: hidden;
       line-height: 1.55;
     }
@@ -39,35 +38,26 @@
     /* --- HERO CIEL ÉTOILÉ --- */
     .hero {
       position: relative;
-      min-height: 92vh;
+      min-height: 90vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 48px 20px 90px;
+      padding: 44px 20px 92px;
       color: #fff;
-      background: radial-gradient(circle at 80% 18%, rgba(255, 212, 71, 0.22), transparent 36%),
+      background: radial-gradient(circle at 80% 18%, rgba(255, 212, 71, 0.24), transparent 36%),
                   linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 68%, var(--sky-bot) 100%);
       overflow: hidden;
     }
 
-    .stars {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
+    .stars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     .star {
       position: absolute;
-      width: 4px;
-      height: 4px;
       border-radius: 50%;
       background: #fff7c2;
       animation: twinkle 3s infinite ease-in-out;
     }
-
     @keyframes twinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.9); }
       50% { opacity: 1; transform: scale(1.4); }
@@ -85,7 +75,6 @@
       animation: shoot 5.5s infinite ease-in;
       opacity: 0;
     }
-
     @keyframes shoot {
       0% { transform: translateX(0) translateY(0) rotate(-16deg); opacity: 0; }
       8% { opacity: 1; }
@@ -94,127 +83,87 @@
     }
 
     .badge-cadeau {
-      position: relative;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      position: relative; z-index: 2;
+      display: inline-flex; align-items: center; gap: 8px;
       background: rgba(255, 212, 71, 0.16);
       border: 2px solid var(--gold);
       color: var(--gold);
       padding: 8px 18px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      letter-spacing: 0.03em;
-      margin-bottom: 20px;
+      font-weight: 700; font-size: 0.95rem;
+      margin-bottom: 18px;
       box-shadow: 0 0 24px rgba(255, 212, 71, 0.25);
     }
 
     .hero h1 {
-      position: relative;
-      z-index: 2;
+      position: relative; z-index: 2;
       font-family: 'Press Start 2P', monospace;
       font-size: clamp(2.1rem, 7vw, 4.2rem);
       color: var(--gold);
       text-shadow: 0 5px 0 #9e5c00, 0 12px 30px rgba(0, 0, 0, 0.45);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       letter-spacing: 0.06em;
     }
 
     .hero-sub {
-      position: relative;
-      z-index: 2;
-      font-size: clamp(1.1rem, 2.8vw, 1.45rem);
-      max-width: 660px;
+      position: relative; z-index: 2;
+      font-size: clamp(1.08rem, 2.8vw, 1.42rem);
+      max-width: 680px;
       color: #dbe9ff;
-      margin-bottom: 30px;
+      margin-bottom: 28px;
     }
-
     .hero-sub strong { color: var(--gold); }
 
     .hero-showcase {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 28px;
-      margin-bottom: 32px;
+      position: relative; z-index: 2;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 26px; margin-bottom: 30px;
     }
 
     .box-art {
-      width: 175px;
-      border-radius: 14px;
+      width: 170px; border-radius: 14px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 212, 71, 0.55);
       transform: rotate(-3deg);
       transition: transform 0.3s ease;
     }
-    .box-art:hover { transform: rotate(0deg) scale(1.04); }
+    .box-art:hover { transform: rotate(0deg) scale(1.05); }
 
     .gbc-shell {
       background: linear-gradient(145deg, #2d5be3, #1b3ca8);
-      padding: 16px 16px 26px;
+      padding: 15px 15px 24px;
       border-radius: 18px 18px 36px 18px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.3);
-      width: 280px;
+      width: 276px;
     }
-
-    .gbc-bezel {
-      background: #1a1f2e;
-      padding: 12px 12px 16px;
-      border-radius: 10px 10px 22px 10px;
-    }
-
-    .gbc-screen {
-      width: 100%;
-      display: block;
-      border-radius: 4px;
-      image-rendering: pixelated;
-    }
-
-    .gbc-label {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 0.52rem;
-      color: #9fb4e0;
-      margin-top: 8px;
-      letter-spacing: 0.08em;
-    }
+    .gbc-bezel { background: #1a1f2e; padding: 12px 12px 14px; border-radius: 10px 10px 22px 10px; }
+    .gbc-screen { width: 100%; display: block; border-radius: 4px; image-rendering: pixelated; }
+    .gbc-label { font-family: 'Press Start 2P', monospace; font-size: 0.5rem; color: #9fb4e0; margin-top: 8px; }
 
     .hero-actions {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      justify-content: center;
+      position: relative; z-index: 2;
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
     }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 26px;
-      border-radius: 999px;
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 700;
-      font-size: 1.05rem;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 14px 24px; border-radius: 999px;
+      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 1.03rem;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-
     .btn:active { transform: scale(0.96); }
-
     .btn-gold {
       background: linear-gradient(180deg, #ffe26a, var(--gold-dark));
       color: #1c1600;
       box-shadow: 0 6px 0 #9e6500, 0 12px 24px rgba(0, 0, 0, 0.3);
     }
     .btn-gold:hover { transform: translateY(-2px); }
-
+    .btn-coral {
+      background: linear-gradient(180deg, #ff7a92, #e03456);
+      color: #fff;
+      box-shadow: 0 6px 0 #941932, 0 12px 24px rgba(0, 0, 0, 0.3);
+    }
+    .btn-coral:hover { transform: translateY(-2px); }
     .btn-outline {
       background: rgba(255, 255, 255, 0.12);
       color: #fff;
@@ -222,98 +171,188 @@
       backdrop-filter: blur(6px);
     }
     .btn-outline:hover { background: rgba(255, 255, 255, 0.22); }
-
-    /* Collines en bas du hero */
-    .hills {
-      position: absolute;
-      bottom: -1px;
-      left: 0;
-      width: 100%;
-      height: 70px;
-      pointer-events: none;
+    .btn-blue {
+      background: linear-gradient(180deg, #2d5be3, #193899);
+      color: #fff;
+      box-shadow: 0 5px 0 #0e2161;
     }
 
-    /* --- SECTIONS --- */
-    main {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 20px 18px 80px;
-    }
+    .hills { position: absolute; bottom: -1px; left: 0; width: 100%; height: 70px; pointer-events: none; }
 
-    section {
-      margin-top: 48px;
-    }
+    /* --- MAIN --- */
+    main { max-width: 1040px; margin: 0 auto; padding: 18px 18px 80px; }
+    section { margin-top: 54px; }
 
-    .section-title {
-      text-align: center;
-      margin-bottom: 26px;
-    }
-
+    .section-title { text-align: center; margin-bottom: 24px; }
     .section-title .pill {
-      display: inline-block;
-      background: #dce8ff;
-      color: #1f4188;
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 5px 14px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      display: inline-block; background: #dce8ff; color: #1f4188;
+      font-weight: 700; font-size: 0.84rem; padding: 5px 14px; border-radius: 999px;
+      margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;
     }
-
-    .section-title h2 {
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
-      color: var(--ink);
-    }
+    .section-title h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); color: var(--ink); }
 
     .card {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 28px;
+      padding: 26px;
       box-shadow: 0 12px 32px rgba(22, 41, 99, 0.08);
       border: 2px solid rgba(31, 65, 136, 0.08);
     }
 
-    .story-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
+    /* --- FAUSSE PUB TV RÉTRO 1999 --- */
+    .tv-wrap {
+      background: linear-gradient(145deg, #22293d, #111626);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 22px 50px rgba(11, 20, 55, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.14);
+      border: 4px solid #354161;
+      color: #fff;
+    }
+
+    .tv-screen {
+      position: relative;
+      background: #080d1f;
+      border-radius: 18px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      display: flex;
       align-items: center;
+      justify-content: center;
+      border: 4px solid #050814;
     }
 
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 14px;
-      margin-top: 22px;
+    /* Lignes scanlines rétro légères */
+    .tv-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 2px, transparent 2px, transparent 4px);
+      pointer-events: none;
+      z-index: 4;
     }
 
-    .stat-box {
-      background: linear-gradient(135deg, #f4f8ff, #e6f0ff);
-      border-radius: 16px;
-      padding: 16px 12px;
+    .tv-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
       text-align: center;
-      border: 2px solid #d2e2ff;
+      background: radial-gradient(circle at center, #1b3173 0%, #091029 80%);
     }
 
-    .stat-num {
+    .tv-badge-rec {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 5;
       font-family: 'Press Start 2P', monospace;
-      font-size: 1.35rem;
-      color: #1f4188;
-      margin-bottom: 6px;
+      font-size: 0.65rem;
+      background: rgba(224, 52, 86, 0.9);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
     }
 
-    .stat-lbl {
-      font-size: 0.92rem;
-      color: var(--muted);
+    .tv-clip {
+      max-height: 62%;
+      max-width: 82%;
+      border-radius: 10px;
+      image-rendering: pixelated;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 0 3px var(--gold);
+      display: none;
+    }
+
+    .tv-caption {
+      margin-top: 14px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(0.75rem, 2.3vw, 1.15rem);
+      color: var(--gold);
+      text-shadow: 0 3px 0 #000;
+      line-height: 1.6;
+      max-width: 92%;
+      z-index: 5;
+    }
+
+    .tv-subcaption {
+      margin-top: 6px;
+      font-size: clamp(0.9rem, 2vw, 1.12rem);
+      color: #dff0ff;
       font-weight: 600;
+      z-index: 5;
     }
 
-    /* --- GALERIE CAPTURES --- */
+    .tv-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .tv-dots { display: flex; gap: 8px; }
+    .tv-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: #404e75; border: none; cursor: pointer;
+    }
+    .tv-dot.active { background: var(--gold); transform: scale(1.25); }
+
+    /* --- ÉMULATEUR JOUABLE EN DIRECT --- */
+    .play-console {
+      background: linear-gradient(145deg, #2546b8, #14276b);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(20, 39, 107, 0.3);
+      color: #fff;
+      text-align: center;
+    }
+
+    .emu-frame-box {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      height: 500px;
+      margin: 14px auto;
+      background: #0a1026;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 4px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emu-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .emu-placeholder {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .emu-placeholder img {
+      width: 240px;
+      border-radius: 8px;
+      image-rendering: pixelated;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* --- GALERIE & CLIPS --- */
     .gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 18px;
     }
 
@@ -326,196 +365,113 @@
       transition: transform 0.2s ease;
       cursor: pointer;
     }
-
     .shot:hover { transform: translateY(-4px); }
+    .shot img { width: 100%; display: block; image-rendering: pixelated; background: #0b1437; }
+    .shot figcaption { padding: 12px 14px; font-weight: 600; font-size: 0.95rem; }
+    .shot figcaption small { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 
-    .shot img {
-      width: 100%;
-      display: block;
-      image-rendering: pixelated;
-      background: #0b1437;
+    /* --- CHECKLIST INTERACTIVE + DIPLÔME --- */
+    .progress-bar-bg {
+      height: 22px;
+      background: #dce8ff;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 20px;
+      border: 2px solid #b5ceff;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--gold));
+      transition: width 0.35s ease;
     }
 
-    .shot figcaption {
-      padding: 12px 14px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--ink);
-    }
-
-    .shot figcaption small {
-      display: block;
-      font-weight: 400;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 2px;
-    }
-
-    /* --- COMMANDES MIYOO --- */
-    .controls-grid {
+    .checklist-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
     }
 
-    .ctrl {
+    .chk-item {
       background: #f7faff;
-      border-radius: 16px;
-      padding: 16px;
-      border: 2px solid #dce8ff;
+      border: 2px solid #d7e5ff;
+      border-radius: 14px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      transition: all 0.18s ease;
     }
+    .chk-item:hover { border-color: #1f4188; }
+    .chk-item.done {
+      background: #ecfff5;
+      border-color: var(--mint);
+      color: #0b4a2b;
+    }
+    .chk-box {
+      width: 24px; height: 24px; border-radius: 7px;
+      border: 2px solid #9ab6ee; display: grid; place-items: center;
+      flex-shrink: 0; font-size: 0.9rem; background: #fff;
+    }
+    .chk-item.done .chk-box { background: var(--mint); border-color: #1fa868; color: #fff; }
 
+    /* --- COMMANDES --- */
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .ctrl {
+      background: #f7faff; border-radius: 16px; padding: 16px; border: 2px solid #dce8ff;
+      display: flex; align-items: center; gap: 14px;
+    }
     .keycap {
-      flex-shrink: 0;
-      min-width: 48px;
-      height: 48px;
-      padding: 0 10px;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #2b4db8, #193282);
-      color: var(--gold);
-      font-family: 'Press Start 2P', monospace;
-      font-size: 0.72rem;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 0 #0d1c4d;
+      flex-shrink: 0; min-width: 48px; height: 48px; padding: 0 10px; border-radius: 12px;
+      background: linear-gradient(180deg, #2b4db8, #193282); color: var(--gold);
+      font-family: 'Press Start 2P', monospace; font-size: 0.72rem;
+      display: grid; place-items: center; box-shadow: 0 4px 0 #0d1c4d;
     }
-
     .ctrl strong { display: block; font-size: 1rem; }
     .ctrl span { font-size: 0.88rem; color: var(--muted); }
 
-    /* --- FAMILLE --- */
-    .family-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .ftag {
-      background: #fff;
-      border: 2px solid #d5e4ff;
-      border-radius: 999px;
-      padding: 9px 16px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      box-shadow: 0 4px 10px rgba(22, 41, 99, 0.05);
-    }
-
-    /* --- INDICES SECRETS (SPOILER CARDS) --- */
-    .hints-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 16px;
-    }
-
+    /* --- INDICES SECRETS --- */
+    .hints-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
     .hint-card {
-      background: #fff;
-      border-radius: 18px;
-      border: 2px dashed #9cb8f0;
-      padding: 18px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      background: #fff; border-radius: 18px; border: 2px dashed #9cb8f0;
+      padding: 18px; cursor: pointer; transition: all 0.2s ease;
     }
-
-    .hint-card:hover { border-color: #1f4188; background: #fbfdff; }
-
-    .hint-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.02rem;
-    }
-
-    .hint-pill {
-      font-size: 0.75rem;
-      background: #fff3c4;
-      color: #8a5a00;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .hint-body {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid #e4ecff;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .hint-card.open {
-      border-style: solid;
-      border-color: var(--mint);
-      background: #f4fff9;
-    }
-
+    .hint-card:hover { border-color: #1f4188; }
+    .hint-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 1rem; }
+    .hint-pill { font-size: 0.75rem; background: #fff3c4; color: #8a5a00; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+    .hint-body { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e4ecff; color: var(--muted); font-size: 0.94rem; }
+    .hint-card.open { border-style: solid; border-color: var(--mint); background: #f4fff9; }
     .hint-card.open .hint-body { display: block; }
     .hint-card.open .hint-pill { background: var(--mint); color: #094228; }
 
     /* --- LIGHTBOX --- */
     .lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 14, 38, 0.88);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 999;
-      cursor: zoom-out;
+      position: fixed; inset: 0; background: rgba(8, 14, 38, 0.88);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 999; cursor: zoom-out;
     }
-
     .lightbox.show { display: flex; }
-
     .lightbox img {
-      max-width: min(92vw, 680px);
-      max-height: 84vh;
-      border-radius: 14px;
-      image-rendering: pixelated;
+      max-width: min(92vw, 680px); max-height: 84vh;
+      border-radius: 14px; image-rendering: pixelated;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 4px var(--gold);
     }
 
-    /* --- FOOTER --- */
     footer {
-      text-align: center;
-      padding: 36px 20px 54px;
-      background: linear-gradient(180deg, #162963, #0b1437);
-      color: #cfe0ff;
+      text-align: center; padding: 36px 20px 54px;
+      background: linear-gradient(180deg, #162963, #0b1437); color: #cfe0ff;
     }
-
-    footer .love {
-      font-size: 1.15rem;
-      color: var(--gold);
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
+    footer .love { font-size: 1.15rem; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
     footer a { color: var(--cyan); }
 
-    /* --- CONFETTI --- */
     .confetti {
-      position: fixed;
-      top: -12px;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      pointer-events: none;
-      z-index: 1000;
-      animation: fall 2.6s linear forwards;
+      position: fixed; top: -12px; width: 10px; height: 10px; border-radius: 2px;
+      pointer-events: none; z-index: 1000; animation: fall 2.6s linear forwards;
     }
-
-    @keyframes fall {
-      to {
-        transform: translateY(105vh) rotate(540deg);
-        opacity: 0;
-      }
-    }
+    @keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
   </style>
 </head>
 <body>
@@ -525,27 +481,28 @@
     <div class="stars" id="stars"></div>
     <div class="shooting-star"></div>
 
-    <div class="badge-cadeau">🎁 CADEAU SPÉCIAL RENTRÉE EN 6e</div>
+    <div class="badge-cadeau">🎁 CADEAU SPÉCIAL RENTRÉE EN 6e • GAME BOY COLOR</div>
     <h1>TIMSTAR</h1>
     <p class="hero-sub">
-      Bienvenue dans <strong>ton propre jeu Game Boy Color</strong>, Timothée !
-      Explore tout <strong>Le Plessis-Robinson</strong>, retrouve toute la famille, joue aux mini-jeux et perce le mystère de l'étoile tombée du ciel…
+      Bienvenue dans <strong>ton propre jeu vidéo</strong>, Timothée !
+      Regarde la <strong>pub TV officielle</strong>, joue <strong>en direct dans ton navigateur</strong> ou sur ta <strong>Miyoo Mini</strong> et perce le secret de l'étoile tombée au Plessis-Robinson !
     </p>
 
     <div class="hero-showcase">
       <img class="box-art" src="images/jaquette_timstar.png" alt="Jaquette Game Boy Color TIMSTAR" />
       <div class="gbc-shell">
         <div class="gbc-bezel">
-          <img class="gbc-screen" src="images/ecran_titre.png" alt="Écran titre TIMSTAR sur Game Boy Color" />
+          <img class="gbc-screen" src="images/ecran_titre.png" alt="Écran titre TIMSTAR" />
           <div class="gbc-label">GAME BOY COLOR</div>
         </div>
       </div>
     </div>
 
     <div class="hero-actions">
-      <button class="btn btn-gold" id="btn-celebrate">✨ Lancer les étoiles !</button>
-      <a class="btn btn-outline" href="#indices">🔍 Voir les indices</a>
-      <a class="btn btn-outline" href="https://github.com/ricksponge/timstar/raw/main/miyoo/Roms/GBC/TIMSTAR.gbc" download>💾 Télécharger la ROM (.gbc)</a>
+      <a class="btn btn-gold" href="#jouer">🎮 Jouer en direct !</a>
+      <a class="btn btn-coral" href="#pub">📺 Voir la pub TV !</a>
+      <a class="btn btn-outline" href="#indices">🔍 Indices secrets</a>
+      <a class="btn btn-outline" href="TIMSTAR.gbc" download="TIMSTAR.gbc">💾 ROM (.gbc)</a>
     </div>
 
     <svg class="hills" viewBox="0 0 1440 80" preserveAspectRatio="none">
@@ -555,129 +512,117 @@
 
   <main>
 
-    <!-- L'HISTOIRE -->
-    <section id="histoire">
+    <!-- FAUSSE PUB TV RÉTRO 1999 -->
+    <section id="pub">
       <div class="section-title">
-        <span class="pill">🌟 L'Aventure</span>
-        <h2>Une mystérieuse étoile sur Le Plessis-Robinson</h2>
+        <span class="pill">📺 Bande-Annonce Officielle 1999</span>
+        <h2>La fausse pub TV de TIMSTAR !</h2>
       </div>
-      <div class="card">
-        <div class="story-grid">
-          <div>
-            <p style="font-size: 1.08rem; margin-bottom: 14px;">
-              Cette nuit, une <strong>étoile filante géante</strong> a traversé le ciel du Plessis-Robinson !
-              Au réveil dans ta chambre, tout le monde en parle : chez Maman avec Rouxy, chez Papa, au <strong>collège Romain Rolland</strong>, au <strong>marché</strong>, au <strong>Parc Henri-Sellier</strong> et jusqu'au <strong>Club de Karaté</strong> !
-            </p>
-            <p style="font-size: 1.05rem; color: var(--muted);">
-              Promène-toi librement dans les 41 lieux du jeu, parle à toute la famille, examine les objets qui brillent et réunis <strong>36 indices</strong> pour découvrir la vérité sur l'étoile… et une surprise gardée rien que pour toi !
-            </p>
+      <div class="tv-wrap">
+        <div class="tv-screen">
+          <span class="tv-badge-rec" id="tv-badge">● SPOT TV</span>
+          <div class="tv-stage" id="tv-stage">
+            <img class="tv-clip" id="tv-clip" src="clips/clip_ville.gif" alt="Extrait TIMSTAR" />
+            <div class="tv-caption" id="tv-caption">PRÊT POUR LA PUB OFFICIELLE ?</div>
+            <div class="tv-subcaption" id="tv-sub">Monte le son et clique sur « Lancer la pub TV » !</div>
           </div>
-          <img src="images/chambre.png" alt="Chambre de Timothée" style="width:100%; border-radius:16px; image-rendering:pixelated; box-shadow:0 10px 24px rgba(22,41,99,0.15);" />
         </div>
+        <div class="tv-controls">
+          <button class="btn btn-coral" id="btn-pub-play">▶ Lancer la pub TV (avec musique 8-bit !)</button>
+          <div class="tv-dots" id="tv-dots"></div>
+        </div>
+      </div>
+    </section>
 
-        <div class="stats-row">
-          <div class="stat-box">
-            <div class="stat-num">41</div>
-            <div class="stat-lbl">Lieux reliés à explorer</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num">51</div>
-            <div class="stat-lbl">Indices (36 pour le secret !)</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num">4</div>
-            <div class="stat-lbl">Coups de main bonus</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num">3</div>
-            <div class="stat-lbl">Mini-jeux en pixel-art</div>
+    <!-- ÉMULATEUR GBC JOUABLE EN DIRECT -->
+    <section id="jouer">
+      <div class="section-title">
+        <span class="pill">🕹️ Jouer tout de suite</span>
+        <h2>Joue à TIMSTAR directement ici !</h2>
+      </div>
+      <div class="play-console">
+        <p style="color:#dbe9ff; max-width:640px; margin:0 auto 10px;">
+          Fonctionne sur <strong>téléphone (boutons tactiles)</strong>, <strong>ordinateur (flèches + Z/X ou Entrée)</strong> et <strong>manette</strong> !
+        </p>
+        <div class="emu-frame-box" id="emu-box">
+          <div class="emu-placeholder" id="emu-placeholder">
+            <img src="images/ecran_titre.png" alt="TIMSTAR prêt à jouer" />
+            <button class="btn btn-gold" id="btn-launch-emu">▶ ALLUMER LA CONSOLE ET JOUER !</button>
+            <small style="color:#a9c4f5;">Émulateur Game Boy Color intégré (Gambatte) • Sauvegarde automatique</small>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CAPTURES D'ECRAN -->
+    <!-- EXTRAITS ANIMÉS DU JEU -->
     <section id="galerie">
       <div class="section-title">
-        <span class="pill">📸 En images</span>
-        <h2>Découvre le jeu sur ta console</h2>
+        <span class="pill">🎬 Extraits réels du jeu</span>
+        <h2>Action en direct du Plessis-Robinson</h2>
       </div>
       <div class="gallery">
         <figure class="shot" onclick="openShot(this)">
-          <img src="images/cour_college.png" alt="Cour du collège Romain Rolland" />
-          <figcaption>La cour du collège<small>Tape dans le ballon et défie Malo au foot !</small></figcaption>
+          <img src="clips/clip_ville.gif" alt="Grande Rue et Club de Karaté" />
+          <figcaption>Grande Rue & Club de Karaté<small>41 lieux reliés à explorer librement !</small></figcaption>
         </figure>
         <figure class="shot" onclick="openShot(this)">
-          <img src="images/club_karate.png" alt="Club de Karaté du Plessis-Robinson" />
-          <figcaption>Ton Club de Karaté<small>Un vrai dojo dans la Grande Rue avec ton Sensei !</small></figcaption>
+          <img src="clips/clip_cour.gif" alt="Cour du collège et ballon rond" />
+          <figcaption>La cour du collège<small>Tape 5 fois de suite dans le ballon rond !</small></figcaption>
         </figure>
         <figure class="shot" onclick="openShot(this)">
-          <img src="images/carnet.png" alt="Carnet d'aventure START" />
-          <figcaption>Ton Carnet (START)<small>Suis tes indices par quartier et tes 4 coups de main.</small></figcaption>
+          <img src="clips/clip_foot.gif" alt="Mini-jeu Foot tir au but" />
+          <figcaption>Mini-jeu : Foot<small>Vise un coin et trompe le gardien !</small></figcaption>
         </figure>
         <figure class="shot" onclick="openShot(this)">
-          <img src="images/minijeu_foot.png" alt="Mini-jeu Foot tir au but" />
-          <figcaption>Mini-jeu : Foot<small>5 tirs au but contre un gardien de plus en plus vif !</small></figcaption>
+          <img src="clips/clip_karate.gif" alt="Mini-jeu Karaté" />
+          <figcaption>Mini-jeu : Karaté<small>Frappe dans le vert pour la ceinture jaune !</small></figcaption>
         </figure>
         <figure class="shot" onclick="openShot(this)">
-          <img src="images/minijeu_karate.png" alt="Mini-jeu Karaté" />
-          <figcaption>Mini-jeu : Karaté<small>Frappe dans le vert pour décrocher ta ceinture !</small></figcaption>
+          <img src="images/club_karate.png" alt="Intérieur Club de Karaté" />
+          <figcaption>Ton Dojo du Plessis<small>Tatami, ceintures et entraînement avec ton Sensei.</small></figcaption>
         </figure>
         <figure class="shot" onclick="openShot(this)">
           <img src="images/minijeu_sac.png" alt="Mini-jeu Mon sac" />
-          <figcaption>Mini-jeu : Mon sac<small>Prépare ton cartable de 6e selon l'emploi du temps !</small></figcaption>
+          <figcaption>Mini-jeu : Mon sac<small>Prépare ton cartable de 6e (Start ou Select pour valider) !</small></figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- COMMANDES -->
-    <section id="commandes">
+    <!-- CARNET INTERACTIF + DIPLÔME IMPRIMABLE -->
+    <section id="carnet-web">
       <div class="section-title">
-        <span class="pill">🎮 Livret du joueur</span>
-        <h2>Les commandes sur ta Miyoo Mini</h2>
+        <span class="pill">🏅 Ton QG d'Explorateur</span>
+        <h2>Coche tes exploits & imprime ton Diplôme !</h2>
       </div>
       <div class="card">
-        <div class="controls-grid">
-          <div class="ctrl">
-            <div class="keycap">✚</div>
-            <div><strong>Croix</strong><span>Te déplacer et viser dans les mini-jeux</span></div>
-          </div>
-          <div class="ctrl">
-            <div class="keycap">A</div>
-            <div><strong>Parler / Lire</strong><span>Interagir avec les gens, panneaux et objets brillants</span></div>
-          </div>
-          <div class="ctrl">
-            <div class="keycap">B</div>
-            <div><strong>Courir vite</strong><span>Maintiens B pour sprinter dans tout le Plessis !</span></div>
-          </div>
-          <div class="ctrl">
-            <div class="keycap">START</div>
-            <div><strong>Carnet & Carte</strong><span>Voir tes 36 indices, la carte 2D et le voyage rapide</span></div>
-          </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong>Progression de Timothée : <span id="chk-count">0 / 10</span></strong>
+          <span style="color:var(--muted); font-size:0.9rem;">Sauvegardé automatiquement sur cet appareil</span>
         </div>
-        <p style="text-align:center; margin-top:18px; color:var(--muted); font-size:0.95rem;">
-          💡 <strong>Astuce :</strong> regarde les petites <strong>étoiles brillantes</strong> au-dessus des objets et les <strong>! rouges</strong> au-dessus des habitants — ils ont quelque chose à te dire !
-        </p>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="chk-fill"></div></div>
+
+        <div class="checklist-grid" id="checklist"></div>
+
+        <div style="text-align:center; margin-top:24px; display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+          <button class="btn btn-gold" id="btn-diplome">🏅 Télécharger mon Diplôme d'Explorateur (.png)</button>
+          <button class="btn btn-blue" id="btn-confetti2">✨ Pluie d'étoiles !</button>
+        </div>
       </div>
     </section>
 
-    <!-- LA FAMILLE -->
-    <section id="famille">
+    <!-- COMMANDES MIYOO MINI -->
+    <section id="commandes">
       <div class="section-title">
-        <span class="pill">💛 Toute la famille est là !</span>
-        <h2>Qui vas-tu croiser au Plessis-Robinson ?</h2>
+        <span class="pill">🎮 Livret Miyoo Mini</span>
+        <h2>Les commandes du jeu</h2>
       </div>
-      <div class="family-tags">
-        <span class="ftag">👮 Papa (à la brigade & dans la rue)</span>
-        <span class="ftag">🏡 Maman & 🐶 Rouxy (chez Maman)</span>
-        <span class="ftag">🔧 Tonton Mathieu (dans son garage)</span>
-        <span class="ftag">🩺 Tata Virginie (Grande Rue)</span>
-        <span class="ftag">🏊 Tonton Stéphane (dans sa piscine !)</span>
-        <span class="ftag">📺 Mamie Myriam (devant son jeu télé)</span>
-        <span class="ftag">🍯 Papi Pierre (ses nougats au marché)</span>
-        <span class="ftag">🌳 Mamie Claudine, Léa, Louane & Agathe (au Parc)</span>
-        <span class="ftag">🚜 Tonton Jean-Claude & Céline (station T10)</span>
-        <span class="ftag">🃏 Papi Jacques (son tarot dans le jardin)</span>
+      <div class="card">
+        <div class="controls-grid">
+          <div class="ctrl"><div class="keycap">✚</div><div><strong>Croix</strong><span>Te déplacer et viser</span></div></div>
+          <div class="ctrl"><div class="keycap">A</div><div><strong>Parler / Lire</strong><span>Objets brillants, panneaux, famille</span></div></div>
+          <div class="ctrl"><div class="keycap">B</div><div><strong>Courir vite</strong><span>Maintiens B pour sprinter !</span></div></div>
+          <div class="ctrl"><div class="keycap">START</div><div><strong>Carnet & Carte</strong><span>Tes 36 indices, carte 2D & voyage</span></div></div>
+        </div>
       </div>
     </section>
 
@@ -689,42 +634,28 @@
       </div>
       <div class="hints-grid">
         <div class="hint-card" onclick="toggleHint(this)">
-          <div class="hint-head">🔧 Coup de main 1 : La clé de 12 <span class="hint-pill">Voir l'indice</span></div>
-          <div class="hint-body">
-            Entre dans le garage de <strong>Tonton Mathieu</strong> (à l'est de la brigade). Ensuite, sors et appuie sur <strong>A devant la voiture garée dehors</strong> : tu trouveras sa clé de 12 à lui rapporter !
-          </div>
+          <div class="hint-head">🔧 Clé de 12 (Garage) <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">Entre dans le <strong>GARAGE</strong> de Tonton Mathieu (à l'est de la brigade), puis appuie sur <strong>A devant la voiture dehors</strong> pour trouver sa clé de 12 !</div>
         </div>
         <div class="hint-card" onclick="toggleHint(this)">
-          <div class="hint-head">🍯 Coup de main 2 : Les nougats <span class="hint-pill">Voir l'indice</span></div>
-          <div class="hint-body">
-            Parle à <strong>Papi Pierre</strong> sur la Grand'Place du Marché : il te confie des nougats au miel à apporter à <strong>Mamie Myriam</strong> dans sa maison juste au nord de la place !
-          </div>
+          <div class="hint-head">🍯 Nougats (Marché) <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">Parle à <strong>Papi Pierre</strong> au marché : il te donne du nougat à apporter à <strong>Mamie Myriam</strong> juste au nord de la place !</div>
         </div>
         <div class="hint-card" onclick="toggleHint(this)">
-          <div class="hint-head">🃏 Coup de main 3 : La carte l'Excuse <span class="hint-pill">Voir l'indice</span></div>
-          <div class="hint-body">
-            <strong>Papi Jacques</strong> a perdu sa carte de tarot ! File à l'est de son jardin, près de la <strong>piscine de Tonton Stéphane</strong>, et fouille près du transat !
-          </div>
+          <div class="hint-head">🃏 Carte l'Excuse (Tarot) <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">Papi Jacques a perdu son Excuse ! File à l'est, près de la <strong>piscine de Tonton Stéphane</strong>, et fouille près du transat !</div>
         </div>
         <div class="hint-card" onclick="toggleHint(this)">
-          <div class="hint-head">📋 Coup de main 4 : L'affiche Brigade <span class="hint-pill">Voir l'indice</span></div>
-          <div class="hint-body">
-            Entre dans la <strong>gendarmerie de Papa</strong>, parle à la Cheffe Marchand, lis l'affiche sur le mur de droite, puis reparle-lui !
-          </div>
+          <div class="hint-head">📋 Affiche Brigade <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">Entre dans la <strong>Gendarmerie de Papa</strong>, parle à la Cheffe Marchand, lis l'affiche sur le mur de droite et reparle-lui !</div>
         </div>
         <div class="hint-card" onclick="toggleHint(this)">
-          <div class="hint-head">🎮 Où jouer aux 3 mini-jeux ? <span class="hint-pill">Voir l'indice</span></div>
-          <div class="hint-body">
-            <strong>Foot :</strong> parle à <strong>Malo</strong> dans la cour du collège.<br />
-            <strong>Karaté :</strong> entre au <strong>Club de Karaté</strong> (Grande Rue) ou parle à <strong>Karim</strong> dans le hall du collège.<br />
-            <strong>Mon sac :</strong> clique sur ton sac de sport chez Papa (ou 2 fois sur l'étagère de ta chambre). Valide avec <strong>START ou SELECT</strong> !
-          </div>
+          <div class="hint-head">🥋 Les 3 Mini-Jeux <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body"><strong>Foot :</strong> Malo (cour du collège).<br/><strong>Karaté :</strong> Club de <strong>KARATE</strong> (Grande Rue) ou Karim (hall).<br/><strong>Mon sac :</strong> sac de sport chez Papa ou 2 fois sur l'étagère chez Maman (valide avec <strong>START ou SELECT</strong> !).</div>
         </div>
         <div class="hint-card" onclick="toggleHint(this)">
-          <div class="hint-head">✨ Bonus secrets & étoiles <span class="hint-pill">Voir l'indice</span></div>
-          <div class="hint-body">
-            Tape <strong>5 fois de suite</strong> dans le ballon de la cour ou du Parc pour une surprise ! Il y a aussi <strong>2 cachettes secrètes</strong> : l'anse des canards en haut à gauche de l'Étang Colbert, et une clairière cachée près de chez Papi Jacques !
-          </div>
+          <div class="hint-head">✨ Cachettes & Combo <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">Tape <strong>5 fois</strong> dans le ballon de la cour/Parc ! Cherche aussi l'anse secrète en haut à gauche de l'<strong>Étang Colbert</strong> et la clairière cachée près de chez Papi Jacques !</div>
         </div>
       </div>
     </section>
@@ -734,18 +665,16 @@
   <footer>
     <p class="love">⭐ Fait avec amour pour Timothée — Bonne rentrée en 6e ! ⭐</p>
     <p>TIMSTAR • Le Plessis-Robinson • Édition Game Boy Color & Miyoo Mini</p>
-    <p style="margin-top:10px; font-size:0.88rem;">
-      <a href="https://github.com/ricksponge/timstar">Code source sur GitHub</a>
-    </p>
+    <p style="margin-top:10px; font-size:0.88rem;"><a href="https://github.com/ricksponge/timstar">Code source sur GitHub</a></p>
   </footer>
 
-  <!-- LIGHTBOX ZOOM -->
+  <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
     <img id="lightbox-img" src="" alt="Capture agrandie" />
   </div>
 
   <script>
-    // Générer un ciel étoilé doux
+    // --- 1. Ciel étoilé ---
     const starsEl = document.getElementById('stars');
     for (let i = 0; i < 42; i++) {
       const s = document.createElement('div');
@@ -759,10 +688,10 @@
       starsEl.appendChild(s);
     }
 
-    // Bouton pluie d'étoiles / confettis
+    // --- 2. Confettis ---
     function launchConfetti() {
-      const colors = ['#ffd447', '#4be39b', '#ff6b6b', '#5ce1e6', '#ffffff'];
-      for (let i = 0; i < 48; i++) {
+      const colors = ['#ffd447', '#4be39b', '#ff5c77', '#5ce1e6', '#ffffff'];
+      for (let i = 0; i < 52; i++) {
         const c = document.createElement('div');
         c.className = 'confetti';
         c.style.left = Math.random() * 100 + 'vw';
@@ -773,19 +702,162 @@
         setTimeout(() => c.remove(), 3500);
       }
     }
-    document.getElementById('btn-celebrate').addEventListener('click', launchConfetti);
+    document.getElementById('btn-confetti2').addEventListener('click', launchConfetti);
 
-    // Cartes indices secrets
-    function toggleHint(el) {
-      el.classList.toggle('open');
-      const pill = el.querySelector('.hint-pill');
-      pill.textContent = el.classList.contains('open') ? 'Cacher' : "Voir l'indice";
+    // --- 3. Émulateur GBC en direct (EmulatorJS dans play.html) ---
+    document.getElementById('btn-launch-emu').addEventListener('click', () => {
+      const box = document.getElementById('emu-box');
+      box.innerHTML = '<iframe src="play.html" allow="fullscreen; gamepad; autoplay" allowfullscreen title="TIMSTAR Game Boy Color"></iframe>';
+    });
+
+    // --- 4. FAUSSE PUB TV RÉTRO 1999 + SYNTHÉTISEUR CHIPTUNE WEBAUDIO ---
+    const SCENES = [
+      { img: 'images/ecran_titre.png', badge: '● ALERTE INFO', cap: 'UNE ÉTOILE EST TOMBÉE AU PLESSIS !', sub: 'Cette nuit, une comète a illuminé toute la ville…' },
+      { img: 'clips/clip_ville.gif',   badge: '● 41 LIEUX',    cap: 'EXPLORE TOUTE LA VILLE !',          sub: 'Du Collège Romain Rolland au Club de Karaté et au Garage !' },
+      { img: 'clips/clip_cour.gif',    badge: '● ACTION',      cap: 'TAPE DANS LE BALLON !',             sub: 'Retrouve tes copains, Rouxy et toute la famille !' },
+      { img: 'clips/clip_foot.gif',    badge: '● MINI-JEUX',   cap: 'FOOT ! KARATÉ ! MON SAC !',         sub: '3 mini-jeux en pixel-art 4 couleurs pour battre tes records !' },
+      { img: 'clips/clip_karate.gif',  badge: '● DOJO',        cap: 'DÉCROCHE TA CEINTURE !',            sub: 'Entre dans ton vrai Club de Karaté du Plessis-Robinson !' },
+      { img: 'images/jaquette_timstar.png', badge: '★ EXCLUSIVITÉ', cap: 'TIMSTAR — POUR TIMOTHÉE !',   sub: 'Disponible MAINTENANT sur ta Miyoo Mini ! Bonne rentrée en 6e !' }
+    ];
+
+    const tvDots = document.getElementById('tv-dots');
+    const tvClip = document.getElementById('tv-clip');
+    const tvCap = document.getElementById('tv-caption');
+    const tvSub = document.getElementById('tv-sub');
+    const tvBadge = document.getElementById('tv-badge');
+    let tvTimer = null, tvIdx = 0;
+
+    SCENES.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.className = 'tv-dot' + (i === 0 ? ' active' : '');
+      b.onclick = () => showScene(i);
+      tvDots.appendChild(b);
+    });
+
+    function showScene(i) {
+      tvIdx = i;
+      const s = SCENES[i];
+      tvClip.style.display = 'block';
+      tvClip.src = s.img;
+      tvBadge.textContent = s.badge;
+      tvCap.textContent = s.cap;
+      tvSub.textContent = s.sub;
+      [...tvDots.children].forEach((d, k) => d.classList.toggle('active', k === i));
+      if (i === SCENES.length - 1) launchConfetti();
     }
 
-    // Zoom capture d'écran
+    function playChiptuneJingle() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [
+          [523, 0.00, 0.14], [659, 0.15, 0.14], [784, 0.30, 0.14], [1046, 0.45, 0.28],
+          [880, 0.80, 0.14], [784, 0.95, 0.14], [659, 1.10, 0.14], [784, 1.25, 0.30],
+          [523, 1.70, 0.14], [659, 1.85, 0.14], [784, 2.00, 0.14], [1046, 2.15, 0.35]
+        ];
+        notes.forEach(([freq, t, dur]) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + t);
+          g.gain.setValueAtTime(0.06, ctx.currentTime + t);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(ctx.currentTime + t);
+          osc.stop(ctx.currentTime + t + dur);
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-pub-play').addEventListener('click', () => {
+      if (tvTimer) clearInterval(tvTimer);
+      playChiptuneJingle();
+      showScene(0);
+      let step = 1;
+      tvTimer = setInterval(() => {
+        if (step < SCENES.length) {
+          showScene(step++);
+        } else {
+          clearInterval(tvTimer);
+          tvTimer = null;
+        }
+      }, 2800);
+    });
+
+    // --- 5. Checklist interactive (localStorage) ---
+    const ITEMS = [
+      '📖 Lu le mot sur mon bureau',
+      '🐶 Dit bonjour à Maman & Rouxy',
+      '👮 Visité la Brigade de Papa',
+      '🔧 Rendu la clé de 12 à Mathieu',
+      '🍯 Apporté les nougats à Myriam',
+      '🃏 Retrouvé l’Excuse de Papi',
+      '🥋 Entraîné au Club de Karaté',
+      '⚽ Gagné au tir au but (Foot)',
+      '🎒 Préparé mon sac de 6e',
+      '⭐ Percé le secret de l’étoile !'
+    ];
+    const STORAGE_KEY = 'timstar_checklist_v1';
+    let checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const chkEl = document.getElementById('checklist');
+
+    function renderChecklist() {
+      chkEl.innerHTML = '';
+      ITEMS.forEach((label, i) => {
+        const isDone = checked.includes(i);
+        const div = document.createElement('div');
+        div.className = 'chk-item' + (isDone ? ' done' : '');
+        div.innerHTML = `<span class="chk-box">${isDone ? '✓' : ''}</span><span>${label}</span>`;
+        div.onclick = () => {
+          if (checked.includes(i)) checked = checked.filter(x => x !== i);
+          else { checked.push(i); if (checked.length === ITEMS.length) launchConfetti(); }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+          renderChecklist();
+        };
+        chkEl.appendChild(div);
+      });
+      document.getElementById('chk-count').textContent = `${checked.length} / ${ITEMS.length}`;
+      document.getElementById('chk-fill').style.width = `${(checked.length / ITEMS.length) * 100}%`;
+    }
+    renderChecklist();
+
+    // --- 6. Générateur de Diplôme d'Explorateur PNG ---
+    document.getElementById('btn-diplome').addEventListener('click', () => {
+      const c = document.createElement('canvas');
+      c.width = 900; c.height = 620;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, 620);
+      grad.addColorStop(0, '#0b1437'); grad.addColorStop(1, '#1d3c85');
+      g.fillStyle = grad; g.fillRect(0, 0, 900, 620);
+      g.strokeStyle = '#ffd447'; g.lineWidth = 12; g.strokeRect(22, 22, 856, 576);
+      g.strokeStyle = '#5ce1e6'; g.lineWidth = 3; g.strokeRect(38, 38, 824, 544);
+      g.fillStyle = '#ffd447'; g.textAlign = 'center';
+      g.font = 'bold 46px sans-serif'; g.fillText('★ DIPLÔME TIMSTAR ★', 450, 120);
+      g.fillStyle = '#ffffff'; g.font = 'bold 26px sans-serif';
+      g.fillText('Décerné officiellement à', 450, 190);
+      g.fillStyle = '#4be39b'; g.font = 'bold 62px sans-serif';
+      g.fillText('TIMOTHÉE', 450, 275);
+      g.fillStyle = '#dbe9ff'; g.font = '24px sans-serif';
+      g.fillText('Grand Explorateur du Plessis-Robinson & Champion de 6e !', 450, 340);
+      g.fillStyle = '#ffd447'; g.font = 'bold 30px sans-serif';
+      g.fillText(`Exploits validés : ${checked.length} / ${ITEMS.length}  •  41 lieux explorés`, 450, 425);
+      g.fillStyle = '#a9c4f5'; g.font = '20px sans-serif';
+      g.fillText('Collège Romain Rolland • Club de Karaté • Parc Henri-Sellier • Étang Colbert', 450, 495);
+      g.fillStyle = '#ffd447'; g.font = 'bold 22px sans-serif';
+      g.fillText('Bonne rentrée en 6e, champion !', 450, 548);
+      const a = document.createElement('a');
+      a.download = 'Diplome_TIMSTAR_Timothee.png';
+      a.href = c.toDataURL('image/png');
+      a.click();
+      launchConfetti();
+    });
+
+    // --- 7. Indices & Lightbox ---
+    function toggleHint(el) {
+      el.classList.toggle('open');
+      el.querySelector('.hint-pill').textContent = el.classList.contains('open') ? 'Cacher' : "Voir l'indice";
+    }
     function openShot(fig) {
-      const img = fig.querySelector('img');
-      document.getElementById('lightbox-img').src = img.src;
+      document.getElementById('lightbox-img').src = fig.querySelector('img').src;
       document.getElementById('lightbox').classList.add('show');
     }
   </script>
