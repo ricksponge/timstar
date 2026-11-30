@@ -35,6 +35,9 @@ grille
 58889898888989889994
 77777777788777777777
 fin
+; Entree du Club de Karate du Plessis-Robinson (INT-08) !
+porte 16 9 vers INT-08 9 15
+porte 17 9 vers INT-08 10 15
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
 ; C07 : Tata Virginie, l'infirmiere + des passants dans la Grande Rue
@@ -45,4 +48,3 @@ perso habitant 13 15 regard=gauche script=ViePassant2
 declencheur 6 13 2 1 mode=a script=BourgBanc
 declencheur 11 13 2 1 mode=a script=BourgBanc
 declencheur 6 9 1 1 mode=a script=BourgPorteFermee
-declencheur 16 9 2 1 mode=a script=BourgPorteFermee

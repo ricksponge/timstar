@@ -60,7 +60,7 @@ départ Timothée !
 @
 A : parler / lire
 B : courir vite
-SELECT : skate !
+START : le carnet.
 ---
 @
 START : ton carnet

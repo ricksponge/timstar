@@ -293,6 +293,7 @@ FoLogique:
     ldh a, [hTouchesNouvelles]
     ld b, a
     ld a, [wMjLocal + FO_VISE]          ; --- le coin choisi : gauche / droite, sans sortir des trois coins
+    ld c, a
     bit TOUCHE_GAUCHE, b
     jr z, .droite
     and a
@@ -306,9 +307,16 @@ FoLogique:
     inc a
 .vise
     ld [wMjLocal + FO_VISE], a
+    cp c
+    jr z, .pasTicVise
+    push bc
+    ld a, BRUIT_CURSEUR
+    call DemanderBruitage
+    pop bc
+.pasTicVise
     bit TOUCHE_A, b
     jr nz, .tir
-    ld a, [wMjLocal + FO_DELAI]         ; --- le gardien change de coin toutes les FO_PAS images (aller, retour)
+    ld a, [wMjLocal + FO_DELAI]         ; --- le gardien accelere au fil des tirs !
     and a
     jr z, .pas
     dec a
@@ -317,7 +325,12 @@ FoLogique:
 .pas
     call FoAuRepos                      ; il ne bouge que si tout est dessine
     ret nz
+    ld a, [wMjLocal + FO_TIRS]
+    add a
+    add a                               ; 4 * FO_TIRS
+    ld b, a
     ld a, FO_PAS
+    sub b                               ; 60 -> 56 -> 52 -> 48 -> 44 : gardien de plus en plus vif !
     ld [wMjLocal + FO_DELAI], a
     ld a, [wMjLocal + FO_SENS]
     and a

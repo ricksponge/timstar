@@ -296,6 +296,8 @@ SacLogique:
     jr nz, .ferme
     bit TOUCHE_SELECT, b
     jp nz, SacFermer
+    bit TOUCHE_START, b
+    jp nz, SacFermer
     bit TOUCHE_A, b
     jr nz, .coche
     ld a, [wMjLocal + SA_CURSEUR]
@@ -680,7 +682,7 @@ SacMessages:
 ASSERT (@ - SacMessages) / 2 == SM_SUIVANT + 1, "un texte par message"
 
     ligne18sac SacMsgChoisir1, "<BOUTON_A> : mettre ou ôter"
-    ligne18sac SacMsgChoisir2, "Select : fermer   "
+    ligne18sac SacMsgChoisir2, "Start/Sel : OK !  "
     ligne18sac SacMsgPret,     "Ton sac est prêt !"
     ligne18sac SacMsgManque,   "Il manque ceci : !"
     ligne18sac SacMsgRefaire,  "<BOUTON_A> : refaire       "

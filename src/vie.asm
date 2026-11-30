@@ -75,10 +75,7 @@ wVieAmb1Y:        ds 1
 wVieAmb2X:        ds 1
 wVieAmb2Y:        ds 1
 
-; Mode Skate / Velo (SELECT pour monter / descendre)
-wVieSkate:        ds 1
-
-; Ballon interactif qui roule et rebondit (cour du college MOU-07 & Parc BOURG-13)
+; Ballon interactif rond qui roule et rebondit (cour du college MOU-07 & Parc BOURG-13)
 wVieBalActif:     ds 1
 wVieBalX:         ds 1
 wVieBalY:         ds 1
@@ -101,7 +98,7 @@ wVieDistY:        ds 1
 SECTION "Vie", ROM0
 
 EXPORT VieTour, VieDessiner, VieInit, ViePoussiere, VieInteractionPerso, VieDecouverte
-EXPORT wVieOffX, wVieOffY, wVieBob, wVieSkate
+EXPORT wVieOffX, wVieOffY, wVieBob
 
 entree_lointaine VieTour
 entree_lointaine VieInit
@@ -192,25 +189,7 @@ VieDessiner:
     ld [hl], a
 .apresPouss
 
-    ; --- 2b. Planche de Skate sous les pieds de Timothee (SELECT) ---
-    ld a, [wVieSkate]
-    and a
-    jr z, .apresSkate
-    call VieTrouverOAM
-    ret c
-    ldh a, [hJoueurY]
-    add 28                      ; juste sous les pieds (hJoueurY + 16 + 12)
-    ld [hli], a
-    ldh a, [hJoueurX]
-    add 12                      ; centre sous Timothee
-    ld [hli], a
-    ld a, SYMBOLE_PICT_SEMELLE  ; petite planche/roues
-    ld [hli], a
-    ld a, VIE_ATTR_ROUGE
-    ld [hl], a
-.apresSkate
-
-    ; --- 2c. Ballon interactif qui roule (cour du college & parc) ---
+    ; --- 2c. Vrai ballon de foot rond qui roule et tourne (tuile 255 en VRAM banque 0) ---
     ld a, [wVieBalActif]
     and a
     jr z, .apresBal
@@ -220,9 +199,14 @@ VieDessiner:
     ld [hli], a
     ld a, [wVieBalX]
     ld [hli], a
-    ld a, TUILE_DISQUE_PLEIN
+    ld a, 255                   ; tuile 255 (ballon rond noir & blanc en VRAM banque 0)
     ld [hli], a
-    ld a, VIE_ATTR_BLANC
+    ld a, [wVieBalFrein]
+    and 4
+    ld a, 6                     ; palette 6 (habit_blanc_gris), VRAM banque 0 (bit 3 = 0)
+    jr z, .balAttrOk
+    or %00100000                ; retournement horizontal pendant le roulement !
+.balAttrOk
     ld [hl], a
 .apresBal
 
@@ -303,7 +287,6 @@ VieInit_corps:
     ld [wViePoussTimer], a
     ld [wViePopTimer], a
     ld [wVieBulleActif], a
-    ld [wVieSkate], a
     ld [wVieBalActif], a
     ld [wTrPorteGarde], a
     call VieResetPersos
@@ -430,7 +413,7 @@ VieResetEcran:
     ld [wVieBalY], a
     ld a, 1
     ld [wVieBalActif], a
-    ret
+    jr .chargerTuileBal
 .balCour
     ld a, 76
     ld [wVieBalX], a
@@ -438,8 +421,28 @@ VieResetEcran:
     ld [wVieBalY], a
     ld a, 1
     ld [wVieBalActif], a
+.chargerTuileBal
+    ; Charge le vrai ballon rond 8x8 en tuile 255 ($8FF0, VRAM banque 0) sans jamais ecrire pendant mode 3
+    xor a
+    ldh [rVBK], a
+    ld hl, VieTuileBallon
+    ld de, $8FF0
+    ld b, 16
+.copieBal
+    ldh a, [$FF41]
+    and 2
+    jr nz, .copieBal
+    ld a, [hli]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .copieBal
 .pasBal
     ret
+
+VieTuileBallon:
+    db $3C, $3C, $7E, $5A, $FF, $99, $FF, $DB
+    db $FD, $83, $F9, $A7, $42, $7E, $3C, $3C
 
 ; ------------------------------------------------------------
 ; VieTour_corps : appelee a chaque image de EtatExploration.
@@ -456,19 +459,7 @@ VieTour_corps:
     ld hl, wVieTick
     inc [hl]
 
-    ; --- 0. Touche SELECT : monter / descendre du Skate ! ---
-    ldh a, [hTouchesNouvelles]
-    bit TOUCHE_SELECT, a
-    jr z, .apresToggleSkate
-    ld a, [wVieSkate]
-    xor 1
-    ld [wVieSkate], a
-    ld a, BRUIT_MJBON
-    call DemanderBruitage
-    call ViePoussiere_corps
-.apresToggleSkate
-
-    ; --- 0b. Physique du ballon interactif (taper dedans + roule + rebondit !) ---
+    ; --- 0. Physique du ballon interactif (taper dedans + roule + rebondit !) ---
     call VieMajBallon
 
     ; --- 1. Eau/piscine qui scintille (toutes saisons) ou tele de Mamie Myriam ---

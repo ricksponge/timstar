@@ -10,7 +10,7 @@ Trouve 36 indices.
 @
 A : parler / lire
 B : courir vite
-SELECT : skate !
+START : le carnet.
 ---
 @
 START : le carnet

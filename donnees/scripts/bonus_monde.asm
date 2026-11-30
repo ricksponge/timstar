@@ -1,4 +1,5 @@
 ; AVENTURE: eleve
+INCLUDE "minijeux.inc"
 ; ============================================================
 ;  Nouveaux lieux (Mairie du Plessis-Robinson, Garage de Tonton Mathieu,
 ;  Ancienne Ecole, Infirmerie du college), panneaux de direction,
@@ -208,4 +209,26 @@ Script_MairieLivreOr:
 
 Script_EtangPonton:
     dire TEXTE_ETANG_PONTON
+    fin
+
+; --- Club de Karate du Plessis-Robinson (INT-08) ---
+Script_DojoSensei:
+    choix TEXTE_DOJO_SENSEI
+    selon .dojoJouer, .dojoNon
+.dojoJouer
+    dire TEXTE_MJ_KARATE_REGLES
+    minijeu_ouvre MJ_KARATE
+.dojoNon
+    fin
+
+Script_DojoEleve:
+    dire TEXTE_DOJO_ELEVE
+    fin
+
+Script_DojoCeintures:
+    dire TEXTE_DOJO_CEINTURES
+    fin
+
+Script_DojoTrophees:
+    dire TEXTE_DOJO_TROPHEES
     fin

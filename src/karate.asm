@@ -184,20 +184,42 @@ KarateTour:
 KaLogique:
     ld a, [wMjLocal + KA_ETAT]
     cp KE_FINI
+    jr nz, .pasFini
+    ; Rejouer instantanement sur A !
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_A, a
     ret z
+    xor a
+    ld [wMjLocal + KA_ETAT], a
+    ld [wMjLocal + KA_COUPS], a
+    ld [wMjLocal + KA_POS], a
+    ld [wMjLocal + KA_SENS], a
+    ld [wMjLocal + KA_VEUT], a
+    ld a, KA_PAS
+    ld [wMjLocal + KA_DELAI], a
+    ld a, KM_VISE
+    jp KaMessage
+.pasFini
     cp KE_PAUSE
-    jr z, .pause
+    jp z, .pause
     ldh a, [hTouchesNouvelles]
     bit TOUCHE_A, a
     jr nz, .coup
-    ld a, [wMjLocal + KA_DELAI]         ; le trait avance d'une case tous les KA_PAS images
+    ld a, [wMjLocal + KA_DELAI]         ; le trait accelere a chaque coup reussi !
     and a
     jr z, .pas
     dec a
     ld [wMjLocal + KA_DELAI], a
     ret
 .pas
+    ld a, [wMjLocal + KA_COUPS]
+    ld b, a
     ld a, KA_PAS
+    sub b                               ; 10 -> 9 -> 8 -> 7 -> 6 : de plus en plus vif !
+    cp 5
+    jr nc, .pasOk
+    ld a, 5
+.pasOk
     ld [wMjLocal + KA_DELAI], a
     ld a, [wMjLocal + KA_SENS]
     and a
@@ -245,6 +267,8 @@ KaLogique:
     ld a, b
     jr KaMessage
 .fini
+    ld a, BRUIT_COFFRE
+    call DemanderBruitage
     ld a, KE_FINI
     ld [wMjLocal + KA_ETAT], a
     ld a, KM_FINI

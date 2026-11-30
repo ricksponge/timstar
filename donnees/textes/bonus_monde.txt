@@ -298,30 +298,30 @@ droite pour moi ?
 [brigade_affiche]
 @
 AFFICHE BRIGADE :
-« Touche SELECT :
-sors ton SKATE ! »
+« Touche B : cours
+vite en ville ! »
 ---
 @
-« Et tape dans le
-ballon au collège
-ou au Parc ! »
+« Et visite le
+Club de Karaté de
+la Grande Rue ! »
 
 [brigade_bonus_merci] Cheffe Marchand
 Super ! Tu as lu
 l'affiche !
 BONUS RÉUSSI !
 ---
-Appuie sur SELECT
-pour filer en
-SKATE partout !
+Passe au Club de
+Karaté ou au Parc
+taper au ballon !
 
 [brigade_apres] Cheffe Marchand
 Ton papa est dans
 son bureau ou en
 patrouille !
 ---
-Bonne balade en
-skate, champion !
+Bonne aventure au
+Plessis champion !
 
 [panneau_mairie]
 @
@@ -480,3 +480,45 @@ SELECT : vérifier.
 @
 <BOUTON_B> pour quitter
 quand tu veux !
+
+; --- Club de Karate du Plessis-Robinson (INT-08) ---
+[dojo_sensei] Sensei
+Salut Timothée !
+Bienvenue au Club
+de Karaté !
+---
+Un entraînement
+sur le tatami ?
+{choix}
+> Oui, hajime !
+> Plus tard
+
+[dojo_eleve] Élève Dojo
+Kiai ! Je révise
+mon kata pour la
+ceinture jaune !
+---
+Avec toi au club,
+on va tous devenir
+super forts !
+
+[dojo_ceintures]
+@
+LES CEINTURES :
+Blanche, Jaune,
+Orange, Verte...
+---
+@
+Bleue, Marron, et
+la fameuse Noire !
+
+[dojo_trophees]
+@
+TROPHÉES DU CLUB
+Karaté Club du
+Plessis-Robinson !
+---
+@
+Des coupes qui
+brillent comme des
+étoiles !

@@ -132,6 +132,7 @@ CarteTableDedans:
     ; Le quartier de Timothee : dedans, c'est le lieu de la porte qui clignote (chez maman, chez papa, et tout le college : le hall, la cour,
     ; les salles et le CDI ont tous leur porte vers le parvis, MOU-05). La rue (MOU-03) n'a pas de lieu : rien ne clignote.
     CARTE_DEDANS E_INT_07, E_MOU_01
+    CARTE_DEDANS E_INT_08, E_BOURG_09
     CARTE_DEDANS E_INT_09, E_MOU_02
     CARTE_DEDANS E_INT_10, E_MOU_02
     CARTE_DEDANS E_INT_11, E_MOU_01
