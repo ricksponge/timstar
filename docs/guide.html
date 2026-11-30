@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIMSTAR — Le Guide Ultime & Toutes les Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0b1437;
+      --blue: #1f4188;
+      --gold: #ffd447;
+      --gold-dark: #f2a900;
+      --mint: #4be39b;
+      --coral: #ff5c77;
+      --ink: #16203d;
+      --muted: #4b587c;
+      --bg: #eef5ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1437, #1d3c85);
+      color: #fff;
+      padding: 36px 20px 44px;
+      text-align: center;
+      border-bottom: 5px solid var(--gold);
+    }
+    header h1 {
+      font-family: 'Press Start 2P', monospace;
+      color: var(--gold);
+      font-size: clamp(1.3rem, 4.5vw, 2.3rem);
+      text-shadow: 0 4px 0 #8a5200;
+      margin: 12px 0;
+      line-height: 1.4;
+    }
+    header p { max-width: 680px; margin: 0 auto 20px; color: #dbe9ff; font-size: 1.08rem; }
+
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 20px; border-radius: 999px; font-weight: 700; font-size: 0.96rem;
+      text-decoration: none; border: none; cursor: pointer; font-family: 'Fredoka', sans-serif;
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: linear-gradient(180deg, #ffe26a, var(--gold-dark)); color: #1c1600; box-shadow: 0 4px 0 #9e6500; }
+    .btn-outline { background: rgba(255,255,255,0.14); color: #fff; border: 2px solid rgba(255,255,255,0.45); }
+    .btn-outline:hover { background: rgba(255,255,255,0.24); }
+
+    .toc {
+      background: #fff;
+      position: sticky; top: 0; z-index: 50;
+      padding: 10px 14px;
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+      box-shadow: 0 4px 16px rgba(11, 20, 55, 0.08);
+      border-bottom: 2px solid #dbe7ff;
+    }
+    .toc a {
+      text-decoration: none; color: var(--blue); font-weight: 700; font-size: 0.88rem;
+      padding: 6px 12px; border-radius: 999px; background: #eef5ff;
+    }
+    .toc a:hover { background: var(--blue); color: #fff; }
+
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 80px; }
+    section { margin-top: 40px; }
+    h2 {
+      font-size: clamp(1.4rem, 3.5vw, 1.95rem);
+      color: var(--ink);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(22, 41, 99, 0.07);
+      border: 2px solid #dce8ff;
+    }
+
+    /* --- CARTE 2D 6x4 --- */
+    .map-scroll { overflow-x: auto; padding-bottom: 8px; }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(128px, 1fr));
+      gap: 10px;
+      min-width: 780px;
+    }
+    .cell {
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.84rem;
+      border: 2px solid #cbdcf8;
+      background: #f6faff;
+    }
+    .cell.empty { background: transparent; border: 2px dashed rgba(31,65,136,0.1); opacity: 0.35; }
+    .cell strong { display: block; font-size: 0.92rem; color: var(--ink); margin-bottom: 2px; }
+    .cell small { color: var(--muted); display: block; line-height: 1.25; }
+    .cell.college { background: #e8f0ff; border-color: #6b96f2; }
+    .cell.maison  { background: #fff6df; border-color: #f2b749; }
+    .cell.village { background: #ebfff4; border-color: #46c989; }
+    .cell.star    { background: #fff0f4; border-color: #ff6b8b; }
+
+    /* --- PROGRESS BAR 51 INDICES --- */
+    .sticky-bar {
+      background: linear-gradient(135deg, #162963, #1f4188);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      margin-bottom: 18px;
+    }
+    .pbar { flex: 1; min-width: 200px; height: 18px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; }
+    .pfill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--mint), var(--gold)); transition: width 0.3s ease; }
+
+    /* --- LISTE DES 51 INDICES --- */
+    .clue-group { margin-bottom: 24px; }
+    .clue-group h3 {
+      font-size: 1.15rem; color: var(--blue); margin-bottom: 12px;
+      padding-bottom: 6px; border-bottom: 2px solid #e1ecff;
+    }
+    .clue-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px;
+    }
+    .clue {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: #f8fbff; border: 2px solid #dce8ff; border-radius: 13px;
+      padding: 10px 12px; cursor: pointer; user-select: none;
+      transition: all 0.15s ease;
+    }
+    .clue:hover { border-color: var(--blue); }
+    .clue.done { background: #ecfff5; border-color: var(--mint); }
+    .clue .box {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid #9ab6ee;
+      display: grid; place-items: center; flex-shrink: 0; margin-top: 2px;
+      font-weight: 700; font-size: 0.85rem; background: #fff;
+    }
+    .clue.done .box { background: var(--mint); border-color: #1fa868; color: #fff; }
+    .clue .code {
+      display: inline-block; font-family: 'Press Start 2P', monospace; font-size: 0.62rem;
+      background: #dce8ff; color: var(--blue); padding: 3px 6px; border-radius: 5px; margin-right: 6px;
+    }
+    .clue.done .code { background: #c3f7dc; color: #0b5732; }
+    .clue small { display: block; color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
+
+    /* --- STEPS / QUESTS --- */
+    .step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .step-box {
+      background: #f8fbff; border-radius: 16px; padding: 18px; border: 2px solid #dce8ff;
+    }
+    .step-box h3 { font-size: 1.08rem; color: var(--blue); margin-bottom: 8px; }
+    .step-box ol, .step-box ul { padding-left: 20px; color: var(--muted); font-size: 0.94rem; }
+    .step-box li { margin-bottom: 6px; }
+
+    /* --- SPOILER --- */
+    .spoiler-box {
+      background: #fff7e6; border: 2px dashed #f2a900; border-radius: 18px; padding: 20px; text-align: center;
+    }
+    .spoiler-content { display: none; margin-top: 14px; text-align: left; color: var(--ink); }
+    .spoiler-box.open .spoiler-content { display: block; }
+
+    footer {
+      text-align: center; padding: 32px 20px;
+      background: var(--navy); color: #cfe0ff; margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div style="font-weight:700; color:#5ce1e6; letter-spacing:0.06em;">📖 SOLUTION COMPLÈTE OFFICIELLE</div>
+    <h1>LE GUIDE ULTIME DE TIMSTAR</h1>
+    <p>
+      Toutes les étapes, la carte complète des 41 lieux, les 51 indices à cocher, les 4 coups de main bonus, les 3 mini-jeux et les cachettes secrètes du Plessis-Robinson !
+    </p>
+    <div class="nav-btns">
+      <a class="btn btn-outline" href="index.html">← Retour à l'accueil</a>
+      <a class="btn btn-gold" href="play.html" target="_blank">🎮 Jouer en direct !</a>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#objectif">🎯 Objectif</a>
+    <a href="#carte">🗺️ Carte 2D</a>
+    <a href="#indices51">🔍 Les 51 indices</a>
+    <a href="#bonus4">⭐ 4 Coups de main</a>
+    <a href="#minijeux">🎮 3 Mini-jeux</a>
+    <a href="#secrets">🗝️ Cachettes & Fin</a>
+  </nav>
+
+  <main>
+
+    <!-- OBJECTIF -->
+    <section id="objectif">
+      <h2>🎯 Comment finir le jeu ? (Les grandes étapes)</h2>
+      <div class="card">
+        <div class="step-grid">
+          <div class="step-box">
+            <h3>1. Le départ (Chambre & Maisons)</h3>
+            <ol>
+              <li>Lis toutes les cartes de l'introduction (avec <strong>A</strong>).</li>
+              <li>Dans ta chambre, approche-toi du <strong>bureau qui brille</strong> (étoile au-dessus) et appuie sur <strong>A</strong> pour lire le guide de départ.</li>
+              <li>Descends voir <strong>Rouxy</strong>, sors voir <strong>Maman</strong>, puis va à l'ouest voir <strong>Papa</strong> et sa maison !</li>
+            </ol>
+          </div>
+          <div class="step-box">
+            <h3>2. Explorer le Collège & le Plessis</h3>
+            <ol>
+              <li>Monte au nord depuis chez Papa pour visiter le <strong>Collège Romain Rolland</strong> (cour, hall, couloir, salles, CDI, self, infirmerie A13).</li>
+              <li>Parcours tout le <strong>Plessis-Robinson</strong> (ou prends le <strong>Tram T10</strong> sur le parvis du collège !).</li>
+              <li>Regarde ton <strong>Carnet (START)</strong> : il compte tes indices par quartier (Maisons, Collège, Village).</li>
+            </ol>
+          </div>
+          <div class="step-box">
+            <h3>3. Réunir 36 indices sur 51 !</h3>
+            <ol>
+              <li>Dès que tu atteins <strong>36 indices lus</strong> (tu n'es pas obligé de trouver les 51 !), la <strong>scène finale</strong> se déclenche automatiquement !</li>
+              <li>En plus, tu peux réussir les <strong>4 coups de main bonus</strong>, jouer aux <strong>3 mini-jeux</strong> et trouver les <strong>2 cachettes secrètes</strong> !</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARTE 2D COMPLETE -->
+    <section id="carte">
+      <h2>🗺️ La Carte Complète du Plessis-Robinson (Grille 2D)</h2>
+      <div class="card">
+        <p style="color:var(--muted); margin-bottom:14px;">
+          Tous les lieux extérieurs sont reliés sans blocage dans cette vraie grille 2D ! Le <strong>Tram T10</strong> relie aussi directement le <em>Parvis du Collège</em> et la <em>Station T10</em>.
+        </p>
+        <div class="map-scroll">
+          <div class="map-grid">
+            <!-- y=0 -->
+            <div class="cell college"><strong>🏫 Collège (Parvis)</strong><small>Nord : Hall & Cour<br/>Tram T10 ↔ Station</small></div>
+            <div class="cell empty"></div>
+            <div class="cell empty"></div>
+            <div class="cell village"><strong>🎨 La Fresque</strong><small>Chat peint + indice C13</small></div>
+            <div class="cell empty"></div>
+            <div class="cell empty"></div>
+            <!-- y=1 -->
+            <div class="cell maison"><strong>🚦 Rue de Papa</strong><small>Papa (A07) + passage piéton</small></div>
+            <div class="cell maison"><strong>🏡 Chez Maman</strong><small>Maman (A10), Rouxy (INT-09), Chambre (INT-10)</small></div>
+            <div class="cell village"><strong>🚊 Station T10</strong><small>Tonton Jean-Claude & Céline (C09)</small></div>
+            <div class="cell village"><strong>🥋 Grande Rue</strong><small>Tata Virginie (C07) + <strong>Club de Karaté</strong> (INT-08)</small></div>
+            <div class="cell village"><strong>🍯 Grand'Place</strong><small>Papi Pierre (C10), Fontaine, <strong>Mamie Myriam</strong> (INT-14)</small></div>
+            <div class="cell village"><strong>🔭 Belvédère</strong><small>Vue panoramique vers l'Étang</small></div>
+            <!-- y=2 -->
+            <div class="cell maison"><strong>🏠 Chez Papa</strong><small>Cuisine (INT-07), Chambre & Sac (INT-11)</small></div>
+            <div class="cell village"><strong>📚 École Tilleuls</strong><small>Directrice (C06) + ton pupitre CM2 (INT-06)</small></div>
+            <div class="cell village"><strong>🏛️ Place Mairie</strong><small>Sophie factrice (C05) + Mairie & Livre d'or (INT-04)</small></div>
+            <div class="cell village"><strong>🌿 Mail du Plessis</strong><small>Carrefour vert central (Cité-Jardin)</small></div>
+            <div class="cell village"><strong>🌳 Le Parc</strong><small>Mamie Claudine, Léa, Louane, Agathe + Ballon !</small></div>
+            <div class="cell village"><strong>🦆 Étang Colbert</strong><small>Ponton + Cachette secrète (en haut à gauche)</small></div>
+            <!-- y=3 -->
+            <div class="cell empty"></div>
+            <div class="cell village"><strong>👮 Brigade Papa</strong><small>Voiture (C02) + Accueil/Affiche (INT-01) + Bureau (INT-02)</small></div>
+            <div class="cell village"><strong>🔧 Garage Mathieu</strong><small>Voiture/Clé 12 dehors + <strong>Tonton Mathieu</strong> (INT-05)</small></div>
+            <div class="cell village"><strong>🌻 Chemin Jardins</strong><small>Relie le Garage, le Mail et chez Papi</small></div>
+            <div class="cell star"><strong>⭐ Jardin de Papi</strong><small>Papi Jacques (C11), Clairière cachée & <strong>l'Étoile</strong> !</small></div>
+            <div class="cell village"><strong>🏊 Piscine</strong><small>Tonton Stéphane (C12) + carte de tarot !</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LES 51 INDICES INTERACTIFS -->
+    <section id="indices51">
+      <h2>🔍 Liste Complète des 51 Indices (clique pour cocher !)</h2>
+      <div class="sticky-bar">
+        <div>
+          <strong style="font-size:1.1rem;">Progression : <span id="g-count">0 / 51</span></strong>
+          <div style="font-size:0.86rem; color:#cfe0ff;">Objectif pour débloquer l'étoile : <strong>36 indices</strong></div>
+        </div>
+        <div class="pbar"><div class="pfill" id="g-fill"></div></div>
+        <button class="btn btn-outline" id="btn-reset-guide" style="padding:7px 14px; font-size:0.82rem;">Réinitialiser</button>
+      </div>
+      <div class="card" id="clues-container"></div>
+    </section>
+
+    <!-- LES 4 COUPS DE MAIN BONUS -->
+    <section id="bonus4">
+      <h2>⭐ Solution des 4 Coups de Main Bonus</h2>
+      <div class="card">
+        <p style="color:var(--muted); margin-bottom:16px;">
+          Ces 4 petites quêtes sont facultatives et suivies dans ton <strong>Carnet (START)</strong> avec <code>☐</code> (à faire), <code>&gt;</code> (en cours) et <code>★</code> (réussi) !
+        </p>
+        <div class="step-grid">
+          <div class="step-box">
+            <h3>1. 🔧 La Clé de 12 (Garage)</h3>
+            <ol>
+              <li>Va au <strong>GARAGE</strong> (est de la Brigade) et entre par la porte.</li>
+              <li>Parle à <strong>Tonton Mathieu</strong> : il a égaré sa clé de 12.</li>
+              <li>Sors dans la rue et appuie sur <strong>A devant la voiture garée dehors</strong> : tu récupères la clé !</li>
+              <li>Rentre lui rapporter → <strong>★ Bonus réussi !</strong></li>
+            </ol>
+          </div>
+          <div class="step-box">
+            <h3>2. 🍯 Les Nougats (Marché)</h3>
+            <ol>
+              <li>Va sur la <strong>Grand'Place du Marché</strong> (est de la Grande Rue).</li>
+              <li>Parle à <strong>Papi Pierre</strong> : il te confie des nougats au miel.</li>
+              <li>Entre dans la maison juste au nord de la place : chez <strong>Mamie Myriam</strong>.</li>
+              <li>Parle-lui pour lui offrir les nougats → <strong>★ Bonus réussi !</strong></li>
+            </ol>
+          </div>
+          <div class="step-box">
+            <h3>3. 🃏 L'Excuse de Tarot (Papi)</h3>
+            <ol>
+              <li>Parle à <strong>Papi Jacques</strong> dans son jardin (sud du Parc).</li>
+              <li>Va à l'est, jusqu'à la <strong>Piscine de Tonton Stéphane</strong>.</li>
+              <li>Appuie sur <strong>A sur le transat</strong> près du bord : tu trouves la carte l'Excuse !</li>
+              <li>Rapporte-la à Papi Jacques → <strong>★ Bonus réussi !</strong></li>
+            </ol>
+          </div>
+          <div class="step-box">
+            <h3>4. 📋 L'Affiche de la Brigade</h3>
+            <ol>
+              <li>Entre dans la <strong>Gendarmerie de Papa</strong> (tout au sud-ouest du village).</li>
+              <li>Parle à la <strong>Cheffe Marchand</strong> à l'accueil.</li>
+              <li>Va lire <strong>l'affiche accrochée sur le mur de droite</strong> (touche A).</li>
+              <li>Reparle à la Cheffe Marchand → <strong>★ Bonus réussi !</strong></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LES 3 MINI-JEUX -->
+    <section id="minijeux">
+      <h2>🎮 Guide des 3 Mini-Jeux Pixel-Art</h2>
+      <div class="card">
+        <div class="step-grid">
+          <div class="step-box">
+            <h3>⚽ Foot : Tir au but</h3>
+            <ul>
+              <li><strong>Où :</strong> parle à <strong>Malo</strong> dans la cour du collège.</li>
+              <li><strong>Comment jouer :</strong> choisis un coin avec <strong>Gauche / Droite</strong> et tire avec <strong>A</strong> quand le gardien n'y est pas !</li>
+              <li><strong>Astuce :</strong> le gardien accélère au fil des 5 tirs. À la fin, le jeu sauvegarde ton record et se ferme tout seul !</li>
+            </ul>
+          </div>
+          <div class="step-box">
+            <h3>🥋 Karaté</h3>
+            <ul>
+              <li><strong>Où :</strong> entre dans le <strong>Club de KARATE</strong> (Grande Rue) et parle au <strong>Sensei</strong>, ou parle à <strong>Karim</strong> dans le hall du collège.</li>
+              <li><strong>Comment jouer :</strong> appuie sur <strong>A</strong> quand le curseur rouge passe dans la <strong>zone verte</strong> !</li>
+              <li><strong>Astuce :</strong> 5 coups réussis = Ceinture jaune ! Le curseur accélère à chaque coup réussi.</li>
+            </ul>
+          </div>
+          <div class="step-box">
+            <h3>🎒 Mon sac</h3>
+            <ul>
+              <li><strong>Où :</strong> clique sur le <strong>sac de sport</strong> dans ta chambre chez Papa, ou clique <strong>2 fois sur l'étagère</strong> de ta chambre chez Maman.</li>
+              <li><strong>Comment jouer :</strong> coche avec <strong>A</strong> les matières du jour <strong>+ la Trousse + l'Agenda</strong> !</li>
+              <li><strong>Valider :</strong> appuie sur <strong>START ou SELECT</strong> ! Si rien ne manque, fanfare et sortie automatique !</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CACHETTES & FIN ANTI-SPOILER -->
+    <section id="secrets">
+      <h2>🗝️ Cachettes Secrètes, Astuces & Fin du Jeu</h2>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="step-grid">
+          <div class="step-box">
+            <h3>🦆 Cachette 1 : Anse de l'Étang</h3>
+            <p style="color:var(--muted); font-size:0.94rem;">À l'<strong>Étang Colbert</strong> (est du Parc), contourne le bassin par la gauche jusqu'en haut à gauche pour découvrir l'anse secrète des canards !</p>
+          </div>
+          <div class="step-box">
+            <h3>🌲 Cachette 2 : Clairière de Papi</h3>
+            <p style="color:var(--muted); font-size:0.94rem;">Dans le <strong>Jardin de Papi Jacques</strong>, passe par le petit chemin discret en haut à gauche entre les arbres pour trouver la clairière cachée !</p>
+          </div>
+          <div class="step-box">
+            <h3>⚽ Défi Secret du Ballon</h3>
+            <p style="color:var(--muted); font-size:0.94rem;">Dans la <strong>cour du collège</strong> ou au <strong>Parc</strong>, tape <strong>5 fois d'affilée</strong> dans le ballon rond qui roule : une étoile dorée et un carillon se déclenchent !</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="spoiler-box" id="spoiler-fin">
+        <strong style="font-size:1.1rem; color:#8a5200;">⚠️ ZONE SPOILER — Que se passe-t-il à 36 indices ?</strong>
+        <p style="color:var(--muted); font-size:0.92rem; margin:6px 0 12px;">Ne clique ici que si tu veux connaître la fin à l'avance !</p>
+        <button class="btn btn-gold" onclick="document.getElementById('spoiler-fin').classList.toggle('open')">👁️ Révéler / Cacher la fin</button>
+        <div class="spoiler-content">
+          <p>Dès ton <strong>36e indice</strong>, le jeu lance automatiquement la grande scène finale : une <strong>lettre spéciale</strong> écrite pour toi, puis l'écran du <strong>Trésor</strong> qui révèle le secret de l'étoile, et tu es transporté directement dans le <strong>Jardin de Papi Jacques</strong> devant l'étoile brillant au sol ! Tu pourras appuyer sur <strong>A</strong> devant l'étoile autant de fois que tu veux pour relire la lettre, et continuer à explorer le reste du jeu (jusqu'à 51/51) !</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p style="color:var(--gold); font-weight:700; margin-bottom:6px;">⭐ TIMSTAR — Guide Ultime pour Timothée ⭐</p>
+    <p><a href="index.html" style="color:#5ce1e6;">Retour à la page cadeau</a> • <a href="play.html" style="color:#5ce1e6;">Jouer en plein écran</a></p>
+  </footer>
+
+  <script>
+    const CLUE_GROUPS = [
+      {
+        title: "🏡 Quartier 1 — Les Maisons (10 indices : A01 à A10)",
+        items: [
+          ["A01", "Chez Papa (cuisine)", "Lire l'emploi du temps affiché au mur"],
+          ["A02", "Chez Maman (salon)", "Parler à Rouxy dans son panier"],
+          ["A03", "Chez Maman (salon)", "Lire le cahier ouvert sur la table"],
+          ["A04", "Chambre chez Maman", "Lire le mot de bienvenue sur ton bureau (étoile brillante !)"],
+          ["A05", "Chambre chez Papa", "Examiner ton sac de sport par terre (lance aussi Mon sac !)"],
+          ["A06", "Chambre chez Maman", "Lire les livres sur l'étagère (2e clic = mini-jeu Mon sac !)"],
+          ["A07", "Rue de Papa", "Parler à Papa le gendarme"],
+          ["A08", "Rue de Papa", "Examiner le passage piéton"],
+          ["A09", "Square chez Maman", "Lire la plaque du Square François Rude"],
+          ["A10", "Square chez Maman", "Parler à Maman devant la maison"]
+        ]
+      },
+      {
+        title: "🏫 Quartier 2 — Le Collège Romain Rolland (25 indices : B01–B13 & D01–D12)",
+        items: [
+          ["B01", "Parvis du Collège", "Lire le grand panneau « Collège Romain Rolland »"],
+          ["B02", "Parvis du Collège", "Parler à Ryan (élève de 6e)"],
+          ["B03", "Parvis du Collège", "Parler à Noa (élève de 6e)"],
+          ["B04", "Loge d'entrée", "Parler à Samia à la loge"],
+          ["B05", "Loge d'entrée", "Lire les horaires affichés sur la grille"],
+          ["B06", "Cour du Collège", "Parler à Malo (propose le mini-jeu Foot !)"],
+          ["B07", "Cour du Collège", "Parler à Chloé (élève de 5e)"],
+          ["B08", "Cour du Collège", "Examiner le banc de la cour"],
+          ["B09", "Hall du Collège", "Parler à Karim (propose le mini-jeu Karaté !)"],
+          ["B10", "Hall du Collège", "Lire le plan du hall"],
+          ["B11", "Hall du Collège", "Lire le mur d'affichage"],
+          ["B12", "Couloir des salles", "Lire la plaque de la salle A12"],
+          ["B13", "Couloir des salles", "Parler à Hugo (élève de 6e)"],
+          ["D01", "Salle de classe 6e2", "Parler à Mme Chartier (professeure)"],
+          ["D02", "Salle de classe 6e2", "Parler à Octave (élève de 6e2)"],
+          ["D05", "Salle de classe 6e2", "Lire le tableau de la classe"],
+          ["D06", "Salle de classe 6e2", "Examiner le bureau de la professeure"],
+          ["D03", "Self (cantine)", "Parler à Lila"],
+          ["D07", "Self (cantine)", "Lire le menu du self en images"],
+          ["D08", "Self (cantine)", "Examiner le comptoir et les plateaux"],
+          ["D04", "Bureau de Lise (depuis le Hall)", "Parler à Lise"],
+          ["D09", "CDI (depuis le Couloir)", "Examiner les étagères de BD et livres du CDI"],
+          ["D10", "CDI", "Examiner le tampon d'emprunt"],
+          ["D11", "Salle de Permanence (depuis le CDI)", "Examiner une table de permanence"],
+          ["D12", "Vestiaire EPS (depuis la Cour)", "Examiner le banc du vestiaire"]
+        ]
+      },
+      {
+        title: "🌳 Quartier 3 — Le Plessis-Robinson & La Famille (16 indices : C01–C15 + D13)",
+        items: [
+          ["C01", "Devant la Brigade", "Parler à l'habitant devant la gendarmerie"],
+          ["C02", "Devant la Brigade", "Examiner la voiture de la brigade"],
+          ["C03", "Dans le GARAGE (est Brigade)", "Parler à Tonton Mathieu (lance le coup de main Clé 12 !)"],
+          ["C04", "Le Parc", "Parler à Mamie Claudine (avec Léa, Louane et Agathe !)"],
+          ["C05", "Place de la Mairie", "Parler à Sophie Garnier, la factrice"],
+          ["C06", "École des Tilleuls", "Parler à Nadia Morel, la directrice"],
+          ["C07", "Grande Rue", "Parler à Tata Virginie (juste devant le Club de Karaté !)"],
+          ["C08", "Chez Mamie Myriam (nord Marché)", "Parler à Mamie Myriam"],
+          ["D13", "Chez Mamie Myriam", "Regarder sa télé et son livre sur l'espace"],
+          ["C09", "Station Tram T10", "Parler à Tonton Jean-Claude (et Céline à côté !)"],
+          ["C14", "Station Tram T10", "Lire le panneau T10 sur le quai"],
+          ["C10", "Grand'Place du Marché", "Parler à Papi Pierre (vendeur de nougats)"],
+          ["C15", "Grand'Place du Marché", "Examiner la fontaine du marché"],
+          ["C11", "Jardin de Papi (sud Parc)", "Parler à Papi Jacques (tarot)"],
+          ["C12", "Piscine (est Jardin Papi)", "Parler à Tonton Stéphane dans sa piscine !"],
+          ["C13", "La Fresque (nord Grande Rue)", "Admirer la grande fresque peinte en trompe-l'oeil"]
+        ]
+      }
+    ];
+
+    const KEY = 'timstar_guide51_v1';
+    let done = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const container = document.getElementById('clues-container');
+
+    function render() {
+      container.innerHTML = '';
+      CLUE_GROUPS.forEach(grp => {
+        const gdiv = document.createElement('div');
+        gdiv.className = 'clue-group';
+        gdiv.innerHTML = `<h3>${grp.title}</h3>`;
+        const list = document.createElement('div');
+        list.className = 'clue-list';
+        grp.items.forEach(([code, loc, desc]) => {
+          const isDone = done.includes(code);
+          const el = document.createElement('div');
+          el.className = 'clue' + (isDone ? ' done' : '');
+          el.innerHTML = `
+            <span class="box">${isDone ? '✓' : ''}</span>
+            <div><span class="code">${code}</span><strong>${loc}</strong><small>${desc}</small></div>
+          `;
+          el.onclick = () => {
+            if (done.includes(code)) done = done.filter(x => x !== code);
+            else done.push(code);
+            localStorage.setItem(KEY, JSON.stringify(done));
+            render();
+          };
+          list.appendChild(el);
+        });
+        gdiv.appendChild(list);
+        container.appendChild(gdiv);
+      });
+      document.getElementById('g-count').textContent = `${done.length} / 51`;
+      document.getElementById('g-fill').style.width = `${(done.length / 51) * 100}%`;
+    }
+
+    document.getElementById('btn-reset-guide').onclick = () => {
+      if (confirm('Remettre toutes les coches du guide à zéro ?')) {
+        done = [];
+        localStorage.setItem(KEY, '[]');
+        render();
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
