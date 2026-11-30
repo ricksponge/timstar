@@ -172,3 +172,40 @@ Script_PanneauMairie:
 Script_PanneauMarche:
     dire TEXTE_PANNEAU_MARCHE
     fin
+
+; --- Nouveaux panneaux 2D & vie Plessis-Robinson (Sprint 4) ---
+Script_PanneauMail:
+    dire TEXTE_PANNEAU_MAIL
+    fin
+
+Script_PanneauJardins:
+    dire TEXTE_PANNEAU_JARDINS
+    fin
+
+Script_PanneauBelvedere:
+    dire TEXTE_PANNEAU_BELVEDERE
+    fin
+
+Script_MailJardinier:
+    dire TEXTE_MAIL_JARDINIER
+    fin
+
+Script_JardinsVoisin:
+    dire TEXTE_JARDINS_VOISIN
+    fin
+
+Script_BelvedereVue:
+    dire TEXTE_BELVEDERE_VUE
+    fin
+
+Script_EcolePupitre:
+    dire TEXTE_ECOLE_PUPITRE
+    fin
+
+Script_MairieLivreOr:
+    dire TEXTE_MAIRIE_LIVRE_OR
+    fin
+
+Script_EtangPonton:
+    dire TEXTE_ETANG_PONTON
+    fin

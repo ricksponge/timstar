@@ -31,6 +31,6 @@ grille
 fin
 ; Un promeneur et un panneau vers le marche et l'etang
 perso habitant 12 8 regard=bas script=ViePassant1
-declencheur 12 12 1 1 mode=a script=PanneauMarche
-declencheur 8 7 2 1 mode=a script=BourgBanc
+declencheur 12 12 1 1 mode=a script=PanneauBelvedere
+declencheur 8 7 2 1 mode=a script=BelvedereVue
 declencheur 9 14 2 1 mode=a script=BourgBanc

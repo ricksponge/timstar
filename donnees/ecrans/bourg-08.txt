@@ -31,8 +31,8 @@ grille
 777777777::777777777
 fin
 ; Deux promeneurs et un panneau de direction au centre du Mail
-perso habitant 6 8 regard=bas script=ViePassant1
+perso habitant 6 8 regard=bas script=MailJardinier
 perso habitant 12 11 regard=gauche script=ViePassant2
-declencheur 11 14 1 1 mode=a script=PanneauCarrefour
+declencheur 11 14 1 1 mode=a script=PanneauMail
 declencheur 4 6 2 1 mode=a script=BourgBanc
 declencheur 14 6 2 1 mode=a script=BourgBanc

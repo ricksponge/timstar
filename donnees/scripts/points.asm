@@ -1,4 +1,5 @@
 ; AVENTURE: eleve
+INCLUDE "minijeux.inc"
 ; ============================================================
 ;  T102 (GitHub #229) : un script de 3 lignes par point de lecture du nouveau jeu (51).
 ;  dire le texte, poser le drapeau « lu », fin. Relire redit le meme texte ; le drapeau est deja pose, le compteur ne compte pas deux fois.
@@ -28,13 +29,30 @@ Script_Point_A04:
     fin
 
 Script_Point_A05:
+    si DR_LU_A05, .sacProposer5
     dire TEXTE_POINT_A05
     poser DR_LU_A05
+.sacProposer5
+    choix TEXTE_MJ_SAC_PROPOSER
+    selon .sacJouer5, .sacNon5
+.sacJouer5
+    dire TEXTE_MJ_SAC_REGLES
+    minijeu_ouvre MJ_SAC
+.sacNon5
     fin
 
 Script_Point_A06:
+    si DR_LU_A06, .sacProposer6
     dire TEXTE_POINT_A06
     poser DR_LU_A06
+    fin
+.sacProposer6
+    choix TEXTE_MJ_SAC_PROPOSER
+    selon .sacJouer6, .sacNon6
+.sacJouer6
+    dire TEXTE_MJ_SAC_REGLES
+    minijeu_ouvre MJ_SAC
+.sacNon6
     fin
 
 Script_Point_A07:
@@ -83,8 +101,16 @@ Script_Point_B05:
     fin
 
 Script_Point_B06:
+    si DR_LU_B06, .footProposer
     dire TEXTE_POINT_B06
     poser DR_LU_B06
+.footProposer
+    choix TEXTE_MJ_FOOT_PROPOSER
+    selon .footJouer, .footNon
+.footJouer
+    dire TEXTE_MJ_FOOT_REGLES
+    minijeu_ouvre MJ_FOOT
+.footNon
     fin
 
 Script_Point_B07:
@@ -98,8 +124,16 @@ Script_Point_B08:
     fin
 
 Script_Point_B09:
+    si DR_LU_B09, .karateProposer
     dire TEXTE_POINT_B09
     poser DR_LU_B09
+.karateProposer
+    choix TEXTE_MJ_KARATE_PROPOSER
+    selon .karateJouer, .karateNon
+.karateJouer
+    dire TEXTE_MJ_KARATE_REGLES
+    minijeu_ouvre MJ_KARATE
+.karateNon
     fin
 
 Script_Point_B10:

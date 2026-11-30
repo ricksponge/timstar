@@ -17,14 +17,14 @@ grandir !
 
 [carte_plessis]
 @
-CARTE DE LA VILLE
-Nord : Collège et
-Marché.
+CARTE DU PLESSIS :
+Nord-Est : Marché
+Est : Parc / Étang
 ---
 @
-Est : Parc, Étang
-et Piscine.
-Sud : Jardin Papi.
+Sud : Garage /
+Jardin de Papi.
+Ouest : École.
 
 [histoire_plessis]
 @
@@ -192,17 +192,17 @@ Vivement le cours
 de sport ! J'ai
 mes baskets !
 
-; --- Panneaux de direction ---
+; --- Panneaux de direction (100 % alignes sur la carte 2D) ---
 [panneau_carrefour]
 @
 NORD : Collège
-EST : Maman / Parc
+EST : Maman / T10
 SUD : Chez Papa
 
 [panneau_garage]
 @
 NORD : Mairie
-EST : Papi Jacques
+EST : Jardins/Papi
 OUEST : Brigade
 
 [panneau_parc]
@@ -212,8 +212,8 @@ EST : Étang
 SUD : Papi Jacques
 ---
 @
-OUEST : Square de
-Maman et Collège.
+OUEST : Mail du
+Plessis et Mairie.
 
 [panneau_piscine]
 @
@@ -326,19 +326,157 @@ skate, champion !
 [panneau_mairie]
 @
 PLACE MAIRIE :
-EST : Fresque
+EST : Mail / Parc
 SUD : Garage
 ---
 @
 OUEST : École et
-Brigade de Papa.
+Chez Papa.
 
 [panneau_marche]
 @
 MARCHÉ :
 NORD : Mamie
-SUD : Parc / Étang
+EST : Belvédère
 ---
 @
+SUD : Parc Sellier
 OUEST : Grande Rue
-et Ferme / T10.
+et Tram T10.
+
+; --- Nouveaux panneaux 2D & vie Plessis-Robinson (Sprint 4) ---
+[panneau_mail]
+@
+MAIL DU PLESSIS :
+NORD : Grande Rue
+EST : Parc Sellier
+---
+@
+SUD : Jardins
+OUEST : Mairie.
+
+[panneau_jardins]
+@
+CHEMIN JARDINS :
+NORD : Mail
+EST : Papi Jacques
+---
+@
+OUEST : Garage de
+Tonton Mathieu.
+
+[panneau_belvedere]
+@
+BELVÉDÈRE ÉTANG :
+SUD : Étang
+OUEST : Marché.
+
+[mail_jardinier] Jardinier
+Ici c'est la Cité-
+Jardin du Plessis-
+Robinson !
+---
+À l'est, file voir
+le grand Parc
+Henri-Sellier !
+
+[jardins_voisin] Voisin
+À l'ouest, Tonton
+Mathieu bricole
+dans son garage !
+---
+Et à l'est, Papi
+Jacques joue au
+tarot au jardin !
+
+[belvedere_vue]
+@
+Superbe vue sur
+l'Étang Colbert !
+---
+@
+Autrefois ici, les
+guinguettes dans
+les arbres !
+
+[ecole_pupitre]
+@
+Ton ancien pupitre
+de CM2 !
+---
+@
+Il reste un petit
+autocollant étoile
+sur le coin !
+
+[mairie_livre_or]
+@
+LIVRE D'OR MAIRIE
+« Bravo Timothée
+pour ta 6e ! »
+---
+@
+Signé : tout le
+Plessis-Robinson !
+
+[etang_ponton]
+@
+Plouf ! Un canard
+glisse sur
+l'Étang Colbert !
+---
+@
+Au sud, on entend
+déjà la piscine de
+Tonton Stéphane !
+
+; --- Mini-jeux en acces libre (Sprint 4 : Foot, Karate, Mon sac) ---
+[mj_foot_proposer] Malo
+Un mini-jeu de
+tir au but ?
+{choix}
+> Oui, on joue !
+> Plus tard
+
+[mj_foot_regles] Malo
+Gauche/Droite pour
+viser un coin,
+<BOUTON_A> pour tirer.
+---
+5 tirs au but !
+<BOUTON_B> pour quitter
+quand tu veux.
+
+[mj_karate_proposer] Karim
+Tu veux tester le
+mini-jeu Karaté ?
+{choix}
+> Oui, c'est parti
+> Plus tard
+
+[mj_karate_regles] Karim
+Un trait glisse :
+appuie <BOUTON_A> dans la
+zone verte !
+---
+5 coups à tenter !
+<BOUTON_B> pour quitter
+quand tu veux.
+
+[mj_sac_proposer]
+@
+Préparer ton sac
+en mini-jeu ?
+{choix}
+> Oui, je joue !
+> Plus tard
+
+[mj_sac_regles]
+@
+Croix : choisir,
+<BOUTON_A> : mettre au sac,
+SELECT : vérifier.
+---
+@
+<BOUTON_B> pour quitter
+quand tu veux !

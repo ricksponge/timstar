@@ -6,13 +6,13 @@
 ecran BOURG-06
 zone bourg
 
-nord aucun
+nord MOU-02
 est BOURG-04
 sud BOURG-01
 ouest MOU-01
 
 grille
-66666666666666666666
+666666666666666::666
 4eAf7TT/TTTTTTT..eAf
 5gAh4UUUUUUUUUU..gAh
 4pqr5iMMÉËÌÍMMoN.pqr

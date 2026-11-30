@@ -34,3 +34,4 @@ porte 10 16 vers BOURG-06 10 8
 
 perso habitant 11 6 regard=bas script=EcoleSouvenir
 declencheur 6 2 4 2 mode=a script=EcoleTableau
+declencheur 4 8 4 1 mode=a script=EcolePupitre

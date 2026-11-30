@@ -31,7 +31,7 @@ grille
 77777777777777777777
 fin
 ; Un voisin en balade et un panneau vers le garage et le jardin
-perso habitant 13 12 regard=gauche script=ViePassant2
-declencheur 8 12 1 1 mode=a script=PanneauGarage
+perso habitant 13 12 regard=gauche script=JardinsVoisin
+declencheur 8 12 1 1 mode=a script=PanneauJardins
 declencheur 4 6 2 1 mode=a script=BourgBanc
 declencheur 14 6 2 1 mode=a script=BourgBanc

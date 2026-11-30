@@ -36,3 +36,4 @@ porte 10 16 vers BOURG-04 10 7
 perso habitant 11 6 regard=bas script=MairiePlessis
 declencheur 6 2 4 2 mode=a script=CartePlessis
 declencheur 2 4 4 2 mode=a script=HistoirePlessis
+declencheur 6 8 4 3 mode=a script=MairieLivreOr

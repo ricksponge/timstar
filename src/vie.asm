@@ -62,10 +62,12 @@ wViePopY:         ds 1                ; Y OAM
 wViePopTuile:     ds 1                ; tuile (coeur ou etoile)
 wViePopAttr:      ds 1                ; attribut OAM
 
-; Bulle « ! » de proximite au-dessus d'un habitant ayant du nouveau
+; Bulle « ! » de proximite au-dessus d'un habitant ou etincelle doree sur objet lisible
 wVieBulleActif:   ds 1
 wVieBulleX:       ds 1
 wVieBulleY:       ds 1
+wVieBulleTuile:   ds 1
+wVieBulleAttr:    ds 1
 
 ; Deux particules d'ambiance (papillons / feuilles) sur les ecrans exterieurs
 wVieAmb1X:        ds 1
@@ -83,6 +85,7 @@ wVieBalY:         ds 1
 wVieBalVX:        ds 1                ; vitesse X signee (-2..+2)
 wVieBalVY:        ds 1                ; vitesse Y signee (-2..+2)
 wVieBalFrein:     ds 1                ; compteur de ralentissement du ballon
+wVieBalCombo:     ds 1                ; combo de tirs (5 tirs = etoile doree !)
 
 ; Travail interne de VieTour_corps
 wVieIdx:          ds 1
@@ -247,9 +250,9 @@ VieDessiner:
     ld [hli], a
     ld a, [wVieBulleX]
     ld [hli], a
-    ld a, VIE_TUILE_BULLE
+    ld a, [wVieBulleTuile]
     ld [hli], a
-    ld a, VIE_ATTR_ROUGE
+    ld a, [wVieBulleAttr]
     ld [hl], a
 .apresBulle
 
@@ -363,6 +366,8 @@ VieResetEcran:
     ld [wViePoussTimer], a
     ld [wVieBulleActif], a
     ld [wVieEauPhase], a
+    ld [wVieBalCombo], a
+    call LireCopierListe
     call VieResetPersos
 
     ; Detecte eau/piscine (BOURG-14, BOURG-15 ou accent eau) ou tele de Mamie Myriam (INT-14)
@@ -458,8 +463,9 @@ VieTour_corps:
     ld a, [wVieSkate]
     xor 1
     ld [wVieSkate], a
-    ld a, BRUIT_VALIDER
+    ld a, BRUIT_MJBON
     call DemanderBruitage
+    call ViePoussiere_corps
 .apresToggleSkate
 
     ; --- 0b. Physique du ballon interactif (taper dedans + roule + rebondit !) ---
@@ -540,7 +546,7 @@ VieMajBulle:
     ld [wVieBulleActif], a
     ld a, [wNbPresents]
     and a
-    ret z
+    jr z, .bulleObjets
     ld b, a                     ; B = nb restants
     xor a
     ld [wVieIdx], a
@@ -606,6 +612,10 @@ VieMajBulle:
     ld a, 19
 .yOk
     ld [wVieBulleY], a
+    ld a, VIE_TUILE_BULLE
+    ld [wVieBulleTuile], a
+    ld a, VIE_ATTR_ROUGE
+    ld [wVieBulleAttr], a
     ld a, 1
     ld [wVieBulleActif], a
     pop bc
@@ -616,6 +626,115 @@ VieMajBulle:
     inc [hl]
     dec b
     jr nz, .boucle
+.bulleObjets
+    ; Aucun PNJ proche : on scanne les objets lisibles (mode=a) non encore lus !
+    ld hl, wLireListe
+    ld b, 4                         ; LIRE_MAX = 4
+    xor a
+    ld [wVieIdx], a
+.boucleObj
+    push bc
+    ld a, [hl]                      ; col ($FF = fin de liste)
+    cp $FF
+    jp z, .finObj
+    push hl
+    ; Deja lu sur cet ecran ? (bit wVieIdx de wSignalDecl[wEcranNum])
+    ld a, [wEcranNum]
+    ld e, a
+    ld d, 0
+    ld hl, wSignalDecl
+    add hl, de
+    ld c, [hl]                      ; C = masque des declencheurs deja lus
+    ld a, [wVieIdx]
+    inc a
+    ld b, a
+    ld a, 1
+.decMask
+    dec b
+    jr z, .maskOk
+    add a
+    jr .decMask
+.maskOk
+    and c
+    pop hl
+    jr nz, .suivObj
+    ; Verifier mode == 1 (MODE_A)
+    push hl
+    ld de, 4
+    add hl, de
+    ld a, [hl]
+    pop hl
+    cp 1
+    jr nz, .suivObj
+    ; Coordonnees pixels : col*8, ligne*8
+    ld a, [hl]
+    add a
+    add a
+    add a
+    ld c, a                         ; C = objX
+    push hl
+    inc hl
+    ld a, [hl]
+    pop hl
+    add a
+    add a
+    add a
+    ld b, a                         ; B = objY
+    ; Distance max : 64 px dans INT-10 (didacticiel bureau visible au reveil !), 36 px ailleurs
+    ld a, [wEcranNum]
+    cp E_INT_10
+    ld a, 36
+    jr nz, .seuilOk
+    ld a, 64
+.seuilOk
+    ld d, a
+    ldh a, [hJoueurX]
+    sub c
+    jr nc, .odxPos
+    cpl
+    inc a
+.odxPos
+    cp d
+    jr nc, .suivObj
+    ldh a, [hJoueurY]
+    sub b
+    jr nc, .odyPos
+    cpl
+    inc a
+.odyPos
+    cp d
+    jr nc, .suivObj
+    ; Objet proche ! Etincelle doree juste au-dessus
+    ld a, c
+    add 12
+    ld [wVieBulleX], a
+    ld a, b
+    add 12
+    cp 19
+    jr nc, .oyOk
+    ld a, 19
+.oyOk
+    ld [wVieBulleY], a
+    ld a, VIE_TUILE_ETOILE
+    ld [wVieBulleTuile], a
+    ld a, VIE_ATTR_JAUNE
+    ld [wVieBulleAttr], a
+    ld a, 1
+    ld [wVieBulleActif], a
+    pop bc
+    ret
+.suivObj
+    ld de, 8
+    add hl, de
+    pop bc
+    ld a, [wVieIdx]
+    inc a
+    ld [wVieIdx], a
+    dec b
+    jp nz, .boucleObj
+    ret
+.finObj
+    pop bc
     ret
 
 ; Fait flotter 2 petites particules (papillons / feuilles) en douceur a travers l'ecran.
@@ -1081,6 +1200,16 @@ VieMajBallon:
     jr nc, .bougerBal           ; evite le double bruitage dans la meme demi-seconde
     ld a, BRUIT_MJBON
     call DemanderBruitage
+    ; Combo de 5 tirs au ballon = pop d'etoile doree !
+    ld hl, wVieBalCombo
+    inc [hl]
+    ld a, [hl]
+    cp 5
+    jr c, .pasComboBal
+    xor a
+    ld [hl], a
+    call VieDecouverte_corps
+.pasComboBal
     ld a, 28
     ld [wVieBalFrein], a
     xor a

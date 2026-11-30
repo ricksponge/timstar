@@ -11,7 +11,7 @@ zone interieur
 
 nord aucun
 est BOURG-12
-sud aucun
+sud BOURG-06
 ouest MOU-03
 
 grille
@@ -30,9 +30,9 @@ grille
 ÆÀÀîáèÝæИçãéîèЗßàÀÀÆ
 ÆÀÀÀúÀÀÀÀÀÀÀÀÀúÀÀÀÀÆ
 ÆÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÆ
-ÆÀÀÀÀÀÐÑÀÀÀÀÐÑÀÀÀÀÀÆ
-ÆÀÀÀÃÀÀÀÀÀÀÀÀÀÀÀÃÀÀÆ
-ÆÀÀÀÅÀÀÀÀÀÀÀÀÀÀÀÅÀÀÆ
+ÆÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÀÆ
+ÆÀÀÀÃÀÐÑÀÀÀÀÐÑÀÀÀÀÀÆ
+ÆÆÆÆÆÆÆÆÆÆÆÆÆÆÆÇÇÆÆÆ
 fin
 ; La porte de chez maman (la maison de gauche) : on arrive dans la piece de vie, en bas, devant le paillasson.
 porte 5 8 vers INT-09 9 15
@@ -45,5 +45,5 @@ perso croise_educatrice 11 7 regard=bas script=Point_A10
 ; A09 : la plaque du square François Rude
 declencheur 3 11 15 2 mode=a script=Point_A09
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
-declencheur 6 15 2 1 mode=a script=BourgBanc
-declencheur 12 15 2 1 mode=a script=BourgBanc
+declencheur 6 16 2 1 mode=a script=BourgBanc
+declencheur 12 16 2 1 mode=a script=BourgBanc

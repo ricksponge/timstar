@@ -56,34 +56,69 @@ MACRO CARTE_LANCEMENT   ; \1 = heros, \2 = rang de l'episode (1 a 32), \3 = l'ec
     db \1, \2, \3
 ENDM
 
-; --- les lieux ---------------------------------------------------------------------------------------------------
-; Depuis le 25 novembre 2026, Timothee (HEROS_ELEVE) est le seul heros jouable et le village du gendarme est un « village voisin
-; a pied » (liaison BOURG-02 est <-> BOURG-16) : le village se voit donc avec le masque du gendarme ET celui de l'eleve.
+; --- les lieux (projection exacte de la grille 2D euclidienne 6x4) -----------------------------------------------
+; Colonnes x=0..5 -> col = 2, 5, 8, 11, 14, 17 (pas de 3) ; rangees y=0..3 -> rang = 3, 6, 9, 12 (pas de 3).
+; Tous les ecrans exterieurs apparaissent au fur et a mesure de l'exploration, relies par leurs vraies routes !
 DEF MASQUE_VILLAGE EQU (1 << HEROS_GENDARME) | (1 << HEROS_ELEVE)
-DEF MASQUE_QUARTIER EQU (1 << HEROS_ELEVE)      ; le quartier de Timothee : ni le gendarme ni les autres ne le voient
-; Le village du gendarme (les quatre ecrans du bourg), comme la carte de la version 1 :
-;       ecole --- mairie
-;         |         |
-;      brigade --- rue
+DEF MASQUE_QUARTIER EQU (1 << HEROS_ELEVE)
 CarteTableLieux:
-    CARTE_LIEU MASQUE_VILLAGE, E_BOURG_06, 5, 5, 3, 4, CarteNomEcole
-    CARTE_LIEU MASQUE_VILLAGE, E_BOURG_04, 13, 5, 11, 4, CarteNomMairie
-    CARTE_LIEU MASQUE_VILLAGE, E_BOURG_01, 5, 10, 2, 11, CarteNomBrigade
-    CARTE_LIEU MASQUE_VILLAGE, E_BOURG_02, 13, 10, 11, 11, CarteNomRue
-    ; Le quartier de Timothee (defaut de docs/reprise.md, section 5 : la page disait « Aucun lieu connu » meme a la fin, parce que
-    ; AUCUN ecran de l'eleve n'avait de ligne ici). Les memes trois points que le voyage rapide (voyage.asm), hors du village :
-    ; le college en haut (rangee 2), les deux maisons en bas (rangee 13), le nom a droite de la case. Seul l'eleve les voit.
-    CARTE_LIEU MASQUE_QUARTIER, E_MOU_05, 7, 2, 9, 2, CarteNomCollege
-    CARTE_LIEU MASQUE_QUARTIER, E_MOU_01, 3, 13, 5, 13, CarteNomPapa
-    CARTE_LIEU MASQUE_QUARTIER, E_MOU_02, 10, 13, 12, 13, CarteNomMaman
+    ; Rangee y=0 (rang 3) : College (x=0), Fresque (x=3)
+    CARTE_LIEU MASQUE_QUARTIER, E_MOU_05,   2,  3,  4,  3, CarteNomCollege
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_11, 11, 3, 13,  3, CarteNomFresque
+    ; Rangee y=1 (rang 6) : Rue (x=0), Maman (x=1), T10 (x=2), Grande Rue (x=3), Marche (x=4), Belvedere (x=5)
+    CARTE_LIEU MASQUE_QUARTIER, E_MOU_03,   2,  6,  1,  5, CarteNomVide
+    CARTE_LIEU MASQUE_QUARTIER, E_MOU_02,   5,  6,  4,  5, CarteNomMaman
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_12, 8,  6,  8,  5, CarteNomTram
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_09, 11, 6, 11,  5, CarteNomVide
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_10, 14, 6, 13,  5, CarteNomMarche
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_07, 17, 6, 17,  5, CarteNomVide
+    ; Rangee y=2 (rang 9) : Papa (x=0), Ecole (x=1), Mairie (x=2), Mail (x=3), Parc (x=4), Etang (x=5)
+    CARTE_LIEU MASQUE_QUARTIER, E_MOU_01,   2,  9,  1, 10, CarteNomPapa
+    CARTE_LIEU MASQUE_VILLAGE,  E_BOURG_06, 5,  9,  4,  8, CarteNomEcole
+    CARTE_LIEU MASQUE_VILLAGE,  E_BOURG_04, 8,  9,  7,  8, CarteNomMairie
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_08, 11, 9, 11,  8, CarteNomVide
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_13, 14, 9, 13,  8, CarteNomParc
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_14, 17, 9, 16,  8, CarteNomEtang
+    ; Rangee y=3 (rang 12) : Brigade (x=1), Garage (x=2), Jardins (x=3), Papi (x=4), Piscine (x=5)
+    CARTE_LIEU MASQUE_VILLAGE,  E_BOURG_01, 5, 12,  2, 13, CarteNomBrigade
+    CARTE_LIEU MASQUE_VILLAGE,  E_BOURG_02, 8, 12,  7, 13, CarteNomRue
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_05, 11, 12, 11, 13, CarteNomVide
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_16, 14, 12, 13, 13, CarteNomPapi
+    CARTE_LIEU MASQUE_QUARTIER, E_BOURG_15, 17, 12, 16, 13, CarteNomPisc
     db CARTE_FIN
 
-; --- les traits (les routes) ---------------------------------------------------------------------------------------
+; --- les traits (toutes les liaisons reelles de la carte 2D) -------------------------------------------------------
 CarteTableTraits:
-    CARTE_TRAIT MASQUE_VILLAGE, E_BOURG_06, E_BOURG_04, 7, 5, CTS_H, 5
-    CARTE_TRAIT MASQUE_VILLAGE, E_BOURG_01, E_BOURG_02, 7, 10, CTS_H, 5
-    CARTE_TRAIT MASQUE_VILLAGE, E_BOURG_06, E_BOURG_01, 5, 6, CTS_V, 4
-    CARTE_TRAIT MASQUE_VILLAGE, E_BOURG_04, E_BOURG_02, 13, 6, CTS_V, 4
+    ; Horizontaux y=1 (rang 6)
+    CARTE_TRAIT MASQUE_QUARTIER, E_MOU_03,   E_MOU_02,   3,  6, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_MOU_02,   E_BOURG_12, 6,  6, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_12, E_BOURG_09, 9,  6, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_09, E_BOURG_10, 12, 6, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_10, E_BOURG_07, 15, 6, CTS_H, 2
+    ; Horizontaux y=2 (rang 9)
+    CARTE_TRAIT MASQUE_QUARTIER, E_MOU_01,   E_BOURG_06, 3,  9, CTS_H, 2
+    CARTE_TRAIT MASQUE_VILLAGE,  E_BOURG_06, E_BOURG_04, 6,  9, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_04, E_BOURG_08, 9,  9, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_08, E_BOURG_13, 12, 9, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_13, E_BOURG_14, 15, 9, CTS_H, 2
+    ; Horizontaux y=3 (rang 12)
+    CARTE_TRAIT MASQUE_VILLAGE,  E_BOURG_01, E_BOURG_02, 6, 12, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_02, E_BOURG_05, 9, 12, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_05, E_BOURG_16, 12, 12, CTS_H, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_16, E_BOURG_15, 15, 12, CTS_H, 2
+    ; Verticaux
+    CARTE_TRAIT MASQUE_QUARTIER, E_MOU_05,   E_MOU_03,   2,  4, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_MOU_03,   E_MOU_01,   2,  7, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_MOU_02,   E_BOURG_06, 5,  7, CTS_V, 2
+    CARTE_TRAIT MASQUE_VILLAGE,  E_BOURG_06, E_BOURG_01, 5, 10, CTS_V, 2
+    CARTE_TRAIT MASQUE_VILLAGE,  E_BOURG_04, E_BOURG_02, 8, 10, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_11, E_BOURG_09, 11, 4, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_09, E_BOURG_08, 11, 7, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_08, E_BOURG_05, 11, 10, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_10, E_BOURG_13, 14, 7, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_13, E_BOURG_16, 14, 10, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_07, E_BOURG_14, 17, 7, CTS_V, 2
+    CARTE_TRAIT MASQUE_QUARTIER, E_BOURG_14, E_BOURG_15, 17, 10, CTS_V, 2
     db CARTE_FIN
 
 ; --- les interieurs : dedans, c'est le lieu de la porte qui clignote ----------------------------------------------------
@@ -100,7 +135,7 @@ CarteTableDedans:
     CARTE_DEDANS E_INT_09, E_MOU_02
     CARTE_DEDANS E_INT_10, E_MOU_02
     CARTE_DEDANS E_INT_11, E_MOU_01
-    CARTE_DEDANS E_INT_14, E_BOURG_04
+    CARTE_DEDANS E_INT_14, E_BOURG_10
     CARTE_DEDANS E_MOU_06, E_MOU_05
     CARTE_DEDANS E_MOU_07, E_MOU_05
     CARTE_DEDANS E_MOU_08, E_MOU_05
@@ -121,11 +156,19 @@ CarteTableLancements:
     CARTE_LANCEMENT HEROS_GENDARME, 1, E_BOURG_01      ; « Premier jour » : la brigade, le bourg (docs/v2/21, episode 1)
     db CARTE_FIN
 
-; --- les noms (16 caracteres au plus, jamais plus que la place avant le bord droit) ---------------------------------------
-CarteNomEcole:    db "École", 0
-CarteNomMairie:   db "Mairie", 0
-CarteNomBrigade:  db "Brigade", 0
-CarteNomRue:      db "Garage", 0
+; --- les noms courts (jamais de debordement) -------------------------------------------------------------------------
+CarteNomEcole:    db "Écol", 0
+CarteNomMairie:   db "Mair", 0
+CarteNomBrigade:  db "Brig.", 0
+CarteNomRue:      db "Gar.", 0
 CarteNomCollege:  db "Collège", 0
 CarteNomPapa:     db "Papa", 0
-CarteNomMaman:    db "Maman", 0
+CarteNomMaman:    db "Mam.", 0
+CarteNomFresque:  db "Fresq", 0
+CarteNomTram:     db "T10", 0
+CarteNomMarche:   db "Marc", 0
+CarteNomParc:     db "Parc", 0
+CarteNomEtang:    db "Éta", 0
+CarteNomPapi:     db "Papi", 0
+CarteNomPisc:     db "Pis", 0
+CarteNomVide:     db 0
