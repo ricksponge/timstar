@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIMSTAR — Le jeu cadeau pour Timothée !</title>
+  <meta name="description" content="Un vrai jeu Game Boy Color créé spécialement pour Timothée et sa rentrée en 6e au Plessis-Robinson !" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #0b1437;
+      --sky-mid: #162963;
+      --sky-bot: #1f4188;
+      --gold: #ffd447;
+      --gold-dark: #f2a900;
+      --mint: #4be39b;
+      --coral: #ff6b6b;
+      --cyan: #5ce1e6;
+      --card: rgba(255, 255, 255, 0.96);
+      --ink: #16203d;
+      --muted: #4b587c;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 35%, #eef5ff 35.1%, #eef5ff 100%);
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* --- HERO CIEL ÉTOILÉ --- */
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 48px 20px 90px;
+      color: #fff;
+      background: radial-gradient(circle at 80% 18%, rgba(255, 212, 71, 0.22), transparent 36%),
+                  linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 68%, var(--sky-bot) 100%);
+      overflow: hidden;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff7c2;
+      animation: twinkle 3s infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.4); }
+    }
+
+    .shooting-star {
+      position: absolute;
+      top: 14%;
+      left: -120px;
+      width: 110px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), #fff);
+      border-radius: 99px;
+      transform: rotate(-16deg);
+      animation: shoot 5.5s infinite ease-in;
+      opacity: 0;
+    }
+
+    @keyframes shoot {
+      0% { transform: translateX(0) translateY(0) rotate(-16deg); opacity: 0; }
+      8% { opacity: 1; }
+      28% { transform: translateX(130vw) translateY(-28vh) rotate(-16deg); opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    .badge-cadeau {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 212, 71, 0.16);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      margin-bottom: 20px;
+      box-shadow: 0 0 24px rgba(255, 212, 71, 0.25);
+    }
+
+    .hero h1 {
+      position: relative;
+      z-index: 2;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(2.1rem, 7vw, 4.2rem);
+      color: var(--gold);
+      text-shadow: 0 5px 0 #9e5c00, 0 12px 30px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-sub {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(1.1rem, 2.8vw, 1.45rem);
+      max-width: 660px;
+      color: #dbe9ff;
+      margin-bottom: 30px;
+    }
+
+    .hero-sub strong { color: var(--gold); }
+
+    .hero-showcase {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 32px;
+    }
+
+    .box-art {
+      width: 175px;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 212, 71, 0.55);
+      transform: rotate(-3deg);
+      transition: transform 0.3s ease;
+    }
+    .box-art:hover { transform: rotate(0deg) scale(1.04); }
+
+    .gbc-shell {
+      background: linear-gradient(145deg, #2d5be3, #1b3ca8);
+      padding: 16px 16px 26px;
+      border-radius: 18px 18px 36px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.3);
+      width: 280px;
+    }
+
+    .gbc-bezel {
+      background: #1a1f2e;
+      padding: 12px 12px 16px;
+      border-radius: 10px 10px 22px 10px;
+    }
+
+    .gbc-screen {
+      width: 100%;
+      display: block;
+      border-radius: 4px;
+      image-rendering: pixelated;
+    }
+
+    .gbc-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.52rem;
+      color: #9fb4e0;
+      margin-top: 8px;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe26a, var(--gold-dark));
+      color: #1c1600;
+      box-shadow: 0 6px 0 #9e6500, 0 12px 24px rgba(0, 0, 0, 0.3);
+    }
+    .btn-gold:hover { transform: translateY(-2px); }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(6px);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Collines en bas du hero */
+    .hills {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 70px;
+      pointer-events: none;
+    }
+
+    /* --- SECTIONS --- */
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 18px 80px;
+    }
+
+    section {
+      margin-top: 48px;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .section-title .pill {
+      display: inline-block;
+      background: #dce8ff;
+      color: #1f4188;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .section-title h2 {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      color: var(--ink);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(22, 41, 99, 0.08);
+      border: 2px solid rgba(31, 65, 136, 0.08);
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      align-items: center;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, #f4f8ff, #e6f0ff);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      border: 2px solid #d2e2ff;
+    }
+
+    .stat-num {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.35rem;
+      color: #1f4188;
+      margin-bottom: 6px;
+    }
+
+    .stat-lbl {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* --- GALERIE CAPTURES --- */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .shot {
+      background: #fff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(22, 41, 99, 0.09);
+      border: 2px solid #dbe7ff;
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    .shot:hover { transform: translateY(-4px); }
+
+    .shot img {
+      width: 100%;
+      display: block;
+      image-rendering: pixelated;
+      background: #0b1437;
+    }
+
+    .shot figcaption {
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .shot figcaption small {
+      display: block;
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    /* --- COMMANDES MIYOO --- */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .ctrl {
+      background: #f7faff;
+      border-radius: 16px;
+      padding: 16px;
+      border: 2px solid #dce8ff;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .keycap {
+      flex-shrink: 0;
+      min-width: 48px;
+      height: 48px;
+      padding: 0 10px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #2b4db8, #193282);
+      color: var(--gold);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 0 #0d1c4d;
+    }
+
+    .ctrl strong { display: block; font-size: 1rem; }
+    .ctrl span { font-size: 0.88rem; color: var(--muted); }
+
+    /* --- FAMILLE --- */
+    .family-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .ftag {
+      background: #fff;
+      border: 2px solid #d5e4ff;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 10px rgba(22, 41, 99, 0.05);
+    }
+
+    /* --- INDICES SECRETS (SPOILER CARDS) --- */
+    .hints-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .hint-card {
+      background: #fff;
+      border-radius: 18px;
+      border: 2px dashed #9cb8f0;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hint-card:hover { border-color: #1f4188; background: #fbfdff; }
+
+    .hint-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .hint-pill {
+      font-size: 0.75rem;
+      background: #fff3c4;
+      color: #8a5a00;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hint-body {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e4ecff;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .hint-card.open {
+      border-style: solid;
+      border-color: var(--mint);
+      background: #f4fff9;
+    }
+
+    .hint-card.open .hint-body { display: block; }
+    .hint-card.open .hint-pill { background: var(--mint); color: #094228; }
+
+    /* --- LIGHTBOX --- */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 14, 38, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      cursor: zoom-out;
+    }
+
+    .lightbox.show { display: flex; }
+
+    .lightbox img {
+      max-width: min(92vw, 680px);
+      max-height: 84vh;
+      border-radius: 14px;
+      image-rendering: pixelated;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 4px var(--gold);
+    }
+
+    /* --- FOOTER --- */
+    footer {
+      text-align: center;
+      padding: 36px 20px 54px;
+      background: linear-gradient(180deg, #162963, #0b1437);
+      color: #cfe0ff;
+    }
+
+    footer .love {
+      font-size: 1.15rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    footer a { color: var(--cyan); }
+
+    /* --- CONFETTI --- */
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 1000;
+      animation: fall 2.6s linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO CADEAU -->
+  <header class="hero">
+    <div class="stars" id="stars"></div>
+    <div class="shooting-star"></div>
+
+    <div class="badge-cadeau">🎁 CADEAU SPÉCIAL RENTRÉE EN 6e</div>
+    <h1>TIMSTAR</h1>
+    <p class="hero-sub">
+      Bienvenue dans <strong>ton propre jeu Game Boy Color</strong>, Timothée !
+      Explore tout <strong>Le Plessis-Robinson</strong>, retrouve toute la famille, joue aux mini-jeux et perce le mystère de l'étoile tombée du ciel…
+    </p>
+
+    <div class="hero-showcase">
+      <img class="box-art" src="images/jaquette_timstar.png" alt="Jaquette Game Boy Color TIMSTAR" />
+      <div class="gbc-shell">
+        <div class="gbc-bezel">
+          <img class="gbc-screen" src="images/ecran_titre.png" alt="Écran titre TIMSTAR sur Game Boy Color" />
+          <div class="gbc-label">GAME BOY COLOR</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <button class="btn btn-gold" id="btn-celebrate">✨ Lancer les étoiles !</button>
+      <a class="btn btn-outline" href="#indices">🔍 Voir les indices</a>
+      <a class="btn btn-outline" href="https://github.com/ricksponge/timstar/raw/main/miyoo/Roms/GBC/TIMSTAR.gbc" download>💾 Télécharger la ROM (.gbc)</a>
+    </div>
+
+    <svg class="hills" viewBox="0 0 1440 80" preserveAspectRatio="none">
+      <path d="M0,48 C280,0 520,80 860,32 C1120,-4 1300,56 1440,26 L1440,80 L0,80 Z" fill="#eef5ff" />
+    </svg>
+  </header>
+
+  <main>
+
+    <!-- L'HISTOIRE -->
+    <section id="histoire">
+      <div class="section-title">
+        <span class="pill">🌟 L'Aventure</span>
+        <h2>Une mystérieuse étoile sur Le Plessis-Robinson</h2>
+      </div>
+      <div class="card">
+        <div class="story-grid">
+          <div>
+            <p style="font-size: 1.08rem; margin-bottom: 14px;">
+              Cette nuit, une <strong>étoile filante géante</strong> a traversé le ciel du Plessis-Robinson !
+              Au réveil dans ta chambre, tout le monde en parle : chez Maman avec Rouxy, chez Papa, au <strong>collège Romain Rolland</strong>, au <strong>marché</strong>, au <strong>Parc Henri-Sellier</strong> et jusqu'au <strong>Club de Karaté</strong> !
+            </p>
+            <p style="font-size: 1.05rem; color: var(--muted);">
+              Promène-toi librement dans les 41 lieux du jeu, parle à toute la famille, examine les objets qui brillent et réunis <strong>36 indices</strong> pour découvrir la vérité sur l'étoile… et une surprise gardée rien que pour toi !
+            </p>
+          </div>
+          <img src="images/chambre.png" alt="Chambre de Timothée" style="width:100%; border-radius:16px; image-rendering:pixelated; box-shadow:0 10px 24px rgba(22,41,99,0.15);" />
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num">41</div>
+            <div class="stat-lbl">Lieux reliés à explorer</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">51</div>
+            <div class="stat-lbl">Indices (36 pour le secret !)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">4</div>
+            <div class="stat-lbl">Coups de main bonus</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">3</div>
+            <div class="stat-lbl">Mini-jeux en pixel-art</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPTURES D'ECRAN -->
+    <section id="galerie">
+      <div class="section-title">
+        <span class="pill">📸 En images</span>
+        <h2>Découvre le jeu sur ta console</h2>
+      </div>
+      <div class="gallery">
+        <figure class="shot" onclick="openShot(this)">
+          <img src="images/cour_college.png" alt="Cour du collège Romain Rolland" />
+          <figcaption>La cour du collège<small>Tape dans le ballon et défie Malo au foot !</small></figcaption>
+        </figure>
+        <figure class="shot" onclick="openShot(this)">
+          <img src="images/club_karate.png" alt="Club de Karaté du Plessis-Robinson" />
+          <figcaption>Ton Club de Karaté<small>Un vrai dojo dans la Grande Rue avec ton Sensei !</small></figcaption>
+        </figure>
+        <figure class="shot" onclick="openShot(this)">
+          <img src="images/carnet.png" alt="Carnet d'aventure START" />
+          <figcaption>Ton Carnet (START)<small>Suis tes indices par quartier et tes 4 coups de main.</small></figcaption>
+        </figure>
+        <figure class="shot" onclick="openShot(this)">
+          <img src="images/minijeu_foot.png" alt="Mini-jeu Foot tir au but" />
+          <figcaption>Mini-jeu : Foot<small>5 tirs au but contre un gardien de plus en plus vif !</small></figcaption>
+        </figure>
+        <figure class="shot" onclick="openShot(this)">
+          <img src="images/minijeu_karate.png" alt="Mini-jeu Karaté" />
+          <figcaption>Mini-jeu : Karaté<small>Frappe dans le vert pour décrocher ta ceinture !</small></figcaption>
+        </figure>
+        <figure class="shot" onclick="openShot(this)">
+          <img src="images/minijeu_sac.png" alt="Mini-jeu Mon sac" />
+          <figcaption>Mini-jeu : Mon sac<small>Prépare ton cartable de 6e selon l'emploi du temps !</small></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- COMMANDES -->
+    <section id="commandes">
+      <div class="section-title">
+        <span class="pill">🎮 Livret du joueur</span>
+        <h2>Les commandes sur ta Miyoo Mini</h2>
+      </div>
+      <div class="card">
+        <div class="controls-grid">
+          <div class="ctrl">
+            <div class="keycap">✚</div>
+            <div><strong>Croix</strong><span>Te déplacer et viser dans les mini-jeux</span></div>
+          </div>
+          <div class="ctrl">
+            <div class="keycap">A</div>
+            <div><strong>Parler / Lire</strong><span>Interagir avec les gens, panneaux et objets brillants</span></div>
+          </div>
+          <div class="ctrl">
+            <div class="keycap">B</div>
+            <div><strong>Courir vite</strong><span>Maintiens B pour sprinter dans tout le Plessis !</span></div>
+          </div>
+          <div class="ctrl">
+            <div class="keycap">START</div>
+            <div><strong>Carnet & Carte</strong><span>Voir tes 36 indices, la carte 2D et le voyage rapide</span></div>
+          </div>
+        </div>
+        <p style="text-align:center; margin-top:18px; color:var(--muted); font-size:0.95rem;">
+          💡 <strong>Astuce :</strong> regarde les petites <strong>étoiles brillantes</strong> au-dessus des objets et les <strong>! rouges</strong> au-dessus des habitants — ils ont quelque chose à te dire !
+        </p>
+      </div>
+    </section>
+
+    <!-- LA FAMILLE -->
+    <section id="famille">
+      <div class="section-title">
+        <span class="pill">💛 Toute la famille est là !</span>
+        <h2>Qui vas-tu croiser au Plessis-Robinson ?</h2>
+      </div>
+      <div class="family-tags">
+        <span class="ftag">👮 Papa (à la brigade & dans la rue)</span>
+        <span class="ftag">🏡 Maman & 🐶 Rouxy (chez Maman)</span>
+        <span class="ftag">🔧 Tonton Mathieu (dans son garage)</span>
+        <span class="ftag">🩺 Tata Virginie (Grande Rue)</span>
+        <span class="ftag">🏊 Tonton Stéphane (dans sa piscine !)</span>
+        <span class="ftag">📺 Mamie Myriam (devant son jeu télé)</span>
+        <span class="ftag">🍯 Papi Pierre (ses nougats au marché)</span>
+        <span class="ftag">🌳 Mamie Claudine, Léa, Louane & Agathe (au Parc)</span>
+        <span class="ftag">🚜 Tonton Jean-Claude & Céline (station T10)</span>
+        <span class="ftag">🃏 Papi Jacques (son tarot dans le jardin)</span>
+      </div>
+    </section>
+
+    <!-- INDICES SECRETS -->
+    <section id="indices">
+      <div class="section-title">
+        <span class="pill">🔍 Boîte à indices secrets</span>
+        <h2>Coincé ? Clique sur une carte !</h2>
+      </div>
+      <div class="hints-grid">
+        <div class="hint-card" onclick="toggleHint(this)">
+          <div class="hint-head">🔧 Coup de main 1 : La clé de 12 <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">
+            Entre dans le garage de <strong>Tonton Mathieu</strong> (à l'est de la brigade). Ensuite, sors et appuie sur <strong>A devant la voiture garée dehors</strong> : tu trouveras sa clé de 12 à lui rapporter !
+          </div>
+        </div>
+        <div class="hint-card" onclick="toggleHint(this)">
+          <div class="hint-head">🍯 Coup de main 2 : Les nougats <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">
+            Parle à <strong>Papi Pierre</strong> sur la Grand'Place du Marché : il te confie des nougats au miel à apporter à <strong>Mamie Myriam</strong> dans sa maison juste au nord de la place !
+          </div>
+        </div>
+        <div class="hint-card" onclick="toggleHint(this)">
+          <div class="hint-head">🃏 Coup de main 3 : La carte l'Excuse <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">
+            <strong>Papi Jacques</strong> a perdu sa carte de tarot ! File à l'est de son jardin, près de la <strong>piscine de Tonton Stéphane</strong>, et fouille près du transat !
+          </div>
+        </div>
+        <div class="hint-card" onclick="toggleHint(this)">
+          <div class="hint-head">📋 Coup de main 4 : L'affiche Brigade <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">
+            Entre dans la <strong>gendarmerie de Papa</strong>, parle à la Cheffe Marchand, lis l'affiche sur le mur de droite, puis reparle-lui !
+          </div>
+        </div>
+        <div class="hint-card" onclick="toggleHint(this)">
+          <div class="hint-head">🎮 Où jouer aux 3 mini-jeux ? <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">
+            <strong>Foot :</strong> parle à <strong>Malo</strong> dans la cour du collège.<br />
+            <strong>Karaté :</strong> entre au <strong>Club de Karaté</strong> (Grande Rue) ou parle à <strong>Karim</strong> dans le hall du collège.<br />
+            <strong>Mon sac :</strong> clique sur ton sac de sport chez Papa (ou 2 fois sur l'étagère de ta chambre). Valide avec <strong>START ou SELECT</strong> !
+          </div>
+        </div>
+        <div class="hint-card" onclick="toggleHint(this)">
+          <div class="hint-head">✨ Bonus secrets & étoiles <span class="hint-pill">Voir l'indice</span></div>
+          <div class="hint-body">
+            Tape <strong>5 fois de suite</strong> dans le ballon de la cour ou du Parc pour une surprise ! Il y a aussi <strong>2 cachettes secrètes</strong> : l'anse des canards en haut à gauche de l'Étang Colbert, et une clairière cachée près de chez Papi Jacques !
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="love">⭐ Fait avec amour pour Timothée — Bonne rentrée en 6e ! ⭐</p>
+    <p>TIMSTAR • Le Plessis-Robinson • Édition Game Boy Color & Miyoo Mini</p>
+    <p style="margin-top:10px; font-size:0.88rem;">
+      <a href="https://github.com/ricksponge/timstar">Code source sur GitHub</a>
+    </p>
+  </footer>
+
+  <!-- LIGHTBOX ZOOM -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
+    <img id="lightbox-img" src="" alt="Capture agrandie" />
+  </div>
+
+  <script>
+    // Générer un ciel étoilé doux
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 42; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 82 + '%';
+      s.style.animationDelay = (Math.random() * 3) + 's';
+      const sz = 2 + Math.random() * 3;
+      s.style.width = sz + 'px';
+      s.style.height = sz + 'px';
+      starsEl.appendChild(s);
+    }
+
+    // Bouton pluie d'étoiles / confettis
+    function launchConfetti() {
+      const colors = ['#ffd447', '#4be39b', '#ff6b6b', '#5ce1e6', '#ffffff'];
+      for (let i = 0; i < 48; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+        c.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3500);
+      }
+    }
+    document.getElementById('btn-celebrate').addEventListener('click', launchConfetti);
+
+    // Cartes indices secrets
+    function toggleHint(el) {
+      el.classList.toggle('open');
+      const pill = el.querySelector('.hint-pill');
+      pill.textContent = el.classList.contains('open') ? 'Cacher' : "Voir l'indice";
+    }
+
+    // Zoom capture d'écran
+    function openShot(fig) {
+      const img = fig.querySelector('img');
+      document.getElementById('lightbox-img').src = img.src;
+      document.getElementById('lightbox').classList.add('show');
+    }
+  </script>
+</body>
+</html>
