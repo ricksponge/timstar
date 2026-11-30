@@ -23,7 +23,7 @@ grille
 48#_!8889éè8888_!8#4
 898#88888àç#8888898#
 8898#8888898#8888898
-588()#8888898#8)(885
+588()¶8888898#8)(885
 4..efd.a8888..Oef..4
 5..pr.1.8888...pr.O5
 47777777788777777774
@@ -38,9 +38,9 @@ porte 10 6 vers INT-04 10 15
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).
 ; C05 : Sophie Garnier, la factrice (Lea a rejoint Mamie Claudine au parc : zero doublon)
 perso garnier 12 9 regard=gauche script=Point_C05
-perso habitant 5 11 regard=droite script=ViePassant2
+perso habitant 5 7 regard=droite script=ViePassant2
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 ; Panneau de direction sur la place de la Mairie
-declencheur 3 9 2 1 mode=a script=PanneauMairie
+declencheur 5 12 1 1 mode=a script=PanneauMairie
 declencheur 9 9 2 2 mode=a script=BourgFontaine
 declencheur 15 9 2 1 mode=a script=BourgBanc

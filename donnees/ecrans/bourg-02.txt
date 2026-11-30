@@ -23,7 +23,7 @@ grille
 5ef.1.d.a::iMMMMPJo5
 4pr....1.::iMMMMPPo4
 5..()..B.::#88888985
-4..N.b...::8#8888894
+4..N.b.¶.::8#8888894
 QQQQQQQQQQQQQQQQQQQB
 =SV=SV=SV=SV=SV=SV=B
 =XY=XY=XY=XY=XY=XY=X
@@ -42,4 +42,4 @@ perso voiture 4 12
 perso habitant 14 10 regard=bas script=Point_C03
 ; Quete bonus 1 : la cle de 12 de Tonton Mathieu pres de la voiture + panneau de direction
 declencheur 4 12 4 2 mode=a script=TrouverCleMathieu
-declencheur 3 16 2 1 mode=a script=PanneauGarage
+declencheur 7 11 1 1 mode=a script=PanneauGarage

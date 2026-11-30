@@ -20,7 +20,7 @@ grille
 4c......N::c..ab.ab5
 5.c...'".::.'"NO..c4
 4c.B2..aa::.c....Na.
-5.b03....::bbN.N.c..
+5.b03....::¶bN.N.c..
 ::::::::.::::::::::.
 ::::::::.::::::::::.
 4.acN....::O..b.NbO.
@@ -39,5 +39,5 @@ perso lea 5 7 regard=droite script=Famille_Lea
 perso louane 12 4 regard=gauche script=Famille_Louane
 perso agathe 12 11 regard=haut script=Famille_Agathe
 ; Panneau de direction du Parc Henri Sellier (Plessis-Robinson)
-declencheur 12 6 2 1 mode=a script=PanneauParc
+declencheur 11 8 1 1 mode=a script=PanneauParc
 declencheur 6 13 2 1 mode=a script=ParcBancSimple

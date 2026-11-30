@@ -219,3 +219,6 @@ j  tapis_bd       70  5  libre
 Ъ  a_t10_0           182 6  solide
 Ы  a_abri_toit       183 5  solide
 Ь  a_abri_verre      184 3  solide
+
+; Panneau de direction en bois visible aux carrefours
+¶  panneau_dir_i  190  2  solide

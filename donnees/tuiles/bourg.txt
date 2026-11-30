@@ -220,3 +220,6 @@ _  banc_g         83  4  solide
 Θ  toile  187  6  solide
 Ι  etal_fruits  188  6  solide
 Κ  etal_pain  189  6  solide
+
+; Panneau de direction en bois visible aux carrefours
+¶  panneau_dir  190  2  solide

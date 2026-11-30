@@ -22,7 +22,7 @@ grille
 .::..888..888::.gAh4
 .::8888888888::Npqr5
 .::888898888a::...c4
-.::.N.#8#.aOb::....5
+.::.N.#8#.aO¶::....5
 59#888_!8888,::b..c4
 4988##98#98#`9aOO..5
 5eAf.bc...NO.NNOeAf4
@@ -34,4 +34,4 @@ fin
 perso stephane 8 7 regard=bas script=Point_C12
 ; Quete bonus 3 : l'Excuse de tarot de Papi Jacques sur le banc pres de la piscine + panneau
 declencheur 6 12 2 1 mode=a script=TrouverCarteJacques
-declencheur 12 12 1 2 mode=a script=PanneauPiscine
+declencheur 12 11 1 1 mode=a script=PanneauPiscine
