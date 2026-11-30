@@ -83,7 +83,15 @@ SacArrivee:
     ld [hli], a
     dec b
     jr nz, .zero
-    ld hl, SacPalCurseur                ; palette 5 : l'interface a l'envers
+    ; Charger les tuiles pixel-art du cartable et de la regle en bois (banque video 0)
+    ld hl, SacTuiles
+    ld bc, Sac_TUILES_OCTETS
+    call MjChargerTuiles
+    ld hl, SacPalDecor
+    ld de, wPalDecor
+    ld bc, 2 * 8
+    call Copier
+    ld hl, SacPalCurseur                ; palette 5 : bleu vif / or pour la selection
     ld de, wPalDecor + SA_PAL_CURSEUR * 8
     ld bc, 8
     call Copier
@@ -129,6 +137,32 @@ SacArrivee:
     ld a, [hl]
     cp SA_TEXTE_NB
     jr c, .texte
+    ; Dessiner la regle en bois graduee (rangee 6, cols 1..18) et le cartable 16x16 (cols 17-18, rang 3-4)
+    ld b, 1
+.regle
+    ld c, 6
+    ld d, SC_REGLE
+    ld e, 0
+    call MjPoser
+    inc b
+    ld a, b
+    cp 19
+    jr c, .regle
+    ld b, 17
+    ld c, 3
+    ld d, SC_SAC_0
+    ld e, 1
+    call MjPoser
+    ld b, 18
+    ld d, SC_SAC_1
+    call MjPoser
+    ld b, 17
+    ld c, 4
+    ld d, SC_SAC_2
+    call MjPoser
+    ld b, 18
+    ld d, SC_SAC_3
+    call MjPoser
     ret
 
 ; SacTour : une image. Rend A = le nombre de sacs complets.
@@ -617,12 +651,23 @@ SacCelluleTexte:
 ; ------------------------------------------------------------
 SacMarques:     db " ", "<COCHE>", "!"
 
-; la palette 5 : l'interface a l'envers (marine, bleu clair, blanc, blanc), pour la case claire et ce qui manque
+; Palettes 0 (regle bois) et 1 (cartable bleu & or)
+SacPalDecor:
+    MJ_RGB 31, 31, 31               ; 0 : regle en bois graduee
+    MJ_RGB 28, 22, 12
+    MJ_RGB 21, 14, 6
+    MJ_RGB 9, 5, 2
+    MJ_RGB 31, 31, 31               ; 1 : cartable bleu & boucles or
+    MJ_RGB 6, 14, 27
+    MJ_RGB 31, 23, 3
+    MJ_RGB 3, 5, 11
+
+; la palette 5 : bleu royal lumineux & blanc/or pour la case selectionnee
 SacPalCurseur:
-    MJ_RGB 4, 6, 13
-    MJ_RGB 13, 22, 29
+    MJ_RGB 5, 11, 24
+    MJ_RGB 14, 23, 31
     MJ_RGB 31, 31, 31
-    MJ_RGB 31, 31, 31
+    MJ_RGB 31, 25, 6
 
 MACRO ligne18sac                   ; ligne18sac etiquette, "texte" : EXACTEMENT 18 caracteres (la rangee entre les colonnes 1 et 18)
 \1:

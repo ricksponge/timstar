@@ -790,6 +790,15 @@ MjPalettes:
 MjPalettesFin:
 ASSERT MjPalettesFin - MjPalettes == 64
 
+; MjChargerTuiles : ecran ETEINT. Copie BC octets de tuiles 2bpp depuis HL dans VRAM banque 0 ($8000).
+MjChargerTuiles:
+    xor a
+    ldh [rVBK], a
+    ld de, $8000
+    jp Copier
+
+INCLUDE "minijeux_art.inc"
+
 ; Les mini-jeux sont inclus ici, apres tout ce qu'ils utilisent.
 INCLUDE "respire.asm"           ; C2 : le mini-jeu « Je respire »
 INCLUDE "karate.asm"            ; le mini-jeu « Karate »

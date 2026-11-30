@@ -90,10 +90,34 @@ KarateArrivee:
     ld [wMjLocal + KA_DESSIN], a        ; (le trait n'est pas encore dessine)
     ld a, KA_PAS
     ld [wMjLocal + KA_DELAI], a         ; (KA_ETAT = KE_JEU, KA_POS = 0, KA_MESSAGE = KM_VISE : zero)
+    ; Charger les tuiles pixel-art du dojo (banque video 0) et les 5 palettes riches !
+    ld hl, KarateTuiles
+    ld bc, Karate_TUILES_OCTETS
+    call MjChargerTuiles
     ld hl, KaPalettes
-    ld de, wPalDecor + KA_PAL0 * 8
-    ld bc, 4 * 8
+    ld de, wPalDecor
+    ld bc, 5 * 8
     call Copier
+    ; Fond du dojo : panneaux shoji (rangees 6..8) + tatami dore (rangees 9..10)
+    ld c, 6
+.dojoRang
+    ld b, 1
+    ld a, c
+    cp 9
+    ld d, KT_SHOJI
+    jr c, .dojoCol
+    ld d, KT_TATAMI
+.dojoCol
+    ld e, 0
+    call MjPoser
+    inc b
+    ld a, b
+    cp 19
+    jr c, .dojoCol
+    inc c
+    ld a, c
+    cp 11
+    jr c, .dojoRang
     ld hl, KaTexteCoups                 ; « Coups : »  N  « /5 »
     ld b, 3
     ld c, KA_RANGEE_NB
@@ -267,37 +291,43 @@ KaDessiner:
 .pose
     ld a, [wMjLocal + KA_POS]
     call KaBarreCase
-    ld e, KA_ATTR_HEROS                 ; la case du trait est sombre
+    ld d, KT_TRAIT
+    ld e, 3                             ; curseur vif (rouge/or, palette 3, banque 0)
     call DemanderCase
     jr c, .bras
     ld a, [wMjLocal + KA_POS]
     ld [wMjLocal + KA_DESSIN], a
 .bras
-    ld a, [wMjLocal + KA_BRAS]          ; --- le bras : une case par image
+    ld a, [wMjLocal + KA_BRAS]          ; --- le bras : une case par image (KT_BRAS puis KT_POING impact !)
     ld b, a
     ld a, [wMjLocal + KA_VEUT]
     cp b
     jr z, .nombre
     jr c, .rentre
-    ld a, b                             ; il sort : la case suivante devient pleine
+    ld a, b
+    and a
+    ld d, KT_BRAS
+    jr z, .brasTuile
+    ld d, KT_POING
+.brasTuile
+    ld a, b
     add KA_COL_BRAS
     ld b, a
     ld c, KA_RANGEE_BRAS
-    ld d, TUILE_DISQUE_PLEIN
-    ld e, KA_ATTR_HEROS
+    ld e, 1                             ; palette 1 (Timothee), banque 0
     call DemanderCase
     jr c, .nombre
     ld hl, wMjLocal + KA_BRAS
     inc [hl]
     jr .nombre
 .rentre
-    ld a, b                             ; il rentre : la derniere case redevient vide
+    ld a, b                             ; il rentre : on redessine le panneau shoji du dojo
     dec a
     add KA_COL_BRAS
     ld b, a
     ld c, KA_RANGEE_BRAS
-    ld d, TUILE_ESPACE
-    ld e, MJ_ATTR_TEXTE
+    ld d, KT_SHOJI
+    ld e, 0
     call DemanderCase
     jr c, .nombre
     ld hl, wMjLocal + KA_BRAS
@@ -346,15 +376,16 @@ KaBarreCase:
     ld c, a
     sub KA_ZONE0                        ; (en dessous de la zone, la soustraction « tourne » : le resultat depasse KA_ZONE_N)
     cp KA_ZONE_N
-    ld e, KA_ATTR_PISTE
+    ld d, KT_PISTE
+    ld e, 3
     jr nc, .place
-    ld e, KA_ATTR_ZONE
+    ld d, KT_ZONE
+    ld e, 4
 .place
     ld a, c
     add KA_COL_BARRE
     ld b, a
     ld c, KA_RANGEE_BARRE
-    ld d, TUILE_DISQUE_PLEIN
     ret
 
 ; ------------------------------------------------------------
@@ -399,43 +430,44 @@ MACRO KA_RGB
     dw (\3 << 10) | (\2 << 5) | \1
 ENDM
 
-; les palettes 1 a 4 : blanc, puis la couleur de la tuile (les deux dernieres couleurs ne servent pas)
+; 5 palettes riches GBC : 0=dojo/tatami, 1=Timothee kimono+or, 2=Sensei bleu+rouge, 3=barre+curseur, 4=zone verte
 KaPalettes:
-    KA_RGB 31, 31, 31               ; 1 : le heros et le trait
-    KA_RGB 3, 5, 10
-    KA_RGB 3, 5, 10
-    KA_RGB 3, 5, 10
-    KA_RGB 31, 31, 31               ; 2 : le prof (vert gris)
-    KA_RGB 8, 18, 13
-    KA_RGB 8, 18, 13
-    KA_RGB 8, 18, 13
-    KA_RGB 31, 31, 31               ; 3 : la barre (bleu tres pale)
-    KA_RGB 21, 26, 30
-    KA_RGB 21, 26, 30
-    KA_RGB 21, 26, 30
-    KA_RGB 31, 31, 31               ; 4 : la zone (vert)
-    KA_RGB 8, 24, 9
-    KA_RGB 8, 24, 9
-    KA_RGB 8, 24, 9
-ASSERT @ - KaPalettes == 4 * 8, "quatre palettes de 8 octets"
+    KA_RGB 29, 26, 16               ; 0 : tatami paille / shoji bois
+    KA_RGB 23, 19, 10
+    KA_RGB 17, 10, 4
+    KA_RGB 6, 3, 2
+    KA_RGB 29, 26, 16               ; 1 : Timothee (kimono blanc, peau/ceinture or, cheveux noirs)
+    KA_RGB 31, 31, 31
+    KA_RGB 31, 22, 6
+    KA_RGB 3, 3, 5
+    KA_RGB 29, 26, 16               ; 2 : Sensei Karim (kimono bleu clair, peau naturelle, ceinture noire)
+    KA_RGB 22, 28, 31
+    KA_RGB 31, 23, 17
+    KA_RGB 3, 3, 5
+    KA_RGB 31, 31, 31               ; 3 : piste timing & curseur rouge/or
+    KA_RGB 26, 24, 20
+    KA_RGB 30, 8, 4
+    KA_RGB 5, 3, 2
+    KA_RGB 31, 31, 31               ; 4 : zone cible vert emeraude lumineux
+    KA_RGB 16, 30, 14
+    KA_RGB 5, 22, 7
+    KA_RGB 2, 9, 3
+ASSERT @ - KaPalettes == 5 * 8, "cinq palettes de 8 octets"
 
-; le heros (colonnes 4 et 5) et le prof (colonnes 13 et 14) : une tete de 2 x 2 cases arrondies (le coin retourne comme il faut, bits 5 et 6
-; de l'attribut), un corps de 2 x 3 cases pleines. Colonne, rangee, tuile, attribut ; 255 a la fin.
-MACRO KA_PERSO                      ; KA_PERSO colonne, attribut
-    db \1,     6, TUILE_DISQUE_COIN, \2
-    db \1 + 1, 6, TUILE_DISQUE_COIN, \2 | %00100000
-    db \1,     7, TUILE_DISQUE_COIN, \2 | %01000000
-    db \1 + 1, 7, TUILE_DISQUE_COIN, \2 | %01100000
-    db \1,     8, TUILE_DISQUE_PLEIN, \2
-    db \1 + 1, 8, TUILE_DISQUE_PLEIN, \2
-    db \1,     9, TUILE_DISQUE_PLEIN, \2
-    db \1 + 1, 9, TUILE_DISQUE_PLEIN, \2
-    db \1,    10, TUILE_DISQUE_PLEIN, \2
-    db \1 + 1,10, TUILE_DISQUE_PLEIN, \2
-ENDM
+; Les deux karatekas pixel-art 16x24 (rangees 7..9, cols 4-5 et 13-14, banque video 0)
 KaFigures:
-    KA_PERSO 4, KA_ATTR_HEROS
-    KA_PERSO 13, KA_ATTR_ADV
+    db 4, 7, KT_H0, 1
+    db 5, 7, KT_H1, 1
+    db 4, 8, KT_H2, 1
+    db 5, 8, KT_H3, 1
+    db 4, 9, KT_H4, 1
+    db 5, 9, KT_H5, 1
+    db 13, 7, KT_S0, 2
+    db 14, 7, KT_S1, 2
+    db 13, 8, KT_S2, 2
+    db 14, 8, KT_S3, 2
+    db 13, 9, KT_S4, 2
+    db 14, 9, KT_S5, 2
     db 255
 
 ; Les messages : trois lignes de EXACTEMENT 18 caracteres (rangees 3 a 5, colonnes 1 a 18), centrees a la main.

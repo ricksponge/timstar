@@ -102,28 +102,86 @@ FootArrivee:
     ld [wMjLocal + FO_CURSEUR], a       ; (le message est dessine ci-dessous)
     ld a, FO_PAS
     ld [wMjLocal + FO_DELAI], a
+    ; Charger les tuiles pixel-art 4 couleurs (banque video 0) et les 4 palettes du stade !
+    ld hl, FootTuiles
+    ld bc, Foot_TUILES_OCTETS
+    call MjChargerTuiles
     ld hl, FootPalettes
-    ld de, wPalDecor + FO_PAL0 * 8
-    ld bc, 3 * 8
+    ld de, wPalDecor
+    ld bc, 4 * 8
     call Copier
-    ; --- le but : la barre du haut (colonnes 3 a 16), les deux poteaux (rangees 5 a 8)
-    ld b, FO_COL_POTEAU_G
-.haut
+    ; --- Fond du stade : pelouse verte (rangees 4..8 et 11..12) + filet de but (cols 4..15, rang 5..8)
     ld c, FO_RANGEE_BUT0
-    ld d, TUILE_DISQUE_PLEIN
-    ld e, FO_ATTR_SOMBRE
+.stadeRang
+    ld b, 1
+.stadeCol
+    ld d, FT_HERBE
+    ld e, 0
     call MjPoser
     inc b
     ld a, b
-    cp FO_COL_POTEAU_D + 1
+    cp 19
+    jr c, .stadeCol
+    inc c
+    ld a, c
+    cp FO_RANGEE_BUT0 + 5
+    jr c, .stadeRang
+    ; Filet blanc quadrille a l'interieur du but (cols 4..15, rang 5..8)
+    ld c, FO_RANGEE_BUT0 + 1
+.filetRang
+    ld b, FO_COL_POTEAU_G + 1
+.filetCol
+    ld d, FT_FILET
+    ld e, 0
+    call MjPoser
+    inc b
+    ld a, b
+    cp FO_COL_POTEAU_D
+    jr c, .filetCol
+    inc c
+    ld a, c
+    cp FO_RANGEE_BUT0 + 5
+    jr c, .filetRang
+    ; Pelouse de tir + ligne blanche de penalty (rangees 11 et 12)
+    ld b, 1
+.pelouseBas
+    ld c, FO_RANGEE_BALLE
+    ld d, FT_HERBE_LIGNE
+    ld e, 0
+    call MjPoser
+    ld c, FO_RANGEE_BALLE + 1
+    ld d, FT_HERBE
+    call MjPoser
+    inc b
+    ld a, b
+    cp 19
+    jr c, .pelouseBas
+    ; --- le but : barre transversale + coins + poteaux blancs ombres (palette 1)
+    ld b, FO_COL_POTEAU_G
+    ld c, FO_RANGEE_BUT0
+    ld d, FT_COIN_G
+    ld e, 1
+    call MjPoser
+    inc b
+.haut
+    ld c, FO_RANGEE_BUT0
+    ld d, FT_BARRE
+    ld e, 1
+    call MjPoser
+    inc b
+    ld a, b
+    cp FO_COL_POTEAU_D
     jr c, .haut
+    ld d, FT_COIN_D
+    call MjPoser
     ld c, FO_RANGEE_BUT0 + 1
 .poteau
     ld b, FO_COL_POTEAU_G
-    ld d, TUILE_DISQUE_PLEIN
-    ld e, FO_ATTR_SOMBRE
+    ld d, FT_POTEAU_G
+    ld e, 1
     call MjPoser
     ld b, FO_COL_POTEAU_D
+    ld d, FT_POTEAU_D
     call MjPoser
     inc c
     ld a, c
@@ -167,12 +225,12 @@ FootArrivee:
     inc a
     cp 3
     jr c, .marque
-    ; --- la barre vide : 15 cases pales
+    ; --- la barre vide : 15 cases stylisees (palette 3, banque 0)
     ld b, FO_COL_BARRE
 .barre
     ld c, FO_RANGEE_BARRE
-    ld d, TUILE_DISQUE_PLEIN
-    ld e, FO_ATTR_PALE
+    ld d, FT_JAUGE_VIDE
+    ld e, 3
     call MjPoser
     inc b
     ld a, b
@@ -400,8 +458,8 @@ FoDessiner:
     add FO_COL_BARRE
     ld b, a
     ld c, FO_RANGEE_BARRE
-    ld d, TUILE_DISQUE_PLEIN
-    ld e, FO_ATTR_SOMBRE
+    ld d, FT_JAUGE_PLEINE
+    ld e, 3
     call DemanderCase
     ret c
     inc b
@@ -476,8 +534,20 @@ FoFigure:
     ld b, [hl]                          ; B = ou elle est dessinee
     ld a, [wMjLocal + FO_CUR]
     call FoCase
-    ld d, TUILE_ESPACE
-    ld e, MJ_ATTR_TEXTE
+    ; Effacement propre : filet dans le but (rangee <= 8), ligne blanche en rangee 11, herbe en rangee 12
+    ld e, 0
+    ld a, c
+    cp FO_RANGEE_BALLE
+    jr c, .effFilet
+    jr z, .effLigne
+    ld d, FT_HERBE
+    jr .effPose
+.effLigne
+    ld d, FT_HERBE_LIGNE
+    jr .effPose
+.effFilet
+    ld d, FT_FILET
+.effPose
     call DemanderCase
     ret c
     ld hl, wMjLocal + FO_CUR
@@ -541,7 +611,7 @@ FoNb:
 ; ou devant (colonnes 9-10, rangees 11-12).
 ; ------------------------------------------------------------
 FoCase:
-    ld e, a                             ; E = la case
+    ld e, a                             ; E = la case (0..7 gardien, 0..3 ballon)
     ld a, [wMjLocal + FO_LOT]
     and a
     jr nz, .balle
@@ -551,14 +621,7 @@ FoCase:
     add 5
     ld b, a
     ld c, 5
-    ld h, FO_ATTR_GARDIEN
-    ld a, e
-    cp 4
-    ld l, TUILE_DISQUE_PLEIN
-    jr nc, .commun
-    ld l, TUILE_DISQUE_COIN
-.commun
-    ld a, e                             ; colonne = base + (case et 1), rangee = base + (case / 2)
+    ld a, e                             ; colonne = base + (case & 1), rangee = base + (case / 2)
     and 1
     add b
     ld b, a
@@ -566,18 +629,10 @@ FoCase:
     srl a
     add c
     ld c, a
-    ld d, l
-    ld a, l
-    cp TUILE_DISQUE_COIN
-    ld a, h
-    jr nz, .fin
-    ld a, e                             ; un coin arrondi : on le retourne selon sa place (case 1 : a droite, 2 : en bas, 3 : les deux)
-    and 3
-    swap a
-    add a
-    or h
-.fin
-    ld e, a
+    ld a, FT_GARD_0
+    add e
+    ld d, a
+    ld e, 2                             ; palette 2 (gardien maillot or/orange), banque video 0
     ret
 .balle
     ld a, b
@@ -593,20 +648,30 @@ FoCase:
     ld b, 9
     ld c, FO_RANGEE_BALLE
 .ballon
-    ld h, FO_ATTR_SOMBRE
-    ld l, TUILE_DISQUE_COIN
-    jr .commun
+    ld a, e
+    and 1
+    add b
+    ld b, a
+    ld a, e
+    srl a
+    add c
+    ld c, a
+    ld a, FT_BAL_0
+    add e
+    ld d, a
+    ld e, 1                             ; palette 1 (vrai ballon noir/blanc sur pelouse), banque video 0
+    ret
 
 ; ------------------------------------------------------------
-; FoMarque : A = un coin (0 a 2). Rend B = colonne, C = rangee, D = « v », E = attribut (sombre si c'est le coin choisi). Modifie AF.
+; FoMarque : A = un coin (0 a 2). Rend B = colonne, C = rangee, D = fleche viseur or, E = palette 3.
 ; ------------------------------------------------------------
 FoMarque:
     ld c, a
     ld a, [wMjLocal + FO_VISE]
     cp c
-    ld e, FO_ATTR_PALE
+    ld d, FT_VISEUR_OFF
     jr nz, .pose
-    ld e, FO_ATTR_SOMBRE
+    ld d, FT_VISEUR_ON
 .pose
     ld a, c
     add a
@@ -614,7 +679,7 @@ FoMarque:
     add 5
     ld b, a
     ld c, FO_RANGEE_MARQUE
-    ld d, CHARVAL("v")
+    ld e, 3
     ret
 
 ; ------------------------------------------------------------
@@ -659,21 +724,25 @@ MACRO FO_RGB
     dw (\3 << 10) | (\2 << 5) | \1
 ENDM
 
-; les palettes 1 a 3 : blanc, puis la couleur de la tuile (les deux dernieres couleurs ne servent pas)
+; 4 palettes riches GBC : 0=pelouse/filet, 1=poteaux/ballon, 2=gardien or, 3=viseur/jauge
 FootPalettes:
-    FO_RGB 31, 31, 31               ; 1 : sombre (le but, le ballon)
-    FO_RGB 3, 5, 10
-    FO_RGB 3, 5, 10
-    FO_RGB 3, 5, 10
-    FO_RGB 31, 31, 31               ; 2 : le gardien (vert)
-    FO_RGB 6, 14, 11
-    FO_RGB 6, 14, 11
-    FO_RGB 6, 14, 11
-    FO_RGB 31, 31, 31               ; 3 : pale (les « v » pas choisis, la barre vide)
-    FO_RGB 21, 26, 30
-    FO_RGB 21, 26, 30
-    FO_RGB 21, 26, 30
-ASSERT @ - FootPalettes == 3 * 8, "trois palettes de 8 octets"
+    FO_RGB 8, 22, 7                 ; 0 : pelouse verte + filet blanc
+    FO_RGB 4, 15, 4
+    FO_RGB 31, 31, 31
+    FO_RGB 22, 27, 22
+    FO_RGB 8, 22, 7                 ; 1 : poteaux blancs & ballon noir/blanc sur pelouse
+    FO_RGB 31, 31, 31
+    FO_RGB 21, 23, 25
+    FO_RGB 2, 3, 6
+    FO_RGB 8, 22, 7                 ; 2 : gardien (peau + maillot or/orange + gants/cheveux)
+    FO_RGB 31, 24, 18
+    FO_RGB 31, 18, 2
+    FO_RGB 3, 4, 10
+    FO_RGB 31, 31, 31               ; 3 : viseur cible or & jauge de tirs
+    FO_RGB 22, 26, 30
+    FO_RGB 31, 22, 2
+    FO_RGB 4, 6, 13
+ASSERT @ - FootPalettes == 4 * 8, "quatre palettes de 8 octets"
 
 ; Les messages : deux lignes de EXACTEMENT 18 caracteres (rangees 9 et 10, colonnes 1 a 18), centrees a la main.
 MACRO message2                      ; message2 etiquette, "ligne 1", "ligne 2"
