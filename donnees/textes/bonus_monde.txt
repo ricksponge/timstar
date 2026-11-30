@@ -447,14 +447,16 @@ viser un coin,
 <BOUTON_B> pour quitter
 quand tu veux.
 
-[mj_karate_proposer] Karim
-Tu veux tester le
-mini-jeu Karaté ?
-{choix}
-> Oui, c'est parti
-> Plus tard
+[karim_rappel] Karim
+Si tu veux faire
+du karaté, passe
+au Club de la
+---
+Grande Rue ! Le
+Sensei t'attend
+sur le tatami !
 
-[mj_karate_regles] Karim
+[mj_karate_regles] Sensei
 Un trait glisse :
 appuie <BOUTON_A> dans la
 zone verte !
@@ -475,7 +477,7 @@ en mini-jeu ?
 @
 Croix : choisir,
 <BOUTON_A> : mettre au sac,
-SELECT : vérifier.
+START : vérifier.
 ---
 @
 <BOUTON_B> pour quitter

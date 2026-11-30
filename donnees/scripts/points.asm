@@ -127,17 +127,12 @@ Script_Point_B08:
     fin
 
 Script_Point_B09:
-    si DR_LU_B09, .karateProposer
+    si DR_LU_B09, .karimRappel
     dire TEXTE_POINT_B09
     poser DR_LU_B09
-.karateProposer
-    choix TEXTE_MJ_KARATE_PROPOSER
-    selon .karateJouer, .karateNon
-.karateJouer
-    dire TEXTE_MJ_KARATE_REGLES
-    minijeu_ouvre MJ_KARATE
-    dire TEXTE_MJ_KARATE_BRAVO
-.karateNon
+    fin
+.karimRappel
+    dire TEXTE_KARIM_RAPPEL
     fin
 
 Script_Point_B10:
