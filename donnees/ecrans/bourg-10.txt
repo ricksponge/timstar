@@ -41,9 +41,8 @@ porte 13 6 vers INT-14 10 15
 perso pierre 4 11 regard=bas script=Point_C10
 perso habitant 10 13 regard=haut script=ViePassant2
 perso habitant 15 13 regard=gauche script=ViePassant1
-; C15 : la fontaine de la Grand'Place
+; C15 : la fontaine de la Grand'Place + panneau de direction du marche
 declencheur 9 9 2 2 mode=a script=Point_C15
-; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
+declencheur 12 12 2 1 mode=a script=PanneauMarche
 declencheur 1 9 6 2 mode=a script=BourgEtal
 declencheur 3 13 2 2 mode=a script=BourgEtal
-declencheur 12 12 2 1 mode=a script=BourgBanc

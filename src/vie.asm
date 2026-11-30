@@ -73,6 +73,17 @@ wVieAmb1Y:        ds 1
 wVieAmb2X:        ds 1
 wVieAmb2Y:        ds 1
 
+; Mode Skate / Velo (SELECT pour monter / descendre)
+wVieSkate:        ds 1
+
+; Ballon interactif qui roule et rebondit (cour du college MOU-07 & Parc BOURG-13)
+wVieBalActif:     ds 1
+wVieBalX:         ds 1
+wVieBalY:         ds 1
+wVieBalVX:        ds 1                ; vitesse X signee (-2..+2)
+wVieBalVY:        ds 1                ; vitesse Y signee (-2..+2)
+wVieBalFrein:     ds 1                ; compteur de ralentissement du ballon
+
 ; Travail interne de VieTour_corps
 wVieIdx:          ds 1
 wVieCol:          ds 1
@@ -87,7 +98,7 @@ wVieDistY:        ds 1
 SECTION "Vie", ROM0
 
 EXPORT VieTour, VieDessiner, VieInit, ViePoussiere, VieInteractionPerso, VieDecouverte
-EXPORT wVieOffX, wVieOffY, wVieBob
+EXPORT wVieOffX, wVieOffY, wVieBob, wVieSkate
 
 entree_lointaine VieTour
 entree_lointaine VieInit
@@ -178,6 +189,40 @@ VieDessiner:
     ld [hl], a
 .apresPouss
 
+    ; --- 2b. Planche de Skate sous les pieds de Timothee (SELECT) ---
+    ld a, [wVieSkate]
+    and a
+    jr z, .apresSkate
+    call VieTrouverOAM
+    ret c
+    ldh a, [hJoueurY]
+    add 28                      ; juste sous les pieds (hJoueurY + 16 + 12)
+    ld [hli], a
+    ldh a, [hJoueurX]
+    add 12                      ; centre sous Timothee
+    ld [hli], a
+    ld a, SYMBOLE_PICT_SEMELLE  ; petite planche/roues
+    ld [hli], a
+    ld a, VIE_ATTR_ROUGE
+    ld [hl], a
+.apresSkate
+
+    ; --- 2c. Ballon interactif qui roule (cour du college & parc) ---
+    ld a, [wVieBalActif]
+    and a
+    jr z, .apresBal
+    call VieTrouverOAM
+    ret c
+    ld a, [wVieBalY]
+    ld [hli], a
+    ld a, [wVieBalX]
+    ld [hli], a
+    ld a, TUILE_DISQUE_PLEIN
+    ld [hli], a
+    ld a, VIE_ATTR_BLANC
+    ld [hl], a
+.apresBal
+
     ; --- 3. Bulle « ! » de proximite (si la fleche d'aide T89 n'est pas deja affichee) ---
     ld a, [wSignalActif]
     and a
@@ -255,6 +300,8 @@ VieInit_corps:
     ld [wViePoussTimer], a
     ld [wViePopTimer], a
     ld [wVieBulleActif], a
+    ld [wVieSkate], a
+    ld [wVieBalActif], a
     call VieResetPersos
     ret
 
@@ -359,6 +406,33 @@ VieResetEcran:
     ld [wVieAmb2X], a
     ld a, 92
     ld [wVieAmb2Y], a
+
+    ; Ballon interactif dans la cour du college (MOU-07) et au Parc (BOURG-13) !
+    xor a
+    ld [wVieBalActif], a
+    ld [wVieBalVX], a
+    ld [wVieBalVY], a
+    ld [wVieBalFrein], a
+    ld a, [wEcranNum]
+    cp E_MOU_07
+    jr z, .balCour
+    cp E_BOURG_13
+    jr nz, .pasBal
+    ld a, 84
+    ld [wVieBalX], a
+    ld a, 92
+    ld [wVieBalY], a
+    ld a, 1
+    ld [wVieBalActif], a
+    ret
+.balCour
+    ld a, 76
+    ld [wVieBalX], a
+    ld a, 96
+    ld [wVieBalY], a
+    ld a, 1
+    ld [wVieBalActif], a
+.pasBal
     ret
 
 ; ------------------------------------------------------------
@@ -375,6 +449,20 @@ VieTour_corps:
 
     ld hl, wVieTick
     inc [hl]
+
+    ; --- 0. Touche SELECT : monter / descendre du Skate ! ---
+    ldh a, [hTouchesNouvelles]
+    bit TOUCHE_SELECT, a
+    jr z, .apresToggleSkate
+    ld a, [wVieSkate]
+    xor 1
+    ld [wVieSkate], a
+    ld a, BRUIT_VALIDER
+    call DemanderBruitage
+.apresToggleSkate
+
+    ; --- 0b. Physique du ballon interactif (taper dedans + roule + rebondit !) ---
+    call VieMajBallon
 
     ; --- 1. Eau/piscine qui scintille (toutes saisons) ou tele de Mamie Myriam ---
     ld a, [wVieEauActive]
@@ -952,6 +1040,118 @@ VieDecouverte_corps:
     ld [wViePopAttr], a
     ld a, 28
     ld [wViePopTimer], a
+    ret
+
+; ------------------------------------------------------------
+; VieMajBallon : physique du ballon dans la cour du college (MOU-07) et au parc (BOURG-13).
+; Si Timothee touche le ballon (< 14 px), il tape dedans dans sa direction !
+; Le ballon roule, rebondit sur les bords et ralentit doucement.
+; ------------------------------------------------------------
+VieMajBallon:
+    ld a, [wVieBalActif]
+    and a
+    ret z
+    ; 1. Collision avec Timothee (pieds = hJoueurX+12, hJoueurY+24 en coords OAM)
+    ldh a, [hJoueurX]
+    add 12
+    ld c, a
+    ld a, [wVieBalX]
+    sub c
+    jr nc, .bdxPos
+    cpl
+    inc a
+.bdxPos
+    cp 12
+    jr nc, .bougerBal
+    ldh a, [hJoueurY]
+    add 22
+    ld c, a
+    ld a, [wVieBalY]
+    sub c
+    jr nc, .bdyPos
+    cpl
+    inc a
+.bdyPos
+    cp 12
+    jr nc, .bougerBal
+    ; Contact ! Timothee tape dans le ballon selon hDirection !
+    ld a, [wVieBalFrein]
+    cp 20
+    jr nc, .bougerBal           ; evite le double bruitage dans la meme demi-seconde
+    ld a, BRUIT_MJBON
+    call DemanderBruitage
+    ld a, 28
+    ld [wVieBalFrein], a
+    xor a
+    ld [wVieBalVX], a
+    ld [wVieBalVY], a
+    ldh a, [hDirection]
+    cp DIR_DROITE
+    jr z, .tirD
+    cp DIR_GAUCHE
+    jr z, .tirG
+    cp DIR_HAUT
+    jr z, .tirH
+    ; DIR_BAS
+    ld a, 2
+    ld [wVieBalVY], a
+    jr .bougerBal
+.tirH
+    ld a, -2
+    ld [wVieBalVY], a
+    jr .bougerBal
+.tirD
+    ld a, 2
+    ld [wVieBalVX], a
+    jr .bougerBal
+.tirG
+    ld a, -2
+    ld [wVieBalVX], a
+.bougerBal
+    ld a, [wVieBalFrein]
+    and a
+    ret z
+    dec a
+    ld [wVieBalFrein], a
+    jr nz, .avancerBal
+    xor a
+    ld [wVieBalVX], a
+    ld [wVieBalVY], a
+    ret
+.avancerBal
+    ; Deplacement X + rebond sur les bords (16..152)
+    ld a, [wVieBalVX]
+    ld b, a
+    ld a, [wVieBalX]
+    add b
+    cp 18
+    jr c, .rebX
+    cp 152
+    jr nc, .rebX
+    ld [wVieBalX], a
+    jr .avancerBalY
+.rebX
+    ld a, b
+    cpl
+    inc a
+    ld [wVieBalVX], a
+.avancerBalY
+    ; Deplacement Y + rebond sur les bords (48..136)
+    ld a, [wVieBalVY]
+    ld b, a
+    ld a, [wVieBalY]
+    add b
+    cp 52
+    jr c, .rebY
+    cp 136
+    jr nc, .rebY
+    ld [wVieBalY], a
+    ret
+.rebY
+    ld a, b
+    cpl
+    inc a
+    ld [wVieBalVY], a
     ret
 
 ; ------------------------------------------------------------

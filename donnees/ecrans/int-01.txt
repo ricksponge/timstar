@@ -40,3 +40,8 @@ porte 10 16 vers BOURG-01 10 9
 ; La porte du fond mene au bureau, ou l'on arrive en bas, devant le paillasson.
 porte 14 3 vers INT-02 9 15
 porte 15 3 vers INT-02 10 15
+
+; Accueil de la Gendarmerie : Cheffe Marchand derriere le comptoir + affiche
+perso marchand 8 5 regard=bas script=BrigadeAccueil
+declencheur 5 7 8 2 mode=a script=BrigadeAccueil
+declencheur 12 2 2 2 mode=a script=BrigadeAffiche

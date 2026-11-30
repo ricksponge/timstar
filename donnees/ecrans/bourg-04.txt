@@ -40,7 +40,7 @@ porte 10 6 vers INT-04 10 15
 perso garnier 12 9 regard=gauche script=Point_C05
 perso habitant 5 11 regard=droite script=ViePassant2
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
-declencheur 9 6 2 1 mode=a script=PorteMairie
+; Panneau de direction sur la place de la Mairie
+declencheur 3 9 2 1 mode=a script=PanneauMairie
 declencheur 9 9 2 2 mode=a script=BourgFontaine
-declencheur 3 9 2 1 mode=a script=BourgBanc
 declencheur 15 9 2 1 mode=a script=BourgBanc

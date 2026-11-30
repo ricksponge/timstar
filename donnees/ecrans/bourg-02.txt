@@ -16,11 +16,11 @@ grille
 45454545.::454545454
 5TTTT/TT.::TT/TTTTT5
 4UUUUUUU.::UUUUUUUU4
-5iMMMMMo.::iùêôäïüo5
-4i}|M}|o.::iâîûëöÀo4
-5i\~M\~o.::i<<<<<<o5
-4iMMMMMo.::i>@?Mzzo4
-5ef.1.d.a::i^^^MPJo5
+5iMMMMMo.::iMMMMMMo5
+4i}|M}|o.::i}|MM}|o4
+5i\~M\~o.::i\~MM\~o5
+4iMMMMMo.::iMMMMzzo4
+5ef.1.d.a::iMMMMPJo5
 4pr....1.::iMMMMPPo4
 5..()..B.::#88888985
 4..N.b...::8#8888894

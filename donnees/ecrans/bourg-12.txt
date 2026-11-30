@@ -33,8 +33,8 @@ grille
 77777777777777777777
 fin
 ; Vers le college (T69) : la rame (colonnes 8-9) mene au parvis du college (MOU-05). Le doc 04 relie la station au parvis.
-porte 8 6 vers MOU-05 1 12
-porte 9 6 vers MOU-05 2 12
+porte 8 6 vers MOU-05 1 13
+porte 9 6 vers MOU-05 2 13
 
 ; T102 (GitHub #229) : les points de lecture de cet ecran (textes : donnees/textes/points.txt, scripts : donnees/scripts/points.asm).
 ; Plus de mission ici : les anciens personnages et declencheurs de mission ont ete retires (leurs fichiers restent dans le depot, etape 3 du ticket).

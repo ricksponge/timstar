@@ -21,6 +21,11 @@ DeplacerJoueur_corps:
     ld l, a
     push hl                     ; la position d'avant, pour savoir si on a bouge
     call DeplacerUnPixel
+    ld a, [wVieSkate]
+    and a
+    jr z, .pasSkateVitesse
+    call DeplacerUnPixel        ; en Skate (SELECT) : +1 pixel/image gratuit !
+.pasSkateVitesse
     ldh a, [hTouches]
     bit TOUCHE_B, a
     jr z, .vitesse1
@@ -28,7 +33,11 @@ DeplacerJoueur_corps:
     ld c, 2                     ; le pas avance de 2 par image
     jr .anime
 .vitesse1
+    ld a, [wVieSkate]
+    and a
     ld c, 1
+    jr z, .anime
+    ld c, 2                     ; en Skate : declenche aussi la poussiere / trainee d'etoiles !
 .anime
     pop hl
     ldh a, [hJoueurX]

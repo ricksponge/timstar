@@ -145,3 +145,30 @@ Script_EtangSecret:
 Script_ClairiereSecrete:
     dire TEXTE_CLAIRIERE_SECRETE
     fin
+
+; --- Accueil de la Gendarmerie (INT-01) + Panneaux Mairie & Marche ---
+Script_BrigadeAccueil:
+    si DR_PANNEAU_RENDU, .deja
+    si DR_PANNEAU_PRIS, .trouve
+    dire TEXTE_BRIGADE_ACCUEIL
+    fin
+.trouve
+    dire TEXTE_BRIGADE_BONUS_MERCI
+    poser DR_PANNEAU_RENDU
+    fin
+.deja
+    dire TEXTE_BRIGADE_APRES
+    fin
+
+Script_BrigadeAffiche:
+    dire TEXTE_BRIGADE_AFFICHE
+    poser DR_PANNEAU_PRIS
+    fin
+
+Script_PanneauMairie:
+    dire TEXTE_PANNEAU_MAIRIE
+    fin
+
+Script_PanneauMarche:
+    dire TEXTE_PANNEAU_MARCHE
+    fin

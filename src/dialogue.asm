@@ -651,11 +651,11 @@ DlgEcrit:
     cp TXT_PRENOM
     jp z, .prenom
     cp TXT_FIN
-    jr z, .fin
+    jp z, .fin
     cp TXT_ATTENTE
-    jr z, .attente
+    jp z, .attente
     cp TXT_CHOIX
-    jr z, .choix
+    jp z, .choix
     cp TXT_LIGNE
     jr z, .ligne
     cp TXT_PAUSE
@@ -693,6 +693,13 @@ DlgEcrit:
     ld a, [wDlgRapide]
     and a
     jr nz, .octet               ; tout d'un coup : lettre suivante tout de suite
+    ld a, [wDlgCol]
+    and 3
+    cp 1
+    jr nz, .sansBipVoix
+    ld a, BRUIT_CURSEUR         ; petit bip de voix doux pendant la frappe
+    call DemanderBruitage
+.sansBipVoix
     ld a, [wDlgRythme]
     sub 1
     jr nc, .delai
