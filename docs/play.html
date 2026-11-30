@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Jouer à TIMSTAR (Game Boy Color)</title>
   <style>
     html, body {
@@ -12,6 +12,9 @@
       height: 100%;
       background: #0b1437;
       overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
     #game {
       width: 100%;
@@ -30,6 +33,14 @@
     window.EJS_startOnLoaded = true;
     window.EJS_language = 'fr-FR';
     window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+    // Manette tactile Game Boy Color bien lisible et ergonomique sur telephone !
+    window.EJS_VirtualGamepadSettings = [
+      { type: 'dpad', location: 'left', left: '16px', bottom: '74px', size: 132 },
+      { type: 'button', text: 'A', id: 'a', location: 'right', right: '18px', bottom: '126px', bold: true, input_value: 8, fontSize: 22 },
+      { type: 'button', text: 'B', id: 'b', location: 'right', right: '86px', bottom: '84px', bold: true, input_value: 0, fontSize: 22 },
+      { type: 'button', text: 'SELECT', id: 'select', location: 'center', left: '34%', bottom: '18px', input_value: 2, fontSize: 13 },
+      { type: 'button', text: 'START', id: 'start', location: 'center', left: '54%', bottom: '18px', input_value: 3, fontSize: 13 }
+    ];
   </script>
   <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 </body>
