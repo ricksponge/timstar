@@ -27,9 +27,9 @@ qui se trouve
 au milieu.
 
 [tresor_6]
-Regarde au pied !
-Une boîte
-t'attend.
+Creuse au pied,
+sous la pierre :
+une boîte t'attend
 
 [tresor_7]
 Dedans : une
