@@ -122,17 +122,9 @@ FinGardeDebut:
     ld b, a                     ; BC = le pointeur du script
     ld a, [wScriptBanque]
     cp BANK(Script_FinDuJeu)
-    jr nz, .etoile
+    ret nz
     ld hl, Script_FinDuJeu
     ld de, Script_FinDuJeu.fin
-    call .dedans
-    jr c, .oui
-    ld a, [wScriptBanque]
-.etoile
-    cp BANK(Script_EtoileRejouer)
-    ret nz
-    ld hl, Script_EtoileRejouer
-    ld de, Script_EtoileRejouer.fin
     call .dedans
     ret nc
 .oui

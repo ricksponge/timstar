@@ -42,6 +42,8 @@ porte 5 7 vers INT-07 10 15
 ; Un voisin dans la rue Paul Rivet + une voiture garee !
 perso habitant 13 8 regard=gauche script=ViePassant1
 perso voiture 12 14
+; L'etoile finale apparait devant chez Papa apres la fin du jeu (Timothee arrive juste au-dessus : col 7, lig 8)
+perso etoile 7 9 presence=eleve_aventure_finie script=EtoileRejouer
 ; Ce que l'on touche encore avec A, sans compter (textes : donnees/textes/bourg.txt). Le moteur lit 4 declencheurs au plus par ecran (src/lecture.asm, LIRE_MAX) : les points d'abord.
 declencheur 12 5 8 3 mode=a script=PlaqueRuePaulRivet
 declencheur 16 10 2 1 mode=a script=BourgBanc

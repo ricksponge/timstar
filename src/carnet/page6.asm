@@ -59,10 +59,10 @@ DEF P6_OPTIONS EQU 1
 DEF P6_CHOIX   EQU 2    ; quel personnage effacer
 DEF P6_CONF1   EQU 3    ; premiere confirmation
 DEF P6_CONF2   EQU 4    ; seconde confirmation
-; T103 : la case ou Timothee arrive apres le tresor (BOURG-16, ses pieds ; regard vers le bas). L'etoile est juste en dessous : colonne 8, ligne 11
-; (donnees/ecrans/bourg-16.txt, ligne « perso etoile »). Une seule definition : les tests la lisent ici.
-DEF ETOILE_ARR_COL   EQU 8
-DEF ETOILE_ARR_LIGNE EQU 10
+; T103 : la case ou Timothee arrive apres le tresor (MOU-01, devant chez Papa ; regard vers le bas). L'etoile est juste en dessous : colonne 7, ligne 9
+; (donnees/ecrans/mou-01.txt, ligne « perso etoile »). Une seule definition : les tests la lisent ici.
+DEF ETOILE_ARR_COL   EQU 7
+DEF ETOILE_ARR_LIGNE EQU 8
 DEF P6_QUI    EQU 5    ; T38 : avec quel personnage jouer
 DEF P6_JOUER  EQU 6    ; T38 : « Jouer avec : X »
 DEF P6_TRESOR EQU 7    ; T76 : l'indice du tresor (8 boites ; fond sombre, une etoile)
@@ -926,6 +926,9 @@ P6GardeTresor:
     ld a, [wP6Direct]
     and a
     ret z
+    ld a, DR_TRESOR_VU
+    call TesterOctet
+    ret nz                      ; deja vu jusqu'au bout : defilement rapide sans delai !
     ld a, FIN_GARDE_PAGE
     ld [wFinGarde], a
     ret
@@ -1039,7 +1042,7 @@ P6TresorPartir:
     ld [wTrArrCol], a
     ld a, ETOILE_ARR_LIGNE
     ld [wTrArrLigne], a
-    ld a, E_BOURG_16
+    ld a, E_MOU_01
     ld c, COTE_PORTE
     jp LancerTransition
 
@@ -1058,7 +1061,7 @@ P6SauverEtoile:
     push af
     ldh a, [hDirection]
     push af
-    ld a, E_BOURG_16
+    ld a, E_MOU_01
     ld [wEcranNum], a
     ld a, ETOILE_ARR_COL * 8 - 4
     ldh [hJoueurX], a
